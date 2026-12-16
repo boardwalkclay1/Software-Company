@@ -1,0 +1,150 @@
+{`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How It Works | Thermal Controller</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#09111f; --panel:#142238; --border:#2a4058;
+  --text:#edf6ff; --muted:#9fb5cb;
+  --accent:#42d9f5; --orange:#ffb16b;
+}
+* {box-sizing:border-box}
+body {margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,Arial}
+header {background:#101d30;border-bottom:1px solid var(--border);padding:22px 5%}
+.brand {font-weight:800;letter-spacing:1px}
+nav {display:flex;flex-wrap:wrap;gap:18px;margin-top:12px}
+a {color:var(--accent);text-decoration:none}
+a:hover {text-decoration:underline}
+main {max-width:1080px;margin:auto;padding:35px 18px}
+h1 {font-size:clamp(30px,5vw,48px);line-height:1.15}
+h2 {font-size:21px;color:var(--accent);margin-top:0}
+.subtitle {color:var(--muted);max-width:720px}
+.eyebrow {color:var(--orange);font-size:13px;font-weight:800;letter-spacing:2px}
+.grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card {background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:22px;margin:0 0 18px}
+.value {font-size:32px;font-weight:800;color:var(--accent)}
+.warning {border-left:4px solid var(--orange)}
+.step {display:flex;gap:16px;margin:18px 0;align-items:flex-start}
+.number {display:grid;place-items:center;min-width:34px;height:34px;background:#14526c;border-radius:50%;font-weight:800}
+.diagram {display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;text-align:center}
+.node {border:1px solid #3a7791;background:#102d43;padding:20px 10px;border-radius:12px}
+.node strong {display:block;color:var(--accent)}
+footer {padding:26px;text-align:center;color:var(--muted);border-top:1px solid var(--border)}
+</style>
+</head>
+<body>
+<header>
+<div class="brand">THERMAL CONTROLLER / INVENTION LAB</div>
+<nav>
+index.htmlHow It Works</a>
+../connections/wiring-guide.htmlWiring Guide</a>
+../connections/modules-and-sequence.htmlComponents & Assembly</a>
+</nav>
+</header>
+
+<main>
+<p class="eyebrow">ESP8266 • THERMAL MANAGEMENT • PROTOTYPE</p>
+<h1>How the Thermal Controller Works</h1>
+<p class="subtitle">
+A compact temperature-control system with adjustable heating,
+surrounding-air monitoring, automatic shutdown, and Wi-Fi controls.
+</p>
+
+<section class="card warning">
+<h2>Development status</h2>
+<p>This is a bench-test prototype, not a wearable-ready heater.
+The current firmware keeps heater output disabled until the
+power circuit and independent safety protections are validated.</p>
+</section>
+
+<section class="card">
+<h2>System overview</h2>
+<div class="diagram">
+<div class="node"><strong>DHT11</strong>Ambient air</div>
+<div class="node"><strong>ESP8266</strong>Controller</div>
+<div class="node"><strong>MOSFET</strong>Heater switch</div>
+<div class="node"><strong>DS18B20 × 2</strong>Temperature protection</div>
+</div>
+</section>
+
+<h2>Three temperature measurements</h2>
+<div class="grid">
+<article class="card">
+<h2>Ambient Temperature</h2>
+<div class="value">DHT11</div>
+<p>Measures surrounding air temperature and humidity.
+Position it away from the hot exhaust and direct body heat.</p>
+</article>
+<article class="card">
+<h2>Hot-Side Temperature</h2>
+<div class="value">DS18B20</div>
+<p>Monitors the heatsink near the Peltier.
+Excessive temperature causes a shutdown.</p>
+</article>
+<article class="card">
+<h2>Contact Temperature</h2>
+<div class="value">DS18B20</div>
+<p>Measures the intended warming surface and provides
+feedback for temperature regulation.</p>
+</article>
+</div>
+
+<section class="card">
+<h2>Current firmware settings</h2>
+<div class="grid">
+<div><div class="value">24°C</div>Default target</div>
+<div><div class="value">15–30°C</div>Adjustable range</div>
+<div><div class="value">45°C</div>Hot-side software cutoff</div>
+<div><div class="value">40°C</div>Contact-side software cutoff</div>
+<div><div class="value">1°C</div>Control hysteresis</div>
+<div><div class="value">30 sec</div>Minimum off interval</div>
+</div>
+<p>These values are provisional testing settings, not certified
+skin-contact safety limits.</p>
+</section>
+
+<section class="card">
+<h2>Operating sequence</h2>
+<div class="step"><span class="number">1</span><div>Power the ESP8266 and temperature sensors.</div></div>
+<div class="step"><span class="number">2</span><div>Read ambient, heatsink, and contact temperatures.</div></div>
+<div class="step"><span class="number">3</span><div>Display measurements on the Wi-Fi dashboard.</div></div>
+<div class="step"><span class="number">4</span><div>Compare contact temperature with the selected target.</div></div>
+<div class="step"><span class="number">5</span><div>Switch heating off when the target is reached.</div></div>
+<div class="step"><span class="number">6</span><div>Permit restart below the target, subject to the minimum off time.</div></div>
+<div class="step"><span class="number">7</span><div>Latch a shutdown fault if a sensor fails or a temperature limit is exceeded.</div></div>
+</section>
+
+<section class="card">
+<h2>Fan operation</h2>
+<p>The fan receives independent power and stays running
+while its power supply is connected, regardless of heater state.</p>
+</section>
+
+<section class="card">
+<h2>Phone dashboard</h2>
+<p>The ESP8266 creates a local Wi-Fi network.</p>
+<ul>
+<li><strong>Network:</strong> Thermal-Controller</li>
+<li><strong>Default password:</strong> ChangeMe8266!</li>
+<li><strong>Dashboard address:</strong> 192.168.4.1</li>
+</ul>
+<p>The dashboard displays temperature readings, humidity,
+heater state, fault status, and the adjustable target.</p>
+<p>Change the default password before regular use.</p>
+</section>
+
+<section class="card warning">
+<h2>Battery and wearable safety</h2>
+<p>The firmware does not yet monitor battery voltage,
+current, or charge level. Before wearable development,
+add independent thermal protection, protected battery
+hardware, electrical insulation, and verified heat management.</p>
+</section>
+</main>
+
+<footer>Thermal Controller • ESP8266 Development Documentation</footer>
+</body>
+</html>`}
