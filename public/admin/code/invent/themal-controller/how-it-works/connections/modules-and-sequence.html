@@ -1,0 +1,233 @@
+{`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Components & Assembly | Thermal Controller</title>
+<style>
+:root {
+  color-scheme:dark;
+  --bg:#09111f;--panel:#142238;--border:#2a4058;
+  --text:#edf6ff;--muted:#9fb5cb;--accent:#42d9f5;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,Arial}
+header{padding:22px 5%;background:#101d30;border-bottom:1px solid var(--border)}
+.brand{font-weight:800;letter-spacing:1px}
+nav{display:flex;flex-wrap:wrap;gap:18px;margin-top:12px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+main{max-width:1080px;margin:auto;padding:35px 18px}
+h1{font-size:clamp(30px,5vw,48px)}
+h2{color:var(--accent);font-size:21px;margin-top:0}
+.subtitle{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:18px}
+.tag{color:#ffbc7c;font-size:12px;font-weight:bold;letter-spacing:1px;text-transform:uppercase}
+.warning{border-left:4px solid #ffae66}
+.check{display:flex;align-items:flex-start;gap:12px;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:#38bdf8;flex-shrink:0;margin-top:3px}
+.check span{flex:1}
+.check input:checked+span{text-decoration:line-through;color:var(--muted)}
+.progress{height:12px;background:#304258;border-radius:10px;overflow:hidden;margin:12px 0}
+.progress-bar{height:100%;width:0;background:#38bdf8;transition:width .2s}
+button{background:#38bdf8;color:#08111e;border:0;border-radius:9px;padding:12px 18px;font-weight:bold;cursor:pointer}
+button:hover{background:#7be7ff}
+footer{text-align:center;padding:25px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+<div class="brand">THERMAL CONTROLLER / COMPONENTS</div>
+<nav>
+../how-it-works/index.htmlHow It Works</a>
+wiring-guide.htmlWiring Guide</a>
+modules-and-sequence.htmlComponents & Assembly</a>
+</nav>
+</header>
+
+<main>
+<h1>Components & Assembly Sequence</h1>
+<p class="subtitle">Hardware selection, MOSFET requirements,
+battery planning, and an interactive assembly checklist.</p>
+
+<section class="card warning">
+<h2>Prototype status</h2>
+<p>Complete sensor testing and independent protection
+validation before connecting heater power. This assembly
+is not approved for wearable operation.</p>
+</section>
+
+<h2>Required modules</h2>
+<div class="grid">
+<article class="card">
+<p class="tag">Main controller</p>
+<h2>ESP8266</h2>
+<p>NodeMCU or D1 Mini with Wi-Fi support and
+3.3V GPIO signals.</p>
+</article>
+<article class="card">
+<p class="tag">Ambient monitoring</p>
+<h2>DHT11</h2>
+<p>Measures surrounding air temperature and humidity.</p>
+</article>
+<article class="card">
+<p class="tag">Temperature feedback</p>
+<h2>2 × DS18B20</h2>
+<p>One sensor for the heatsink and one for
+the controlled warming surface.</p>
+</article>
+<article class="card">
+<p class="tag">Power switching</p>
+<h2>Logic-Level MOSFET</h2>
+<p>Switching module compatible with a 3.3V control
+signal and rated for the actual heater load.</p>
+</article>
+<article class="card">
+<p class="tag">Heat management</p>
+<h2>Heatsink + Fan</h2>
+<p>Finned heatsink, thermal interface material,
+mechanical clamping, and independent fan power.</p>
+</article>
+<article class="card">
+<p class="tag">Power protection</p>
+<h2>Safety Hardware</h2>
+<p>Independent thermal cutoff, appropriately rated fuse,
+protected battery or bench supply, and voltage regulation.</p>
+</article>
+</div>
+
+<section class="card">
+<h2>MOSFET and transistor requirements</h2>
+<p>The exact part number depends on the heater's
+voltage, operating current, and switching requirements.</p>
+<ul>
+<li>3.3V-compatible control input.</li>
+<li>Appropriate drain-source voltage rating.</li>
+<li>Continuous-current capacity with thermal margin.</li>
+<li>Low on-resistance at the actual gate voltage.</li>
+<li>Properly rated wiring and connectors.</li>
+<li>Gate pulldown for default-OFF behavior.</li>
+<li>Gate driver if required by the selected MOSFET.</li>
+<li>Verified power dissipation and cooling.</li>
+</ul>
+<p><strong>Final part selection:</strong> Pending exact
+Peltier model and battery specifications.</p>
+</section>
+
+<section class="card">
+<h2>Assembly & testing checklist</h2>
+<p>Check off each completed step. Progress is shown
+on this page and resets when the page is refreshed.</p>
+
+<div class="progress">
+<div class="progress-bar" id="progressBar"></div>
+</div>
+<p id="progressText">0 of 16 steps completed</p>
+
+<div id="checklist">
+<label class="check"><input type="checkbox"><span><strong>1.</strong> Identify the ESP8266 board and its pin labels.</span></label>
+<label class="check"><input type="checkbox"><span><strong>2.</strong> Confirm the DHT11 pinout.</span></label>
+<label class="check"><input type="checkbox"><span><strong>3.</strong> Connect and test the ambient sensor.</span></label>
+<label class="check"><input type="checkbox"><span><strong>4.</strong> Connect the hot-side DS18B20.</span></label>
+<label class="check"><input type="checkbox"><span><strong>5.</strong> Connect the contact-side DS18B20.</span></label>
+<label class="check"><input type="checkbox"><span><strong>6.</strong> Upload firmware with heater output disabled.</span></label>
+<label class="check"><input type="checkbox"><span><strong>7.</strong> Verify all temperature and humidity readings.</span></label>
+<label class="check"><input type="checkbox"><span><strong>8.</strong> Connect to the ESP8266 Wi-Fi dashboard.</span></label>
+<label class="check"><input type="checkbox"><span><strong>9.</strong> Test target-temperature adjustment.</span></label>
+<label class="check"><input type="checkbox"><span><strong>10.</strong> Simulate sensor disconnection and verify shutdown.</span></label>
+<label class="check"><input type="checkbox"><span><strong>11.</strong> Verify fault latching and default-OFF behavior.</span></label>
+<label class="check"><input type="checkbox"><span><strong>12.</strong> Verify independent fan operation.</span></label>
+<label class="check"><input type="checkbox"><span><strong>13.</strong> Select and bench-test the MOSFET module.</span></label>
+<label class="check"><input type="checkbox"><span><strong>14.</strong> Install and test the independent thermal cutoff.</span></label>
+<label class="check"><input type="checkbox"><span><strong>15.</strong> Verify fuse, wiring, and power-source protection.</span></label>
+<label class="check"><input type="checkbox"><span><strong>16.</strong> Review all test results before supervised non-wearable heater testing.</span></label>
+</div>
+
+<button type="button" id="resetBtn">Reset Checklist</button>
+</section>
+
+<section class="card">
+<h2>Battery runtime planning</h2>
+<p>Estimated ideal runtime is calculated using:</p>
+<p><strong>Battery watt-hours ÷ average electrical watts</strong></p>
+
+<label for="batteryWh">Usable battery energy (Wh)</label>
+<input id="batteryWh" type="number" min="0.1" step="0.1" value="20"
+style="display:block;width:100%;padding:12px;margin:8px 0 18px;background:#0b192b;border:1px solid #40556b;border-radius:8px;color:white">
+
+<label for="powerW">Average system consumption (W)</label>
+<input id="powerW" type="number" min="0.1" step="0.1" value="5"
+style="display:block;width:100%;padding:12px;margin:8px 0 18px;background:#0b192b;border:1px solid #40556b;border-radius:8px;color:white">
+
+<p id="runtime" style="font-size:26px;color:#42d9f5;font-weight:bold"></p>
+<p class="subtitle">This is a theoretical estimate, not a measured battery-life prediction. Account for heater, fan, controller, regulator losses, and battery limitations.</p>
+</section>
+
+<section class="card">
+<h2>Connection sequence summary</h2>
+<ol>
+<li>Assemble the low-voltage sensor circuit.</li>
+<li>Upload firmware with heating disabled.</li>
+<li>Test sensor readings and dashboard controls.</li>
+<li>Verify fault handling and fan operation.</li>
+<li>Choose the switching module using measured load requirements.</li>
+<li>Install independent electrical and thermal protection.</li>
+<li>Test the power system under controlled bench conditions.</li>
+<li>Document results before considering any wearable redesign.</li>
+</ol>
+</section>
+
+<section class="card warning">
+<h2>Wearable safety warning</h2>
+<p>Do not use hot glue to retain the Peltier, repair melted
+wire connections, or substitute for mechanical clamping.
+Do not place exposed hot components or electrical connections
+against skin. Keep the battery thermally separated from
+the heating assembly.</p>
+</section>
+</main>
+
+<footer>Thermal Controller • Hardware & Assembly Documentation</footer>
+
+<script>
+const boxes = [...document.querySelectorAll('#checklist input')];
+const progressBar = document.getElementById('progressBar');
+const progressText = document.getElementById('progressText');
+
+function updateProgress() {
+  const completed = boxes.filter(box => box.checked).length;
+  const total = boxes.length;
+  progressBar.style.width = (completed / total * 100) + '%';
+  progressText.textContent = completed + ' of ' + total + ' steps completed';
+}
+
+boxes.forEach(box => box.addEventListener('change', updateProgress));
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  boxes.forEach(box => box.checked = false);
+  updateProgress();
+});
+
+function updateRuntime() {
+  const wh = Number(document.getElementById('batteryWh').value);
+  const watts = Number(document.getElementById('powerW').value);
+  const output = document.getElementById('runtime');
+
+  if (!Number.isFinite(wh) || !Number.isFinite(watts) || wh <= 0 || watts <= 0) {
+    output.textContent = 'Enter valid positive values';
+    return;
+  }
+
+  output.textContent = (wh / watts).toFixed(1) + ' hours (ideal)';
+}
+
+document.getElementById('batteryWh').addEventListener('input', updateRuntime);
+document.getElementById('powerW').addEventListener('input', updateRuntime);
+
+updateProgress();
+updateRuntime();
+</script>
+</body>
+</html>`}
