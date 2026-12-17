@@ -1,0 +1,159 @@
+{`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Safety Guide | Thermal Controller</title>
+<style>
+:root{color-scheme:dark;--bg:#09111f;--panel:#142238;--line:#2b4059;--text:#eef6ff;--muted:#a8bdd2;--cyan:#4bd8f5;--orange:#ffb26c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,Arial}
+header{padding:22px 5%;background:#101d30;border-bottom:1px solid var(--line)}
+nav{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px}
+a{color:var(--cyan);text-decoration:none}
+main{max-width:1050px;margin:auto;padding:30px 18px}
+h1{font-size:clamp(30px,5vw,46px)}
+h2{font-size:21px;color:var(--cyan);margin-top:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px}
+.warning{border-left:4px solid var(--orange)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.check{display:flex;align-items:flex-start;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.check input{width:20px;height:20px;accent-color:var(--cyan);flex-shrink:0}
+.progress{height:12px;background:#304258;border-radius:10px;overflow:hidden}
+.bar{height:100%;width:0;background:var(--cyan);transition:width .2s}
+button{background:var(--cyan);color:#08111e;border:0;border-radius:9px;padding:12px 18px;font-weight:bold;cursor:pointer}
+.subtitle,footer{color:var(--muted)}
+footer{text-align:center;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<strong>THERMAL CONTROLLER / SAFETY</strong>
+<nav>
+../how-it-works/index.htmlHow It Works</a>
+../connections/wiring-guide.htmlWiring</a>
+../battery/index.htmlBattery</a>
+../testing/index.htmlTesting</a>
+</nav>
+</header>
+<main>
+<h1>Safety & Protection Guide</h1>
+<p class="subtitle">Electrical, thermal, battery, and mechanical precautions for the ESP8266 thermal-controller prototype.</p>
+
+<section class="card warning">
+<h2>Not approved for wearable operation</h2>
+<p>The current design is for supervised bench development only. Software temperature limits are not sufficient protection for a device worn inside clothing.</p>
+<p>Do not use a previously overheated or damaged Peltier module.</p>
+</section>
+
+<div class="grid">
+<article class="card">
+<h2>Thermal protection</h2>
+<p>Use independent hardware thermal protection in addition to the ESP8266 temperature sensors.</p>
+</article>
+<article class="card">
+<h2>Electrical protection</h2>
+<p>Provide suitable fusing, insulated wiring, strain relief, and appropriately rated switching components.</p>
+</article>
+<article class="card">
+<h2>Battery protection</h2>
+<p>Use protected cells or a properly designed pack with compatible charging and discharge protection.</p>
+</article>
+<article class="card">
+<h2>Skin-contact protection</h2>
+<p>Prevent direct contact with heated surfaces, electrical connections, or hot exhaust.</p>
+</article>
+</div>
+
+<section class="card">
+<h2>Critical failure scenarios</h2>
+<ul>
+<li><strong>Sensor disconnected:</strong> Heater output must turn off.</li>
+<li><strong>Sensor reading invalid:</strong> Heater output must turn off.</li>
+<li><strong>Hot-side overtemperature:</strong> Heater must shut down and latch a fault.</li>
+<li><strong>Contact-side overtemperature:</strong> Heater must shut down and latch a fault.</li>
+<li><strong>Controller reset:</strong> Heater must remain off until safe startup conditions are established.</li>
+<li><strong>MOSFET stuck on:</strong> Independent hardware protection must interrupt heating.</li>
+<li><strong>Fan failure:</strong> Independent thermal protection must prevent continued overheating.</li>
+<li><strong>Battery fault:</strong> Battery protection must operate independently of firmware.</li>
+</ul>
+</section>
+
+<section class="card">
+<h2>Thermal assembly requirements</h2>
+<ul>
+<li>Use a properly sized heatsink with adequate airflow.</li>
+<li>Use suitable thermal interface material and mechanical mounting.</li>
+<li>Do not use hot glue as the primary Peltier attachment.</li>
+<li>Keep wires and connectors away from high-temperature surfaces.</li>
+<li>Keep the battery physically separated from the thermal assembly.</li>
+<li>Verify temperatures at multiple locations during supervised testing.</li>
+</ul>
+</section>
+
+<section class="card">
+<h2>Firmware protection status</h2>
+<p>The existing ESP8266 firmware provides:</p>
+<ul>
+<li>Sensor validity checking</li>
+<li>Hot-side software cutoff</li>
+<li>Contact-side software cutoff</li>
+<li>Fault latching</li>
+<li>Minimum heater-off interval</li>
+<li>Disabled heater output by default</li>
+</ul>
+<p>It does not yet provide battery current monitoring, battery voltage monitoring, fan tachometer monitoring, or an independently certified thermal safety system.</p>
+</section>
+
+<section class="card">
+<h2>Safety validation checklist</h2>
+<p>Use this to track engineering work. Completing it does not certify the device as safe to wear.</p>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<p id="count">0 completed</p>
+<div id="checks">
+<label class="check"><input type="checkbox"><span>Independent thermal cutoff selected and installed</span></label>
+<label class="check"><input type="checkbox"><span>Heater default-OFF behavior verified</span></label>
+<label class="check"><input type="checkbox"><span>Sensor disconnection fault verified</span></label>
+<label class="check"><input type="checkbox"><span>Hot-side fault response verified</span></label>
+<label class="check"><input type="checkbox"><span>Contact-side fault response verified</span></label>
+<label class="check"><input type="checkbox"><span>Fan failure protection evaluated</span></label>
+<label class="check"><input type="checkbox"><span>MOSFET failure protection evaluated</span></label>
+<label class="check"><input type="checkbox"><span>Fuse and current protection verified</span></label>
+<label class="check"><input type="checkbox"><span>Battery protection verified</span></label>
+<label class="check"><input type="checkbox"><span>Mechanical enclosure and insulation reviewed</span></label>
+<label class="check"><input type="checkbox"><span>Temperature measurements independently checked</span></label>
+<label class="check"><input type="checkbox"><span>Supervised bench-test results documented</span></label>
+</div>
+<button type="button" id="reset">Reset Checklist</button>
+</section>
+
+<section class="card warning">
+<h2>Stop testing immediately if</h2>
+<ul>
+<li>Wiring or connectors discolor, soften, or become unusually hot.</li>
+<li>The heatsink temperature continues climbing unexpectedly.</li>
+<li>The fan stops or airflow is obstructed.</li>
+<li>The battery swells, leaks, smokes, or heats abnormally.</li>
+<li>The ESP8266 reports invalid sensor readings.</li>
+<li>The heater remains energized after a stop or fault command.</li>
+</ul>
+<p>Disconnect power when safe to do so. Do not reuse damaged components.</p>
+</section>
+</main>
+<footer>Thermal Controller • Safety Documentation</footer>
+<script>
+const checks=[...document.querySelectorAll('#checks input')];
+function update(){
+ const done=checks.filter(x=>x.checked).length;
+ document.getElementById('count').textContent=done+' of '+checks.length+' completed';
+ document.getElementById('bar').style.width=(done/checks.length*100)+'%';
+}
+checks.forEach(x=>x.addEventListener('change',update));
+document.getElementById('reset').onclick=()=>{
+ checks.forEach(x=>x.checked=false);
+ update();
+};
+update();
+</script>
+</body>
+</html>`}
