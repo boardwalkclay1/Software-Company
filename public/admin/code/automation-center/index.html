@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080e18">
+
+    <title>Boardwalk Automation Center</title>
+
+    ./css/style.css
+    ./js/main.jsscript>
+</head>
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+        ./index.html
+            <span class="logo-mark">B</span>
+            <span>BOARDWALK<br><strong>AUTOMATION</strong></span>
+        </a>
+
+        <p class="nav-label">WORKSPACE</p>
+
+        <nav id="projectNav" aria-label="Projects">
+            <button class="nav-item active" data-project="overview">Overview</button>
+            <button class="nav-item" data-project="jukebox">Jukebox</button>
+            <button class="nav-item" data-project="radio">Skate Radio</button>
+            <button class="nav-item" data-project="chainsaw">Chainsaw Clay</button>
+            <button class="nav-item" data-project="woodworks">Wood Works</button>
+            <button class="nav-item" data-project="laundry">Laundry Bubbles</button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <span class="status-dot"></span>
+            <span id="connectionStatus">Checking local service...</span>
+        </div>
+    </aside>
+
+    <div class="workspace">
+
+        <header class="topbar">
+            <div>
+                <span class="eyebrow">PERSONAL OPERATIONS CENTER</span>
+                <h1 id="pageTitle">Dashboard Overview</h1>
+            </div>
+            <div class="top-actions">
+                <button id="refreshButton" class="btn secondary" type="button">
+                    Refresh
+                </button>
+                <span id="currentTime" class="clock"></span>
+            </div>
+        </header>
+
+        <main>
+            <section class="welcome">
+                <div>
+                    <span class="eyebrow">YOUR AUTOMATION WORKSPACE</span>
+                    <h2>One command center.<br><span>Every project.</span></h2>
+                    <p>Manage your personal scripts, review tasks, and monitor activity across your Boardwalk projects.</p>
+                </div>
+                <div class="welcome-symbol" aria-hidden="true">⚡</div>
+            </section>
+
+            <section class="stats-grid">
+                <article class="stat-card">
+                    <span>Projects</span>
+                    <strong id="projectCount">5</strong>
+                    <small>Configured workspaces</small>
+                </article>
+                <article class="stat-card">
+                    <span>Available Tasks</span>
+                    <strong id="taskCount">0</strong>
+                    <small>Defined automation actions</small>
+                </article>
+                <article class="stat-card">
+                    <span>Completed</span>
+                    <strong id="completedCount">0</strong>
+                    <small>This browser session</small>
+                </article>
+                <article class="stat-card">
+                    <span>Local Service</span>
+                    <strong id="serviceState">Offline</strong>
+                    <small>Python connection</small>
+                </article>
+            </section>
+
+            <section class="section">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">AUTOMATION MODULES</span>
+                        <h2 id="moduleHeading">Your Projects</h2>
+                    </div>
+                    <p id="moduleDescription">Choose a project to see its automation tasks.</p>
+                </div>
+
+                <div id="moduleGrid" class="module-grid"></div>
+            </section>
+
+            <section class="section">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">TASK CONTROL</span>
+                        <h2>Run an Automation</h2>
+                    </div>
+                </div>
+
+                <div class="control-panel">
+                    <div class="field">
+                        <label for="taskSelect">Select Task</label>
+                        <select id="taskSelect">
+                            <option value="">Choose a task</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="taskInput">Task Input</label>
+                        <input id="taskInput" type="text"
+                               placeholder="Song name, record ID, or task details">
+                    </div>
+
+                    <button id="runTask" type="button" class="btn primary" disabled>
+                        Run Task
+                    </button>
+                </div>
+
+                <p id="taskMessage" class="message" role="status" aria-live="polite">
+                    Select a project and task to begin.
+                </p>
+            </section>
+
+            <section class="section">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">SYSTEM HISTORY</span>
+                        <h2>Recent Activity</h2>
+                    </div>
+                    <button id="clearActivity" class="btn secondary" type="button">
+                        Clear Display
+                    </button>
+                </div>
+
+                <div id="activityLog" class="activity-log" aria-live="polite">
+                    <p class="empty">No activity recorded this session.</p>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <span>Boardwalk Automation Center</span>
+            <span>Private local workspace</span>
+        </footer>
+    </div>
+</div>
+
+</body>
+</html>
