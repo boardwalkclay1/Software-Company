@@ -1,0 +1,187 @@
+{`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Battery & Power | Thermal Controller</title>
+<style>
+:root{color-scheme:dark;--bg:#09111f;--panel:#142238;--border:#2b4059;--text:#eef6ff;--muted:#a8bdd2;--cyan:#4bd8f5;--orange:#ffb26c;--green:#4ade80}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,Arial}
+header{padding:22px 5%;background:#101d30;border-bottom:1px solid var(--border)}
+.brand{font-weight:800;letter-spacing:1px}
+nav{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+main{max-width:1050px;margin:auto;padding:30px 18px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.15}
+h2{color:var(--cyan);font-size:21px;margin-top:0}
+.subtitle{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:18px}
+.warning{border-left:4px solid var(--orange)}
+.value{font-size:32px;font-weight:800;color:var(--cyan)}
+label{display:block;margin:12px 0 5px}
+input[type=number]{width:100%;padding:12px;background:#0b192b;border:1px solid #4b6178;border-radius:9px;color:white;font:inherit}
+input[type=checkbox]{accent-color:var(--cyan);width:19px;height:19px;flex-shrink:0}
+.check{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+button{background:var(--cyan);border:0;border-radius:9px;padding:12px 20px;font-weight:bold;cursor:pointer;color:#08111e}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:12px;border-bottom:1px solid var(--border)}
+th{color:var(--cyan)}
+.tablewrap{overflow-x:auto}
+footer{text-align:center;color:var(--muted);padding:25px}
+</style>
+</head>
+<body>
+<header>
+<div class="brand">THERMAL CONTROLLER / INVENTION LAB</div>
+<nav>
+../how-it-works/index.htmlHow It Works</a>
+../connections/wiring-guide.htmlWiring</a>
+../connections/modules-and-sequence.htmlComponents</a>
+../safety/index.htmlSafety</a>
+../testing/index.htmlTesting</a>
+</nav>
+</header>
+<main>
+<p style="color:var(--orange);font-weight:bold">POWER MANAGEMENT / DEVELOPMENT GUIDE</p>
+<h1>Battery & Power System</h1>
+<p class="subtitle">Plan battery capacity, estimate runtime, and identify the protection hardware required for a compact thermal controller.</p>
+
+<section class="card warning">
+<h2>Battery safety first</h2>
+<p>This project is still a bench prototype. Do not place a lithium battery inside a wearable heater assembly until its power, thermal, mechanical, and charging systems have been professionally validated.</p>
+<p>Use a properly protected battery pack. Do not use damaged, swollen, or overheating cells.</p>
+</section>
+
+<div class="grid">
+<div class="card">
+<h2>Battery</h2>
+<p>Provides energy to the system. Voltage, capacity, and continuous discharge rating must match the hardware.</p>
+</div>
+<div class="card">
+<h2>Power regulation</h2>
+<p>Supplies the ESP8266 with a stable, appropriately regulated voltage.</p>
+</div>
+<div class="card">
+<h2>Protection</h2>
+<p>Includes battery management, current protection, and independent thermal shutdown.</p>
+</div>
+</div>
+
+<section class="card">
+<h2>Interactive battery runtime calculator</h2>
+<p>Enter your proposed battery and average system power consumption.</p>
+<div class="grid">
+<div>
+<label for="voltage">Battery nominal voltage (V)</label>
+<input id="voltage" type="number" min="0.1" step="0.1" value="3.7">
+</div>
+<div>
+<label for="capacity">Battery capacity (mAh)</label>
+<input id="capacity" type="number" min="1" value="3000">
+</div>
+<div>
+<label for="heater">Average heater power (W)</label>
+<input id="heater" type="number" min="0" step="0.1" value="5">
+</div>
+<div>
+<label for="controller">Average controller power (W)</label>
+<input id="controller" type="number" min="0" step="0.1" value="0.5">
+</div>
+<div>
+<label for="fan">Average fan power (W)</label>
+<input id="fan" type="number" min="0" step="0.1" value="1">
+</div>
+<div>
+<label for="efficiency">Usable energy factor (%)</label>
+<input id="efficiency" type="number" min="1" max="100" value="80">
+</div>
+</div>
+<button type="button" onclick="calculate()">Calculate Runtime</button>
+<div class="grid" style="margin-top:20px">
+<div><div class="value" id="energy">--</div><p>Nominal battery Wh</p></div>
+<div><div class="value" id="watts">--</div><p>Average system watts</p></div>
+<div><div class="value" id="runtime">--</div><p>Estimated runtime</p></div>
+</div>
+<p class="subtitle">The default values are examples, not measured specifications. The usable energy factor is an assumption covering losses and unavailable capacity. Runtime will vary with duty cycle, temperature, and battery condition.</p>
+</section>
+
+<section class="card">
+<h2>Battery technology considerations</h2>
+<div class="tablewrap">
+<table>
+<tr><th>Option</th><th>Considerations</th></tr>
+<tr><td>Protected lithium-ion pack</td><td>Compact rechargeable option requiring a suitable protection and charging system.</td></tr>
+<tr><td>LiFePO4 pack</td><td>Different nominal voltage and charging requirements. Still requires appropriate protection.</td></tr>
+<tr><td>USB power bank</td><td>Useful for initial low-power controller testing if its output and current capacity are suitable.</td></tr>
+<tr><td>Regulated bench supply</td><td>Preferred for early supervised testing before battery integration.</td></tr>
+</table>
+</div>
+</section>
+
+<section class="card">
+<h2>Power distribution concept</h2>
+<p><strong>Protected power source</strong></p>
+<ul>
+<li>Regulated supply for ESP8266 and sensors</li>
+<li>Independent fan power path</li>
+<li>Separately protected heater power stage</li>
+<li>Independent thermal cutoff</li>
+<li>Correctly rated wiring, connectors, and fusing</li>
+</ul>
+<p>This is a system overview, not a final high-current schematic.</p>
+</section>
+
+<section class="card">
+<h2>Battery protection checklist</h2>
+<div id="checks">
+<label class="check"><input type="checkbox"><span>Exact battery chemistry and voltage identified</span></label>
+<label class="check"><input type="checkbox"><span>Continuous and peak discharge requirements verified</span></label>
+<label class="check"><input type="checkbox"><span>Battery protection circuit specified</span></label>
+<label class="check"><input type="checkbox"><span>Compatible charging hardware selected</span></label>
+<label class="check"><input type="checkbox"><span>Appropriate current protection included</span></label>
+<label class="check"><input type="checkbox"><span>Independent thermal protection included</span></label>
+<label class="check"><input type="checkbox"><span>Battery thermally isolated from heater and heatsink</span></label>
+<label class="check"><input type="checkbox"><span>Wiring insulation and strain relief verified</span></label>
+<label class="check"><input type="checkbox"><span>Low-voltage shutdown designed and tested</span></label>
+</div>
+<p id="progress">0 of 9 completed</p>
+</section>
+
+<section class="card warning">
+<h2>Before wearable use</h2>
+<p>The ESP8266 firmware does not yet measure battery voltage, battery current, or state of charge. Those capabilities require additional hardware and firmware.</p>
+<p>Do not charge a battery while it is exposed to heat from the thermal assembly. Charging, enclosure, and skin-contact safety need separate validation.</p>
+</section>
+</main>
+<footer>Thermal Controller • Battery Development Guide</footer>
+<script>
+function num(id){return Number(document.getElementById(id).value)}
+function calculate(){
+ const v=num('voltage'),m=num('capacity'),h=num('heater');
+ const c=num('controller'),f=num('fan'),e=num('efficiency');
+ const output=document.getElementById('runtime');
+ if(![v,m,h,c,f,e].every(Number.isFinite) ||
+ v<=0||m<=0||h<0||c<0||f<0||e<=0||e>100||h+c+f<=0){
+  output.textContent='Invalid input';
+  document.getElementById('energy').textContent='--';
+  document.getElementById('watts').textContent='--';
+  return;
+ }
+ const wh=v*m/1000;
+ const power=h+c+f;
+ document.getElementById('energy').textContent=wh.toFixed(2)+' Wh';
+ document.getElementById('watts').textContent=power.toFixed(2)+' W';
+ output.textContent=(wh*e/100/power).toFixed(2)+' hrs';
+}
+const checks=[...document.querySelectorAll('#checks input')];
+checks.forEach(c=>c.addEventListener('change',()=>{
+ const done=checks.filter(x=>x.checked).length;
+ document.getElementById('progress').textContent=done+' of '+checks.length+' completed';
+}));
+calculate();
+</script>
+</body>
+</html>`}
