@@ -1,1 +1,802 @@
+{`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boardwalk Game Generator</title>
+<style>
+:root {
+  --bg:#0b101a;
+  --panel:#182333;
+  --panel2:#202e42;
+  --border:#34465e;
+  --text:#f4f7fb;
+  --muted:#a6b7cb;
+  --gold:#f6c45b;
+  --green:#58d6a3;
+  --red:#f17c83;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+button,input,select,textarea { font:inherit; }
+button {
+  background:var(--panel2);
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:11px 15px;
+  border-radius:9px;
+  cursor:pointer;
+}
+button:hover { border-color:var(--gold); }
+button.primary { background:var(--gold); color:#171b23; font-weight:bold; }
+button.danger { color:var(--red); }
+button:disabled { opacity:.4; cursor:not-allowed; }
+input,select,textarea {
+  background:#0e1725;
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:12px;
+  border-radius:9px;
+  width:100%;
+}
+textarea {
+  min-height:200px;
+  resize:vertical;
+  font-family:Consolas,monospace;
+  font-size:13px;
+  line-height:1.6;
+}
+label { display:block; color:var(--muted); font-size:13px; margin-bottom:7px; }
+h1,h2,h3,p { margin-top:0; }
+h1 { font-size:25px; }
+h2 { font-size:21px; }
+h3 { font-size:16px; }
+p { line-height:1.6; color:var(--muted); }
+.app { display:flex; min-height:100vh; }
+.sidebar {
+  width:245px;
+  flex-shrink:0;
+  padding:24px 15px;
+  background:#101a28;
+  border-right:1px solid var(--border);
+}
+.brand { font-size:22px; font-weight:900; letter-spacing:1px; }
+.brand span { color:var(--gold); }
+.brand-sub { font-size:12px; color:var(--muted); margin:7px 0 30px; }
+.nav {
+  display:block;
+  width:100%;
+  text-align:left;
+  margin-bottom:7px;
+  border:0;
+  background:transparent;
+}
+.nav.active { background:var(--panel2); color:var(--gold); }
+.main { flex:1; min-width:0; padding:30px; max-width:1500px; }
+.topbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:26px;
+}
+.top-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.status { color:var(--green); font-size:13px; }
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:15px;
+}
+.card {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:20px;
+  margin-bottom:16px;
+}
+.metric { font-size:35px; font-weight:bold; color:var(--gold); }
+.row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.row.between { justify-content:space-between; }
+.split { display:grid; grid-template-columns:260px minmax(0,1fr); gap:15px; }
+.list {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  max-height:520px;
+  overflow:auto;
+}
+.list button { text-align:left; }
+.list button.selected { border-color:var(--gold); background:#35435a; }
+.list small { display:block; color:var(--muted); margin-top:5px; }
+.field { margin-bottom:15px; }
+.tag {
+  display:inline-block;
+  border:1px solid var(--border);
+  padding:5px 9px;
+  border-radius:20px;
+  font-size:12px;
+  color:var(--muted);
+}
+.hidden { display:none !important; }
+.notice {
+  background:#252b32;
+  border-left:3px solid var(--gold);
+  padding:14px;
+  border-radius:6px;
+  color:#e9e3d5;
+  margin-bottom:20px;
+  line-height:1.6;
+}
+pre {
+  background:#0d1623;
+  padding:18px;
+  border-radius:10px;
+  overflow:auto;
+  line-height:1.6;
+}
+#toast {
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  background:#243e39;
+  border:1px solid var(--green);
+  padding:15px 20px;
+  border-radius:10px;
+  display:none;
+  z-index:10;
+}
+@media(max-width:800px) {
+  .app { flex-direction:column; }
+  .sidebar { width:100%; padding:16px; }
+  .brand-sub { margin-bottom:12px; }
+  .navigation { display:flex; overflow:auto; gap:5px; }
+  .nav { white-space:nowrap; width:auto; }
+  .main { padding:16px; }
+  .split { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
 
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">BOARDWALK <span>GEN</span></div>
+    <div class="brand-sub">UNIVERSAL GAME GENERATOR</div>
+    <nav class="navigation">
+      <button class="nav active" data-page="dashboard">Dashboard</button>
+      <button class="nav" data-page="projects">Games</button>
+      <button class="nav" data-page="characters">Characters</button>
+      <button class="nav" data-page="story">Story & Dialogue</button>
+      <button class="nav" data-page="moves">Moves & Rules</button>
+      <button class="nav" data-page="assets">Image Assets</button>
+      <button class="nav" data-page="builder">Build & Validate</button>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 id="pageTitle">Dashboard</h1>
+        <span class="status" id="status">Local editor ready</span>
+      </div>
+      <div class="top-actions">
+        <select id="gameSelect" aria-label="Select game"></select>
+        <button id="exportBtn">Export Game JSON</button>
+        <button id="importBtn">Import Game JSON</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+      </div>
+    </div>
+
+    <div class="notice">
+      This is the local Game Generator dashboard. Changes are stored in this browser
+      until exported. The Node.js file-writing worker and playable game compiler
+      will be connected separately.
+    </div>
+
+    <section id="dashboard" class="page">
+      <div class="grid" id="metrics"></div>
+      <div class="card">
+        <h2>Active Game</h2>
+        <div id="gameOverview"></div>
+      </div>
+      <div class="card">
+        <h2>Development Workflow</h2>
+        <p>1. Create your game and define its story.</p>
+        <p>2. Add characters, moves, rules, and encounters.</p>
+        <p>3. Register backgrounds, transparent character images, and props.</p>
+        <p>4. Validate all JSON references and missing information.</p>
+        <p>5. Export game data for the Node.js generator and runtime engine.</p>
+      </div>
+    </section>
+
+    <section id="projects" class="page hidden">
+      <div class="card">
+        <h2>Create Game</h2>
+        <div class="field">
+          <label for="newGameName">Game name</label>
+          <input id="newGameName" placeholder="New game title">
+        </div>
+        <button class="primary" id="createGameBtn">Create Game</button>
+      </div>
+      <div class="card">
+        <h2>All Games</h2>
+        <div id="projectList" class="list"></div>
+      </div>
+    </section>
+
+    <section id="characters" class="page hidden">
+      <div class="row between">
+        <h2>Character Manager</h2>
+        <button class="primary" data-add="characters">+ Add Character</button>
+      </div>
+      <div class="split">
+        <div class="card"><div id="charactersList" class="list"></div></div>
+        <div class="card">
+          <h3>Character JSON</h3>
+          <p>Background, personality, relationships, abilities, dialogue references.</p>
+          <textarea id="charactersEditor" spellcheck="false"></textarea>
+          <div class="row">
+            <button class="primary" data-save="characters">Save Character</button>
+            <button class="danger" data-delete="characters">Delete</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="story" class="page hidden">
+      <div class="row between">
+        <h2>Story & Dialogue Manager</h2>
+        <button class="primary" data-add="scenes">+ Add Scene</button>
+      </div>
+      <div class="split">
+        <div class="card"><div id="scenesList" class="list"></div></div>
+        <div class="card">
+          <h3>Scene JSON</h3>
+          <p>Chapter, location, background, characters, dialogue, choices and outcomes.</p>
+          <textarea id="scenesEditor" spellcheck="false"></textarea>
+          <div class="row">
+            <button class="primary" data-save="scenes">Save Scene</button>
+            <button class="danger" data-delete="scenes">Delete</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="moves" class="page hidden">
+      <div class="row between">
+        <h2>Moves & Rules</h2>
+        <button class="primary" data-add="moves">+ Add Move</button>
+      </div>
+      <div class="split">
+        <div class="card"><div id="movesList" class="list"></div></div>
+        <div class="card">
+          <h3>Move JSON</h3>
+          <p>Actual longboard technique, step sequences, difficulty and game effects.</p>
+          <textarea id="movesEditor" spellcheck="false"></textarea>
+          <div class="row">
+            <button class="primary" data-save="moves">Save Move</button>
+            <button class="danger" data-delete="moves">Delete</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="assets" class="page hidden">
+      <div class="row between">
+        <h2>Asset Manager</h2>
+        <button class="primary" data-add="assets">+ Register Asset</button>
+      </div>
+      <div class="split">
+        <div class="card"><div id="assetsList" class="list"></div></div>
+        <div class="card">
+          <h3>Image / Media Reference</h3>
+          <p>Register paths to background images, transparent cutouts, props and videos.</p>
+          <textarea id="assetsEditor" spellcheck="false"></textarea>
+          <div class="row">
+            <button class="primary" data-save="assets">Save Asset</button>
+            <button class="danger" data-delete="assets">Delete</button>
+          </div>
+          <p>Actual media files remain in the game's assets folder.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="builder" class="page hidden">
+      <div class="card">
+        <h2>Game Validation</h2>
+        <p>Check required IDs, duplicate records and missing references before exporting.</p>
+        <button class="primary" id="validateBtn">Validate Game Data</button>
+        <pre id="validationOutput">No validation run yet.</pre>
+      </div>
+      <div class="card">
+        <h2>Game Generator</h2>
+        <p>Our future Node.js builder will use this data to generate the playable HTML, CSS, JavaScript and JSON files.</p>
+        <button id="buildBtn" disabled>Build Game (Node.js connection pending)</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+
+const STORAGE_KEY = "boardwalk-game-generator-v1";
+
+const starterGame = {
+  id: "boardwalk-trail",
+  name: "Boardwalk Trail",
+  description: "Clay races across the BeltLine after being poisoned, using longboard dancing to survive and trying to reach Big.",
+  chaptersPlanned: 8,
+  characters: [
+    {
+      id: "clay",
+      name: "Clay",
+      role: "Playable longboard dancer",
+      abilities: ["Longboard dancing"],
+      notes: "Poisoned protagonist. Dance moves temporarily sustain him as a fictional game mechanic, but wear down his board."
+    },
+    {
+      id: "big",
+      name: "Big",
+      role: "Skate shop guru",
+      abilities: ["Expert equipment repairs"],
+      notes: "Respected community figure. Knows Clay through his viral skating and longboard talent. Clay is racing to reach him."
+    },
+    {
+      id: "pat",
+      name: "Pat",
+      role: "Trail Guardian",
+      skatingStyle: "Inline skating",
+      abilities: ["Faster than Clay", "Prepares the trail ahead", "Leaves Pocket Hugs"],
+      notes: "Fictionalized tribute to a kind skating friend who passed away. Real name is not used. Pocket Hugs are inspired by the small labeled hearts he gave to people."
+    }
+  ],
+  scenes: [
+    {
+      id: "opening",
+      chapter: 1,
+      title: "The Emergency",
+      backgroundId: null,
+      characters: ["clay"],
+      summary: "Clay wakes feeling ill. An ambulance and fire truck block his car. He takes his longboard to begin the journey.",
+      dialogue: [],
+      choices: [],
+      status: "draft"
+    }
+  ],
+  moves: [],
+  assets: [],
+  rules: {
+    fictionalPoisonSystem: true,
+    timeLimit: null,
+    boardWear: true,
+    danceMemory: true
+  }
+};
+
+function defaultStore() {
+  return {
+    version: 1,
+    activeGame: "boardwalk-trail",
+    games: [structuredClone(starterGame)]
+  };
+}
+
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultStore();
+    const data = JSON.parse(raw);
+    if (!Array.isArray(data.games)) throw new Error("Invalid games");
+    return data;
+  } catch {
+    return defaultStore();
+  }
+}
+
+let store = loadStore();
+let page = "dashboard";
+const selection = {
+  characters: null,
+  scenes: null,
+  moves: null,
+  assets: null
+};
+
+function currentGame() {
+  return store.games.find(game => game.id === store.activeGame);
+}
+
+function persist() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    document.getElementById("status").textContent = "Saved in this browser";
+    return true;
+  } catch (error) {
+    alert("Browser storage failed: " + error.message);
+    return false;
+  }
+}
+
+function toast(message) {
+  const element = document.getElementById("toast");
+  element.textContent = message;
+  element.style.display = "block";
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => element.style.display = "none", 2600);
+}
+
+function slug(text) {
+  return String(text).toLowerCase()
+    .trim().replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function showPage(name) {
+  page = name;
+  document.querySelectorAll(".page").forEach(element => {
+    element.classList.toggle("hidden", element.id !== name);
+  });
+  document.querySelectorAll(".nav").forEach(button => {
+    button.classList.toggle("active", button.dataset.page === name);
+  });
+  const titles = {
+    dashboard: "Dashboard",
+    projects: "Games",
+    characters: "Character Manager",
+    story: "Story & Dialogue",
+    moves: "Moves & Rules",
+    assets: "Image Asset Manager",
+    builder: "Build & Validate"
+  };
+  document.getElementById("pageTitle").textContent = titles[name];
+  render();
+}
+
+function render() {
+  const game = currentGame();
+  if (!game) return;
+
+  const select = document.getElementById("gameSelect");
+  select.replaceChildren();
+  store.games.forEach(item => {
+    const option = document.createElement("option");
+    option.value = item.id;
+    option.textContent = item.name;
+    select.append(option);
+  });
+  select.value = game.id;
+
+  document.getElementById("metrics").innerHTML = "";
+  const metrics = [
+    ["Games", store.games.length],
+    ["Characters", game.characters.length],
+    ["Scenes", game.scenes.length],
+    ["Moves", game.moves.length],
+    ["Assets", game.assets.length],
+    ["Planned Chapters", game.chaptersPlanned || 0]
+  ];
+
+  metrics.forEach(([name, value]) => {
+    const card = document.createElement("div");
+    card.className = "card";
+    const number = document.createElement("div");
+    number.className = "metric";
+    number.textContent = value;
+    const label = document.createElement("p");
+    label.textContent = name;
+    card.append(number, label);
+    document.getElementById("metrics").append(card);
+  });
+
+  const overview = document.getElementById("gameOverview");
+  overview.replaceChildren();
+  const title = document.createElement("h3");
+  title.textContent = game.name;
+  const description = document.createElement("p");
+  description.textContent = game.description || "No description yet.";
+  overview.append(title, description);
+
+  const projectList = document.getElementById("projectList");
+  projectList.replaceChildren();
+  store.games.forEach(item => {
+    const button = document.createElement("button");
+    button.textContent = item.name;
+    button.onclick = () => {
+      store.activeGame = item.id;
+      Object.keys(selection).forEach(key => selection[key] = null);
+      persist();
+      render();
+    };
+    projectList.append(button);
+  });
+
+  ["characters", "scenes", "moves", "assets"].forEach(renderCollection);
+}
+
+function renderCollection(type) {
+  const game = currentGame();
+  const list = document.getElementById(type + "List");
+  const editor = document.getElementById(type + "Editor");
+  list.replaceChildren();
+
+  if (!game[type].some(item => item.id === selection[type])) {
+    selection[type] = game[type][0]?.id || null;
+  }
+
+  game[type].forEach(item => {
+    const button = document.createElement("button");
+    button.className = item.id === selection[type] ? "selected" : "";
+    const name = document.createElement("b");
+    name.textContent = item.name || item.title || item.id;
+    const id = document.createElement("small");
+    id.textContent = item.id;
+    button.append(name, id);
+    button.onclick = () => {
+      selection[type] = item.id;
+      renderCollection(type);
+    };
+    list.append(button);
+  });
+
+  const selected = game[type].find(item => item.id === selection[type]);
+  editor.value = selected ? JSON.stringify(selected, null, 2) : "";
+  editor.disabled = !selected;
+}
+
+function newRecord(type) {
+  const game = currentGame();
+  const base = type === "characters" ? "character" :
+    type === "scenes" ? "scene" :
+    type === "moves" ? "move" : "asset";
+
+  let index = 1;
+  while (game[type].some(item => item.id === base + "-" + index)) index++;
+
+  const id = base + "-" + index;
+  const record = { id };
+
+  if (type === "characters") {
+    Object.assign(record, {
+      name: "New Character",
+      role: "",
+      abilities: [],
+      notes: ""
+    });
+  } else if (type === "scenes") {
+    Object.assign(record, {
+      title: "New Scene",
+      chapter: 1,
+      backgroundId: null,
+      characters: [],
+      dialogue: [],
+      choices: [],
+      status: "draft"
+    });
+  } else if (type === "moves") {
+    Object.assign(record, {
+      name: "New Move",
+      difficulty: 1,
+      steps: [],
+      effects: {},
+      status: "needs_details"
+    });
+  } else {
+    Object.assign(record, {
+      name: "New Asset",
+      type: "background",
+      path: "",
+      usage: [],
+      status: "needed"
+    });
+  }
+
+  game[type].push(record);
+  selection[type] = id;
+  persist();
+  renderCollection(type);
+  render();
+  toast("Record created");
+}
+
+function saveRecord(type) {
+  const game = currentGame();
+  const editor = document.getElementById(type + "Editor");
+  const originalIndex = game[type].findIndex(
+    item => item.id === selection[type]
+  );
+
+  if (originalIndex < 0) return;
+
+  try {
+    const updated = JSON.parse(editor.value);
+
+    if (!updated || typeof updated !== "object" ||
+        Array.isArray(updated) || typeof updated.id !== "string" ||
+        !updated.id.trim()) {
+      throw new Error("Record must be an object with a nonempty string ID.");
+    }
+
+    if (game[type].some((item, index) =>
+      index !== originalIndex && item.id === updated.id
+    )) {
+      throw new Error("That ID is already used in this collection.");
+    }
+
+    game[type][originalIndex] = updated;
+    selection[type] = updated.id;
+    persist();
+    render();
+    toast("JSON saved");
+  } catch (error) {
+    alert("Could not save JSON: " + error.message);
+  }
+}
+
+function deleteRecord(type) {
+  const game = currentGame();
+  if (!selection[type]) return;
+  if (!confirm("Delete this " + type.slice(0, -1) + "?")) return;
+
+  game[type] = game[type].filter(item => item.id !== selection[type]);
+  selection[type] = null;
+  persist();
+  render();
+  toast("Record deleted");
+}
+
+function validateGame(game) {
+  const issues = [];
+  const allIds = new Set();
+
+  ["characters", "scenes", "moves", "assets"].forEach(type => {
+    (game[type] || []).forEach(item => {
+      if (!item.id || typeof item.id !== "string") {
+        issues.push(type + ": missing ID");
+      } else if (allIds.has(item.id)) {
+        issues.push("Duplicate ID: " + item.id);
+      } else {
+        allIds.add(item.id);
+      }
+    });
+  });
+
+  const characterIds = new Set(game.characters.map(item => item.id));
+  const assetIds = new Set(game.assets.map(item => item.id));
+
+  game.scenes.forEach(scene => {
+    (scene.characters || []).forEach(id => {
+      if (!characterIds.has(id)) {
+        issues.push(scene.id + ": missing character " + id);
+      }
+    });
+    if (scene.backgroundId && !assetIds.has(scene.backgroundId)) {
+      issues.push(scene.id + ": missing background " + scene.backgroundId);
+    }
+  });
+
+  return issues;
+}
+
+document.querySelectorAll(".nav").forEach(button => {
+  button.onclick = () => showPage(button.dataset.page);
+});
+
+document.querySelectorAll("[data-add]").forEach(button => {
+  button.onclick = () => newRecord(button.dataset.add);
+});
+document.querySelectorAll("[data-save]").forEach(button => {
+  button.onclick = () => saveRecord(button.dataset.save);
+});
+document.querySelectorAll("[data-delete]").forEach(button => {
+  button.onclick = () => deleteRecord(button.dataset.delete);
+});
+
+document.getElementById("gameSelect").onchange = event => {
+  store.activeGame = event.target.value;
+  Object.keys(selection).forEach(key => selection[key] = null);
+  persist();
+  render();
+};
+
+document.getElementById("createGameBtn").onclick = () => {
+  const name = document.getElementById("newGameName").value.trim();
+  if (!name) return alert("Enter a game name.");
+
+  const id = slug(name);
+  if (!id) return alert("Enter a valid game name.");
+  if (store.games.some(game => game.id === id)) {
+    return alert("A game with that ID already exists.");
+  }
+
+  store.games.push({
+    id,
+    name,
+    description: "",
+    chaptersPlanned: 0,
+    characters: [],
+    scenes: [],
+    moves: [],
+    assets: [],
+    rules: {}
+  });
+
+  store.activeGame = id;
+  document.getElementById("newGameName").value = "";
+  persist();
+  render();
+  toast("Game created");
+};
+
+document.getElementById("validateBtn").onclick = () => {
+  const issues = validateGame(currentGame());
+  document.getElementById("validationOutput").textContent =
+    issues.length ? issues.join("\\n") : "Basic JSON reference checks passed.";
+};
+
+document.getElementById("exportBtn").onclick = () => {
+  const game = currentGame();
+  const blob = new Blob([JSON.stringify(game, null, 2)], {
+    type: "application/json"
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = game.id + ".json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast("Game JSON exported");
+};
+
+document.getElementById("importBtn").onclick = () => {
+  document.getElementById("importFile").click();
+};
+
+document.getElementById("importFile").onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  try {
+    const game = JSON.parse(await file.text());
+
+    if (!game || typeof game.id !== "string" ||
+        typeof game.name !== "string" ||
+        !["characters", "scenes", "moves", "assets"].every(
+          key => Array.isArray(game[key])
+        )) {
+      throw new Error("Invalid game data structure.");
+    }
+
+    const index = store.games.findIndex(item => item.id === game.id);
+    if (index >= 0) {
+      if (!confirm("Replace the existing game data for " + game.name + "?")) {
+        return;
+      }
+      store.games[index] = game;
+    } else {
+      store.games.push(game);
+    }
+
+    store.activeGame = game.id;
+    persist();
+    render();
+    toast("Game imported");
+  } catch (error) {
+    alert("Import failed: " + error.message);
+  } finally {
+    event.target.value = "";
+  }
+};
+
+render();
+</script>
+</body>
+</html>`}
