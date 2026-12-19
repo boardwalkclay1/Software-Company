@@ -1,0 +1,393 @@
+{`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boardwalk Trail | Game Production Checklist</title>
+<style>
+:root {
+  --bg: #0d111b;
+  --panel: #1b2535;
+  --border: #35465a;
+  --text: #f4f6fa;
+  --muted: #aebdcc;
+  --gold: #f4c45b;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+}
+header {
+  padding: 48px 24px;
+  text-align: center;
+  background: linear-gradient(135deg, #24485c, #111521);
+}
+h1 { font-size: clamp(32px, 6vw, 60px); margin: 8px 0; }
+h2 { color: var(--gold); }
+p { line-height: 1.6; }
+main { max-width: 1150px; margin: auto; padding: 24px; }
+.subtitle { color: var(--muted); }
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 25px 0;
+}
+.stat, .panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+}
+.stat strong { display: block; font-size: 34px; color: var(--gold); }
+.stat span { color: var(--muted); }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0; }
+button, input { font: inherit; }
+button {
+  background: #30465f;
+  border: 1px solid var(--border);
+  color: white;
+  padding: 11px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+button:hover { background: #48627d; }
+#search {
+  flex: 1;
+  min-width: 180px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #101926;
+  border: 1px solid var(--border);
+  color: white;
+}
+.progress {
+  background: #354154;
+  height: 12px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+#progressFill { background: var(--gold); height: 100%; width: 0; }
+.section { margin-top: 32px; }
+.items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 10px;
+}
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 15px;
+}
+.item input { accent-color: var(--gold); margin-top: 4px; }
+.item b { display: block; }
+.item small { display: block; color: var(--muted); margin-top: 6px; }
+.item.done { opacity: .6; }
+.item.done b { text-decoration: line-through; }
+pre {
+  background: #080e17;
+  color: #cde2f3;
+  padding: 20px;
+  border-radius: 12px;
+  overflow-x: auto;
+  line-height: 1.6;
+}
+footer { color: var(--muted); text-align: center; padding: 30px; }
+@media print {
+  body { background: white; color: black; }
+  .toolbar { display: none; }
+  .panel, .item, .stat { background: white; color: black; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <p>BOARDWALK GAME BUILDER</p>
+  <h1>BOARDWALK TRAIL</h1>
+  <p class="subtitle">Complete Game Production & Visual Asset Checklist</p>
+  <p>8 Chapters | 8–12 Hour Target | Still Photos + Transparent Characters + Subtle Animation</p>
+</header>
+
+<main>
+
+<div class="summary">
+  <div class="stat"><strong>65</strong><span>Background Images</span></div>
+  <div class="stat"><strong>85</strong><span>Transparent Character Images</span></div>
+  <div class="stat"><strong>30</strong><span>Props & Overlays</span></div>
+  <div class="stat"><strong>180</strong><span>Total Planned Assets</span></div>
+</div>
+
+<div class="panel">
+  <h2>Production Progress</h2>
+  <p id="progressText">0 tasks complete</p>
+  <div class="progress"><div id="progressFill"></div></div>
+</div>
+
+<div class="toolbar">
+  <input type="search" id="search" placeholder="Search tasks...">
+  <button id="export">Export Progress JSON</button>
+  <button id="reset">Reset Checklist</button>
+  <button onclick="window.print()">Print</button>
+</div>
+
+<div id="checklist"></div>
+
+<section class="section">
+  <h2>How Our Images Will Work</h2>
+  <p>Each scene will use layered still images. Backgrounds will slowly pan or zoom, transparent characters will move independently, and foreground effects will add depth.</p>
+  <ul>
+    <li>Backgrounds: JPG or WebP, preferably 1920 × 1080 or larger.</li>
+    <li>Characters: transparent PNG or WebP with full-body poses.</li>
+    <li>Dance moves: multiple footwork positions to create short sequences.</li>
+    <li>Props: separate transparent images for pickups and equipment.</li>
+    <li>Effects: lighting, weather, blur, shake, and transitions using CSS.</li>
+  </ul>
+</section>
+
+<section class="section">
+  <h2>Game Builder File Structure</h2>
+<pre>boardwalk-game-builder/
+├── worker.js
+├── managers/
+│   ├── characters.js
+│   ├── dialogue.js
+│   ├── images.js
+│   ├── stories.js
+│   └── game-builder.js
+├── templates/
+│   ├── game.html
+│   ├── game.css
+│   └── game.js
+└── games/
+    └── boardwalk-trail/
+        ├── game.json
+        ├── data/
+        │   ├── characters/
+        │   │   ├── clay.json
+        │   │   ├── big.json
+        │   │   └── pat.json
+        │   ├── scenes/
+        │   ├── dialogue/
+        │   ├── moves/
+        │   ├── equipment/
+        │   ├── powerups/
+        │   └── assets.json
+        ├── assets/
+        │   ├── backgrounds/
+        │   ├── characters/
+        │   ├── props/
+        │   └── overlays/
+        └── game/
+            ├── index.html
+            ├── game.js
+            └── game.css</pre>
+</section>
+
+<section class="section">
+  <h2>Important Production Rules</h2>
+  <ul>
+    <li>Each character, item, move, and scene gets a permanent unique ID.</li>
+    <li>JSON files contain the confirmed game information and rules.</li>
+    <li>The Node.js builder validates relationships and generates playable files.</li>
+    <li>The game engine enforces rules during gameplay.</li>
+    <li>AI-generated dialogue must be reviewed before becoming part of the story.</li>
+    <li>Pat's Pocket Hugs preserve the kindness behind the real-life inspiration.</li>
+    <li>The poisoning and adrenaline mechanics are fictional, not medical guidance.</li>
+  </ul>
+</section>
+
+</main>
+<footer>BOARDWALK TRAIL | GAME DEVELOPMENT MASTER CHECKLIST</footer>
+
+<script>
+const groups = [
+  {
+    title: "Background Photographs",
+    tasks: [
+      ["6", "Opening scenes", "Bedroom, doorway, car, ambulance, fire truck, emergency."],
+      ["24", "BeltLine trail sections", "Paths, crossings, bridges, ramps, turns, transitions."],
+      ["12", "Neighborhoods and landmarks", "Murals, plazas, streets, recognizable locations."],
+      ["7", "Skate community locations", "Meetups, repair spots, rest stops."],
+      ["5", "Big's shop", "Exterior, entrance, interior, counter, workbench."],
+      ["6", "Mystery and flashback scenes", "Clues, memories, investigations."],
+      ["5", "Weather and time variations", "Evening, night, rain, dramatic conditions."]
+    ]
+  },
+  {
+    title: "Transparent Character Images",
+    tasks: [
+      ["12", "Clay's main poses", "Standing, weak, cruising, reacting, resting, exhausted."],
+      ["24", "Clay's dance positions", "Real longboard moves, footwork, transitions."],
+      ["8", "Pat's inline skating poses", "Skating ahead, stopping, turning, leaving Pocket Hugs."],
+      ["8", "Big's character poses", "Talking, repairing, examining equipment, reacting."],
+      ["25", "Other characters", "Skaters, bikers, suspects, helpers, strangers."],
+      ["8", "Special character poses", "Additional expressions and action variants."]
+    ]
+  },
+  {
+    title: "Props and Overlays",
+    tasks: [
+      ["9", "Longboard equipment", "Decks, wheels, trucks, bearings, tools."],
+      ["3", "Pocket Hug variations", "Collectible heart, inventory image, power-up effect."],
+      ["8", "Clues and inventory items", "Phone, messages, supplies, evidence."],
+      ["10", "Foreground and effects", "Shadows, lights, foliage, rain, blur."]
+    ]
+  },
+  {
+    title: "Story and Gameplay",
+    tasks: [
+      ["", "Eight complete chapters", "Plot, deadlines, discoveries, and endings."],
+      ["", "60–80 encounters", "Choices, consequences, and branching paths."],
+      ["", "Character profiles", "Clay, Big, Pat, suspects, allies."],
+      ["", "Character dialogue", "Conversations, responses, and story conditions."],
+      ["", "Real dance move library", "Clay's actual moves and step-by-step techniques."],
+      ["", "Equipment system", "Board damage, repairs, upgrades, setup stats."],
+      ["", "Survival system", "Fictional poison, adrenaline, memory, stamina, time."],
+      ["", "Power-up system", "Pocket Hugs and other collectible effects."],
+      ["", "BeltLine route and checkpoints", "Locations, progress, encounter placement."],
+      ["", "Multiple endings", "Survival, mystery resolution, relationships."]
+    ]
+  },
+  {
+    title: "Game Builder and Engine",
+    tasks: [
+      ["", "JSON schemas", "Characters, scenes, items, moves, assets."],
+      ["", "Master registry", "Permanent IDs and relationships."],
+      ["", "Node.js file manager", "Read, edit, and validate game files."],
+      ["", "Image asset manager", "Register, organize, and verify images."],
+      ["", "Dialogue manager", "Generate suggestions and approve dialogue."],
+      ["", "Game generator", "Build HTML, CSS, JS, and game-ready JSON."],
+      ["", "Runtime game engine", "Run encounters, choices, rules, and consequences."],
+      ["", "Save system", "Checkpoints, inventory, player progress."],
+      ["", "Animation renderer", "Layered photos, transitions, character movement."],
+      ["", "Testing and validation", "Verify scenes, routes, assets, and endings."]
+    ]
+  }
+];
+
+const storageKey = "boardwalk-trail-production-v1";
+let completed = {};
+
+try {
+  completed = JSON.parse(localStorage.getItem(storageKey) || "{}");
+} catch {
+  completed = {};
+}
+
+const tasks = [];
+groups.forEach((group, groupIndex) => {
+  group.tasks.forEach((task, taskIndex) => {
+    tasks.push({
+      id: groupIndex + "-" + taskIndex,
+      group: group.title,
+      quantity: task[0],
+      name: task[1],
+      description: task[2]
+    });
+  });
+});
+
+function render() {
+  const container = document.getElementById("checklist");
+  const search = document.getElementById("search").value.toLowerCase();
+  container.innerHTML = "";
+
+  groups.forEach(group => {
+    const matching = tasks.filter(task =>
+      task.group === group.title &&
+      (task.name + " " + task.description).toLowerCase().includes(search)
+    );
+
+    if (!matching.length) return;
+
+    const section = document.createElement("section");
+    section.className = "section";
+
+    const heading = document.createElement("h2");
+    heading.textContent = group.title;
+    section.appendChild(heading);
+
+    const list = document.createElement("div");
+    list.className = "items";
+
+    matching.forEach(task => {
+      const label = document.createElement("label");
+      label.className = "item" + (completed[task.id] ? " done" : "");
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = Boolean(completed[task.id]);
+
+      checkbox.addEventListener("change", () => {
+        completed[task.id] = checkbox.checked;
+        localStorage.setItem(storageKey, JSON.stringify(completed));
+        render();
+      });
+
+      const content = document.createElement("div");
+      const title = document.createElement("b");
+      title.textContent = (task.quantity ? task.quantity + " × " : "") + task.name;
+
+      const description = document.createElement("small");
+      description.textContent = task.description;
+
+      content.append(title, description);
+      label.append(checkbox, content);
+      list.appendChild(label);
+    });
+
+    section.appendChild(list);
+    container.appendChild(section);
+  });
+
+  const count = tasks.filter(task => completed[task.id]).length;
+  document.getElementById("progressText").textContent =
+    count + " of " + tasks.length + " tasks complete";
+
+  document.getElementById("progressFill").style.width =
+    (count / tasks.length * 100) + "%";
+}
+
+document.getElementById("search").addEventListener("input", render);
+
+document.getElementById("reset").addEventListener("click", () => {
+  if (!confirm("Clear all checklist progress?")) return;
+  completed = {};
+  localStorage.removeItem(storageKey);
+  render();
+});
+
+document.getElementById("export").addEventListener("click", () => {
+  const data = {
+    project: "boardwalk-trail",
+    version: 1,
+    tasks: tasks.map(task => ({
+      ...task,
+      completed: Boolean(completed[task.id])
+    }))
+  };
+
+  const blob = new Blob([JSON.stringify(data, null, 2)], {
+    type: "application/json"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "boardwalk-trail-progress.json";
+  link.click();
+  URL.revokeObjectURL(url);
+});
+
+render();
+</script>
+</body>
+</html>`}
