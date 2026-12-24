@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta
+    name="description"
+    content="Explore Go Time products. Clever technology, portable experiences, and everyday innovations built to keep you moving."
+  >
+
+  <title>Products | Go Time</title>
+
+  <link rel="stylesheet" href="/products/css/store.css">
+
+  <style>
+    .products-hero {
+      text-align: center;
+      padding: 95px 20px 70px;
+      background: radial-gradient(
+        ellipse at top,
+        #263d35,
+        #111b24 50%,
+        #090d15 90%
+      );
+    }
+
+    .products-hero h1 {
+      font-size: clamp(3rem, 8vw, 6rem);
+      line-height: 1.05;
+      margin: 20px 0;
+      letter-spacing: -3px;
+    }
+
+    .products-hero h1 span {
+      color: var(--store-accent, #b9ff38);
+    }
+
+    .products-hero p {
+      max-width: 650px;
+      margin: 20px auto;
+      color: var(--store-muted, #aeb8c7);
+      font-size: 1.1rem;
+    }
+
+    .products-section {
+      max-width: 1200px;
+      margin: auto;
+      padding: 65px 6% 100px;
+    }
+
+    .products-heading {
+      margin-bottom: 35px;
+    }
+
+    .products-heading h2 {
+      font-size: 2rem;
+      margin: 0 0 8px;
+    }
+
+    .products-heading p {
+      color: var(--store-muted, #aeb8c7);
+      margin: 0;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(100%, 300px), 1fr)
+      );
+      gap: 28px;
+    }
+
+    .product-card {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--store-panel, #151c2b);
+      border: 1px solid var(--store-border, #30394a);
+      border-radius: 20px;
+      transition: transform .2s, border-color .2s;
+    }
+
+    .product-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--store-accent, #b9ff38);
+    }
+
+    .product-image {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: linear-gradient(135deg, #233e36, #111b24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .product-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .product-image-placeholder {
+      color: var(--store-accent, #b9ff38);
+      font-size: clamp(1.5rem, 5vw, 2.5rem);
+      font-weight: 900;
+      letter-spacing: -1px;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .product-content {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .product-label {
+      color: var(--store-accent, #b9ff38);
+      font-size: .75rem;
+      letter-spacing: 2px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .product-content h3 {
+      font-size: 1.8rem;
+      margin: 12px 0 8px;
+    }
+
+    .product-tagline {
+      color: #fff;
+      font-weight: bold;
+      margin: 0 0 12px;
+    }
+
+    .product-description {
+      color: var(--store-muted, #aeb8c7);
+      line-height: 1.7;
+      flex: 1;
+    }
+
+    .product-price {
+      color: var(--store-accent, #b9ff38);
+      font-size: 1.5rem;
+      font-weight: 900;
+      margin-top: 18px;
+    }
+
+    .product-content .store-button {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .products-empty {
+      text-align: center;
+      padding: 50px 20px;
+      color: var(--store-muted, #aeb8c7);
+    }
+
+    .products-banner {
+      text-align: center;
+      padding: 70px 20px;
+      border-top: 1px solid var(--store-border, #30394a);
+      background: #101722;
+    }
+
+    .products-banner h2 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      margin: 0 0 15px;
+    }
+
+    .products-banner p {
+      color: var(--store-muted, #aeb8c7);
+      max-width: 650px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 600px) {
+      .products-hero {
+        padding: 75px 20px 55px;
+      }
+
+      .products-hero h1 {
+        letter-spacing: -1px;
+      }
+
+      .products-section {
+        padding: 50px 5% 70px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="store-header">
+    <a href="/index.html" class="brand">
+      GO<span>TIME</span>
+    </a>
+
+    <a href="/products/index.html" class="header-link">
+      Products
+    </a>
+  </header>
+
+  <main>
+
+    <!-- HERO -->
+    <section class="products-hero">
+      <div class="eyebrow">WELCOME TO GO TIME</div>
+
+      <h1>
+        MADE FOR <span>GO TIME.</span>
+      </h1>
+
+      <p>
+        Everyday innovation with a little extra attitude.
+        Explore original Go Time products designed to make
+        ordinary moments more interesting.
+      </p>
+
+      <a href="#products" class="store-button">
+        Explore Products
+      </a>
+    </section>
+
+    <!-- PRODUCT CATALOG -->
+    <section id="products" class="products-section">
+
+      <div class="products-heading">
+        <div class="eyebrow">THE GO TIME COLLECTION</div>
+        <h2>Our Products</h2>
+        <p>Discover what's ready for your next adventure.</p>
+      </div>
+
+      <div
+        id="products-grid"
+        class="products-grid"
+        aria-live="polite"
+      ></div>
+
+      <p
+        id="products-message"
+        class="products-empty"
+        role="status"
+      >
+        Loading Go Time products...
+      </p>
+
+    </section>
+
+    <!-- BRAND SECTION -->
+    <section class="products-banner">
+      <div class="eyebrow">MORE THAN ORDINARY</div>
+
+      <h2>IT'S ALWAYS GO TIME.</h2>
+
+      <p>
+        We're building products that turn simple ideas
+        into useful, exciting experiences. From portable
+        storefronts to what's coming next, Go Time is
+        about making everyday life a little cooler.
+      </p>
+    </section>
+
+  </main>
+
+  <footer class="store-footer">
+    <strong>GO TIME</strong>
+    <p>Make every moment Go Time.</p>
+  </footer>
+
+  <script>
+    const PRODUCTS_JSON = "/products/data/products.json";
+
+    const grid = document.getElementById("products-grid");
+    const message = document.getElementById("products-message");
+
+    async function loadProducts() {
+      try {
+        const response = await fetch(PRODUCTS_JSON, {
+          cache: "no-cache"
+        });
+
+        if (!response.ok) {
+          throw new Error("Unable to load product catalog.");
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data.products)) {
+          throw new Error("Invalid product catalog.");
+        }
+
+        grid.replaceChildren();
+
+        // Go-Store appears first as the flagship product.
+        const products = [...data.products].sort((a, b) => {
+          if (a.id === "go-store") return -1;
+          if (b.id === "go-store") return 1;
+          return 0;
+        });
+
+        if (products.length === 0) {
+          message.textContent = "New products are coming soon.";
+          return;
+        }
+
+        products.forEach(product => {
+          grid.appendChild(createProductCard(product));
+        });
+
+        message.hidden = true;
+
+      } catch (error) {
+        console.error("Go Time Products:", error);
+        message.textContent =
+          "Products are temporarily unavailable. Please try again later.";
+      }
+    }
+
+    function createProductCard(product) {
+      const card = document.createElement("article");
+      card.className = "product-card";
+
+      const imageBox = document.createElement("div");
+      imageBox.className = "product-image";
+
+      if (product.image) {
+        const image = document.createElement("img");
+        image.src = product.image;
+        image.alt = product.name || "Go Time product";
+        image.loading = "lazy";
+        imageBox.appendChild(image);
+      } else {
+        const placeholder = document.createElement("div");
+        placeholder.className = "product-image-placeholder";
+        placeholder.textContent = product.name || "GO TIME";
+        imageBox.appendChild(placeholder);
+      }
+
+      const content = document.createElement("div");
+      content.className = "product-content";
+
+      const label = document.createElement("div");
+      label.className = "product-label";
+      label.textContent =
+        product.id === "go-store"
+          ? "FLAGSHIP PRODUCT"
+          : "GO TIME PRODUCT";
+
+      const title = document.createElement("h3");
+      title.textContent = product.name || "New Product";
+
+      const tagline = document.createElement("p");
+      tagline.className = "product-tagline";
+      tagline.textContent = product.tagline || "";
+
+      const description = document.createElement("p");
+      description.className = "product-description";
+      description.textContent = product.description || "";
+
+      const price = document.createElement("div");
+      price.className = "product-price";
+
+      const amount = Number(product.price);
+
+      if (
+        product.price !== null &&
+        product.price !== undefined &&
+        product.price !== "" &&
+        Number.isFinite(amount)
+      ) {
+        price.textContent = new Intl.NumberFormat("en-US", {
+          style: "currency",
+          currency: "USD"
+        }).format(amount);
+      } else {
+        price.textContent = "Price coming soon";
+      }
+
+      const link = document.createElement("a");
+      link.className = "store-button";
+      link.textContent = "Explore " + (product.name || "Product");
+
+      // Only permit local product page filenames.
+      const page = product.page ||
+        (product.id === "go-store" ? "go-store.html" : "");
+
+      if (/^[a-z0-9-]+\.html$/i.test(page)) {
+        link.href = "/products/" + page;
+      } else {
+        link.removeAttribute("href");
+        link.textContent = "Coming Soon";
+        link.setAttribute("aria-disabled", "true");
+      }
+
+      content.append(
+        label,
+        title,
+        tagline,
+        description,
+        price,
+        link
+      );
+
+      card.append(imageBox, content);
+
+      return card;
+    }
+
+    loadProducts();
+  </script>
+
+</body>
+</html>
