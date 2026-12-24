@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Clay Portable Store | Customer Guide</title>
+
+<style>
+:root {
+  --dark: #10232e;
+  --green: #13b88c;
+  --mint: #b9f4dc;
+  --paper: #f4f7f5;
+  --text: #19313b;
+  --muted: #587078;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.7;
+}
+
+header {
+  background: linear-gradient(135deg, #10232e, #176b60);
+  color: white;
+  padding: 65px 22px;
+  text-align: center;
+}
+
+header h1 {
+  font-size: clamp(34px, 7vw, 62px);
+  line-height: 1.1;
+  margin: 12px 0;
+}
+
+header p {
+  max-width: 650px;
+  margin: 20px auto;
+  color: #d8eee8;
+  font-size: 18px;
+}
+
+.eyebrow {
+  color: var(--mint);
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 3px;
+}
+
+.badges {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.badges span {
+  border: 1px solid #8bbfb1;
+  border-radius: 30px;
+  padding: 6px 14px;
+  font-size: 13px;
+}
+
+nav {
+  background: white;
+  padding: 15px;
+  text-align: center;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  border-bottom: 1px solid #dbe5e0;
+}
+
+nav a {
+  color: #126d5c;
+  text-decoration: none;
+  font-weight: bold;
+  margin: 0 10px;
+  display: inline-block;
+}
+
+main {
+  max-width: 1050px;
+  margin: auto;
+  padding: 20px;
+}
+
+section {
+  margin: 55px 0;
+  scroll-margin-top: 90px;
+}
+
+h2 {
+  font-size: clamp(25px, 4vw, 35px);
+  line-height: 1.2;
+}
+
+h3 {
+  margin-top: 0;
+}
+
+.section-label {
+  color: #0b8b70;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px;
+}
+
+.card {
+  background: white;
+  padding: 24px;
+  border: 1px solid #dae5df;
+  border-radius: 16px;
+  box-shadow: 0 8px 25px rgba(0,0,0,.04);
+}
+
+.number {
+  color: #078b6d;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.notice {
+  background: #e0f3e9;
+  border-left: 5px solid var(--green);
+  border-radius: 7px;
+  padding: 20px;
+  margin: 25px 0;
+}
+
+.warning {
+  background: #fff2d8;
+  border-left-color: #c88a18;
+}
+
+details {
+  background: white;
+  border: 1px solid #d8e3dd;
+  border-radius: 12px;
+  margin: 12px 0;
+  padding: 0 18px;
+}
+
+summary {
+  padding: 18px 0;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 17px;
+}
+
+details p,
+details ol,
+details ul {
+  margin-top: 0;
+}
+
+.preview {
+  background: #142a35;
+  color: white;
+  padding: 30px;
+  border-radius: 20px;
+  text-align: center;
+  max-width: 430px;
+  margin: 25px auto;
+}
+
+.preview small {
+  color: var(--mint);
+}
+
+.preview-box {
+  border: 1px solid #536c77;
+  padding: 20px;
+  border-radius: 12px;
+  margin: 15px 0;
+}
+
+.preview-price {
+  color: #5de4b5;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.preview-button {
+  display: block;
+  background: var(--green);
+  color: white;
+  padding: 12px;
+  border-radius: 9px;
+  font-weight: bold;
+  margin-top: 12px;
+}
+
+.order-number {
+  font-size: 65px;
+  color: var(--mint);
+  font-weight: bold;
+}
+
+.qr-placeholder {
+  width: 160px;
+  height: 160px;
+  margin: 20px auto;
+  background: white;
+  color: #24353a;
+  border: 5px dashed #777;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+button {
+  border: 0;
+  background: var(--green);
+  color: white;
+  border-radius: 9px;
+  padding: 13px 22px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+footer {
+  background: var(--dark);
+  color: #d4e7e0;
+  text-align: center;
+  padding: 40px 20px;
+}
+
+footer strong {
+  color: white;
+}
+
+@media(max-width: 600px) {
+  nav {
+    position: static;
+  }
+
+  nav a {
+    margin: 5px;
+    font-size: 13px;
+  }
+}
+
+@media print {
+  nav, .print-button {
+    display: none;
+  }
+
+  body {
+    background: white;
+  }
+
+  header {
+    padding: 30px;
+  }
+
+  .card, details {
+    break-inside: avoid;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="eyebrow">
+    OWNER & CUSTOMER HANDBOOK
+  </div>
+
+  <h1>
+    CLAY<br>
+    PORTABLE STORE
+  </h1>
+
+  <p>
+    Your own portable Wi-Fi storefront.
+    Display products, advertise with QR codes,
+    receive order notifications, and manage
+    everything from your phone.
+  </p>
+
+  <div class="badges">
+    <span>Up to 10 Products</span>
+    <span>Offline Storefront</span>
+    <span>QR Advertising</span>
+    <span>Order Tickets</span>
+    <span>Private Admin</span>
+  </div>
+
+  <p class="print-button">
+    <button onclick="window.print()">
+      Print This Guide
+    </button>
+  </p>
+</header>
+
+<nav>
+  <a href="#start">Get Started</a>
+  <a href="#customers">Customers</a>
+  <a href="#admin">Admin</a>
+  <a href="#advertising">Advertising</a>
+  <a href="#orders">Orders</a>
+  <a href="#help">Help</a>
+</nav>
+
+<main>
+
+<section id="start">
+  <div class="section-label">
+    01 / Getting Started
+  </div>
+
+  <h2>Turn any location into your storefront</h2>
+
+  <p>
+    Your portable store creates its own local Wi-Fi
+    network. Customers connect with their phones
+    to browse your products or view advertisements.
+  </p>
+
+  <div class="grid">
+
+    <div class="card">
+      <div class="number">STEP 1</div>
+      <h3>Power On</h3>
+      <p>
+        Connect your device to a suitable USB
+        power source or portable power bank.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="number">STEP 2</div>
+      <h3>Connect to Wi-Fi</h3>
+      <p>
+        Open Wi-Fi settings on your phone.
+        Select the store's network name.
+        Enter the Wi-Fi password if required.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="number">STEP 3</div>
+      <h3>Open the Store</h3>
+      <p>
+        The store may appear automatically.
+        Otherwise, open your browser and visit:
+      </p>
+      <strong>http://192.168.4.1</strong>
+    </div>
+
+  </div>
+
+  <div class="notice">
+    <strong>Important:</strong>
+    This Wi-Fi network does not provide internet
+    access. It hosts the storefront locally.
+    Your phone may display "No Internet."
+    That is normal.
+  </div>
+</section>
+
+<section id="customers">
+  <div class="section-label">
+    02 / Customer Instructions
+  </div>
+
+  <h2>How customers place orders</h2>
+
+  <ol>
+    <li>Connect to the store's Wi-Fi.</li>
+    <li>Open the storefront.</li>
+    <li>Choose the product you want.</li>
+    <li>
+      Enter a nickname or recognizable
+      clothing description.
+    </li>
+    <li>
+      Scan the Zelle payment QR code
+      and send payment.
+    </li>
+    <li>Return and press "Payment Sent."</li>
+    <li>Receive your order number.</li>
+    <li>Show your number to the seller.</li>
+  </ol>
+
+  <div class="preview">
+    <small>CUSTOMER SCREEN EXAMPLE</small>
+
+    <h2>CLAY'S STORE</h2>
+
+    <div class="preview-box">
+      <h3>Wooden Skate Radio</h3>
+
+      <div class="preview-price">
+        $75.00
+      </div>
+
+      <div class="preview-button">
+        Payment Sent
+      </div>
+    </div>
+
+    <div class="preview-box">
+      <h3>Your Order Number</h3>
+
+      <div class="order-number">
+        #104
+      </div>
+
+      <p>Blue Hat</p>
+      <p>Show this number to the seller.</p>
+    </div>
+  </div>
+
+  <div class="notice warning">
+    Pressing "Payment Sent" does not verify
+    payment. The seller must independently
+    confirm the money was received.
+    Online payments require internet access.
+  </div>
+</section>
+
+<section id="admin">
+  <div class="section-label">
+    03 / Owner Administration
+  </div>
+
+  <h2>Your entire store is controlled from Admin</h2>
+
+  <p>
+    Connect to the store Wi-Fi, then open:
+  </p>
+
+  <p>
+    <strong>http://192.168.4.1/admin</strong>
+  </p>
+
+  <p>
+    Sign in using your Admin username and password.
+    These are separate from your Wi-Fi credentials.
+  </p>
+
+  <p>
+    Open the dropdown sections below to learn
+    how each feature works.
+  </p>
+
+  <details open>
+    <summary>Products: Add 1 to 10 Items</summary>
+
+    <ol>
+      <li>Open the Products dropdown in Admin.</li>
+      <li>
+        Select the number of products
+        from 1 through 10.
+      </li>
+      <li>Enter each product name.</li>
+      <li>Enter its price.</li>
+      <li>Press Save Products.</li>
+      <li>
+        Open the storefront to check
+        the saved changes.
+      </li>
+    </ol>
+  </details>
+
+  <details>
+    <summary>Store Logo</summary>
+
+    <p>
+      Upload a small JPG or PNG image
+      to personalize your storefront.
+    </p>
+
+    <ol>
+      <li>Open Store Appearance.</li>
+      <li>Choose your logo image.</li>
+      <li>Press Upload Logo.</li>
+      <li>Refresh the storefront if needed.</li>
+    </ol>
+
+    <p>
+      Maximum logo file size: 30 KB.
+    </p>
+  </details>
+
+  <details>
+    <summary>Wi-Fi Settings</summary>
+
+    <p>
+      Change the network name and password
+      directly from Admin.
+    </p>
+
+    <ol>
+      <li>Open Wi-Fi Settings.</li>
+      <li>Enter your desired network name.</li>
+      <li>Choose a password if desired.</li>
+      <li>
+        Enable or disable Require Wi-Fi Password.
+      </li>
+      <li>Press Save Wi-Fi & Restart.</li>
+      <li>Reconnect using the updated settings.</li>
+    </ol>
+
+    <p>
+      Protected Wi-Fi requires a password
+      of at least eight characters.
+    </p>
+  </details>
+
+  <details>
+    <summary>Zelle Payment QR</summary>
+
+    <p>
+      Upload the QR image customers will
+      use to begin their payment.
+    </p>
+
+    <ol>
+      <li>Open Zelle Payment QR.</li>
+      <li>Select a JPG or PNG QR image.</li>
+      <li>Press Upload Zelle QR.</li>
+      <li>Test the QR with your phone.</li>
+    </ol>
+
+    <p>
+      Maximum QR file size: 100 KB.
+    </p>
+  </details>
+
+  <details>
+    <summary>System Information</summary>
+
+    <p>
+      View the device's available heap memory
+      and the number of connected Wi-Fi devices.
+    </p>
+
+    <p>
+      These readings help monitor the device
+      as features are added or customers connect.
+    </p>
+  </details>
+</section>
+
+<section id="advertising">
+  <div class="section-label">
+    04 / Advertising Modes
+  </div>
+
+  <h2>Three ways to display your content</h2>
+
+  <div class="grid">
+
+    <div class="card">
+      <h3>Store Only</h3>
+      <p>
+        Display products, prices, and
+        payment information.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>QR Only</h3>
+      <p>
+        Hide the products and display
+        your advertising title and QR code.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>Store + QR</h3>
+      <p>
+        Show your products and advertising
+        together on the same page.
+      </p>
+    </div>
+
+  </div>
+
+  <div class="preview">
+    <small>ADVERTISING MODE EXAMPLE</small>
+
+    <h2>
+      BOARDWALK<br>
+      SKATE RADIO
+    </h2>
+
+    <div class="qr-placeholder">
+      YOUR QR<br>IMAGE HERE
+    </div>
+
+    <h3>SCAN TO LISTEN</h3>
+
+    <p>
+      Replace this placeholder with your
+      actual advertising QR image in Admin.
+    </p>
+  </div>
+
+  <details>
+    <summary>How to Set Up QR Advertising</summary>
+
+    <ol>
+      <li>Open Admin.</li>
+      <li>Expand Advertising.</li>
+      <li>Enter your advertising title.</li>
+      <li>Save the title.</li>
+      <li>
+        Upload a QR image containing
+        the website or destination URL.
+      </li>
+      <li>Open Store Appearance.</li>
+      <li>Choose QR Only or Store + QR.</li>
+      <li>Save your display mode.</li>
+    </ol>
+  </details>
+
+  <div class="notice">
+    The device displays your uploaded QR image.
+    It does not automatically generate a QR
+    from a typed URL. Visitors need internet
+    access to visit external websites.
+  </div>
+</section>
+
+<section id="orders">
+  <div class="section-label">
+    05 / Order Management
+  </div>
+
+  <h2>Identify customers in a crowd</h2>
+
+  <p>
+    Each customer receives an order number
+    and can enter a nickname or clothing description.
+    This helps the seller identify the correct
+    customer without tracking their physical location.
+  </p>
+
+  <div class="grid">
+
+    <div class="card">
+      <div class="number">PAYMENT REPORTED</div>
+      <h3>New Order</h3>
+      <p>
+        The customer presses Payment Sent.
+        Their order appears in Admin.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="number">PAYMENT VERIFIED</div>
+      <h3>Confirm Payment</h3>
+      <p>
+        Check your Zelle account and press
+        Verify Payment after confirming receipt.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="number">FULFILLED</div>
+      <h3>Hand Over the Product</h3>
+      <p>
+        Match the customer's order number,
+        provide the item, and mark it Fulfilled.
+      </p>
+    </div>
+
+  </div>
+
+  <p>
+    The current device supports up to
+    30 saved order records at a time.
+    Remove fulfilled orders to free space.
+  </p>
+
+  <p>
+    Keep separate records for accounting,
+    because removing orders from the device
+    removes them from its local list.
+  </p>
+</section>
+
+<section id="help">
+  <div class="section-label">
+    06 / Troubleshooting
+  </div>
+
+  <h2>Frequently Asked Questions</h2>
+
+  <details>
+    <summary>Why does my phone say No Internet?</summary>
+    <p>
+      The store creates a local Wi-Fi network.
+      It does not supply internet service.
+      You can still open the storefront locally.
+    </p>
+  </details>
+
+  <details>
+    <summary>The store did not open automatically.</summary>
+    <p>
+      Stay connected to the store Wi-Fi,
+      open a browser, and enter:
+      http://192.168.4.1
+    </p>
+  </details>
+
+  <details>
+    <summary>How do I change the Wi-Fi password?</summary>
+    <p>
+      Open Admin, expand Wi-Fi Settings,
+      enter the new password, and save.
+      The device restarts and customers
+      must reconnect.
+    </p>
+  </details>
+
+  <details>
+    <summary>What if I forget the Wi-Fi password?</summary>
+    <p>
+      On supported NodeMCU builds,
+      holding the FLASH button during startup
+      restores the default Wi-Fi settings
+      configured in the firmware.
+    </p>
+  </details>
+
+  <details>
+    <summary>Can customers change my products?</summary>
+    <p>
+      Product editing requires the separate
+      password-protected Admin page.
+      Keep your Admin credentials private.
+    </p>
+  </details>
+
+  <details>
+    <summary>Does the store confirm Zelle payments?</summary>
+    <p>
+      No. The customer reports a payment,
+      and the seller must verify it independently
+      before fulfilling the order.
+    </p>
+  </details>
+
+  <details>
+    <summary>Can I wear the device?</summary>
+    <p>
+      Yes, with a suitable insulated enclosure
+      and secure power source. Hat-mounted,
+      necklace, and lanyard designs are possible.
+      Keep electronics dry and protected.
+    </p>
+  </details>
+
+  <div class="notice warning">
+    <strong>Security reminder:</strong>
+    Change the default Admin credentials
+    before selling or deploying devices.
+    Keep batteries and exposed electronics
+    away from direct skin contact.
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <h2>CLAY PORTABLE STORE</h2>
+
+  <p>
+    Make the corner your storefront.
+  </p>
+
+  <p>
+    Portable. Customizable. Ready to sell.
+  </p>
+
+  <small>
+    Customer and Owner Guide<br>
+    ESP8266 Portable Store Edition
+  </small>
+</footer>
+
+</body>
+</html>
