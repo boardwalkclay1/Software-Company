@@ -1,10 +1,15 @@
 name = "go-time"
+main = "src/worker.js"
 compatibility_date = "2026-12-24"
-pages_build_output_dir = "./public"
+
+# Website files
+[assets]
+directory = "./public"
+binding = "ASSETS"
 
 # D1 Database
 [[d1_databases]]
-binding = "db_go-time"
+binding = "DB"
 database_name = "go-time"
 database_id = "7797644e-4f19-428c-9bc8-61e2a1052ae6"
 
@@ -13,7 +18,7 @@ database_id = "7797644e-4f19-428c-9bc8-61e2a1052ae6"
 binding = "GO_TIME_R2"
 bucket_name = "go-time-assets"
 
-# Site Configuration
+# Site Settings
 [vars]
 SITE_NAME = "Go Time"
 SITE_URL = "https://gotimesoftware.com"
