@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clay Portable Store | Interactive Demo</title>
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">CLAY<span>PORTABLE STORE</span></div>
+  <div class="top-actions">
+    <button id="customerTab" class="active">Customer View</button>
+    <button id="adminTab">Admin Demo</button>
+    <button id="resetDemo" class="subtle">Reset Demo</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">INTERACTIVE PRODUCT EXPERIENCE</div>
+  <h1>Your store goes wherever you go.</h1>
+  <p>
+    Explore how customers shop and how owners control
+    their portable offline Wi-Fi storefront.
+  </p>
+  <div class="chips">
+    <span>Up to 10 products</span>
+    <span>Offline storefront</span>
+    <span>QR advertising</span>
+    <span>Live order management</span>
+  </div>
+</section>
+
+<main class="container">
+
+<div class="demo-notice">
+  <strong>Interactive simulation</strong>
+  Everything here is for demonstration. No money is
+  transferred and no real Wi-Fi settings are changed.
+</div>
+
+<!-- CUSTOMER VIEW -->
+<section id="customerView" class="view">
+
+  <div class="section-heading">
+    <div>
+      <small>01 / CUSTOMER EXPERIENCE</small>
+      <h2>What your customers see</h2>
+    </div>
+    <p>Try placing an order and then switch to Admin.</p>
+  </div>
+
+  <div class="two-column">
+    <div class="phone">
+      <div class="phone-top">
+        <span>●●●</span>
+        <span>CLAY STORE WI-FI</span>
+        <span>▰</span>
+      </div>
+
+      <div class="phone-content">
+        <div id="customerLogo"></div>
+        <h2 id="customerStoreName">Clay's Store</h2>
+
+        <div id="storeArea">
+          <div id="productCards"></div>
+
+          <div class="qr-panel" id="paymentPanel">
+            <h3>Pay with Zelle</h3>
+            <div id="zelleImage" class="qr-image"></div>
+            <p>Confirm the recipient before paying.</p>
+          </div>
+        </div>
+
+        <div id="advertisingArea" class="qr-panel">
+          <h2 id="advertisingHeading"></h2>
+          <div id="advertisingImage" class="qr-image"></div>
+          <p>SCAN TO VISIT</p>
+        </div>
+
+        <div id="ticketArea" class="ticket" hidden>
+          <p>YOUR ORDER NUMBER</p>
+          <div id="ticketNumber"></div>
+          <h3 id="ticketNickname"></h3>
+          <p id="ticketProduct"></p>
+          <p>Show this number to the seller.</p>
+          <button id="backToStore">Back to Store</button>
+        </div>
+
+        <details class="customer-help">
+          <summary>How to Order</summary>
+          <ol>
+            <li>Choose a product.</li>
+            <li>Enter a nickname or clothing description.</li>
+            <li>Use the payment QR to send payment.</li>
+            <li>Press Payment Sent.</li>
+            <li>Show your order number to the seller.</li>
+          </ol>
+        </details>
+      </div>
+    </div>
+
+    <aside class="explanation">
+      <h3>How customers use the real device</h3>
+      <div class="step"><b>1</b><p>Connect to the portable store's Wi-Fi.</p></div>
+      <div class="step"><b>2</b><p>The storefront may open automatically through the captive portal.</p></div>
+      <div class="step"><b>3</b><p>Choose a product and provide a nickname.</p></div>
+      <div class="step"><b>4</b><p>Report payment and receive a numbered ticket.</p></div>
+      <div class="step"><b>5</b><p>Show the number when collecting the order.</p></div>
+
+      <div class="info">
+        <strong>Important</strong>
+        The real device works locally without internet.
+        Online payment services and external advertising
+        destinations still require internet access.
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ADMIN VIEW -->
+<section id="adminView" class="view" hidden>
+
+  <div class="section-heading">
+    <div>
+      <small>02 / OWNER EXPERIENCE</small>
+      <h2>Your store's control center</h2>
+    </div>
+    <p>Change settings and see them reflected in Customer View.</p>
+  </div>
+
+  <div class="admin-shell">
+    <div class="admin-heading">
+      <div>
+        <h2>Store Administration</h2>
+        <p>Owner dashboard demonstration</p>
+      </div>
+      <span class="status-dot">DEMO ACTIVE</span>
+    </div>
+
+    <details open>
+      <summary>Products & Pricing</summary>
+      <div class="panel-body">
+        <label for="productCount">Number of products</label>
+        <select id="productCount"></select>
+        <div id="productEditors"></div>
+        <button id="saveProducts">Save Products</button>
+        <p class="hint">Choose between 1 and 10 products. Unused products stay hidden.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Store Appearance</summary>
+      <div class="panel-body">
+        <label for="storeName">Store name</label>
+        <input id="storeName" maxlength="50">
+
+        <label for="displayMode">Display mode</label>
+        <select id="displayMode">
+          <option value="store">Store Only</option>
+          <option value="qr">Advertising QR Only</option>
+          <option value="both">Store + Advertising QR</option>
+        </select>
+
+        <label for="logoUpload">Store logo</label>
+        <input id="logoUpload" type="file" accept="image/png,image/jpeg">
+        <button id="removeLogo" class="outline">Remove Logo</button>
+
+        <button id="saveAppearance">Save Appearance</button>
+      </div>
+    </details>
+
+    <details>
+      <summary>Advertising QR</summary>
+      <div class="panel-body">
+        <label for="adTitle">Advertising title</label>
+        <input id="adTitle" maxlength="64">
+
+        <label for="adUpload">Advertising QR image</label>
+        <input id="adUpload" type="file" accept="image/png,image/jpeg">
+
+        <button id="saveAdvertising">Save Advertising</button>
+        <p class="hint">
+          Upload a QR image already containing your destination URL.
+          The device displays the image rather than generating it.
+        </p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Zelle Payment QR</summary>
+      <div class="panel-body">
+        <label for="zelleUpload">Payment QR image</label>
+        <input id="zelleUpload" type="file" accept="image/png,image/jpeg">
+        <p class="hint">Demo only. No actual payment is processed.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Wi-Fi Settings</summary>
+      <div class="panel-body">
+        <label for="wifiName">Wi-Fi network name</label>
+        <input id="wifiName" maxlength="32">
+
+        <label for="wifiPassword">Wi-Fi password</label>
+        <input id="wifiPassword" type="text" maxlength="63">
+
+        <label class="checkline">
+          <input id="wifiProtected" type="checkbox">
+          Require Wi-Fi password
+        </label>
+
+        <button id="saveWifi">Save Wi-Fi Settings</button>
+        <p class="hint">
+          On the physical device, changing these settings restarts
+          the Wi-Fi access point. This demo only saves the values locally.
+        </p>
+      </div>
+    </details>
+
+    <details open>
+      <summary>Live Orders <span id="orderCountBadge">0</span></summary>
+      <div class="panel-body">
+        <div class="stats">
+          <div><strong id="reportedCount">0</strong><span>Reported</span></div>
+          <div><strong id="verifiedCount">0</strong><span>Verified</span></div>
+          <div><strong id="fulfilledCount">0</strong><span>Fulfilled</span></div>
+        </div>
+        <div id="orderList"></div>
+        <button id="clearFulfilled" class="outline">Remove Fulfilled Orders</button>
+      </div>
+    </details>
+
+    <details>
+      <summary>How Everything Works</summary>
+      <div class="panel-body" id="adminHelp"></div>
+    </details>
+
+    <details>
+      <summary>System Information</summary>
+      <div class="panel-body">
+        <p><strong>Device:</strong> ESP8266 NodeMCU</p>
+        <p><strong>Store URL:</strong> http://192.168.4.1</p>
+        <p><strong>Admin URL:</strong> http://192.168.4.1/admin</p>
+        <p><strong>Demo data:</strong> Browser local storage</p>
+        <p><strong>Actual device RAM:</strong> Not measured in this simulation</p>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<footer>
+  <strong>CLAY PORTABLE STORE</strong>
+  <p>Make the corner your storefront.</p>
+  <small>Interactive demonstration. Not connected to real hardware or payments.</small>
+</footer>
+
+</body>
+</html>
