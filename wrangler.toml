@@ -1,0 +1,22 @@
+name = "go-time"
+compatibility_date = "2026-12-24"
+pages_build_output_dir = "./public"
+
+# D1 Database
+[[d1_databases]]
+binding = "db_go-time"
+database_name = "go-time"
+database_id = "7797644e-4f19-428c-9bc8-61e2a1052ae6"
+
+# R2 Storage
+[[r2_buckets]]
+binding = "GO_TIME_R2"
+bucket_name = "go-time-assets"
+
+# Site Configuration
+[vars]
+SITE_NAME = "Go Time"
+SITE_URL = "https://gotimesoftware.com"
+STORE_NAME = "Go-Store"
+STORE_NETWORK = "Go-Zone"
+PAYMENT_PROVIDER = "Payhip"
