@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Go Time | Sales Management</title>
+<style>
+:root{
+  --bg:#0b1420;--panel:#192b3d;--panel2:#243a4e;
+  --text:#f5f9ff;--muted:#aebfd0;--accent:#14b88c;
+  --border:#ffffff20
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px Arial,sans-serif;line-height:1.5}
+header{padding:22px;background:#142436;border-bottom:1px solid var(--border)}
+.header-inner{max-width:1200px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+h1{margin:0;font-size:27px}
+h2{margin:0 0 15px;font-size:21px}
+h3{margin:0 0 10px}
+a{color:#38e4b5;text-decoration:none}
+main{max-width:1200px;margin:auto;padding:25px 16px 80px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:20px;box-shadow:0 8px 25px #0003}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
+.stat{background:var(--panel2);padding:20px;border-radius:13px}
+.stat small{color:var(--muted)}
+.stat strong{display:block;font-size:27px;margin-top:7px;color:#36e3ae}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+button{border:0;background:var(--accent);color:#06251d;padding:12px 17px;border-radius:9px;font-weight:800;cursor:pointer}
+button:hover{filter:brightness(1.12)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.secondary{background:#38536b;color:white}
+button.danger{background:#9b4141;color:white}
+input,select,textarea{width:100%;padding:12px;margin:6px 0 15px;border:1px solid #6b8499;border-radius:9px;background:#f8fbff;color:#152333;font:inherit}
+textarea{min-height:85px;resize:vertical}
+label{display:block;font-weight:bold;font-size:13px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 15px}
+.full{grid-column:1/-1}
+.record{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:15px;margin:12px 0;overflow-wrap:anywhere}
+.record p{margin:6px 0}
+.record-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.muted{color:var(--muted)}
+details{margin:15px 0}
+summary{font-weight:bold;font-size:18px;cursor:pointer;padding:10px 0}
+.status{position:sticky;bottom:10px;background:#203b4a;border:1px solid #507b81;border-radius:10px;padding:12px;margin-top:20px;z-index:5}
+[hidden]{display:none!important}
+@media(max-width:600px){form{grid-template-columns:1fr}.header-inner{align-items:flex-start}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>GO TIME · Sales Management</h1>
+      <span class="muted">Go-Store Sales Administration</span>
+    </div>
+    <a href="/admin/index.html">← Back to Admin</a>
+  </div>
+</header>
+
+<main>
+
+<section class="card" id="accessPanel">
+  <h2>Sales Administrator Access</h2>
+  <p class="muted">Enter your Sales Admin access token. It is kept only in this page's memory.</p>
+  <label for="salesAdminToken">Access Token</label>
+  <input type="password" id="salesAdminToken" autocomplete="off">
+  <button id="connectSales">Connect Sales Dashboard</button>
+</section>
+
+<div id="management" hidden>
+
+  <div class="toolbar">
+    <button id="refreshData">Refresh Dashboard</button>
+    <button id="disconnectSales" class="secondary">Disconnect</button>
+  </div>
+
+  <section class="grid" aria-label="Sales overview">
+    <div class="stat"><small>Representatives</small><strong id="totalReps">—</strong></div>
+    <div class="stat"><small>Customer Leads</small><strong id="totalLeads">—</strong></div>
+    <div class="stat"><small>Pending Sales</small><strong id="pendingSales">—</strong></div>
+    <div class="stat"><small>Confirmed Sales</small><strong id="confirmedSales">—</strong></div>
+    <div class="stat"><small>Confirmed Revenue</small><strong id="confirmedRevenue">—</strong></div>
+    <div class="stat"><small>Approved Commissions</small><strong id="approvedCommissions">—</strong></div>
+    <div class="stat"><small>Recorded Payouts</small><strong id="recordedPayouts">—</strong></div>
+  </section>
+
+  <section class="card">
+    <h2>Sales Representatives</h2>
+    <details>
+      <summary>Register New Representative</summary>
+      <form id="repForm">
+        <div><label>Name</label><input name="name" maxlength="120" required></div>
+        <div><label>Email</label><input name="email" type="email" required></div>
+        <div><label>Commission (%)</label><input name="commission" type="number" min="0" max="100" step=".01" value="10" required></div>
+        <div class="full"><button type="submit">Create Representative</button></div>
+      </form>
+      <div id="newRepToken" hidden>
+        <p>Save this new representative token securely. It is only returned once.</p>
+        <input id="generatedToken" readonly aria-label="New representative token">
+        <button id="copyRepToken" type="button">Copy Token</button>
+      </div>
+    </details>
+    <div id="representativesList"></div>
+  </section>
+
+  <section class="card">
+    <h2>Customer Leads</h2>
+    <details>
+      <summary>Assign New Lead</summary>
+      <form id="leadForm">
+        <div><label>Representative</label><select name="rep_id" class="repSelect" required></select></div>
+        <div><label>Customer Name</label><input name="customer_name" required></div>
+        <div><label>Email</label><input name="customer_email" type="email"></div>
+        <div><label>Phone</label><input name="customer_phone"></div>
+        <div><label>Product Interest</label><input name="product_interest" value="Go-Store"></div>
+        <div><label>Follow-up Date</label><input name="next_followup" type="date"></div>
+        <div class="full"><label>Notes</label><textarea name="notes"></textarea></div>
+        <div class="full"><button type="submit">Assign Lead</button></div>
+      </form>
+    </details>
+    <div id="leadsList"></div>
+  </section>
+
+  <section class="card">
+    <h2>Product Sales</h2>
+    <details>
+      <summary>Record New Sale</summary>
+      <form id="saleForm">
+        <div><label>Representative</label><select name="rep_id" class="repSelect" required></select></div>
+        <div><label>Customer Name</label><input name="customer_name" required></div>
+        <div><label>Customer Email</label><input name="customer_email" type="email"></div>
+        <div><label>Product</label><input name="product_name" value="Go-Store" required></div>
+        <div><label>Amount ($)</label><input name="amount" type="number" min="0" step=".01" required></div>
+        <div><label>Payment Reference</label><input name="external_payment_id"></div>
+        <div class="full"><button type="submit">Record Pending Sale</button></div>
+      </form>
+    </details>
+    <div id="transactionsList"></div>
+  </section>
+
+  <section class="card">
+    <h2>Commissions</h2>
+    <p class="muted">Approve commissions only after the corresponding sale has been verified.</p>
+    <div id="commissionsList"></div>
+  </section>
+
+  <section class="card">
+    <h2>Representative Payouts</h2>
+    <details>
+      <summary>Record Completed Payout</summary>
+      <form id="payoutForm">
+        <div class="full"><label>Representative</label><select name="rep_id" id="payoutRep" class="repSelect" required></select></div>
+        <div class="full"><label>Approved Commissions</label><div id="payoutChoices"></div></div>
+        <div class="full"><label>Actual Payment Reference</label><input name="payment_reference" required></div>
+        <div class="full"><button type="submit">Record Payout</button></div>
+      </form>
+    </details>
+    <div id="payoutsList"></div>
+  </section>
+
+</div>
+
+<p id="adminSalesStatus" class="status" role="status" aria-live="polite">Sales management ready.</p>
+
+</main>
+
+<script type="module">
+import { createAdminSalesController } from "/admin/js/modules/admin-sales.js";
+
+const $ = id => document.getElementById(id);
+const money = cents => "$" + (Number(cents || 0) / 100).toFixed(2);
+
+let accessToken = "";
+let state = null;
+
+const status = message => {
+  $("adminSalesStatus").textContent = message;
+};
+
+const sales = createAdminSalesController({
+  getToken: () => accessToken,
+  onStatus: status
+});
+
+function node(tag, content = "", className = "") {
+  const element = document.createElement(tag);
+  element.textContent = content;
+  if (className) element.className = className;
+  return element;
+}
+
+function paragraph(parent, content) {
+  parent.appendChild(node("p", String(content ?? "")));
+}
+
+function actionButton(label, callback, className = "") {
+  const button = node("button", label, className);
+  button.type = "button";
+
+  button.onclick = async () => {
+    button.disabled = true;
+    try {
+      await callback();
+    } catch (error) {
+      status(error.message);
+    } finally {
+      button.disabled = false;
+    }
+  };
+
+  return button;
+}
+
+function renderStats(summary) {
+  $("totalReps").textContent = summary.representatives;
+  $("totalLeads").textContent = summary.leads;
+  $("pendingSales").textContent = summary.pendingSales;
+  $("confirmedSales").textContent = summary.confirmedSales;
+  $("confirmedRevenue").textContent = money(summary.confirmedRevenueCents);
+  $("approvedCommissions").textContent = money(summary.approvedCommissionsCents);
+  $("recordedPayouts").textContent = money(summary.recordedPayoutsCents);
+}
+
+function renderRepresentatives(reps) {
+  const container = $("representativesList");
+  container.replaceChildren();
+
+  for (const rep of reps) {
+    const card = node("div", "", "record");
+    card.appendChild(node("h3", rep.name));
+    paragraph(card, rep.email);
+    paragraph(card, "Commission: " + (rep.commission_bps / 100).toFixed(2) + "%");
+    paragraph(card, "Status: " + rep.status);
+    container.appendChild(card);
+  }
+
+  if (!reps.length) paragraph(container, "No representatives yet.");
+
+  document.querySelectorAll(".repSelect").forEach(select => {
+    const previous = select.value;
+    select.replaceChildren(new Option("Select Representative", ""));
+
+    reps.filter(rep => rep.status === "active").forEach(rep => {
+      select.add(new Option(rep.name + " (" + rep.email + ")", rep.id));
+    });
+
+    select.value = previous;
+  });
+}
+
+function renderLeads(leads) {
+  const container = $("leadsList");
+  container.replaceChildren();
+
+  for (const lead of leads) {
+    const card = node("div", "", "record");
+    card.appendChild(node("h3", lead.customer_name));
+    paragraph(card, [lead.customer_email, lead.customer_phone].filter(Boolean).join(" · "));
+    paragraph(card, "Interest: " + lead.product_interest);
+
+    const select = document.createElement("select");
+    ["new","contacted","qualified","won","lost"].forEach(value => {
+      select.add(new Option(value, value));
+    });
+    select.value = lead.status;
+
+    const notes = document.createElement("textarea");
+    notes.value = lead.notes || "";
+    notes.placeholder = "Lead notes";
+
+    const followup = document.createElement("input");
+    followup.type = "date";
+    followup.value = (lead.next_followup || "").slice(0, 10);
+
+    card.append(select, notes, followup);
+
+    card.appendChild(actionButton("Save Lead", async () => {
+      await sales.updateLead(lead.id, {
+        status: select.value,
+        notes: notes.value,
+        next_followup: followup.value || null
+      });
+    }));
+
+    container.appendChild(card);
+  }
+
+  if (!leads.length) paragraph(container, "No leads recorded.");
+}
+
+function renderTransactions(transactions) {
+  const container = $("transactionsList");
+  container.replaceChildren();
+
+  for (const sale of transactions) {
+    const card = node("div", "", "record");
+    card.appendChild(node("h3", sale.product_name));
+    paragraph(card, sale.customer_name + " · " + money(sale.amount_cents));
+    paragraph(card, "Status: " + sale.status);
+    paragraph(card, "Sale ID: " + sale.id);
+
+    const actions = node("div", "", "record-actions");
+
+    if (sale.status === "pending") {
+      actions.appendChild(actionButton("Confirm Verified Sale", async () => {
+        if (!confirm("Have you independently verified payment for this sale?")) return;
+        await sales.confirmSale(sale.id);
+      }));
+    }
+
+    if (sale.status === "confirmed") {
+      actions.appendChild(actionButton("Record Refund", async () => {
+        if (!confirm("Has this customer actually been refunded?")) return;
+        await sales.recordRefund(sale.id);
+      }, "danger"));
+    }
+
+    card.appendChild(actions);
+    container.appendChild(card);
+  }
+
+  if (!transactions.length) paragraph(container, "No sales recorded.");
+}
+
+function renderCommissions(commissions) {
+  const container = $("commissionsList");
+  container.replaceChildren();
+
+  for (const commission of commissions) {
+    const card = node("div", "", "record");
+    paragraph(card, money(commission.amount_cents) + " · " + commission.status);
+    paragraph(card, "Commission ID: " + commission.id);
+
+    if (commission.status === "pending") {
+      card.appendChild(actionButton("Approve Commission", async () => {
+        await sales.approveCommission(commission.id);
+      }));
+    }
+
+    container.appendChild(card);
+  }
+
+  if (!commissions.length) paragraph(container, "No commissions recorded.");
+}
+
+function renderPayouts(payouts) {
+  const container = $("payoutsList");
+  container.replaceChildren();
+
+  for (const payout of payouts) {
+    const card = node("div", "", "record");
+    paragraph(card, money(payout.amount_cents) + " · " + payout.paid_at);
+    paragraph(card, "Reference: " + payout.payment_reference);
+    container.appendChild(card);
+  }
+
+  if (!payouts.length) paragraph(container, "No payouts recorded.");
+}
+
+function renderPayoutChoices() {
+  const container = $("payoutChoices");
+  container.replaceChildren();
+
+  const repId = $("payoutRep").value;
+
+  const approved = (state?.commissions || []).filter(
+    c => c.rep_id === repId && c.status === "approved"
+  );
+
+  for (const commission of approved) {
+    const label = document.createElement("label");
+    const checkbox = document.createElement("input");
+
+    checkbox.type = "checkbox";
+    checkbox.name = "commission";
+    checkbox.value = commission.id;
+    checkbox.style.width = "auto";
+
+    label.append(
+      checkbox,
+      document.createTextNode(
+        " " + money(commission.amount_cents) + " · " + commission.id
+      )
+    );
+
+    container.appendChild(label);
+  }
+
+  if (!approved.length) paragraph(container, "No approved commissions for this representative.");
+}
+
+sales.subscribe(nextState => {
+  state = nextState;
+  if (!nextState.connected) return;
+
+  renderStats(sales.getSummary());
+  renderRepresentatives(nextState.representatives);
+  renderLeads(nextState.leads);
+  renderTransactions(nextState.transactions);
+  renderCommissions(nextState.commissions);
+  renderPayouts(nextState.payouts);
+  renderPayoutChoices();
+});
+
+$("connectSales").onclick = async () => {
+  accessToken = $("salesAdminToken").value.trim();
+  $("salesAdminToken").value = "";
+
+  if (!accessToken) {
+    status("Enter your Sales Admin token.");
+    return;
+  }
+
+  try {
+    await sales.refresh();
+    $("accessPanel").hidden = true;
+    $("management").hidden = false;
+  } catch (error) {
+    accessToken = "";
+    status(error.message);
+  }
+};
+
+$("disconnectSales").onclick = () => {
+  accessToken = "";
+  sales.reset();
+  $("management").hidden = true;
+  $("accessPanel").hidden = false;
+  $("newRepToken").hidden = true;
+  $("generatedToken").value = "";
+  status("Disconnected.");
+};
+
+$("refreshData").onclick = async () => {
+  try { await sales.refresh(); }
+  catch (error) { status(error.message); }
+};
+
+function getForm(form) {
+  return Object.fromEntries(new FormData(form).entries());
+}
+
+$("repForm").onsubmit = async event => {
+  event.preventDefault();
+
+  const data = getForm(event.target);
+  const rate = Math.round(Number(data.commission) * 100);
+
+  try {
+    const result = await sales.createRepresentative({
+      name: data.name,
+      email: data.email,
+      commission_bps: rate
+    });
+
+    $("generatedToken").value = result.access_token;
+    $("newRepToken").hidden = false;
+    status("Representative created. Save the token now.");
+    event.target.reset();
+  } catch (error) {
+    status(error.message);
+  }
+};
+
+$("copyRepToken").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($("generatedToken").value);
+    status("Representative token copied.");
+  } catch {
+    status("Copy failed. Select the token manually.");
+  }
+};
+
+$("leadForm").onsubmit = async event => {
+  event.preventDefault();
+
+  try {
+    await sales.createLead(getForm(event.target));
+    event.target.reset();
+  } catch (error) {
+    status(error.message);
+  }
+};
+
+$("saleForm").onsubmit = async event => {
+  event.preventDefault();
+
+  const data = getForm(event.target);
+  const cents = Math.round(Number(data.amount) * 100);
+
+  if (!Number.isSafeInteger(cents) || cents < 0) {
+    status("Invalid sale amount.");
+    return;
+  }
+
+  try {
+    await sales.recordSale({
+      rep_id: data.rep_id,
+      customer_name: data.customer_name,
+      customer_email: data.customer_email,
+      product_name: data.product_name,
+      amount_cents: cents,
+      external_payment_id: data.external_payment_id || null
+    });
+    event.target.reset();
+  } catch (error) {
+    status(error.message);
+  }
+};
+
+$("payoutRep").onchange = renderPayoutChoices;
+
+$("payoutForm").onsubmit = async event => {
+  event.preventDefault();
+
+  const data = getForm(event.target);
+
+  const ids = Array.from(
+    $("payoutChoices").querySelectorAll("input:checked")
+  ).map(input => input.value);
+
+  if (!ids.length) {
+    status("Select at least one approved commission.");
+    return;
+  }
+
+  if (!confirm("Has this payout actually been sent to the representative?")) return;
+
+  try {
+    await sales.recordPayout({
+      rep_id: data.rep_id,
+      commission_ids: ids,
+      payment_reference: data.payment_reference
+    });
+    event
