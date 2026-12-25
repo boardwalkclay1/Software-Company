@@ -7,9 +7,7 @@ export class SalesAPI {
   }
 
   setToken(token) {
-    this.token = typeof token === "string"
-      ? token.trim()
-      : "";
+    this.token = String(token || "").trim();
   }
 
   clearToken() {
@@ -17,119 +15,77 @@ export class SalesAPI {
   }
 
   isAuthenticated() {
-    return this.token.length > 0;
+    return Boolean(this.token);
   }
 
-  async request(endpoint, options = {}) {
-    if (!this.isAuthenticated()) {
-      throw new Error("Please sign in to access sales data.");
+  async request(path, method = "GET", data = null) {
+    if (!this.token) {
+      throw new Error("Sales login required.");
     }
 
-    const response = await fetch(this.base + endpoint, {
-      method: options.method || "GET",
+    const response = await fetch(this.base + path, {
+      method,
       cache: "no-store",
       headers: {
         "Authorization": "Bearer " + this.token,
         "Content-Type": "application/json"
       },
-      body: options.data
-        ? JSON.stringify(options.data)
-        : undefined
+      body: data === null ? undefined : JSON.stringify(data)
     });
 
-    const data = await response.json();
+    const result = await response.json();
 
-    if (!response.ok || data.success === false) {
-      throw new Error(
-        data.error || "Sales API request failed."
-      );
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "Request failed.");
     }
 
-    return data;
+    return result;
   }
 
-  // Representative identity
-  async getMe() {
-    return this.request("/me");
+  getMe() { return this.request("/me"); }
+  getRepresentatives() { return this.request("/reps"); }
+  getLeads() { return this.request("/leads"); }
+  getTransactions() { return this.request("/transactions"); }
+  getCommissions() { return this.request("/commissions"); }
+  getPayouts() { return this.request("/payouts"); }
+
+  createRepresentative(data) {
+    return this.request("/reps", "POST", data);
   }
 
-  // Sales representatives (admin only)
-  async getRepresentatives() {
-    return this.request("/reps");
+  createLead(data) {
+    return this.request("/leads", "POST", data);
   }
 
-  async createRepresentative(data) {
-    return this.request("/reps", {
-      method: "POST",
-      data
-    });
-  }
-
-  // Leads
-  async getLeads() {
-    return this.request("/leads");
-  }
-
-  async createLead(data) {
-    return this.request("/leads", {
-      method: "POST",
-      data
-    });
-  }
-
-  async updateLead(id, data) {
+  updateLead(id, data) {
     return this.request(
       "/leads/" + encodeURIComponent(id),
-      { method: "PATCH", data }
+      "PATCH",
+      data
     );
   }
 
-  // Sales
-  async getTransactions() {
-    return this.request("/transactions");
+  createTransaction(data) {
+    return this.request("/transactions", "POST", data);
   }
 
-  async createTransaction(data) {
-    return this.request("/transactions", {
-      method: "POST",
-      data
-    });
-  }
-
-  async updateTransactionStatus(id, status) {
+  updateTransactionStatus(id, status) {
     return this.request(
       "/transactions/" + encodeURIComponent(id) + "/status",
-      {
-        method: "PATCH",
-        data: { status }
-      }
+      "PATCH",
+      { status }
     );
   }
 
-  // Commissions
-  async getCommissions() {
-    return this.request("/commissions");
-  }
-
-  async approveCommission(id) {
+  approveCommission(id) {
     return this.request(
       "/commissions/" + encodeURIComponent(id) + "/approve",
-      {
-        method: "PATCH",
-        data: {}
-      }
+      "PATCH",
+      {}
     );
   }
 
-  // Payouts
-  async getPayouts() {
-    return this.request("/payouts");
-  }
-
-  async recordPayout(data) {
-    return this.request("/payouts", {
-      method: "POST",
-      data
-    });
+  recordPayout(data) {
+    return this.request("/payouts", "POST", data);
   }
 }
