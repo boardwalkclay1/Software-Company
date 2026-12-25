@@ -4,10 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
+
   <title>Go Time | Owner Headquarters</title>
+
   <link rel="stylesheet" href="/admin/css/admin.css">
   <script src="/admin/js/admin.js" defer></script>
 </head>
+
 <body>
 
 <header class="topbar">
@@ -17,11 +20,18 @@
 
 <div class="layout">
 
+  <!-- =====================================
+       OWNER NAVIGATION
+  ====================================== -->
+
   <nav class="sidebar" aria-label="Owner navigation">
     <a href="#overview">Overview</a>
     <a href="#products">Products</a>
     <a href="#orders">Orders</a>
     <a href="#sellers">Sales Team</a>
+    <a href="/admin/go-store/pages/sales-management.html">
+      Manage Sales
+    </a>
     <a href="#commissions">Commissions</a>
     <a href="#investments">Investments</a>
     <a href="#settings">Settings</a>
@@ -29,54 +39,95 @@
 
   <main>
 
+    <!-- =====================================
+         BUSINESS OVERVIEW
+    ====================================== -->
+
     <section id="overview">
       <p class="eyebrow">GO TIME BUSINESS CENTER</p>
+
       <h1>Business Headquarters</h1>
+
       <p class="muted">
         Manage Pocket Store sales, representatives,
         commissions, and future business opportunities.
       </p>
 
       <div class="stats">
+
         <article class="stat">
           <span>Paid Orders</span>
           <strong id="totalOrders">—</strong>
         </article>
+
         <article class="stat">
           <span>Revenue</span>
           <strong id="totalRevenue">—</strong>
         </article>
+
         <article class="stat">
           <span>Active Sellers</span>
           <strong id="activeSellers">—</strong>
         </article>
+
         <article class="stat">
           <span>Commissions Due</span>
           <strong id="commissionsDue">—</strong>
         </article>
+
       </div>
 
       <div class="notice" id="connectionStatus" role="status">
-        Live business data is not connected yet.
+        Live business data has not been loaded.
+      </div>
+
+      <div class="panel">
+        <h3>Sales Operations</h3>
+
+        <p>
+          Manage your Go-Store sales team, customer leads,
+          verified sales, commissions, and representative payouts.
+        </p>
+
+        <div class="actions">
+          <a class="button"
+             href="/admin/go-store/pages/sales-management.html">
+            Open Sales Management
+          </a>
+
+          <a class="button secondary"
+             href="/products/go-store/sales/">
+            Sales Team Dashboard
+          </a>
+        </div>
       </div>
     </section>
+
+    <!-- =====================================
+         PRODUCT MANAGEMENT
+    ====================================== -->
 
     <section id="products">
       <h2>Product Management</h2>
 
       <div class="panel">
         <p class="eyebrow">FLAGSHIP PRODUCT</p>
+
         <h3>Go Time Pocket Store</h3>
+
         <p>Your Entire Store. Right in Your Pocket.</p>
 
         <div class="actions">
-          <a class="button" href="/products/go-store.html">
+          <a class="button"
+             href="/products/go-store.html">
             Product Page
           </a>
+
           <a class="button secondary"
              href="/products/go-store/guides/demo/">
             Demo
           </a>
+
           <a class="button secondary"
              href="/products/go-store/guides/customer-guide.html">
             Customer Guide
@@ -86,19 +137,61 @@
 
       <div class="panel">
         <h3>Product Catalog</h3>
+
         <p>
           Product information is currently maintained in
           <code>/products/data/products.json</code>.
         </p>
+
         <p class="muted">
-          A protected product editor will be added when
-          the Cloudflare API is connected.
+          The product catalog editor will be connected separately
+          from the Sales Management system.
+        </p>
+      </div>
+
+      <div class="panel">
+        <h3>Pocket Page Platform</h3>
+
+        <p>
+          Customer-owned online storefronts with their own
+          products, branding, and public store pages.
+        </p>
+
+        <div class="actions">
+          <a class="button secondary"
+             href="/products/go-store/pocket-page/">
+            View Pocket Page
+          </a>
+        </div>
+
+        <p class="muted">
+          Owner authentication, customer activation, and
+          private Pocket Page editing are still being developed.
         </p>
       </div>
     </section>
 
+    <!-- =====================================
+         CUSTOMER ORDERS
+    ====================================== -->
+
     <section id="orders">
       <h2>Customer Orders</h2>
+
+      <div class="panel">
+        <p class="muted">
+          This section is reserved for the main Go Time
+          customer order system. Sales-team transactions
+          are managed separately.
+        </p>
+
+        <div class="actions">
+          <a class="button secondary"
+             href="/admin/go-store/pages/sales-management.html">
+            View Sales Transactions
+          </a>
+        </div>
+      </div>
 
       <div class="panel table-scroll">
         <table>
@@ -111,34 +204,53 @@
               <th>Shipping</th>
             </tr>
           </thead>
+
           <tbody id="ordersTable">
             <tr>
-              <td colspan="5">Awaiting D1 connection.</td>
+              <td colspan="5">Awaiting order data.</td>
             </tr>
           </tbody>
         </table>
       </div>
     </section>
 
+    <!-- =====================================
+         SALES TEAM
+    ====================================== -->
+
     <section id="sellers">
       <h2>Sales Team Management</h2>
 
       <div class="panel">
-        <h3>Recruit and Manage Sellers</h3>
+        <h3>Go Time Sales Administration</h3>
+
         <p>
-          Approve representatives, assign products,
-          configure commissions, and track performance.
+          Register representatives, assign customer leads,
+          record Go-Store sales, approve commissions,
+          and track completed payouts.
         </p>
 
         <div class="actions">
           <a class="button"
+             href="/admin/go-store/pages/sales-management.html">
+            Manage Entire Sales Team
+          </a>
+
+          <a class="button secondary"
              href="/products/go-store/sales/">
-            View Sales Dashboard
+            Representative Dashboard
+          </a>
+
+          <a class="button secondary"
+             href="/admin/go-store/pages/pocket-sales-plan.html">
+            Sales Plan
           </a>
         </div>
       </div>
 
       <div class="panel table-scroll">
+        <h3>Representative Overview</h3>
+
         <table>
           <thead>
             <tr>
@@ -149,14 +261,26 @@
               <th>Owed</th>
             </tr>
           </thead>
+
           <tbody id="sellersTable">
             <tr>
-              <td colspan="5">No seller records loaded.</td>
+              <td colspan="5">
+                No representative records loaded.
+              </td>
             </tr>
           </tbody>
         </table>
+
+        <p class="muted">
+          Live representative records are available through
+          the Sales Management dashboard after authentication.
+        </p>
       </div>
     </section>
+
+    <!-- =====================================
+         COMMISSION PLANNING
+    ====================================== -->
 
     <section id="commissions">
       <h2>Commission Planning</h2>
@@ -168,22 +292,23 @@
         </p>
 
         <div class="form-grid">
+
           <div>
             <label for="salePrice">Selling Price ($)</label>
-            <input id="salePrice" type="number" min="0"
-                   step="0.01" value="100">
+            <input id="salePrice" type="number"
+                   min="0" step="0.01" value="100">
           </div>
 
           <div>
             <label for="unitCost">Cost Per Unit ($)</label>
-            <input id="unitCost" type="number" min="0"
-                   step="0.01" value="45">
+            <input id="unitCost" type="number"
+                   min="0" step="0.01" value="45">
           </div>
 
           <div>
             <label for="platformFee">Fees Per Unit ($)</label>
-            <input id="platformFee" type="number" min="0"
-                   step="0.01" value="5">
+            <input id="platformFee" type="number"
+                   min="0" step="0.01" value="5">
           </div>
 
           <div>
@@ -197,33 +322,50 @@
             <input id="salesQuantity" type="number"
                    min="0" step="1" value="10">
           </div>
+
         </div>
 
         <div class="stats">
+
           <article class="stat">
             <span>Revenue</span>
             <strong id="calcRevenue">$0.00</strong>
           </article>
+
           <article class="stat">
             <span>Seller Earnings</span>
             <strong id="calcCommission">$0.00</strong>
           </article>
+
           <article class="stat">
             <span>Product Costs + Fees</span>
             <strong id="calcCosts">$0.00</strong>
           </article>
+
           <article class="stat">
             <span>Remaining Contribution</span>
             <strong id="calcProfit">$0.00</strong>
           </article>
+
         </div>
 
         <p class="muted">
           Planning estimates only. Not actual profit or
           approved commission terms.
         </p>
+
+        <div class="actions">
+          <a class="button secondary"
+             href="/admin/go-store/pages/sales-management.html">
+            Manage Actual Commissions
+          </a>
+        </div>
       </div>
     </section>
+
+    <!-- =====================================
+         INVESTMENT PLANNING
+    ====================================== -->
 
     <section id="investments">
       <h2>Investment Opportunities</h2>
@@ -234,6 +376,7 @@
       </p>
 
       <div class="cards">
+
         <article class="panel">
           <h3>Inventory Funding</h3>
           <p>Finance a production batch under negotiated terms.</p>
@@ -241,18 +384,26 @@
 
         <article class="panel">
           <h3>Revenue Sharing</h3>
-          <p>Explore a fixed-term, capped revenue-sharing arrangement.</p>
+          <p>
+            Explore a fixed-term, capped
+            revenue-sharing arrangement.
+          </p>
         </article>
 
         <article class="panel">
           <h3>Business Loans</h3>
-          <p>Borrow capital with agreed repayment terms.</p>
+          <p>
+            Borrow capital with agreed repayment terms.
+          </p>
         </article>
 
         <article class="panel">
           <h3>Equity Partnerships</h3>
-          <p>Explore negotiated ownership with professional review.</p>
+          <p>
+            Explore negotiated ownership with professional review.
+          </p>
         </article>
+
       </div>
 
       <div class="notice">
@@ -261,19 +412,46 @@
       </div>
     </section>
 
+    <!-- =====================================
+         SYSTEM SETTINGS
+    ====================================== -->
+
     <section id="settings">
       <h2>System Settings</h2>
 
       <div class="panel">
         <h3>Cloudflare Connections</h3>
+
         <p>D1 Database: <code>go-time</code></p>
+        <p>D1 Binding: <code>DB</code></p>
         <p>R2 Binding: <code>GO_TIME_R2</code></p>
         <p>Payment Provider: Payhip</p>
         <p>Backend: Cloudflare Worker</p>
+
         <p class="muted">
-          These are planned connection settings.
-          The dashboard does not yet access these services.
+          These bindings were reported in your successful
+          Cloudflare deployment. Live data access still
+          depends on the relevant API routes and authentication.
         </p>
+      </div>
+
+      <div class="panel">
+        <h3>Go-Store Backend Services</h3>
+
+        <p>Sales API: <code>/api/sales</code></p>
+        <p>Pocket Page API: <code>/api/pocket</code></p>
+
+        <div class="actions">
+          <a class="button secondary"
+             href="/admin/go-store/pages/sales-management.html">
+            Sales Administration
+          </a>
+
+          <a class="button secondary"
+             href="/products/go-store/pocket-page/">
+            Pocket Page
+          </a>
+        </div>
       </div>
     </section>
 
