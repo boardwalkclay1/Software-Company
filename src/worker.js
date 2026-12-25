@@ -1,16 +1,56 @@
-export default {
-  async fetch(request, env) {
-    const url = new URL(request.url);
+// ==========================================
+// GO TIME - MAIN WORKER
+// ==========================================
 
-    // Backend API
-    if (url.pathname.startsWith("/api/")) {
-      return Response.json({
-        success: false,
-        message: "Go Time API endpoint not configured."
-      }, { status: 404 });
+import pocketWorker from "./modules/pocket-worker.js";
+import salesWorker from "./modules/sales-worker.js";
+
+export default {
+  async fetch(request, env, ctx) {
+
+    const url = new URL(request.url);
+    const path = url.pathname;
+
+    // ======================================
+    // POCKET PAGE API
+    // ======================================
+
+    if (
+      path === "/api/pocket" ||
+      path.startsWith("/api/pocket/")
+    ) {
+      return pocketWorker.fetch(request, env, ctx);
     }
 
-    // Serve the Go Time website
+    // ======================================
+    // SALES TEAM API
+    // ======================================
+
+    if (
+      path === "/api/sales" ||
+      path.startsWith("/api/sales/")
+    ) {
+      return salesWorker.fetch(request, env, ctx);
+    }
+
+    // ======================================
+    // UNKNOWN API ENDPOINT
+    // ======================================
+
+    if (path.startsWith("/api/")) {
+      return Response.json(
+        {
+          success: false,
+          message: "Go Time API endpoint not configured."
+        },
+        { status: 404 }
+      );
+    }
+
+    // ======================================
+    // SERVE GO TIME WEBSITE
+    // ======================================
+
     return env.ASSETS.fetch(request);
   }
 };
