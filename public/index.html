@@ -104,7 +104,9 @@
     ============================ */
     .main-nav {
       display: flex;
-      gap: 20px;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
 
     .nav-btn {
@@ -133,6 +135,7 @@
       padding: 40px 30px;
       display: flex;
       flex-direction: column;
+      overflow-y: auto;
     }
 
     .nav-panel.open {
@@ -314,7 +317,7 @@
 
     <!-- LOGO (BURGER TRIGGER) -->
     <div class="logo-block stone-glow" id="menuTrigger">
-      <img src="/assets/img/go-time-logo.png" class="logo-img" />
+      <img src="/assets/img/go-time-logo.png" class="logo-img" alt="Go Time logo" />
       <div class="logo-text-block">
         <div class="logo-line-top">GO</div>
         <div class="logo-line-mid">TIME</div>
@@ -327,7 +330,7 @@
       <div class="hero-title">We Build Real Systems</div>
       <div class="hero-sub">
         Cinematic Websites • Full Apps • "WE FIX BROKEN ELECRONICS" • Automation •
-        Custom Widgets • Real‑Time Tools
+        Custom Widgets • Real-Time Tools
       </div>
     </div>
 
@@ -337,13 +340,15 @@
       <a class="nav-btn" href="/pages/apps.html">Apps</a>
       <a class="nav-btn" href="/pages/pricing.html">Pricing</a>
       <a class="nav-btn" href="/pages/contact.html">Contact</a>
+      <a class="nav-btn" href="/products/go-store/sales/index.html">Sales Team</a>
+      <a class="nav-btn" href="/products/go-store/pocket-page/index.html">Pocket Page</a>
     </nav>
 
   </header>
 
   <!-- FULLSCREEN NAV PANEL -->
   <nav id="navPanel" class="nav-panel">
-    <button id="closeNav" class="close-btn">✕</button>
+    <button id="closeNav" class="close-btn" aria-label="Close menu">✕</button>
 
     <div class="nav-links stone-glow">
       <a href="/index.html">Home</a>
@@ -354,6 +359,10 @@
       <a href="/pages/widgets.html">Widgets</a>
       <a href="/pages/repair.html">Repair</a>
       <a href="/pages/contact.html">Contact</a>
+
+      <!-- GO-STORE ACCESS -->
+      <a href="/products/go-store/sales/index.html">Sales Team</a>
+      <a href="/products/go-store/pocket-page/index.html">Pocket Page</a>
     </div>
   </nav>
 
@@ -363,23 +372,23 @@
     <!-- WEBSITES -->
     <section class="section">
       <h2 class="stone-text">Websites</h2>
-      <p class="stone-text">Custom, cinematic, mobile‑ready websites built from scratch.</p>
+      <p class="stone-text">Custom, cinematic, mobile-ready websites built from scratch.</p>
 
       <div class="bubble-links">
         <a class="bubble-link" href="/pages/sites.html">More Websites</a>
       </div>
 
       <div class="preview-card">
-        <iframe src="https://comic-lct.pages.dev/"></iframe>
+        <iframe src="https://comic-lct.pages.dev/" title="Comic Universe preview"></iframe>
         <h3 class="stone-text">Comic Universe — Live Website</h3>
 
-        <a class="bubble-link" href="https://comic-lct.pages.dev/" target="_blank">Open Live Website</a>
+        <a class="bubble-link" href="https://comic-lct.pages.dev/" target="_blank" rel="noopener noreferrer">Open Live Website</a>
 
         <div class="frame-desc comic-dropdown">
           <div class="frame-desc-label stone-text">DESCRIPTION</div>
           <div class="frame-desc-content stone-text">
             <p>
-              Comic Universe is the world’s first fully interactive comic platform —  
+              Comic Universe is the world’s first fully interactive comic platform —
               a living universe across comics, films, audio, and lore.
             </p>
           </div>
@@ -390,23 +399,23 @@
     <!-- APPS -->
     <section class="section">
       <h2 class="stone-text">Apps</h2>
-      <p class="stone-text">Real apps with logic, state, UI, progression, and world‑building.</p>
+      <p class="stone-text">Real apps with logic, state, UI, progression, and world-building.</p>
 
       <div class="bubble-links">
         <a class="bubble-link" href="/pages/apps.html">More Apps</a>
       </div>
 
       <div class="preview-card">
-        <iframe src="https://the-guild-855.pages.dev/"></iframe>
+        <iframe src="https://the-guild-855.pages.dev/" title="The Guild preview"></iframe>
         <h3 class="stone-text">The Guild — Live App</h3>
 
-        <a class="bubble-link" href="https://the-guild-855.pages.dev/" target="_blank">Open Live App</a>
+        <a class="bubble-link" href="https://the-guild-855.pages.dev/" target="_blank" rel="noopener noreferrer">Open Live App</a>
 
         <div class="frame-desc guild-dropdown">
           <div class="frame-desc-label stone-text">DESCRIPTION</div>
           <div class="frame-desc-content stone-text">
             <p>
-              The Guild teaches options trading through a medieval storyline with ranks, lore,  
+              The Guild teaches options trading through a medieval storyline with ranks, lore,
               achievements, and a connected universe.
             </p>
           </div>
@@ -421,21 +430,21 @@
 
       <div class="iot-strip-gallery">
         <div class="iot-strip-track">
-          <img src="/assets/img/broke-top.jpg" />
-          <img src="/assets/img/broken-electronics.png" />
-          <img src="/assets/img/red-chip.png" />
-          <img src="/assets/img/phone/go-full-phone.jpg" />
-          <img src="/assets/img/phone/go-dead-phone.jpg" />
-          <img src="/assets/img/solder.png" />
-          <img src="/assets/img/white-chip.png" />
-          <img src="/assets/img/laptop/fix-top.jpg" />
-          <img src="/assets/img/laptop/broke-top.jpg" />
-          <img src="/assets/img/broken-electronics.png" />
-          <img src="/assets/img/red-chip.png" />
-          <img src="/assets/img/solder.png" />
-          <img src="/assets/img/white-chip.png" />
-          <img src="/assets/img/laptop/dead-top.jpg" />
-          <img src="/assets/img/laptop/full-top.jpg" />
+          <img src="/assets/img/broke-top.jpg" alt="Electronics" />
+          <img src="/assets/img/broken-electronics.png" alt="Broken electronics" />
+          <img src="/assets/img/red-chip.png" alt="Microcontroller" />
+          <img src="/assets/img/phone/go-full-phone.jpg" alt="Phone" />
+          <img src="/assets/img/phone/go-dead-phone.jpg" alt="Phone repair" />
+          <img src="/assets/img/solder.png" alt="Soldering" />
+          <img src="/assets/img/white-chip.png" alt="Electronic chip" />
+          <img src="/assets/img/laptop/fix-top.jpg" alt="Laptop repair" />
+          <img src="/assets/img/laptop/broke-top.jpg" alt="Laptop" />
+          <img src="/assets/img/broken-electronics.png" alt="Electronics repair" />
+          <img src="/assets/img/red-chip.png" alt="Circuit board" />
+          <img src="/assets/img/solder.png" alt="Soldering equipment" />
+          <img src="/assets/img/white-chip.png" alt="Chip" />
+          <img src="/assets/img/laptop/dead-top.jpg" alt="Laptop repair" />
+          <img src="/assets/img/laptop/full-top.jpg" alt="Laptop" />
         </div>
       </div>
 
@@ -443,10 +452,10 @@
         <div class="frame-desc-label stone-text">CYD Motion Sensor & Perimeter Radar</div>
         <div class="frame-desc-content stone-text">
           <p>
-            A real perimeter‑detection radar with live sweep, intruder dots,  
-            distance/angle tracking, and multi‑zone monitoring.
+            A real perimeter-detection radar with live sweep, intruder dots,
+            distance/angle tracking, and multi-zone monitoring.
           </p>
-          <a class="bubble-link" href="/demos/cyd-motion-radar.html" target="_blank">
+          <a class="bubble-link" href="/demos/cyd-motion-radar.html" target="_blank" rel="noopener noreferrer">
             Open Motion Sensor Radar Demo
           </a>
         </div>
@@ -456,7 +465,7 @@
         <div class="frame-desc-label stone-text">Electronic Repairs & Hardware Replacement</div>
         <div class="frame-desc-content stone-text">
           <p>
-            We repair phones, tablets, laptops, IoT devices, microcontrollers,  
+            We repair phones, tablets, laptops, IoT devices, microcontrollers,
             sensors, and custom electronics.
           </p>
           <a class="bubble-link" href="/pages/contact.html">Request a Repair</a>
@@ -480,13 +489,16 @@
 
       /* SECTION REVEAL */
       const sections = document.querySelectorAll(".section");
+
       function revealSections() {
         const trigger = window.innerHeight * 0.85;
+
         sections.forEach(sec => {
           const top = sec.getBoundingClientRect().top;
           if (top < trigger) sec.classList.add("visible");
         });
       }
+
       window.addEventListener("scroll", revealSections);
       window.addEventListener("load", revealSections);
       revealSections();
@@ -503,16 +515,4 @@
       const panel = document.getElementById("navPanel");
       const closeBtn = document.getElementById("closeNav");
 
-      trigger.addEventListener("click", () => {
-        panel.classList.add("open");
-      });
-
-      closeBtn.addEventListener("click", () => {
-        panel.classList.remove("open");
-      });
-
-    });
-  </script>
-
-</body>
-</html>
+      trigger.addEventListener("
