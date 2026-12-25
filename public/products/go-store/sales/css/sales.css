@@ -1,0 +1,290 @@
+:root {
+  --bg: #f3f7f5;
+  --dark: #102a35;
+  --green: #13b88c;
+  --text: #20343d;
+  --muted: #607680;
+  --border: #d8e5df;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.7;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.sales-header {
+  background: var(--dark);
+  color: white;
+  padding: 20px 6%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.brand {
+  color: white;
+  text-decoration: none;
+  font-size: 26px;
+  font-weight: 900;
+}
+
+.brand span {
+  color: #8cf5cc;
+}
+
+.sales-header > span {
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.sales-hero {
+  background: linear-gradient(135deg, #102a35, #17735f);
+  color: white;
+  padding: 75px 6%;
+  text-align: center;
+}
+
+.sales-hero h1 {
+  font-size: clamp(35px, 7vw, 65px);
+  margin: 15px 0;
+  line-height: 1.1;
+}
+
+.sales-hero p {
+  max-width: 650px;
+  margin: 20px auto;
+}
+
+.eyebrow {
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.sales-hero .eyebrow {
+  color: #b8ffe1;
+}
+
+.sales-nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 17px;
+  background: white;
+  border-bottom: 1px solid var(--border);
+}
+
+.sales-nav a {
+  color: #126e5b;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+main {
+  max-width: 1150px;
+  margin: auto;
+  padding: 30px 5% 80px;
+}
+
+section {
+  margin-bottom: 70px;
+  scroll-margin-top: 25px;
+}
+
+h2 {
+  font-size: clamp(26px, 4vw, 35px);
+}
+
+.stats,
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.cards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.stat,
+.panel,
+.product-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 25px;
+  box-shadow: 0 7px 25px rgba(0,0,0,.04);
+}
+
+.stat span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.stat strong {
+  display: block;
+  font-size: 28px;
+  color: #078b6d;
+  margin-top: 8px;
+}
+
+.panel {
+  margin-bottom: 18px;
+}
+
+.product-card {
+  max-width: 750px;
+}
+
+.product-card h3 {
+  font-size: 30px;
+  margin: 10px 0;
+}
+
+.tagline {
+  font-weight: bold;
+}
+
+.muted,
+.product-card p {
+  color: var(--muted);
+}
+
+.notice {
+  background: #e1f5ed;
+  border-left: 4px solid var(--green);
+  padding: 18px;
+  border-radius: 8px;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+
+.button,
+button {
+  display: inline-block;
+  background: var(--green);
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.button.secondary {
+  background: var(--dark);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin: 15px 0 7px;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 15px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 650px;
+}
+
+th,
+td {
+  padding: 13px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+th {
+  color: #078b6d;
+}
+
+details {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin: 12px 0;
+  padding: 0 18px;
+}
+
+summary {
+  cursor: pointer;
+  padding: 18px 0;
+  font-weight: bold;
+}
+
+footer {
+  text-align: center;
+  padding: 35px 20px;
+  background: var(--dark);
+  color: #d5e8e1;
+}
+
+@media (max-width: 900px) {
+  .stats,
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .stats,
+  .cards {
+    grid-template-columns: 1fr;
+  }
+
+  .sales-header {
+    flex-wrap: wrap;
+  }
+
+  .sales-nav {
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .sales-nav a {
+    white-space: nowrap;
+  }
+}
