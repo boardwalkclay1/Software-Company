@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta
+    name="description"
+    content="Try the interactive Go-Store demo by Go Time. Explore the customer storefront, Go-Zone experience, and owner administration dashboard."
+  >
+
+  <title>Go-Store | Interactive Demo | Go Time</title>
+
+  <link
+    rel="stylesheet"
+    href="/products/go-store/guides/css/guide.css"
+  >
+
+  <script
+    src="/products/go-store/guides/js/script.js"
+    defer
+  ></script>
+</head>
+
+<body class="demo-page">
+
+  <!-- HEADER -->
+  <header class="topbar">
+    <a href="/index.html" class="brand">
+      GO<span>TIME</span>
+    </a>
+
+    <div class="top-actions">
+      <button id="customerTab" class="active" type="button">
+        Customer View
+      </button>
+
+      <button id="adminTab" type="button">
+        Admin Demo
+      </button>
+
+      <button id="resetDemo" class="subtle" type="button">
+        Reset Demo
+      </button>
+    </div>
+  </header>
+
+  <!-- DEMO NAVIGATION -->
+  <nav class="guide-nav" aria-label="Demo navigation">
+    <a href="/products/index.html">All Products</a>
+    <a href="/products/go-store.html">Go-Store</a>
+    <a href="/products/go-store/guides/customer-guide.html">
+      Customer Guide
+    </a>
+    <a href="#customerView" id="demoNavigation">
+      Interactive Demo
+    </a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="eyebrow">
+      GO TIME INTERACTIVE PRODUCT EXPERIENCE
+    </div>
+
+    <h1>Your Store. Your Go-Zone. Anywhere.</h1>
+
+    <p>
+      Discover how Go-Store brings your products directly
+      to nearby customers. Explore the customer experience,
+      customize the storefront, and manage simulated orders
+      through the owner dashboard.
+    </p>
+
+    <div class="chips">
+      <span>Up to 10 Products</span>
+      <span>Local Go-Zone</span>
+      <span>QR Advertising</span>
+      <span>Order Management</span>
+      <span>Private Admin</span>
+    </div>
+  </section>
+
+  <main class="container">
+
+    <div class="demo-notice">
+      <strong>Interactive Simulation</strong>
+      <p>
+        This demonstration runs in your browser.
+        No real money is transferred, no actual orders
+        are submitted, and no physical Go-Store
+        connection settings are changed.
+      </p>
+    </div>
+
+    <!-- CUSTOMER VIEW -->
+    <section id="customerView" class="view">
+
+      <div class="section-heading">
+        <div>
+          <small>01 / CUSTOMER EXPERIENCE</small>
+          <h2>What Your Customers See</h2>
+        </div>
+
+        <p>
+          Try placing a simulated order, then switch
+          to Admin to see how it appears.
+        </p>
+      </div>
+
+      <div class="two-column">
+
+        <!-- CUSTOMER PHONE PREVIEW -->
+        <div class="phone">
+
+          <div class="phone-top">
+            <span>●●●</span>
+            <span>GO-ZONE CONNECTED</span>
+            <span>▰</span>
+          </div>
+
+          <div class="phone-content">
+
+            <div id="customerLogo"></div>
+
+            <h2 id="customerStoreName">
+              My Go-Store
+            </h2>
+
+            <!-- STOREFRONT -->
+            <div id="storeArea">
+
+              <div id="productCards"></div>
+
+              <div class="qr-panel" id="paymentPanel">
+                <h3>Payment QR</h3>
+
+                <div
+                  id="zelleImage"
+                  class="qr-image"
+                ></div>
+
+                <p>
+                  Confirm the payment recipient
+                  before sending money.
+                </p>
+              </div>
+
+            </div>
+
+            <!-- ADVERTISING -->
+            <div
+              id="advertisingArea"
+              class="qr-panel"
+            >
+              <h2 id="advertisingHeading"></h2>
+
+              <div
+                id="advertisingImage"
+                class="qr-image"
+              ></div>
+
+              <p>SCAN TO EXPLORE</p>
+            </div>
+
+            <!-- ORDER TICKET -->
+            <div
+              id="ticketArea"
+              class="ticket"
+              hidden
+            >
+              <p>YOUR GO-STORE ORDER NUMBER</p>
+
+              <div id="ticketNumber"></div>
+
+              <h3 id="ticketNickname"></h3>
+
+              <p id="ticketProduct"></p>
+
+              <p>
+                Show this number to the seller
+                when collecting your items.
+              </p>
+
+              <button
+                id="backToStore"
+                type="button"
+              >
+                Back to Store
+              </button>
+            </div>
+
+            <!-- CUSTOMER HELP -->
+            <details class="customer-help">
+              <summary>How to Order</summary>
+
+              <ol>
+                <li>Select the products you want.</li>
+                <li>Enter a nickname or clothing description.</li>
+                <li>Use the payment QR to send payment.</li>
+                <li>Press Payment Sent.</li>
+                <li>Receive your order number.</li>
+                <li>Show your number to the seller.</li>
+              </ol>
+            </details>
+
+          </div>
+        </div>
+
+        <!-- CUSTOMER EXPLANATION -->
+        <aside class="explanation">
+          <h3>How Customers Use Go-Store</h3>
+
+          <div class="step">
+            <b>1</b>
+            <p>
+              Join the seller's Go-Zone using
+              your phone's connection settings.
+            </p>
+          </div>
+
+          <div class="step">
+            <b>2</b>
+            <p>
+              The storefront may open automatically
+              through the device's captive portal.
+            </p>
+          </div>
+
+          <div class="step">
+            <b>3</b>
+            <p>
+              Browse products, select quantities,
+              and provide a recognizable nickname.
+            </p>
+          </div>
+
+          <div class="step">
+            <b>4</b>
+            <p>
+              Report payment and receive
+              a numbered order ticket.
+            </p>
+          </div>
+
+          <div class="step">
+            <b>5</b>
+            <p>
+              Show the order number to the seller
+              when collecting the order.
+            </p>
+          </div>
+
+          <div class="info">
+            <strong>Important</strong>
+            <p>
+              The physical Go-Store operates locally
+              without internet access. External payment
+              services and advertising destinations
+              still require internet access.
+            </p>
+          </div>
+
+          <p>
+            <a
+              href="/products/go-store/guides/customer-guide.html"
+              class="guide-button"
+            >
+              Read the Complete Guide
+            </a>
+          </p>
+        </aside>
+
+      </div>
+    </section>
+
+    <!-- ADMIN VIEW -->
+    <section
+      id="adminView"
+      class="view"
+      hidden
+    >
+
+      <div class="section-heading">
+        <div>
+          <small>02 / OWNER EXPERIENCE</small>
+          <h2>Your Go-Store Control Center</h2>
+        </div>
+
+        <p>
+          Change demo settings and see them
+          reflected in Customer View.
+        </p>
+      </div>
+
+      <div class="admin-shell">
+
+        <div class="admin-heading">
+          <div>
+            <h2>Go-Store Administration</h2>
+            <p>Owner Dashboard Demonstration</p>
+          </div>
+
+          <span class="status-dot">
+            DEMO ACTIVE
+          </span>
+        </div>
+
+        <!-- PRODUCTS -->
+        <details open>
+          <summary>Products & Pricing</summary>
+
+          <div class="panel-body">
+            <label for="productCount">
+              Number of Products
+            </label>
+
+            <select id="productCount"></select>
+
+            <div id="productEditors"></div>
+
+            <button id="saveProducts" type="button">
+              Save Products
+            </button>
+
+            <p class="hint">
+              Choose between 1 and 10 products.
+              Unused product slots remain hidden.
+            </p>
+          </div>
+        </details>
+
+        <!-- APPEARANCE -->
+        <details>
+          <summary>Store Appearance</summary>
+
+          <div class="panel-body">
+
+            <label for="storeName">Store Name</label>
+            <input id="storeName" maxlength="50">
+
+            <label for="displayMode">
+              Display Mode
+            </label>
+
+            <select id="displayMode">
+              <option value="store">
+                Store Only
+              </option>
+              <option value="qr">
+                Advertising QR Only
+              </option>
+              <option value="both">
+                Store + Advertising QR
+              </option>
+            </select>
+
+            <label for="logoUpload">
+              Store Logo
+            </label>
+
+            <input
+              id="logoUpload"
+              type="file"
+              accept="image/png,image/jpeg"
+            >
+
+            <button
+              id="removeLogo"
+              class="outline"
+              type="button"
+            >
+              Remove Logo
+            </button>
+
+            <button
+              id="saveAppearance"
+              type="button"
+            >
+              Save Appearance
+            </button>
+
+          </div>
+        </details>
+
+        <!-- ADVERTISING -->
+        <details>
+          <summary>Advertising QR</summary>
+
+          <div class="panel-body">
+
+            <label for="adTitle">
+              Advertising Title
+            </label>
+
+            <input
+              id="adTitle"
+              maxlength="64"
+            >
+
+            <label for="adUpload">
+              Advertising QR Image
+            </label>
+
+            <input
+              id="adUpload"
+              type="file"
+              accept="image/png,image/jpeg"
+            >
+
+            <button
+              id="saveAdvertising"
+              type="button"
+            >
+              Save Advertising
+            </button>
+
+            <p class="hint">
+              Upload a QR image containing your
+              destination information. Go-Store
+              displays the uploaded image rather
+              than generating a new QR code.
+            </p>
+
+          </div>
+        </details>
+
+        <!-- PAYMENT -->
+        <details>
+          <summary>Payment QR</summary>
+
+          <div class="panel-body">
+
+            <label for="zelleUpload">
+              Zelle Payment QR Image
+            </label>
+
+            <input
+              id="zelleUpload"
+              type="file"
+              accept="image/png,image/jpeg"
+            >
+
+            <p class="hint">
+              Demonstration only. No actual
+              payment is processed.
+            </p>
+
+          </div>
+        </details>
+
+        <!-- GO-ZONE SETTINGS -->
+        <details>
+          <summary>Go-Zone Connection Settings</summary>
+
+          <div class="panel-body">
+
+            <label for="wifiName">
+              Go-Zone Network Name
+            </label>
+
+            <input
+              id="wifiName"
+              maxlength="32"
+            >
+
+            <label for="wifiPassword">
+              Connection Password
+            </label>
+
+            <input
+              id="wifiPassword"
+              type="text"
+              maxlength="63"
+            >
+
+            <label class="checkline">
+              <input
+                id="wifiProtected"
+                type="checkbox"
+              >
+              Require Connection Password
+            </label>
+
+            <button
+              id="saveWifi"
+              type="button"
+            >
+              Save Go-Zone Settings
+            </button>
+
+            <p class="hint">
+              On the physical device, changing
+              connection settings restarts the
+              local access point. This demo
+              only updates simulated settings.
+            </p>
+
+          </div>
+        </details>
+
+        <!-- ORDERS -->
+        <details open>
+          <summary>
+            Live Orders
+            <span id="orderCountBadge">0</span>
+          </summary>
+
+          <div class="panel-body">
+
+            <div class="stats">
+              <div>
+                <strong id="reportedCount">0</strong>
+                <span>Reported</span>
+              </div>
+
+              <div>
+                <strong id="verifiedCount">0</strong>
+                <span>Verified</span>
+              </div>
+
+              <div>
+                <strong id="fulfilledCount">0</strong>
+                <span>Fulfilled</span>
+              </div>
+            </div>
+
+            <div id="orderList"></div>
+
+            <button
+              id="clearFulfilled"
+              class="outline"
+              type="button"
+            >
+              Remove Fulfilled Orders
+            </button>
+
+          </div>
+        </details>
+
+        <!-- HELP -->
+        <details>
+          <summary>How Everything Works</summary>
+
+          <div
+            class="panel-body"
+            id="adminHelp"
+          ></div>
+        </details>
+
+        <!-- SYSTEM -->
+        <details>
+          <summary>System Information</summary>
+
+          <div class="panel-body">
+            <p>
+              <strong>Device:</strong>
+              ESP8266 NodeMCU
+            </p>
+
+            <p>
+              <strong>Go-Zone Store Address:</strong>
+              http://192.168.4.1
+            </p>
+
+            <p>
+              <strong>Admin Address:</strong>
+              http://192.168.4.1/admin
+            </p>
+
+            <p>
+              <strong>Demo Data:</strong>
+              Browser Local Storage
+            </p>
+
+            <p>
+              <strong>Actual Device RAM:</strong>
+              Not measured in this simulation
+            </p>
+          </div>
+        </details>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- NOTIFICATIONS -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+  <!-- FOOTER -->
+  <footer class="guide-footer">
+    <h2>GO-STORE</h2>
+
+    <p>
+      Your Store. Your Go-Zone. Anywhere.
+    </p>
+
+    <div class="footer-links">
+      <a href="/index.html">Go Time Home</a>
+      <a href="/products/index.html">All Products</a>
+      <a href="/products/go-store.html">Go-Store</a>
+      <a href="/products/go-store/guides/customer-guide.html">
+        Customer Guide
+      </a>
+    </div>
+
+    <small>
+      Interactive demonstration only.<br>
+      Not connected to physical hardware or real payments.
+    </small>
+  </footer>
+
+</body>
+</html>
