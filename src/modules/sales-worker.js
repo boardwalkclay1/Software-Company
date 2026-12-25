@@ -1,68 +1,107 @@
+// ==========================================
 // GO TIME SALES TEAM WORKER
 // D1: env.DB
 // Secret: env.SALES_ADMIN_KEY
+// ==========================================
 
 const BASE = "/api/sales";
 
-const send = (data, status = 200) =>
-  Response.json(data, {
+function send(data, status = 200) {
+  return Response.json(data, {
     status,
     headers: { "Cache-Control": "no-store" }
   });
+}
 
-const fail = (error, status = 400) =>
-  send({ success: false, error }, status);
+function fail(error, status = 400) {
+  return send({ success: false, error }, status);
+}
 
-const uid = () => crypto.randomUUID();
+function uid() {
+  return crypto.randomUUID();
+}
 
-const text = (v, max = 5000) =>
-  typeof v === "string" ? v.slice(0, max).trim() : "";
+function text(value, max = 5000) {
+  return typeof value === "string"
+    ? value.trim().slice(0, max)
+    : "";
+}
 
-const validMoney = v =>
-  Number.isSafeInteger(v) && v >= 0 && v <= 100000000000;
+function validMoney(value) {
+  return Number.isSafeInteger(value) &&
+    value >= 0 &&
+    value <= 100000000000;
+}
 
 async function hash(value) {
   const bytes = new TextEncoder().encode(value);
-  const result = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(result))
-    .map(x => x.toString(16).padStart(2, "0")).join("");
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+
+  return Array.from(new Uint8Array(digest))
+    .map(byte => byte.toString(16).padStart(2, "0"))
+    .join("");
 }
 
 function newToken() {
-  return Array.from(crypto.getRandomValues(new Uint8Array(32)))
-    .map(x => x.toString(16).padStart(2, "0")).join("");
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+
+  return Array.from(bytes)
+    .map(byte => byte.toString(16).padStart(2, "0"))
+    .join("");
 }
+
+// ==========================================
+// AUTHENTICATION
+// ==========================================
 
 async function auth(request, env) {
   const header = request.headers.get("Authorization") || "";
+
   if (!header.startsWith("Bearer ")) return null;
 
   const key = header.slice(7).trim();
+
   if (!key || key.length > 256) return null;
 
-  if (await hash(key) === await hash(env.SALES_ADMIN_KEY)) {
+  const keyHash = await hash(key);
+
+  if (keyHash === await hash(env.SALES_ADMIN_KEY)) {
     return { role: "admin" };
   }
 
   const rep = await env.DB.prepare(`
-    SELECT id, name FROM sales_reps
-    WHERE token_hash = ? AND status = 'active'
-  `).bind(await hash(key)).first();
+    SELECT id, name
+    FROM sales_reps
+    WHERE token_hash = ?
+      AND status = 'active'
+  `).bind(keyHash).first();
 
-  return rep ? { role: "rep", ...rep } : null;
+  return rep
+    ? { role: "rep", id: rep.id, name: rep.name }
+    : null;
 }
 
 async function readBody(request) {
   const raw = await request.text();
-  if (raw.length > 16384) throw new Error("Request too large");
+
+  if (raw.length > 16384) {
+    throw new Error("Request too large");
+  }
+
   const data = JSON.parse(raw);
+
   if (!data || typeof data !== "object" || Array.isArray(data)) {
     throw new SyntaxError("Invalid JSON object");
   }
+
   return data;
 }
 
-async function list(env, user, resource) {
+// ==========================================
+// LIST SALES DATA
+// ==========================================
+
+async function listData(env, user, resource) {
   const tables = {
     reps: "sales_reps",
     leads: "sales_leads",
@@ -71,14 +110,18 @@ async function list(env, user, resource) {
     payouts: "sales_payouts"
   };
 
-  if (!Object.hasOwn(tables, resource)) return fail("Not found", 404);
-  if (resource === "reps" && user.role !== "admin") {
+  if (!Object.prototype.hasOwnProperty.call(tables, resource)) {
+    return fail("Not found", 404);
+  }
+
+  const admin = user.role === "admin";
+
+  if (resource === "reps" && !admin) {
     return fail("Forbidden", 403);
   }
 
   const table = tables[resource];
   const order = resource === "payouts" ? "paid_at" : "created_at";
-  const admin = user.role === "admin";
 
   const columns = resource === "reps"
     ? "id,name,email,commission_bps,status,created_at"
@@ -91,250 +134,373 @@ async function list(env, user, resource) {
   const stmt = env.DB.prepare(sql);
   const result = await (admin ? stmt : stmt.bind(user.id)).all();
 
-  return send({ success: true, [resource\]: result.results });
+  return send({
+    success: true,
+    [resource\]: result.results
+  });
 }
 
-async function createRep(env, d) {
-  const name = text(d.name, 120);
-  const email = text(d.email, 254).toLowerCase();
-  const rate = d.commission_bps;
+// ==========================================
+// CREATE SALES REPRESENTATIVE
+// ==========================================
 
-  if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-      !Number.isInteger(rate) || rate < 0 || rate > 10000) {
+async function createRep(env, data) {
+  const name = text(data.name, 120);
+  const email = text(data.email, 254).toLowerCase();
+  const rate = data.commission_bps;
+
+  if (
+    !name ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+    !Number.isInteger(rate) ||
+    rate < 0 ||
+    rate > 10000
+  ) {
     return fail("Invalid representative");
   }
 
-  const id = uid();
+  const repId = uid();
   const accessToken = newToken();
 
   await env.DB.prepare(`
     INSERT INTO sales_reps
-    (id,name,email,token_hash,commission_bps)
-    VALUES (?,?,?,?,?)
-  `).bind(id, name, email, await hash(accessToken), rate).run();
+      (id, name, email, token_hash, commission_bps)
+    VALUES (?, ?, ?, ?, ?)
+  `).bind(
+    repId,
+    name,
+    email,
+    await hash(accessToken),
+    rate
+  ).run();
 
   return send({
-    success: true, id, access_token: accessToken,
+    success: true,
+    id: repId,
+    access_token: accessToken,
     message: "Save this token securely. It is shown once."
   }, 201);
 }
 
-async function createLead(env, d) {
-  const name = text(d.customer_name, 120);
+// ==========================================
+// CREATE LEAD
+// ==========================================
+
+async function createLead(env, data) {
+  const name = text(data.customer_name, 120);
+
   if (!name) return fail("Customer name required");
 
   const rep = await env.DB.prepare(`
-    SELECT id FROM sales_reps
+    SELECT id
+    FROM sales_reps
     WHERE id = ? AND status = 'active'
-  `).bind(d.rep_id || "").first();
+  `).bind(data.rep_id || "").first();
 
   if (!rep) return fail("Representative not found", 404);
 
-  const id = uid();
+  const leadId = uid();
 
   await env.DB.prepare(`
     INSERT INTO sales_leads
-    (id,rep_id,customer_name,customer_email,
-     customer_phone,product_interest,notes,next_followup)
-    VALUES (?,?,?,?,?,?,?,?)
+      (id, rep_id, customer_name, customer_email,
+       customer_phone, product_interest, notes, next_followup)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
   `).bind(
-    id, rep.id, name, text(d.customer_email, 254),
-    text(d.customer_phone, 40),
-    text(d.product_interest, 120) || "Go-Store",
-    text(d.notes), text(d.next_followup, 40) || null
+    leadId,
+    rep.id,
+    name,
+    text(data.customer_email, 254),
+    text(data.customer_phone, 40),
+    text(data.product_interest, 120) || "Go-Store",
+    text(data.notes),
+    text(data.next_followup, 40) || null
   ).run();
 
-  return send({ success: true, id }, 201);
+  return send({ success: true, id: leadId }, 201);
 }
 
-async function updateLead(env, user, id, d) {
-  const statuses = ["new","contacted","qualified","won","lost"];
-  if (!statuses.includes(d.status)) return fail("Invalid status");
+// ==========================================
+// UPDATE LEAD
+// ==========================================
 
-  const stmt = env.DB.prepare(`
-    UPDATE sales_leads SET
-      status = ?, notes = ?, next_followup = ?,
-      updated_at = CURRENT_TIMESTAMP
+async function updateLead(env, user, leadId, data) {
+  const statuses = [
+    "new", "contacted", "qualified", "won", "lost"
+  ];
+
+  if (!statuses.includes(data.status)) {
+    return fail("Invalid status");
+  }
+
+  const sql = `
+    UPDATE sales_leads
+    SET status = ?,
+        notes = ?,
+        next_followup = ?,
+        updated_at = CURRENT_TIMESTAMP
     WHERE id = ?
   ` + (user.role === "admin" ? "" : " AND rep_id = ?") +
-  " RETURNING id");
+    " RETURNING id";
 
   const args = [
-    d.status, text(d.notes),
-    text(d.next_followup, 40) || null, id
+    data.status,
+    text(data.notes),
+    text(data.next_followup, 40) || null,
+    leadId
   ];
+
   if (user.role !== "admin") args.push(user.id);
 
-  const result = await stmt.bind(...args).first();
-  return result ? send({ success: true }) : fail("Lead not found", 404);
+  const result = await env.DB.prepare(sql)
+    .bind(...args)
+    .first();
+
+  return result
+    ? send({ success: true })
+    : fail("Lead not found", 404);
 }
 
-async function createSale(env, d) {
-  if (!text(d.product_name, 150) ||
-      !text(d.customer_name, 120) ||
-      !validMoney(d.amount_cents)) {
+// ==========================================
+// CREATE SALE
+// ==========================================
+
+async function createSale(env, data) {
+  if (
+    !text(data.product_name, 150) ||
+    !text(data.customer_name, 120) ||
+    !validMoney(data.amount_cents)
+  ) {
     return fail("Invalid sale");
   }
 
   const rep = await env.DB.prepare(`
-    SELECT id,commission_bps FROM sales_reps
+    SELECT id, commission_bps
+    FROM sales_reps
     WHERE id = ? AND status = 'active'
-  `).bind(d.rep_id || "").first();
+  `).bind(data.rep_id || "").first();
 
   if (!rep) return fail("Representative not found", 404);
 
-  if (d.lead_id) {
+  if (data.lead_id) {
     const lead = await env.DB.prepare(`
-      SELECT id FROM sales_leads WHERE id = ? AND rep_id = ?
-    `).bind(d.lead_id, rep.id).first();
-    if (!lead) return fail("Lead does not belong to representative");
+      SELECT id FROM sales_leads
+      WHERE id = ? AND rep_id = ?
+    `).bind(data.lead_id, rep.id).first();
+
+    if (!lead) {
+      return fail("Lead does not belong to representative");
+    }
   }
 
   const saleId = uid();
   const commissionId = uid();
-  const amount = Math.round(
-    d.amount_cents * rep.commission_bps / 10000
+
+  const commission = Math.round(
+    data.amount_cents * rep.commission_bps / 10000
   );
 
   await env.DB.batch([
     env.DB.prepare(`
       INSERT INTO sales_transactions
-      (id,rep_id,lead_id,product_name,customer_name,
-       customer_email,amount_cents,external_payment_id,pocket_store_id)
-      VALUES (?,?,?,?,?,?,?,?,?)
+        (id, rep_id, lead_id, product_name, customer_name,
+         customer_email, amount_cents, external_payment_id,
+         pocket_store_id)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).bind(
-      saleId, rep.id, d.lead_id || null,
-      text(d.product_name, 150), text(d.customer_name, 120),
-      text(d.customer_email, 254), d.amount_cents,
-      text(d.external_payment_id, 200) || null,
-      text(d.pocket_store_id, 100) || null
+      saleId,
+      rep.id,
+      data.lead_id || null,
+      text(data.product_name, 150),
+      text(data.customer_name, 120),
+      text(data.customer_email, 254),
+      data.amount_cents,
+      text(data.external_payment_id, 200) || null,
+      text(data.pocket_store_id, 100) || null
     ),
+
     env.DB.prepare(`
       INSERT INTO sales_commissions
-      (id,sale_id,rep_id,rate_bps,amount_cents)
-      VALUES (?,?,?,?,?)
+        (id, sale_id, rep_id, rate_bps, amount_cents)
+      VALUES (?, ?, ?, ?, ?)
     `).bind(
-      commissionId, saleId, rep.id, rep.commission_bps, amount
+      commissionId,
+      saleId,
+      rep.id,
+      rep.commission_bps,
+      commission
     )
   ]);
 
   return send({
-    success: true, sale_id: saleId,
-    status: "pending", commission_cents: amount
+    success: true,
+    sale_id: saleId,
+    status: "pending",
+    commission_cents: commission
   }, 201);
 }
 
-async function saleStatus(env, id, status) {
-  if (!["confirmed","refunded"].includes(status)) {
+// ==========================================
+// CHANGE SALE STATUS
+// ==========================================
+
+async function saleStatus(env, saleId, status) {
+  if (!["confirmed", "refunded"].includes(status)) {
     return fail("Invalid status");
   }
 
   const sale = await env.DB.prepare(`
-    SELECT status FROM sales_transactions WHERE id = ?
-  `).bind(id).first();
+    SELECT status
+    FROM sales_transactions
+    WHERE id = ?
+  `).bind(saleId).first();
 
   if (!sale) return fail("Sale not found", 404);
 
-  if ((status === "confirmed" && sale.status !== "pending") ||
-      (status === "refunded" && sale.status !== "confirmed")) {
+  const previous = status === "confirmed"
+    ? "pending"
+    : "confirmed";
+
+  if (sale.status !== previous) {
     return fail("Invalid sale transition", 409);
   }
 
   if (status === "refunded") {
     const commission = await env.DB.prepare(`
-      SELECT status FROM sales_commissions WHERE sale_id = ?
-    `).bind(id).first();
+      SELECT status
+      FROM sales_commissions
+      WHERE sale_id = ?
+    `).bind(saleId).first();
+
     if (commission?.status === "paid") {
       return fail("Paid commission needs reconciliation", 409);
     }
   }
 
-  // Guard the status transition at write time.
-  const previous = status === "confirmed" ? "pending" : "confirmed";
-  const result = await env.DB.prepare(`
-    UPDATE sales_transactions SET status = ?
-    WHERE id = ? AND status = ?
-    RETURNING id
-  `).bind(status, id, previous).first();
+  // Guard the transition and commission update together.
+  await env.DB.batch([
+    env.DB.prepare(`
+      UPDATE sales_transactions
+      SET status = ?
+      WHERE id = ? AND status = ?
+    `).bind(status, saleId, previous),
 
-  if (!result) return fail("Sale status changed", 409);
-
-  await env.DB.prepare(`
-    UPDATE sales_commissions SET status = ?
-    WHERE sale_id = ? AND status != 'paid'
-  `).bind(status === "refunded" ? "void" : "pending", id).run();
+    env.DB.prepare(`
+      UPDATE sales_commissions
+      SET status = ?
+      WHERE sale_id = ? AND status != 'paid'
+    `).bind(
+      status === "refunded" ? "void" : "pending",
+      saleId
+    )
+  ]);
 
   return send({ success: true, status });
 }
 
-async function approve(env, id) {
+// ==========================================
+// APPROVE COMMISSION
+// ==========================================
+
+async function approveCommission(env, commissionId) {
   const result = await env.DB.prepare(`
-    UPDATE sales_commissions SET status = 'approved'
-    WHERE id = ? AND status = 'pending'
+    UPDATE sales_commissions
+    SET status = 'approved'
+    WHERE id = ?
+      AND status = 'pending'
       AND EXISTS (
         SELECT 1 FROM sales_transactions
         WHERE id = sales_commissions.sale_id
           AND status = 'confirmed'
       )
     RETURNING id
-  `).bind(id).first();
+  `).bind(commissionId).first();
 
   return result
     ? send({ success: true })
     : fail("Commission cannot be approved", 409);
 }
 
-async function payout(env, d) {
-  if (!text(d.rep_id, 100) ||
-      !Array.isArray(d.commission_ids) ||
-      !d.commission_ids.length ||
-      d.commission_ids.length > 50 ||
-      d.commission_ids.some(x => typeof x !== "string") ||
-      new Set(d.commission_ids).size !== d.commission_ids.length ||
-      !text(d.payment_reference, 200)) {
+// ==========================================
+// RECORD PAYOUT
+// ==========================================
+
+async function recordPayout(env, data) {
+  const ids = data.commission_ids;
+
+  if (
+    !text(data.rep_id, 100) ||
+    !Array.isArray(ids) ||
+    ids.length === 0 ||
+    ids.length > 50 ||
+    ids.some(value => typeof value !== "string") ||
+    new Set(ids).size !== ids.length ||
+    !text(data.payment_reference, 200)
+  ) {
     return fail("Invalid payout or missing payment reference");
   }
 
-  const marks = d.commission_ids.map(() => "?").join(",");
-  const result = await env.DB.prepare(`
-    SELECT id,amount_cents FROM sales_commissions
-    WHERE rep_id = ? AND status = 'approved'
-      AND id IN (${marks})
-  `).bind(d.rep_id, ...d.commission_ids).all();
+  const placeholders = ids.map(() => "?").join(",");
 
-  if (result.results.length !== d.commission_ids.length) {
+  const rows = await env.DB.prepare(`
+    SELECT id, amount_cents
+    FROM sales_commissions
+    WHERE rep_id = ?
+      AND status = 'approved'
+      AND id IN (${placeholders})
+  `).bind(data.rep_id, ...ids).all();
+
+  if (rows.results.length !== ids.length) {
     return fail("Commissions not approved", 409);
   }
 
-  const id = uid();
-  const total = result.results.reduce(
-    (sum, x) => sum + x.amount_cents, 0
+  const payoutId = uid();
+
+  const total = rows.results.reduce(
+    (sum, item) => sum + item.amount_cents,
+    0
   );
 
   const statements = [
     env.DB.prepare(`
       INSERT INTO sales_payouts
-      (id,rep_id,amount_cents,payment_reference)
-      VALUES (?,?,?,?)
-    `).bind(id, d.rep_id, total, text(d.payment_reference, 200))
+        (id, rep_id, amount_cents, payment_reference)
+      VALUES (?, ?, ?, ?)
+    `).bind(
+      payoutId,
+      data.rep_id,
+      total,
+      text(data.payment_reference, 200)
+    )
   ];
 
-  for (const row of result.results) {
-    statements.push(env.DB.prepare(`
-      INSERT INTO sales_payout_items (payout_id,commission_id)
-      SELECT ?,id FROM sales_commissions
-      WHERE id = ? AND rep_id = ? AND status = 'approved'
-    `).bind(id, row.id, d.rep_id));
+  for (const item of rows.results) {
+    statements.push(
+      env.DB.prepare(`
+        INSERT INTO sales_payout_items
+          (payout_id, commission_id)
+        VALUES (?, ?)
+      `).bind(payoutId, item.id)
+    );
 
-    statements.push(env.DB.prepare(`
-      UPDATE sales_commissions SET status = 'paid'
-      WHERE id = ? AND rep_id = ? AND status = 'approved'
-    `).bind(row.id, d.rep_id));
+    statements.push(
+      env.DB.prepare(`
+        UPDATE sales_commissions
+        SET status = 'paid'
+        WHERE id = ?
+          AND rep_id = ?
+          AND status = 'approved'
+      `).bind(item.id, data.rep_id)
+    );
   }
 
   await env.DB.batch(statements);
 
-  return send({ success: true, payout_id: id, amount_cents: total }, 201);
+  return send({
+    success: true,
+    payout_id: payoutId,
+    amount_cents: total
+  }, 201);
 }
 
 // ==========================================
@@ -355,47 +521,77 @@ export default {
 
     try {
       const user = await auth(request, env);
+
       if (!user) return fail("Unauthorized", 401);
 
       if (request.method === "GET") {
         if (path === BASE + "/me") {
           return send({ success: true, user });
         }
-        return list(env, user, path.slice(BASE.length + 1));
+
+        return listData(
+          env,
+          user,
+          path.slice(BASE.length + 1)
+        );
       }
 
-      if (!["POST","PATCH"].includes(request.method)) {
+      if (!["POST", "PATCH"].includes(request.method)) {
         return fail("Method not allowed", 405);
       }
 
-      const d = await readBody(request);
+      const data = await readBody(request);
 
       if (request.method === "POST") {
-        if (user.role !== "admin") return fail("Forbidden", 403);
+        if (user.role !== "admin") {
+          return fail("Forbidden", 403);
+        }
 
-        if (path === BASE + "/reps") return createRep(env, d);
-        if (path === BASE + "/leads") return createLead(env, d);
-        if (path === BASE + "/transactions") return createSale(env, d);
-        if (path === BASE + "/payouts") return payout(env, d);
+        if (path === BASE + "/reps") {
+          return createRep(env, data);
+        }
+
+        if (path === BASE + "/leads") {
+          return createLead(env, data);
+        }
+
+        if (path === BASE + "/transactions") {
+          return createSale(env, data);
+        }
+
+        if (path === BASE + "/payouts") {
+          return recordPayout(env, data);
+        }
       }
 
       if (request.method === "PATCH") {
         const lead = path.match(
           /^\/api\/sales\/leads\/([a-f0-9-]+)$/
         );
-        if (lead) return updateLead(env, user, lead[1], d);
 
-        if (user.role !== "admin") return fail("Forbidden", 403);
+        if (lead) {
+          return updateLead(env, user, lead[1], data);
+        }
+
+        if (user.role !== "admin") {
+          return fail("Forbidden", 403);
+        }
 
         const sale = path.match(
           /^\/api\/sales\/transactions\/([a-f0-9-]+)\/status$/
         );
-        if (sale) return saleStatus(env, sale[1], d.status);
+
+        if (sale) {
+          return saleStatus(env, sale[1], data.status);
+        }
 
         const commission = path.match(
           /^\/api\/sales\/commissions\/([a-f0-9-]+)\/approve$/
         );
-        if (commission) return approve(env, commission[1]);
+
+        if (commission) {
+          return approveCommission(env, commission[1]);
+        }
       }
 
       return fail("Endpoint not found", 404);
@@ -406,12 +602,16 @@ export default {
       if (err instanceof SyntaxError) {
         return fail("Invalid JSON", 400);
       }
+
       if (err.message === "Request too large") {
         return fail("Request too large", 413);
       }
+
       return fail("Request failed", 500);
     }
   }
 };
 
-// END OF SALES WORKER
+// ==========================================
+// END OF SALES-WORKER.JS
+// ==========================================
