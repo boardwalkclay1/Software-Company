@@ -1,1 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1420">
+  <title>Pocket Page | Go Time</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <script src="./js/app.js" defer></script>
+</head>
+<body>
 
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="./index.html">
+      <span class="brand-icon">G</span>
+      <span>GO TIME <small>POCKET PAGE</small></span>
+    </a>
+    <button id="cartToggle" class="cart-toggle" type="button">
+      Cart <span id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-content">
+      <div id="storeLogo" class="store-logo">G</div>
+      <span class="eyebrow">WELCOME TO MY POCKET PAGE</span>
+      <h1 id="storeName">My Pocket Store</h1>
+      <p id="storeDescription">
+        Discover products, explore the collection, and shop directly with the owner.
+      </p>
+      <a class="primary-link" href="#productsSection">Explore Products ↓</a>
+    </div>
+  </section>
+
+  <section class="store-details">
+    <div class="detail">
+      <span class="detail-icon">✦</span>
+      <div><strong>Independent Store</strong><small>Powered by Go Time</small></div>
+    </div>
+    <div class="detail">
+      <span class="detail-icon">♡</span>
+      <div><strong>Shop Direct</strong><small>Support the owner</small></div>
+    </div>
+    <div class="detail">
+      <span class="detail-icon">↗</span>
+      <div><strong>Share Anywhere</strong><small>Your store in your pocket</small></div>
+    </div>
+  </section>
+
+  <section id="productsSection" class="section">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">THE COLLECTION</span>
+        <h2>Shop Products</h2>
+      </div>
+      <span id="productCount" class="product-count"></span>
+    </div>
+
+    <div class="search-row">
+      <input id="productSearch" type="search" placeholder="Search products..." aria-label="Search products">
+      <select id="sortProducts" aria-label="Sort products">
+        <option value="default">Featured</option>
+        <option value="low">Price: Low to High</option>
+        <option value="high">Price: High to Low</option>
+        <option value="name">Name A to Z</option>
+      </select>
+    </div>
+
+    <div id="productGrid" class="product-grid"></div>
+  </section>
+
+  <section class="about-section">
+    <span class="eyebrow">BEHIND THE STORE</span>
+    <h2>About Us</h2>
+    <p id="aboutText">
+      Welcome to our online Pocket Page. Thanks for supporting our business!
+    </p>
+    <div id="socialLinks" class="social-links"></div>
+  </section>
+</main>
+
+<aside id="cartPanel" class="cart-panel" aria-label="Shopping cart" aria-hidden="true">
+  <div class="cart-header">
+    <h2>Your Cart</h2>
+    <button id="closeCart" type="button" class="close-button" aria-label="Close cart">×</button>
+  </div>
+  <div id="cartItems" class="cart-items"></div>
+  <div class="cart-bottom">
+    <div class="cart-total">
+      <span>Subtotal</span>
+      <strong id="cartTotal">$0.00</strong>
+    </div>
+    <button id="checkoutButton" class="main-button" type="button">
+      Checkout
+    </button>
+    <p class="cart-note">Checkout will be available when this store is connected to its payment provider.</p>
+  </div>
+</aside>
+
+<div id="cartOverlay" class="cart-overlay" hidden></div>
+
+<footer class="site-footer">
+  <div class="footer-brand">GO TIME</div>
+  <p>YOUR STORE. YOUR POCKET. YOUR TIME.</p>
+  <small>Powered by Go Time · Pocket Page</small>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+</body>
+</html>
