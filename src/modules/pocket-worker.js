@@ -3,13 +3,11 @@
 // Cloudflare Workers + D1 + R2
 // ==========================================
 //
-// Bindings:
-// DB     = Pocket Page D1 database
-// IMAGES = Pocket Page R2 bucket
+// Actual Go Time bindings:
+// DB         = go-time D1 database
+// GO_TIME_R2 = go-time-assets R2 bucket
 //
 // Public read-only API.
-// Private dashboard writes will be added
-// after Go Time authentication is connected.
 // ==========================================
 
 const API_PREFIX = "/api/pocket";
@@ -37,6 +35,10 @@ function error(message, status = 400) {
   }, status);
 }
 
+// ==========================================
+// VALIDATION
+// ==========================================
+
 function validSlug(slug) {
   return typeof slug === "string" &&
     /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) &&
@@ -48,12 +50,15 @@ function validImageKey(key) {
     key.length > 0 &&
     key.length <= 500 &&
     !key.includes("..") &&
-    !key.startsWith("/");
+    !key.startsWith("/") &&
+    !key.includes("\\") &&
+    !key.split("/").includes(".");
 }
 
 function safeSocialLinks(value) {
   try {
     const links = JSON.parse(value || "[]");
+
     if (!Array.isArray(links)) return [];
 
     return links.filter(item =>
@@ -62,6 +67,7 @@ function safeSocialLinks(value) {
       typeof item.url === "string" &&
       /^https:\/\//i.test(item.url)
     ).slice(0, 10);
+
   } catch {
     return [];
   }
@@ -113,7 +119,10 @@ async function getProducts(db, storeId) {
     FROM pocket_products
     WHERE store_id = ?
       AND visible = 1
-    ORDER BY featured DESC, sort_order ASC, created_at DESC
+    ORDER BY
+      featured DESC,
+      sort_order ASC,
+      created_at DESC
     LIMIT 200
   `).bind(storeId).all();
 
@@ -160,11 +169,13 @@ async function publicStore(request, env, slug) {
     description: product.description || "",
     price: product.price_cents / 100,
     price_cents: product.price_cents,
+
     image: imageUrl(
       request,
       store.id,
       product.image_key
     ),
+
     category: product.category || "",
     stock_quantity: product.stock_quantity,
     featured: Boolean(product.featured)
@@ -197,6 +208,7 @@ async function publicStore(request, env, slug) {
       textColor: store.text_color,
       layout: store.layout,
       currency: store.currency,
+
       social: safeSocialLinks(store.social_links)
     },
 
@@ -209,11 +221,21 @@ async function publicStore(request, env, slug) {
 // ==========================================
 
 async function publicImage(request, env, path) {
-  if (!env.IMAGES) {
+
+  // Actual Cloudflare R2 binding
+  if (!env.GO_TIME_R2) {
     return error("Image storage unavailable", 503);
   }
 
-  const segments = path.split("/");
+  let decodedPath;
+
+  try {
+    decodedPath = decodeURIComponent(path);
+  } catch {
+    return error("Invalid image path", 400);
+  }
+
+  const segments = decodedPath.split("/");
 
   if (segments.length < 2) {
     return error("Invalid image path", 400);
@@ -222,15 +244,15 @@ async function publicImage(request, env, path) {
   const storeId = segments.shift();
   const key = segments.join("/");
 
-  if (!validImageKey(key) ||
-      !/^[a-zA-Z0-9_-]{1,100}$/.test(storeId)) {
+  if (
+    !validImageKey(key) ||
+    !/^[a-zA-Z0-9_-]{1,100}$/.test(storeId)
+  ) {
     return error("Invalid image path", 400);
   }
 
-  // Never expose arbitrary R2 objects.
-  // Confirm the requested image belongs to a
-  // published store and is referenced by a
-  // public product, logo, or banner.
+  // Confirm the image belongs to a published
+  // store and is referenced publicly.
 
   const store = await env.DB.prepare(`
     SELECT id
@@ -249,7 +271,12 @@ async function publicImage(request, env, path) {
         )
       )
     LIMIT 1
-  `).bind(storeId, key, key, key).first();
+  `).bind(
+    storeId,
+    key,
+    key,
+    key
+  ).first();
 
   if (!store) {
     return error("Image not found", 404);
@@ -259,7 +286,9 @@ async function publicImage(request, env, path) {
   // stores/{storeId}/{imageKey}
 
   const objectKey = `stores/${storeId}/${key}`;
-  const object = await env.IMAGES.get(objectKey);
+
+  // Correct R2 binding
+  const object = await env.GO_TIME_R2.get(objectKey);
 
   if (!object) {
     return error("Image not found", 404);
@@ -268,12 +297,14 @@ async function publicImage(request, env, path) {
   const contentType =
     object.httpMetadata?.contentType || "";
 
-  if (![
+  const allowedTypes = [
     "image/png",
     "image/jpeg",
     "image/webp",
     "image/gif"
-  ].includes(contentType)) {
+  ];
+
+  if (!allowedTypes.includes(contentType)) {
     return error("Unsupported image type", 415);
   }
 
@@ -296,11 +327,19 @@ export default {
     const path = url.pathname;
 
     try {
+
+      // ====================================
+      // DATABASE CHECK
+      // ====================================
+
       if (!env.DB) {
         return error("Database not configured", 503);
       }
 
-      // Health check
+      // ====================================
+      // HEALTH CHECK
+      // ====================================
+
       if (
         path === API_PREFIX + "/health" &&
         request.method === "GET"
@@ -310,11 +349,17 @@ export default {
         return json({
           success: true,
           service: "Go Time Pocket Page",
-          database: "connected"
+          database: "connected",
+          imageStorage: env.GO_TIME_R2
+            ? "connected"
+            : "unavailable"
         });
       }
 
-      // Public storefront by slug
+      // ====================================
+      // PUBLIC STOREFRONT
+      // ====================================
+
       if (
         path.startsWith(API_PREFIX + "/stores/") &&
         request.method === "GET"
@@ -326,7 +371,10 @@ export default {
         return publicStore(request, env, slug);
       }
 
-      // Public store images
+      // ====================================
+      // PUBLIC IMAGES
+      // ====================================
+
       if (
         path.startsWith(API_PREFIX + "/images/") &&
         request.method === "GET"
@@ -338,13 +386,18 @@ export default {
         return publicImage(request, env, imagePath);
       }
 
-      // No unauthenticated editing, checkout,
-      // activation, or order endpoints.
+      // ====================================
+      // BLOCK UNSUPPORTED WRITES
+      // ====================================
+
       if (request.method !== "GET") {
         return error("Method not allowed", 405);
       }
 
-      return error("Pocket Page endpoint not found", 404);
+      return error(
+        "Pocket Page endpoint not found",
+        404
+      );
 
     } catch (err) {
       console.error("Pocket Page API error:", err);
@@ -353,3 +406,7 @@ export default {
     }
   }
 };
+
+// ==========================================
+// END OF POCKET-WORKER.JS
+// ==========================================
