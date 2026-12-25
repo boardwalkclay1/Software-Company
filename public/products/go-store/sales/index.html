@@ -1,245 +1,165 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex,nofollow">
-  <title>Go Time | Sales Team</title>
-  <link rel="stylesheet" href="/products/go-store/sales/css/sales.css">
-  <script src="/products/go-store/sales/js/sales.js" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Go Time | Sales Team</title>
+<link rel="stylesheet" href="./css/sales.css">
+<script type="module" src="./js/sales.js"></script>
 </head>
 <body>
- 
-<header class="sales-header">
-  <a class="brand" href="/">GO<span>TIME</span></a>
-  <span>SALES PARTNER PORTAL</span>
+
+<header>
+  <h1>GO TIME</h1>
+  <p>Go-Store Sales Team</p>
 </header>
- 
-<section class="sales-hero">
-  <p class="eyebrow">GO TIME SALES NETWORK</p>
-  <h1>Welcome to the Team.</h1>
-  <p>
-    Promote Pocket Store, share your approved referral links,
-    and track your sales and commissions.
-  </p>
-</section>
- 
-<nav class="sales-nav">
-  <a href="#overview">Dashboard</a>
-  <a href="#products">Products</a>
-  <a href="#links">Sales Links</a>
-  <a href="#earnings">Earnings</a>
-  <a href="#resources">Resources</a>
-  <a href="#help">Help</a>
-</nav>
- 
+
 <main>
- 
-  <div id="salesStatus" class="notice" role="status">
-    This dashboard is awaiting secure account and sales data.
+
+<section class="card" id="loginSection">
+  <h2>Sales Team Access</h2>
+  <p>Enter your assigned sales access token.</p>
+  <input id="salesToken" type="password"
+         placeholder="Sales access token" autocomplete="off">
+  <button id="salesLogin">Connect Dashboard</button>
+</section>
+
+<section id="dashboard" hidden>
+
+  <div class="card">
+    <h2 id="repName">Sales Dashboard</h2>
+    <p id="repRole"></p>
+    <button id="refreshSales">Refresh</button>
+    <button id="salesLogout">Sign Out</button>
   </div>
- 
-  <section id="overview">
-    <h2>Your Sales Dashboard</h2>
- 
-    <div class="stats">
-      <article class="stat">
-        <span>Confirmed Sales</span>
-        <strong id="sellerSales">—</strong>
-      </article>
- 
-      <article class="stat">
-        <span>Total Commission</span>
-        <strong id="sellerCommission">—</strong>
-      </article>
- 
-      <article class="stat">
-        <span>Pending Payout</span>
-        <strong id="pendingPayout">—</strong>
-      </article>
- 
-      <article class="stat">
-        <span>Paid Out</span>
-        <strong id="paidOut">—</strong>
-      </article>
+
+  <div class="stats">
+    <div class="card">
+      <small>Leads</small>
+      <h2 id="leadsCount">0</h2>
     </div>
-  </section>
- 
-  <section id="products">
-    <h2>Products You Can Promote</h2>
- 
-    <article class="product-card">
-      <p class="eyebrow">GO TIME FLAGSHIP PRODUCT</p>
-      <h3>Pocket Store</h3>
- 
-      <p class="tagline">
-        Your Entire Store. Right in Your Pocket.
-      </p>
- 
-      <p>
-        A portable storefront that lets nearby customers
-        browse products, view prices, and submit orders
-        through their phones.
-      </p>
- 
-      <ul>
-        <li>Up to 10 products</li>
-        <li>Personal Go-Zone</li>
-        <li>Custom branding</li>
-        <li>QR advertising</li>
-        <li>Numbered order tickets</li>
-      </ul>
- 
-      <div class="actions">
-        <a class="button" href="/products/go-store.html">
-          View Product
-        </a>
-        <a class="button secondary"
-           href="/products/go-store/guides/demo/">
-          Try Demo
-        </a>
-      </div>
-    </article>
-  </section>
- 
-  <section id="links">
-    <h2>Your Sales Links</h2>
- 
-    <div class="panel">
-      <h3>Pocket Store Referral Link</h3>
- 
-      <p>
-        Once your account is approved, your personal
-        Payhip affiliate link will appear here.
-      </p>
- 
-      <label for="referralLink">Your Assigned Link</label>
-      <input id="referralLink" readonly
-             placeholder="Awaiting seller account connection">
- 
-      <button id="copyReferral" disabled>
-        Copy Referral Link
-      </button>
- 
-      <p class="muted">
-        Only approved, attributed sales qualify
-        for commissions under your agreement.
-      </p>
+    <div class="card">
+      <small>Confirmed Sales</small>
+      <h2 id="salesCount">0</h2>
     </div>
-  </section>
- 
-  <section id="earnings">
-    <h2>Sales & Earnings</h2>
- 
-    <div class="panel table-scroll">
-      <table>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Order Reference</th>
-            <th>Product</th>
-            <th>Sale Amount</th>
-            <th>Commission</th>
-            <th>Status</th>
-          </tr>
-        </thead>
- 
-        <tbody id="sellerOrders">
-          <tr>
-            <td colspan="6">No sales data loaded.</td>
-          </tr>
-        </tbody>
-      </table>
+    <div class="card">
+      <small>Approved Commissions</small>
+      <h2 id="commissionTotal">$0.00</h2>
     </div>
- 
-    <p class="muted">
-      Earnings are subject to completed payments,
-      refunds, attribution, and approved commission terms.
-    </p>
-  </section>
- 
-  <section id="resources">
-    <h2>Sales Resources</h2>
- 
-    <div class="cards">
- 
-      <article class="panel">
-        <h3>Product Demo</h3>
-        <p>Show customers how Pocket Store works.</p>
-        <a class="button"
-           href="/products/go-store/guides/demo/">
-          Open Demo
-        </a>
-      </article>
- 
-      <article class="panel">
-        <h3>Customer Guide</h3>
-        <p>Detailed product instructions and answers.</p>
-        <a class="button"
-           href="/products/go-store/guides/customer-guide.html">
-          Read Guide
-        </a>
-      </article>
- 
-      <article class="panel">
-        <h3>Sales Pitch</h3>
-        <p id="salesPitch">
-          Imagine carrying your entire store in your pocket.
-          People nearby can open your shop on their phones,
-          see your prices, and place an order.
-          That's Pocket Store.
-        </p>
-        <button id="copyPitch">Copy Sales Pitch</button>
-      </article>
- 
+    <div class="card">
+      <small>Recorded Payouts</small>
+      <h2 id="payoutTotal">$0.00</h2>
     </div>
-  </section>
- 
-  <section id="help">
-    <h2>Sales Team Help</h2>
- 
-    <details>
-      <summary>How do I earn a commission?</summary>
-      <p>
-        Share your assigned affiliate link.
-        Eligible completed purchases attributed
-        to your account may earn commissions
-        under your approved agreement.
-      </p>
+  </div>
+
+  <details open class="card">
+    <summary>My Leads</summary>
+    <div id="leadsList"></div>
+  </details>
+
+  <details class="card">
+    <summary>Sales History</summary>
+    <div id="salesList"></div>
+  </details>
+
+  <details class="card">
+    <summary>Commissions</summary>
+    <div id="commissionsList"></div>
+  </details>
+
+  <details class="card">
+    <summary>Payout History</summary>
+    <div id="payoutsList"></div>
+  </details>
+
+  <section id="adminTools" hidden>
+    <h2>Sales Administration</h2>
+
+    <details class="card">
+      <summary>Register Sales Representative</summary>
+      <form id="repForm">
+        <label>Name</label>
+        <input name="name" required maxlength="120">
+        <label>Email</label>
+        <input name="email" type="email" required>
+        <label>Commission Percentage</label>
+        <input name="commission" type="number"
+               min="0" max="100" step="0.01" value="10" required>
+        <button type="submit">Create Representative</button>
+      </form>
+      <p id="newRepResult"></p>
     </details>
- 
-    <details>
-      <summary>Can I change the selling price?</summary>
-      <p>
-        No. Use Go Time's approved pricing and
-        promotional materials.
-      </p>
+
+    <details class="card">
+      <summary>Assign Customer Lead</summary>
+      <form id="leadForm">
+        <label>Sales Representative</label>
+        <select name="rep_id" class="rep-select" required></select>
+        <label>Customer Name</label>
+        <input name="customer_name" required>
+        <label>Customer Email</label>
+        <input name="customer_email" type="email">
+        <label>Customer Phone</label>
+        <input name="customer_phone">
+        <label>Product Interest</label>
+        <input name="product_interest" value="Go-Store">
+        <label>Notes</label>
+        <textarea name="notes"></textarea>
+        <label>Follow-up Date</label>
+        <input name="next_followup" type="date">
+        <button type="submit">Assign Lead</button>
+      </form>
     </details>
- 
-    <details>
-      <summary>When will I get paid?</summary>
-      <p>
-        Payout timing will be specified in your
-        seller agreement once the program launches.
-      </p>
+
+    <details class="card">
+      <summary>Record Product Sale</summary>
+      <form id="saleForm">
+        <label>Sales Representative</label>
+        <select name="rep_id" class="rep-select" required></select>
+        <label>Customer Name</label>
+        <input name="customer_name" required>
+        <label>Customer Email</label>
+        <input name="customer_email" type="email">
+        <label>Product Name</label>
+        <input name="product_name" value="Go-Store" required>
+        <label>Sale Amount ($)</label>
+        <input name="amount" type="number"
+               min="0" step="0.01" required>
+        <label>Payment Reference (optional)</label>
+        <input name="external_payment_id">
+        <button type="submit">Record Pending Sale</button>
+      </form>
     </details>
- 
-    <details>
-      <summary>Can I promise customers automatic payment verification?</summary>
-      <p>
-        No. Pocket Store does not independently
-        verify payments made through external QR services.
-      </p>
+
+    <details class="card">
+      <summary>Record Commission Payout</summary>
+      <form id="payoutForm">
+        <label>Sales Representative</label>
+        <select name="rep_id" class="rep-select" required></select>
+        <label>Approved Commissions</label>
+        <div id="payoutChoices"></div>
+        <label>Actual Payment Reference</label>
+        <input name="payment_reference" required>
+        <button type="submit">Record Completed Payout</button>
+      </form>
     </details>
   </section>
- 
+
+</section>
+
+<section class="card">
+  <h2>Go-Store Sales Pitch</h2>
+  <p id="salesPitch">Go-Store is a portable storefront that lets nearby customers connect, browse products, and place orders directly with the seller, even without a traditional online store.</p>
+  <button id="copyPitch">Copy Sales Pitch</button>
+
+  <h3>Referral Link</h3>
+  <input id="referralLink" readonly
+         placeholder="Not assigned yet">
+  <button id="copyReferral">Copy Referral Link</button>
+</section>
+
+<p id="salesStatus" role="status" aria-live="polite"></p>
+
 </main>
- 
-<footer>
-  <strong>GO TIME SALES NETWORK</strong>
-  <p>Share the Product. Earn Through Sales.</p>
-  <small>Seller account and payment integrations pending.</small>
-</footer>
- 
 </body>
 </html>
