@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta name="description" content="Go-Store by Go Time. Complete owner and customer guide for setup, Go-Zone connections, products, QR advertising, orders, and troubleshooting.">
+
+  <title>Go-Store | Customer & Owner Guide</title>
+
+  <link rel="stylesheet" href="/products/go-store/guides/css/guide.css">
+</head>
+
+<body>
+
+  <header class="guide-hero">
+
+    <a href="/index.html" class="guide-brand">
+      GO<span>TIME</span>
+    </a>
+
+    <div class="eyebrow">
+      OFFICIAL OWNER & CUSTOMER HANDBOOK
+    </div>
+
+    <h1>GO-STORE</h1>
+
+    <h2>Your Store. Your Go-Zone. Anywhere.</h2>
+
+    <p>
+      Your complete guide to operating Go-Store.
+      Learn how to activate your Go-Zone, manage products,
+      advertise with QR codes, receive customer orders,
+      and control your storefront from your phone.
+    </p>
+
+    <div class="badges">
+      <span>Up to 10 Products</span>
+      <span>Local Storefront</span>
+      <span>QR Advertising</span>
+      <span>Order Tickets</span>
+      <span>Private Admin</span>
+    </div>
+
+    <div class="guide-actions">
+      <a
+        href="/products/go-store/guides/demo/"
+        class="guide-button"
+      >
+        Try Interactive Demo
+      </a>
+
+      <a
+        href="/products/go-store.html"
+        class="guide-button secondary"
+      >
+        View Go-Store
+      </a>
+
+      <button
+        type="button"
+        class="guide-button print-button"
+        onclick="window.print()"
+      >
+        Print This Guide
+      </button>
+    </div>
+
+  </header>
+
+  <nav class="guide-nav" aria-label="Guide navigation">
+    <a href="/products/index.html">Products</a>
+    <a href="/products/go-store.html">Go-Store</a>
+    <a href="#start">Get Started</a>
+    <a href="#customers">Customers</a>
+    <a href="#admin">Admin</a>
+    <a href="#advertising">Advertising</a>
+    <a href="#orders">Orders</a>
+    <a href="#help">Help</a>
+    <a href="/products/go-store/guides/demo/">Demo</a>
+  </nav>
+
+  <main class="guide-main">
+
+    <!-- GETTING STARTED -->
+    <section id="start">
+      <div class="section-label">01 / Getting Started</div>
+
+      <h2>Turn any location into your storefront</h2>
+
+      <p>
+        Go-Store creates its own local connection area called
+        the <strong>Go-Zone</strong>. Nearby customers connect
+        using their phones to browse products, place order requests,
+        or view your advertisements.
+      </p>
+
+      <div class="grid">
+
+        <article class="card">
+          <div class="number">STEP 1</div>
+          <h3>Power On</h3>
+          <p>
+            Connect your Go-Store device to a suitable USB
+            power source or portable power bank.
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="number">STEP 2</div>
+          <h3>Join the Go-Zone</h3>
+          <p>
+            Open your phone's Wi-Fi settings.
+            Select the network name configured by the
+            Go-Store owner and enter its password if required.
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="number">STEP 3</div>
+          <h3>Open Go-Store</h3>
+          <p>
+            The storefront may open automatically.
+            Otherwise, remain connected and open:
+          </p>
+          <strong>http://192.168.4.1</strong>
+        </article>
+
+      </div>
+
+      <div class="notice">
+        <strong>Important:</strong>
+        The Go-Zone hosts the storefront locally.
+        It does not provide internet access.
+        Your phone may display "No Internet."
+        This is normal.
+      </div>
+    </section>
+
+    <!-- CUSTOMER EXPERIENCE -->
+    <section id="customers">
+      <div class="section-label">02 / Customer Experience</div>
+
+      <h2>How customers place orders</h2>
+
+      <p>
+        Customers can explore your storefront and
+        submit orders using their own phones.
+      </p>
+
+      <ol>
+        <li>Join the seller's Go-Zone.</li>
+        <li>Open the Go-Store storefront.</li>
+        <li>Select the products and quantities you want.</li>
+        <li>Enter a nickname or recognizable clothing description.</li>
+        <li>Scan the seller's payment QR code and send payment.</li>
+        <li>Return to Go-Store and press "Payment Sent."</li>
+        <li>Receive your order reference number.</li>
+        <li>Show your number to the seller when collecting your items.</li>
+      </ol>
+
+      <div class="preview">
+        <small>CUSTOMER SCREEN EXAMPLE</small>
+
+        <h2>MY GO-STORE</h2>
+
+        <div class="preview-box">
+          <h3>Example Product</h3>
+
+          <div class="preview-price">$25.00</div>
+
+          <div class="preview-button">
+            Payment Sent
+          </div>
+        </div>
+
+        <div class="preview-box">
+          <h3>Your Order Number</h3>
+
+          <div class="order-number">#104</div>
+
+          <p>Blue Hat</p>
+          <p>Show this number to the seller.</p>
+        </div>
+      </div>
+
+      <div class="notice warning">
+        <strong>Payment verification:</strong>
+        Pressing "Payment Sent" does not verify payment.
+        The seller must independently confirm that the
+        money was received before providing merchandise.
+        External payment services require internet access.
+      </div>
+    </section>
+
+    <!-- ADMIN -->
+    <section id="admin">
+      <div class="section-label">03 / Owner Administration</div>
+
+      <h2>Your Go-Store control center</h2>
+
+      <p>
+        Join the device's Go-Zone and open the
+        private administration page:
+      </p>
+
+      <p><strong>http://192.168.4.1/admin</strong></p>
+
+      <p>
+        Sign in using your Admin credentials.
+        These are separate from your Go-Zone
+        connection password.
+      </p>
+
+      <p>
+        Expand the sections below to learn how
+        each administration feature works.
+      </p>
+
+      <details open>
+        <summary>Products: Manage 1 to 10 Items</summary>
+
+        <ol>
+          <li>Open the Products dropdown in Admin.</li>
+          <li>Choose the number of products, from 1 through 10.</li>
+          <li>Enter each product name.</li>
+          <li>Enter its price.</li>
+          <li>Press Save Products.</li>
+          <li>Return to the storefront to check the changes.</li>
+        </ol>
+      </details>
+
+      <details>
+        <summary>Store Logo</summary>
+
+        <p>
+          Personalize your storefront with a
+          small JPG or PNG business logo.
+        </p>
+
+        <ol>
+          <li>Open Store Appearance.</li>
+          <li>Choose your logo image.</li>
+          <li>Press Upload Logo.</li>
+          <li>Refresh the storefront if necessary.</li>
+        </ol>
+
+        <p>Maximum logo file size: 30 KB.</p>
+      </details>
+
+      <details>
+        <summary>Go-Zone Connection Settings</summary>
+
+        <p>
+          Change your local network name and
+          connection password directly from Admin.
+        </p>
+
+        <ol>
+          <li>Open Wi-Fi Settings.</li>
+          <li>Enter your preferred network name.</li>
+          <li>Enter a password if desired.</li>
+          <li>Enable or disable Require Wi-Fi Password.</li>
+          <li>Press Save Wi-Fi & Restart.</li>
+          <li>Reconnect using the updated settings.</li>
+        </ol>
+
+        <p>
+          Protected connections require a password
+          containing at least eight characters.
+        </p>
+      </details>
+
+      <details>
+        <summary>Zelle Payment QR</summary>
+
+        <p>
+          Upload the QR image customers use
+          to access your payment destination.
+        </p>
+
+        <ol>
+          <li>Open Zelle Payment QR.</li>
+          <li>Select a JPG or PNG QR image.</li>
+          <li>Press Upload Zelle QR.</li>
+          <li>Test the QR with your phone.</li>
+        </ol>
+
+        <p>Maximum payment QR image size: 100 KB.</p>
+      </details>
+
+      <details>
+        <summary>System Information</summary>
+
+        <p>
+          View the device's available heap memory
+          and the number of connected Go-Zone devices.
+        </p>
+
+        <p>
+          These readings help monitor Go-Store
+          as customers connect and features are used.
+        </p>
+      </details>
+    </section>
+
+    <!-- ADVERTISING -->
+    <section id="advertising">
+      <div class="section-label">04 / Advertising Modes</div>
+
+      <h2>Three ways to display your content</h2>
+
+      <p>
+        Go-Store can display merchandise, promote a website,
+        advertise an event, or combine both experiences.
+      </p>
+
+      <div class="grid">
+
+        <article class="card">
+          <h3>Store Only</h3>
+          <p>
+            Display your product listings,
+            prices, and payment information.
+          </p>
+        </article>
+
+        <article class="card">
+          <h3>QR Only</h3>
+          <p>
+            Hide product listings and display
+            your advertising title and QR image.
+          </p>
+        </article>
+
+        <article class="card">
+          <h3>Store + QR</h3>
+          <p>
+            Display your storefront and advertising
+            together on the same page.
+          </p>
+        </article>
+
+      </div>
+
+      <div class="preview">
+        <small>ADVERTISING MODE EXAMPLE</small>
+
+        <h2>BOARDWALK<br>SKATE RADIO</h2>
+
+        <div class="qr-placeholder">
+          YOUR QR<br>IMAGE HERE
+        </div>
+
+        <h3>SCAN TO LISTEN</h3>
+
+        <p>
+          Replace this placeholder with your
+          advertising QR image in Admin.
+        </p>
+      </div>
+
+      <details>
+        <summary>How to Set Up QR Advertising</summary>
+
+        <ol>
+          <li>Open Admin.</li>
+          <li>Expand Advertising.</li>
+          <li>Enter your advertising title.</li>
+          <li>Save the title.</li>
+          <li>Upload your advertising QR image.</li>
+          <li>Open Store Appearance.</li>
+          <li>Choose QR Only or Store + QR.</li>
+          <li>Save your display mode.</li>
+        </ol>
+      </details>
+
+      <div class="notice">
+        Go-Store displays your uploaded QR image.
+        It does not automatically generate a QR
+        code from a typed URL. Visitors need internet
+        access to open external websites.
+      </div>
+    </section>
+
+    <!-- ORDER MANAGEMENT -->
+    <section id="orders">
+      <div class="section-label">05 / Order Management</div>
+
+      <h2>Identify customers in a crowd</h2>
+
+      <p>
+        Each customer receives an order number
+        and can enter a nickname or clothing description.
+        This helps the seller identify the correct
+        customer without tracking their physical location.
+      </p>
+
+      <div class="grid">
+
+        <article class="card">
+          <div class="number">PAYMENT REPORTED</div>
+          <h3>New Order</h3>
+          <p>
+            The customer presses Payment Sent,
+            and the order request appears in Admin.
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="number">PAYMENT VERIFIED</div>
+          <h3>Confirm Payment</h3>
+          <p>
+            Check your payment account and select
+            Verify Payment after confirming receipt.
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="number">FULFILLED</div>
+          <h3>Complete the Order</h3>
+          <p>
+            Match the customer's order number,
+            provide the purchased items,
+            and mark the order Fulfilled.
+          </p>
+        </article>
+
+      </div>
+
+      <div class="notice">
+        The documented device version supports
+        up to 30 saved order records at a time.
+        Remove fulfilled orders to free space,
+        and keep separate records for accounting.
+      </div>
+    </section>
+
+    <!-- DEMO -->
+    <section id="demo">
+      <div class="section-label">06 / Interactive Demo</div>
+
+      <h2>Try Go-Store before you buy</h2>
+
+      <p>
+        Explore our interactive demonstration to
+        experience the customer storefront and
+        owner administration dashboard.
+      </p>
+
+      <p>
+        See how product management, advertising,
+        and customer orders work together.
+      </p>
+
+      <div class="guide-actions">
+        <a
+          href="/products/go-store/guides/demo/"
+          class="guide-button"
+        >
+          Launch Interactive Demo
+        </a>
+
+        <a
+          href="/products/go-store.html"
+          class="guide-button"
+        >
+          View Go-Store Product Page
+        </a>
+      </div>
+    </section>
+
+    <!-- HELP -->
+    <section id="help">
+      <div class="section-label">07 / Troubleshooting</div>
+
+      <h2>Frequently Asked Questions</h2>
+
+      <details>
+        <summary>Why does my phone say No Internet?</summary>
+        <p>
+          The Go-Zone is a local connection for accessing
+          Go-Store. It does not supply internet service.
+          You can still browse the local storefront.
+        </p>
+      </details>
+
+      <details>
+        <summary>Go-Store did not open automatically.</summary>
+        <p>
+          Stay connected to the Go-Zone, open your browser,
+          and enter http://192.168.4.1.
+        </p>
+      </details>
+
+      <details>
+        <summary>How do I change the Go-Zone password?</summary>
+        <p>
+          Open Admin, expand Wi-Fi Settings,
+          enter your new password, and save.
+          The device restarts and customers must reconnect.
+        </p>
+      </details>
+
+      <details>
+        <summary>What if I forget the connection password?</summary>
+        <p>
+          On supported NodeMCU builds, holding the FLASH
+          button during startup restores the default
+          connection settings configured in the firmware.
+        </p>
+      </details>
+
+      <details>
+        <summary>Can customers edit my products?</summary>
+        <p>
+          Product editing requires access to the
+          password-protected Admin area.
+          Keep your Admin credentials private.
+        </p>
+      </details>
+
+      <details>
+        <summary>Does Go-Store verify Zelle payments?</summary>
+        <p>
+          No. Customers report that they sent payment.
+          The seller must independently verify receipt
+          before fulfilling an order.
+        </p>
+      </details>
+
+      <details>
+        <summary>Can I wear Go-Store?</summary>
+        <p>
+          Wearable configurations may be possible
+          with a suitable insulated enclosure,
+          secure mounting, and an appropriate
+          protected power source.
+          Keep electronics dry and protected.
+        </p>
+      </details>
+
+      <div class="notice warning">
+        <strong>Security reminder:</strong>
+        Change default Admin credentials before
+        deploying a device. Keep batteries and exposed
+        electronics protected from moisture and
+        direct skin contact.
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="guide-footer">
+    <h2>GO-STORE</h2>
+
+    <p>Your Store. Your Go-Zone. Anywhere.</p>
+
+    <div class="footer
