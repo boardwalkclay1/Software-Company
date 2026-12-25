@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Go Time | Owner Headquarters</title>
+  <link rel="stylesheet" href="/admin/css/admin.css">
+  <script src="/admin/js/admin.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="/">GO<span>TIME</span></a>
+  <span class="role">OWNER HEADQUARTERS</span>
+</header>
+
+<div class="layout">
+
+  <nav class="sidebar" aria-label="Owner navigation">
+    <a href="#overview">Overview</a>
+    <a href="#products">Products</a>
+    <a href="#orders">Orders</a>
+    <a href="#sellers">Sales Team</a>
+    <a href="#commissions">Commissions</a>
+    <a href="#investments">Investments</a>
+    <a href="#settings">Settings</a>
+  </nav>
+
+  <main>
+
+    <section id="overview">
+      <p class="eyebrow">GO TIME BUSINESS CENTER</p>
+      <h1>Business Headquarters</h1>
+      <p class="muted">
+        Manage Pocket Store sales, representatives,
+        commissions, and future business opportunities.
+      </p>
+
+      <div class="stats">
+        <article class="stat">
+          <span>Paid Orders</span>
+          <strong id="totalOrders">—</strong>
+        </article>
+        <article class="stat">
+          <span>Revenue</span>
+          <strong id="totalRevenue">—</strong>
+        </article>
+        <article class="stat">
+          <span>Active Sellers</span>
+          <strong id="activeSellers">—</strong>
+        </article>
+        <article class="stat">
+          <span>Commissions Due</span>
+          <strong id="commissionsDue">—</strong>
+        </article>
+      </div>
+
+      <div class="notice" id="connectionStatus" role="status">
+        Live business data is not connected yet.
+      </div>
+    </section>
+
+    <section id="products">
+      <h2>Product Management</h2>
+
+      <div class="panel">
+        <p class="eyebrow">FLAGSHIP PRODUCT</p>
+        <h3>Go Time Pocket Store</h3>
+        <p>Your Entire Store. Right in Your Pocket.</p>
+
+        <div class="actions">
+          <a class="button" href="/products/go-store.html">
+            Product Page
+          </a>
+          <a class="button secondary"
+             href="/products/go-store/guides/demo/">
+            Demo
+          </a>
+          <a class="button secondary"
+             href="/products/go-store/guides/customer-guide.html">
+            Customer Guide
+          </a>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Product Catalog</h3>
+        <p>
+          Product information is currently maintained in
+          <code>/products/data/products.json</code>.
+        </p>
+        <p class="muted">
+          A protected product editor will be added when
+          the Cloudflare API is connected.
+        </p>
+      </div>
+    </section>
+
+    <section id="orders">
+      <h2>Customer Orders</h2>
+
+      <div class="panel table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Customer</th>
+              <th>Items</th>
+              <th>Payment</th>
+              <th>Shipping</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTable">
+            <tr>
+              <td colspan="5">Awaiting D1 connection.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sellers">
+      <h2>Sales Team Management</h2>
+
+      <div class="panel">
+        <h3>Recruit and Manage Sellers</h3>
+        <p>
+          Approve representatives, assign products,
+          configure commissions, and track performance.
+        </p>
+
+        <div class="actions">
+          <a class="button"
+             href="/products/go-store/sales/">
+            View Sales Dashboard
+          </a>
+        </div>
+      </div>
+
+      <div class="panel table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Seller</th>
+              <th>Status</th>
+              <th>Commission</th>
+              <th>Sales</th>
+              <th>Owed</th>
+            </tr>
+          </thead>
+          <tbody id="sellersTable">
+            <tr>
+              <td colspan="5">No seller records loaded.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="commissions">
+      <h2>Commission Planning</h2>
+
+      <div class="panel">
+        <p>
+          Calculate how much a representative could earn
+          and what remains after product costs.
+        </p>
+
+        <div class="form-grid">
+          <div>
+            <label for="salePrice">Selling Price ($)</label>
+            <input id="salePrice" type="number" min="0"
+                   step="0.01" value="100">
+          </div>
+
+          <div>
+            <label for="unitCost">Cost Per Unit ($)</label>
+            <input id="unitCost" type="number" min="0"
+                   step="0.01" value="45">
+          </div>
+
+          <div>
+            <label for="platformFee">Fees Per Unit ($)</label>
+            <input id="platformFee" type="number" min="0"
+                   step="0.01" value="5">
+          </div>
+
+          <div>
+            <label for="commissionRate">Commission (%)</label>
+            <input id="commissionRate" type="number"
+                   min="0" max="100" step="0.5" value="15">
+          </div>
+
+          <div>
+            <label for="salesQuantity">Units Sold</label>
+            <input id="salesQuantity" type="number"
+                   min="0" step="1" value="10">
+          </div>
+        </div>
+
+        <div class="stats">
+          <article class="stat">
+            <span>Revenue</span>
+            <strong id="calcRevenue">$0.00</strong>
+          </article>
+          <article class="stat">
+            <span>Seller Earnings</span>
+            <strong id="calcCommission">$0.00</strong>
+          </article>
+          <article class="stat">
+            <span>Product Costs + Fees</span>
+            <strong id="calcCosts">$0.00</strong>
+          </article>
+          <article class="stat">
+            <span>Remaining Contribution</span>
+            <strong id="calcProfit">$0.00</strong>
+          </article>
+        </div>
+
+        <p class="muted">
+          Planning estimates only. Not actual profit or
+          approved commission terms.
+        </p>
+      </div>
+    </section>
+
+    <section id="investments">
+      <h2>Investment Opportunities</h2>
+
+      <p class="muted">
+        Internal planning concepts. No investment offers
+        are active.
+      </p>
+
+      <div class="cards">
+        <article class="panel">
+          <h3>Inventory Funding</h3>
+          <p>Finance a production batch under negotiated terms.</p>
+        </article>
+
+        <article class="panel">
+          <h3>Revenue Sharing</h3>
+          <p>Explore a fixed-term, capped revenue-sharing arrangement.</p>
+        </article>
+
+        <article class="panel">
+          <h3>Business Loans</h3>
+          <p>Borrow capital with agreed repayment terms.</p>
+        </article>
+
+        <article class="panel">
+          <h3>Equity Partnerships</h3>
+          <p>Explore negotiated ownership with professional review.</p>
+        </article>
+      </div>
+
+      <div class="notice">
+        Funding arrangements require legal and financial
+        review before accepting investments or publishing terms.
+      </div>
+    </section>
+
+    <section id="settings">
+      <h2>System Settings</h2>
+
+      <div class="panel">
+        <h3>Cloudflare Connections</h3>
+        <p>D1 Database: <code>go-time</code></p>
+        <p>R2 Binding: <code>GO_TIME_R2</code></p>
+        <p>Payment Provider: Payhip</p>
+        <p>Backend: Cloudflare Worker</p>
+        <p class="muted">
+          These are planned connection settings.
+          The dashboard does not yet access these services.
+        </p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  Go Time Software · Owner Headquarters
+</footer>
+
+</body>
+</html>
