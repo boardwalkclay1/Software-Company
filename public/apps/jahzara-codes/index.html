@@ -3,85 +3,517 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#111827">
-  <title>Jahzara's Coding Academy</title>
+
+  <title>Jahzara Codes | Learn to Build with AI</title>
+
+  <meta name="description"
+        content="Jahzara's personal coding academy. Learn how websites and apps are structured, how files connect, and how to use AI to build, test, and improve software.">
+
+  <meta name="theme-color" content="#b69aff">
+
+  <!-- App Manifest -->
+  <link rel="manifest" href="./manifest.webmanifest">
+
+  <!-- App Icons -->
+  <link rel="icon"
+        type="image/png"
+        href="./img/logos/jahzara-logo.png">
+
+  <link rel="apple-touch-icon"
+        href="./img/logos/jahzara-logo.png">
+
+  <!-- Social Preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Jahzara Codes">
+  <meta property="og:description"
+        content="Learn how to organize files, connect websites and apps, and build with AI. A personal coding academy made for Jahzara.">
+  <meta property="og:image"
+        content="/apps/jahzara-codes/img/logos/jahzara-logo.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Jahzara Codes">
+  <meta name="twitter:description"
+        content="Learn the structure behind apps and websites, and how AI helps build them.">
+  <meta name="twitter:image"
+        content="/apps/jahzara-codes/img/logos/jahzara-logo.png">
+
+  <!-- Main Styles -->
   <link rel="stylesheet" href="./css/index.css">
+
+  <!-- Main Controller -->
   <script src="./js/index.js" defer></script>
+
+  <style>
+    .intro-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .intro-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 26px;
+      border: 1px solid var(--border, #303b55);
+      border-radius: 16px;
+      background: var(--surface, #151c30);
+    }
+
+    .intro-card h3 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .intro-card p {
+      color: var(--muted, #aab6ce);
+      flex: 1;
+      margin: 0;
+    }
+
+    .intro-icon {
+      font-size: 2rem;
+    }
+
+    .intro-card .btn {
+      align-self: flex-start;
+      text-decoration: none;
+    }
+
+    .learning-message {
+      padding: 28px;
+      border: 1px solid var(--primary, #b69aff);
+      border-radius: 16px;
+      background: linear-gradient(135deg, #251c43, #151c30);
+    }
+
+    .learning-message h2 {
+      color: var(--primary, #b69aff);
+    }
+
+    .learning-message p {
+      color: var(--muted, #aab6ce);
+    }
+
+    .learning-message strong {
+      color: var(--text, #f5f7ff);
+    }
+
+    .skill-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .skill-card {
+      padding: 20px;
+      border: 1px solid var(--border, #303b55);
+      border-radius: 12px;
+      background: var(--surface-light, #1e2941);
+    }
+
+    .skill-card h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .skill-card p {
+      margin: 0;
+      color: var(--muted, #aab6ce);
+      font-size: .9rem;
+    }
+
+    .file-example {
+      padding: 20px;
+      border-radius: 12px;
+      background: #080d19;
+      border: 1px solid var(--border, #303b55);
+      color: #e9edff;
+      font-family: Consolas, Monaco, monospace;
+      font-size: .9rem;
+      overflow-x: auto;
+      white-space: pre;
+      line-height: 1.8;
+    }
+
+    .academy-logo {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+
+    .brand {
+      gap: 12px;
+    }
+
+    .course-description {
+      color: var(--muted, #aab6ce);
+      margin-bottom: 22px;
+    }
+
+    .academy-tip {
+      padding: 18px 20px;
+      border-left: 4px solid var(--primary, #b69aff);
+      background: var(--surface-light, #1e2941);
+      border-radius: 10px;
+      margin-top: 20px;
+    }
+
+    .academy-tip p {
+      margin: 0;
+      color: var(--muted, #aab6ce);
+    }
+
+    .academy-tip strong {
+      color: var(--text, #f5f7ff);
+    }
+
+    @media (max-width: 750px) {
+      .intro-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .skill-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
+
 <body>
+
+  <!-- HEADER -->
   <header class="site-header">
     <a class="brand" href="./index.html">
-      <span class="brand-icon">&lt;/&gt;</span>
-      <span>Jahzara<span class="brand-accent">Code</span></span>
+      <img
+        class="academy-logo"
+        src="./img/logos/jahzara-logo.png"
+        alt="Jahzara Codes logo"
+      >
+      <span>
+        Jahzara<span class="brand-accent">Codes</span>
+      </span>
     </a>
-    <span class="header-label">My Coding Academy</span>
+
+    <span class="header-label">
+      My AI Building Academy
+    </span>
   </header>
 
   <main class="app-shell">
+
+    <!-- WELCOME -->
     <section class="welcome">
-      <p class="eyebrow">WELCOME TO YOUR CODING JOURNEY</p>
+      <p class="eyebrow">WELCOME TO YOUR BUILDING JOURNEY</p>
+
       <h1>Hey Jahzara! 👋</h1>
+
       <p>
-        Learn how websites are built, styled, and brought to life.
-        We'll connect HTML, CSS, JavaScript, and JSON as we go.
+        Welcome to your own personal academy!
+        Here, you're going to learn how websites,
+        apps, and software are organized and built.
       </p>
+
+      <p>
+        We're focusing on understanding the files,
+        where they belong, how they connect,
+        and how to use AI to help create them.
+      </p>
+
+      <p>
+        You don't have to memorize programming commands
+        or write thousands of lines of code yourself.
+        AI can help write the code while you learn
+        how everything fits together.
+      </p>
+
       <div class="welcome-actions">
         <button id="start-learning" class="btn btn-primary">
           Start Learning →
         </button>
-        <span id="overall-progress">0 lessons completed</span>
+
+        <span id="overall-progress">
+          0 lessons completed
+        </span>
       </div>
     </section>
 
+    <!-- INTRODUCTION PAGES -->
+    <section class="section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">START HERE FIRST</p>
+          <h2>Two things I want you to understand</h2>
+        </div>
+      </div>
+
+      <div class="intro-grid">
+
+        <article class="intro-card">
+          <span class="intro-icon">📁</span>
+
+          <h3>What Is Coding?</h3>
+
+          <p>
+            Learn why websites and apps begin as files,
+            what HTML, CSS, JavaScript, and JSON do,
+            and how AI can help write and connect them.
+            You'll also learn why understanding the
+            structure matters more than memorizing code.
+          </p>
+
+          <a
+            href="./what-is-coding.html"
+            class="btn btn-primary"
+          >
+            Read: What Is Coding? →
+          </a>
+        </article>
+
+        <article class="intro-card">
+          <span class="intro-icon">🚀</span>
+
+          <h3>Why Coding Matters</h3>
+
+          <p>
+            Discover how software powers everyday life,
+            what you can create with it, and how you
+            can build custom websites, apps, games,
+            and tools that help other people.
+            Your ideas have enormous possibilities!
+          </p>
+
+          <a
+            href="./why-coding-matters.html"
+            class="btn btn-primary"
+          >
+            Explore the Possibilities →
+          </a>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- PERSONAL TEACHING MESSAGE -->
+    <section class="section">
+      <div class="learning-message">
+        <p class="eyebrow">HOW I'M GOING TO TEACH YOU</p>
+
+        <h2>Understand the structure. Let AI help write the code.</h2>
+
+        <p>
+          Jahzara, I'm not expecting you to sit here
+          and memorize every line of HTML, CSS,
+          or JavaScript.
+        </p>
+
+        <p>
+          I learned a lot by seeing the same code,
+          file names, and connections over and over
+          while building real projects.
+        </p>
+
+        <p>
+          That's how I want you to learn too.
+          As you work with files, ask AI questions,
+          and watch how features are built,
+          the code will gradually become familiar.
+        </p>
+
+        <p>
+          <strong>
+            The important thing right now is understanding
+            what each file does, where it belongs,
+            and how it connects to everything else.
+          </strong>
+        </p>
+
+        <p>
+          I'm here to teach you the whole way,
+          and this academy will keep getting upgrades
+          as we learn and build new things.
+        </p>
+      </div>
+    </section>
+
+    <!-- LEARNING GOALS -->
+    <section class="section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">YOUR REAL SKILLS</p>
+          <h2>What you're learning to do</h2>
+        </div>
+      </div>
+
+      <div class="skill-grid">
+
+        <div class="skill-card">
+          <h3>📁 Organize Files</h3>
+          <p>
+            Understand folders, file names,
+            extensions, and project structure.
+          </p>
+        </div>
+
+        <div class="skill-card">
+          <h3>🔗 Connect Everything</h3>
+          <p>
+            Learn how HTML, CSS, JavaScript,
+            and JSON work together.
+          </p>
+        </div>
+
+        <div class="skill-card">
+          <h3>🤖 Direct AI</h3>
+          <p>
+            Explain what you want and ask AI
+            to create the correct files.
+          </p>
+        </div>
+
+        <div class="skill-card">
+          <h3>🧪 Test Features</h3>
+          <p>
+            Check buttons, pages, links,
+            data loading, and app behavior.
+          </p>
+        </div>
+
+        <div class="skill-card">
+          <h3>🛠️ Fix Problems</h3>
+          <p>
+            Identify which file might be responsible
+            when something doesn't work.
+          </p>
+        </div>
+
+        <div class="skill-card">
+          <h3>💜 Help Others</h3>
+          <p>
+            Build useful websites, apps, and tools
+            for yourself and other people.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- COURSE SELECTION -->
     <section class="section" aria-labelledby="courses-title">
       <div class="section-heading">
         <div>
           <p class="eyebrow">YOUR LEARNING PATH</p>
-          <h2 id="courses-title">Choose a course</h2>
+          <h2 id="courses-title">Explore the building blocks</h2>
         </div>
       </div>
+
+      <p class="course-description">
+        Each course explains a different type of file.
+        Focus on what it does, where it belongs,
+        how it connects, and how AI can help you use it.
+      </p>
+
       <div id="course-grid" class="course-grid"></div>
     </section>
 
+    <!-- FILE STRUCTURE EXAMPLE -->
     <section class="section connection-section">
       <p class="eyebrow">THE BIG PICTURE</p>
-      <h2>How everything connects</h2>
-      <p>Every website is built from pieces that work together.</p>
+
+      <h2>How a real project is organized</h2>
+
+      <p>
+        Here's an example of how the files in
+        your very own academy are organized.
+      </p>
+
+      <div class="file-example">jahzara-codes/
+├── index.html
+├── manifest.webmanifest
+├── what-is-coding.html
+├── why-coding-matters.html
+├── css/
+│   └── index.css
+├── js/
+│   └── index.js
+├── data/
+│   ├── html.json
+│   ├── css.json
+│   ├── javascript.json
+│   └── json.json
+└── img/
+    └── logos/
+        └── jahzara-logo.png</div>
 
       <div class="connection-grid">
         <div class="connection-item html-color">
           <strong>HTML</strong>
           <span>Structure</span>
         </div>
+
         <div class="connection-item css-color">
           <strong>CSS</strong>
           <span>Appearance</span>
         </div>
+
         <div class="connection-item js-color">
           <strong>JavaScript</strong>
           <span>Behavior</span>
         </div>
+
         <div class="connection-item json-color">
           <strong>JSON</strong>
-          <span>Data</span>
+          <span>Information</span>
         </div>
       </div>
 
       <p class="connection-explanation">
-        HTML creates the button. CSS styles it. JavaScript makes it
-        respond to clicks. JSON can supply the information it displays.
+        HTML creates what you see.
+        CSS dresses it up and gives it a brand.
+        JavaScript makes things function.
+        JSON stores information JavaScript can use.
       </p>
+
+      <div class="academy-tip">
+        <p>
+          <strong>Remember:</strong>
+          These files don't automatically connect
+          just because they're in the same folder.
+          Their paths and references must be correct.
+          That's one of the most important things
+          you'll learn to check.
+        </p>
+      </div>
     </section>
 
+    <!-- LESSON AREA -->
     <section id="learning-area" class="section learning-area" hidden>
       <div class="section-heading">
         <div>
-          <p class="eyebrow" id="active-course-label">YOUR LESSON</p>
-          <h2 id="lesson-title">Select a lesson</h2>
+          <p class="eyebrow" id="active-course-label">
+            YOUR LESSON
+          </p>
+
+          <h2 id="lesson-title">
+            Select a lesson
+          </h2>
         </div>
+
         <button id="back-to-courses" class="btn btn-secondary">
           All Courses
         </button>
+      </div>
+
+      <div class="academy-tip">
+        <p>
+          <strong>How to approach these lessons:</strong>
+          You don't need to memorize the code examples.
+          Focus on recognizing the files, understanding
+          their responsibilities, and learning how
+          they communicate with each other.
+        </p>
       </div>
 
       <div class="learning-layout">
@@ -97,9 +529,11 @@
             <button id="previous-lesson" class="btn btn-secondary">
               ← Previous
             </button>
+
             <button id="complete-lesson" class="btn btn-primary">
               Mark Complete ✓
             </button>
+
             <button id="next-lesson" class="btn btn-secondary">
               Next →
             </button>
@@ -108,41 +542,67 @@
       </div>
     </section>
 
+    <!-- PLAYGROUND -->
     <section id="playground" class="section">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">TRY IT YOURSELF</p>
-          <h2>Code Playground</h2>
+          <p class="eyebrow">SEE HOW FILES CONNECT</p>
+          <h2>Interactive Code Playground</h2>
         </div>
+
         <button id="run-code" class="btn btn-primary">
           ▶ Run Code
         </button>
       </div>
 
       <p class="section-description">
-        Change the HTML, CSS, or JavaScript and see how they work together.
+        This playground lets you see how HTML,
+        CSS, and JavaScript work together.
+        You can also paste code generated by AI
+        and test what happens.
+      </p>
+
+      <p class="section-description">
+        You aren't expected to memorize or handwrite
+        everything here. As you see the same patterns
+        repeatedly, you'll start recognizing them naturally.
       </p>
 
       <div class="editor-grid">
         <div class="editor-panel">
           <label for="html-editor" class="editor-label html-color">
-            HTML
+            HTML: What appears on the page
           </label>
-          <textarea id="html-editor" spellcheck="false"></textarea>
+
+          <textarea
+            id="html-editor"
+            spellcheck="false"
+            aria-label="HTML code editor"
+          ></textarea>
         </div>
 
         <div class="editor-panel">
           <label for="css-editor" class="editor-label css-color">
-            CSS
+            CSS: How everything looks
           </label>
-          <textarea id="css-editor" spellcheck="false"></textarea>
+
+          <textarea
+            id="css-editor"
+            spellcheck="false"
+            aria-label="CSS code editor"
+          ></textarea>
         </div>
 
         <div class="editor-panel">
           <label for="js-editor" class="editor-label js-color">
-            JavaScript
+            JavaScript: What everything does
           </label>
-          <textarea id="js-editor" spellcheck="false"></textarea>
+
+          <textarea
+            id="js-editor"
+            spellcheck="false"
+            aria-label="JavaScript code editor"
+          ></textarea>
         </div>
       </div>
 
@@ -151,17 +611,62 @@
           <strong>Live Preview</strong>
           <span>HTML + CSS + JavaScript</span>
         </div>
+
         <iframe
           id="code-preview"
           title="Code playground preview"
           sandbox="allow-scripts"
         ></iframe>
       </div>
+
+      <div class="academy-tip">
+        <p>
+          <strong>How does Run Code work?</strong>
+          The button exists in index.html.
+          Its appearance comes from index.css.
+          JavaScript in index.js reads the editors,
+          combines their contents, and displays
+          the result in the preview.
+        </p>
+      </div>
     </section>
+
+    <!-- FUTURE UPGRADES -->
+    <section class="section">
+      <div class="learning-message">
+        <p class="eyebrow">MORE TO COME</p>
+
+        <h2>Your academy will keep growing 🚀</h2>
+
+        <p>
+          As you learn, we'll add more challenges,
+          file organization exercises, AI prompting
+          practice, troubleshooting activities,
+          and projects you can build yourself.
+        </p>
+
+        <p>
+          We'll also improve the academy itself
+          so you can learn by seeing how real
+          app upgrades are added and connected.
+        </p>
+
+        <p>
+          <strong>
+            One step at a time. I'm here to help you
+            learn the whole way.
+          </strong>
+        </p>
+      </div>
+    </section>
+
   </main>
 
   <footer class="site-footer">
-    Made for Jahzara ✨ One line of code at a time.
+    Made for Jahzara 💜
+    Learn the structure. Connect the pieces.
+    Build with AI. Create your own possibilities.
   </footer>
+
 </body>
 </html>
