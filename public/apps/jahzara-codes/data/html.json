@@ -1,0 +1,74 @@
+
+{
+  "title": "HTML Foundations",
+  "lessons": [
+    {
+      "id": "html-1",
+      "title": "What Is HTML?",
+      "description": "HTML creates the structure of a webpage.",
+      "explanation": [
+        "Jahzara, look at the heading that says Hey Jahzara! on your dashboard. That heading was created using HTML.",
+        "HTML tells the browser what things are, such as headings, paragraphs, buttons, and pictures.",
+        "Open index.html to see the structure of this very app."
+      ],
+      "code": "<h1>Hello Jahzara!</h1>",
+      "connection": "HTML creates the heading. CSS controls its appearance. JavaScript can change its words.",
+      "challenge": "Change the heading in the playground to say I am learning HTML!",
+      "playground": {
+        "html": "<h1>Hello Jahzara!</h1><p>This is my first webpage.</p>",
+        "css": "",
+        "js": ""
+      }
+    },
+    {
+      "id": "html-2",
+      "title": "Headings and Paragraphs",
+      "description": "Learn how websites display text.",
+      "explanation": [
+        "The large titles in your academy use heading elements such as h1 and h2.",
+        "The smaller descriptions underneath use paragraph elements called p.",
+        "HTML gives each piece of text a purpose."
+      ],
+      "code": "<h1>My Website</h1>\n<h2>About Me</h2>\n<p>I am learning to code!</p>",
+      "connection": "HTML organizes the words. CSS changes their size and color. JavaScript can update them.",
+      "challenge": "Create a heading with your name and a paragraph about something you enjoy.",
+      "playground": {
+        "html": "<h1>My Website</h1><p>I love learning new things!</p>",
+        "css": "",
+        "js": ""
+      }
+    },
+    {
+      "id": "html-3",
+      "title": "How Buttons Are Created",
+      "description": "Discover where the academy's buttons come from.",
+      "explanation": [
+        "Look at the Start Learning button on your dashboard.",
+        "That button exists because index.html contains a button element.",
+        "HTML creates the button, but JavaScript is what makes it perform an action when clicked."
+      ],
+      "code": "<button>Click Me</button>",
+      "connection": "HTML creates the button. index.css makes it colorful. index.js listens for clicks and decides what happens.",
+      "challenge": "Create a button that says Jahzara's Button.",
+      "playground": {
+        "html": "<button id=\"my-button\">Click Me!</button>",
+        "css": "button { background: purple; color: white; padding: 15px; border: none; border-radius: 8px; }",
+        "js": "document.querySelector('#my-button').addEventListener('click', () => { alert('You clicked the button!'); });"
+      }
+    },
+    {
+      "id": "html-4",
+      "title": "Connecting Files Together",
+      "description": "Learn how HTML loads CSS and JavaScript.",
+      "explanation": [
+        "Your academy is not made from one giant file.",
+        "The index.html file loads index.css to style the page.",
+        "It also loads index.js to control the interactive features.",
+        "This allows each file to have its own job."
+      ],
+      "code": "\"./css/index.css\"\n\"./js/index.js\"script>",
+      "connection": "HTML links the files together. CSS styles the HTML elements. JavaScript finds those elements and makes them interactive.",
+      "challenge": "Find the CSS and JavaScript file connections near the top of index.html."
+    }
+  ]
+}
