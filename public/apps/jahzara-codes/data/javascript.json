@@ -1,0 +1,101 @@
+
+{
+  "title": "JavaScript",
+  "lessons": [
+    {
+      "id": "js-1",
+      "title": "What Is JavaScript?",
+      "description": "JavaScript makes webpages interactive.",
+      "explanation": [
+        "Jahzara, when you press Start Learning, something happens.",
+        "That happens because JavaScript is listening for your click.",
+        "Your academy uses js/index.js to control buttons, lessons, progress, and the code playground.",
+        "JavaScript gives instructions to the browser."
+      ],
+      "code": "console.log('Hello Jahzara!');",
+      "connection": "HTML creates the page. CSS styles it. JavaScript controls its behavior. JSON can supply the information JavaScript uses.",
+      "challenge": "Change the message inside console.log to your own name.",
+      "playground": {
+        "html": "<h1>My First JavaScript</h1><p>Open the browser console to see the message.</p>",
+        "css": "body { font-family: Arial; padding: 20px; }",
+        "js": "console.log('Hello Jahzara!');"
+      }
+    },
+    {
+      "id": "js-2",
+      "title": "Variables",
+      "description": "Variables remember information.",
+      "explanation": [
+        "JavaScript variables store values such as names, numbers, and messages.",
+        "Your academy uses variables to remember which course is selected.",
+        "The const keyword creates a variable that cannot be reassigned."
+      ],
+      "code": "const name = 'Jahzara';\nconst message = 'Welcome ' + name;",
+      "connection": "JavaScript stores the information and can place it inside an HTML element. CSS controls how that element looks.",
+      "challenge": "Create a variable with your favorite color and display it on the page.",
+      "playground": {
+        "html": "<h1 id=\"greeting\"></h1>",
+        "css": "h1 { color: purple; }",
+        "js": "const name = 'Jahzara';\ndocument.querySelector('#greeting').textContent = 'Hello ' + name;"
+      }
+    },
+    {
+      "id": "js-3",
+      "title": "How Buttons Work",
+      "description": "Understand click events in your academy.",
+      "explanation": [
+        "Your Run Code button is created in index.html.",
+        "The button has an ID called run-code.",
+        "JavaScript finds that button using document.querySelector.",
+        "The addEventListener method tells JavaScript what to do when the button is clicked.",
+        "In your academy, clicking Run Code calls the runCode function in index.js."
+      ],
+      "code": "document.querySelector('#my-button').addEventListener('click', () => {\n  alert('Button clicked!');\n});",
+      "connection": "HTML creates the button and gives it an ID. CSS styles it. JavaScript finds that ID and attaches a click event.",
+      "challenge": "Change the alert message to say I understand buttons!",
+      "playground": {
+        "html": "<button id=\"my-button\">Click Me</button>",
+        "css": "button { background: purple; color: white; padding: 15px; border: none; border-radius: 10px; }",
+        "js": "document.querySelector('#my-button').addEventListener('click', () => { alert('Great job Jahzara!'); });"
+      }
+    },
+    {
+      "id": "js-4",
+      "title": "Changing HTML with JavaScript",
+      "description": "Learn how JavaScript updates the screen.",
+      "explanation": [
+        "JavaScript can change HTML without reloading the whole webpage.",
+        "Your academy uses this technique when it displays a new lesson.",
+        "The textContent property changes the words inside an element.",
+        "The renderLesson function in index.js updates the lesson title and content."
+      ],
+      "code": "document.querySelector('#message').textContent = 'New message!';",
+      "connection": "HTML provides the message element. JavaScript changes its text. CSS keeps the message styled.",
+      "challenge": "Make the button change the message to I did it!",
+      "playground": {
+        "html": "<p id=\"message\">Original message</p><button id=\"change\">Change Message</button>",
+        "css": "button { padding: 12px; background: purple; color: white; border: none; }",
+        "js": "document.querySelector('#change').addEventListener('click', () => { document.querySelector('#message').textContent = 'I did it!'; });"
+      }
+    },
+    {
+      "id": "js-5",
+      "title": "How the Code Playground Works",
+      "description": "Understand the Run Code feature.",
+      "explanation": [
+        "Your academy has three editors: HTML, CSS, and JavaScript.",
+        "The runCode function reads the text inside each editor.",
+        "It combines that code into a webpage and sends it to the preview iframe.",
+        "The iframe displays your practice webpage separately from the academy."
+      ],
+      "code": "const html = '<h1>Hello!</h1>';\nconst css = 'h1 { color: purple; }';",
+      "connection": "The playground combines HTML for content, CSS for styling, and JavaScript for interactions. The iframe displays the result.",
+      "challenge": "Create a heading, style it blue, and add a button that changes the heading.",
+      "playground": {
+        "html": "<h1 id=\"title\">Hello!</h1><button id=\"change\">Change Title</button>",
+        "css": "h1 { color: blue; } button { padding: 12px; }",
+        "js": "document.querySelector('#change').addEventListener('click', () => { document.querySelector('#title').textContent = 'JavaScript works!'; });"
+      }
+    }
+  ]
+}
