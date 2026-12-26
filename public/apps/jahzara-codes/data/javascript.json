@@ -1,101 +1,184 @@
-
 {
-  "title": "JavaScript",
+  "title": "JavaScript: Making Apps Work",
+  "description": "Learn how JavaScript connects buttons, lessons, data, and interactive features.",
   "lessons": [
     {
       "id": "js-1",
       "title": "What Is JavaScript?",
-      "description": "JavaScript makes webpages interactive.",
+      "description": "Understand what makes a website interactive.",
       "explanation": [
-        "Jahzara, when you press Start Learning, something happens.",
-        "That happens because JavaScript is listening for your click.",
-        "Your academy uses js/index.js to control buttons, lessons, progress, and the code playground.",
-        "JavaScript gives instructions to the browser."
+        "Jahzara, JavaScript is what makes many website features respond to your actions.",
+        "When you click Start Learning, select a course, or run code in the playground, JavaScript is involved.",
+        "Your academy's main JavaScript file is js/index.js.",
+        "It contains instructions for controlling the academy's features.",
+        "AI can write JavaScript for you. Your job is to understand what each feature should do and how it connects to the page.",
+        "As you keep seeing JavaScript in real projects, its patterns will gradually become familiar."
       ],
-      "code": "console.log('Hello Jahzara!');",
-      "connection": "HTML creates the page. CSS styles it. JavaScript controls its behavior. JSON can supply the information JavaScript uses.",
-      "challenge": "Change the message inside console.log to your own name.",
-      "playground": {
-        "html": "<h1>My First JavaScript</h1><p>Open the browser console to see the message.</p>",
-        "css": "body { font-family: Arial; padding: 20px; }",
-        "js": "console.log('Hello Jahzara!');"
-      }
+      "code": "index.html  = Creates the interface\nindex.css  = Styles the interface\nindex.js   = Makes features work",
+      "connection": "HTML creates interactive elements. CSS styles them. JavaScript responds to actions and updates the interface. JSON can supply the information being displayed.",
+      "challenge": "Name three things in your academy that JavaScript controls. Explain what would happen if JavaScript stopped loading."
     },
     {
       "id": "js-2",
-      "title": "Variables",
-      "description": "Variables remember information.",
+      "title": "How Buttons Actually Work",
+      "description": "Follow a button from HTML to JavaScript.",
       "explanation": [
-        "JavaScript variables store values such as names, numbers, and messages.",
-        "Your academy uses variables to remember which course is selected.",
-        "The const keyword creates a variable that cannot be reassigned."
+        "Look at the Start Learning button on your academy homepage.",
+        "HTML creates the button and gives it an ID called start-learning.",
+        "CSS gives the button its appearance.",
+        "JavaScript finds the button using its ID and attaches a click listener.",
+        "When you click the button, JavaScript calls the function that opens the HTML course.",
+        "This is how a visible button becomes a working feature."
       ],
-      "code": "const name = 'Jahzara';\nconst message = 'Welcome ' + name;",
-      "connection": "JavaScript stores the information and can place it inside an HTML element. CSS controls how that element looks.",
-      "challenge": "Create a variable with your favorite color and display it on the page.",
-      "playground": {
-        "html": "<h1 id=\"greeting\"></h1>",
-        "css": "h1 { color: purple; }",
-        "js": "const name = 'Jahzara';\ndocument.querySelector('#greeting').textContent = 'Hello ' + name;"
-      }
+      "code": "START LEARNING BUTTON:\n\nindex.html\n  -> Button with ID start-learning\n\nindex.css\n  -> Button appearance\n\nindex.js\n  -> Click listener\n  -> Opens HTML course",
+      "connection": "The button's ID connects HTML to JavaScript. Its CSS classes connect HTML to styling. JSON supplies the lessons shown afterward.",
+      "challenge": "The Start Learning button appears and looks correct, but clicking it does nothing. Which file would you inspect first? What connection might be missing?"
     },
     {
       "id": "js-3",
-      "title": "How Buttons Work",
-      "description": "Understand click events in your academy.",
+      "title": "What Is a JavaScript Function?",
+      "description": "Understand how apps organize actions.",
       "explanation": [
-        "Your Run Code button is created in index.html.",
-        "The button has an ID called run-code.",
-        "JavaScript finds that button using document.querySelector.",
-        "The addEventListener method tells JavaScript what to do when the button is clicked.",
-        "In your academy, clicking Run Code calls the runCode function in index.js."
+        "A function is a named or reusable set of instructions.",
+        "Functions help organize what an app does.",
+        "Your academy has a function called openCourse that opens a selected course.",
+        "It also has renderLesson to display lesson information and runCode to update the playground preview.",
+        "You don't need to memorize how these functions are written.",
+        "You need to understand their responsibilities and when the app uses them."
       ],
-      "code": "document.querySelector('#my-button').addEventListener('click', () => {\n  alert('Button clicked!');\n});",
-      "connection": "HTML creates the button and gives it an ID. CSS styles it. JavaScript finds that ID and attaches a click event.",
-      "challenge": "Change the alert message to say I understand buttons!",
-      "playground": {
-        "html": "<button id=\"my-button\">Click Me</button>",
-        "css": "button { background: purple; color: white; padding: 15px; border: none; border-radius: 10px; }",
-        "js": "document.querySelector('#my-button').addEventListener('click', () => { alert('Great job Jahzara!'); });"
-      }
+      "code": "ACADEMY FUNCTIONS:\n\nopenCourse   -> Opens a course\nrenderLesson -> Displays a lesson\nrunCode      -> Updates the preview\nloadCourses  -> Loads lesson data",
+      "connection": "JavaScript functions control HTML elements, apply changes to the interface, and process information from JSON files.",
+      "challenge": "If you wanted a new button that opens a Projects section, what function would you ask AI to create? Describe what it should do."
     },
     {
       "id": "js-4",
-      "title": "Changing HTML with JavaScript",
-      "description": "Learn how JavaScript updates the screen.",
+      "title": "How Course Cards Appear",
+      "description": "Understand how JavaScript creates visible content.",
       "explanation": [
-        "JavaScript can change HTML without reloading the whole webpage.",
-        "Your academy uses this technique when it displays a new lesson.",
-        "The textContent property changes the words inside an element.",
-        "The renderLesson function in index.js updates the lesson title and content."
+        "Your academy's HTML contains a container called course-grid.",
+        "The course cards are not all manually written inside index.html.",
+        "JavaScript creates the course buttons using information about the available courses.",
+        "It also loads lesson data from the JSON files.",
+        "CSS styles the cards and arranges them into a grid.",
+        "This makes it easier to expand the academy without manually rebuilding the homepage."
       ],
-      "code": "document.querySelector('#message').textContent = 'New message!';",
-      "connection": "HTML provides the message element. JavaScript changes its text. CSS keeps the message styled.",
-      "challenge": "Make the button change the message to I did it!",
-      "playground": {
-        "html": "<p id=\"message\">Original message</p><button id=\"change\">Change Message</button>",
-        "css": "button { padding: 12px; background: purple; color: white; border: none; }",
-        "js": "document.querySelector('#change').addEventListener('click', () => { document.querySelector('#message').textContent = 'I did it!'; });"
-      }
+      "code": "COURSE CARD PROCESS:\n\n1. index.html provides course-grid\n2. index.js defines the courses\n3. index.js loads JSON lesson data\n4. JavaScript creates course cards\n5. index.css styles the cards",
+      "connection": "HTML provides the container. JavaScript creates the cards. JSON supplies lesson content and counts. CSS controls the layout.",
+      "challenge": "You want to add a new course called Building Apps with AI. What information and files would need to be updated?"
     },
     {
       "id": "js-5",
-      "title": "How the Code Playground Works",
+      "title": "How JSON Connects to JavaScript",
+      "description": "Learn how apps load organized information.",
+      "explanation": [
+        "JavaScript can read information from JSON files.",
+        "Your academy uses a function called loadCourses to request its lesson data.",
+        "Each course has a JSON file inside the data folder.",
+        "JavaScript reads the lessons array and uses that information to build the lesson navigation.",
+        "This separates the teaching content from the code controlling the app.",
+        "When AI adds new lessons, the JavaScript can display them without needing a new HTML page for each lesson."
+      ],
+      "code": "js/index.js\n  |\n  |-- data/html.json\n  |-- data/css.json\n  |-- data/javascript.json\n  |-- data/json.json\n  |\n  v\nLesson navigation and content",
+      "connection": "JSON supplies organized data. JavaScript reads and processes it. HTML displays the resulting content. CSS styles the interface.",
+      "challenge": "If AI creates data/projects.json, will the academy automatically display those projects? Explain what JavaScript would need to do."
+    },
+    {
+      "id": "js-6",
+      "title": "How Lesson Navigation Works",
+      "description": "Understand Previous, Next, and Mark Complete.",
+      "explanation": [
+        "Your academy has buttons for moving between lessons.",
+        "The Previous and Next buttons change which lesson is selected.",
+        "JavaScript keeps track of the active course and lesson index.",
+        "The renderLesson function updates the visible title, explanation, and challenge.",
+        "Mark Complete records that you finished a lesson.",
+        "These features use JavaScript to update the page without opening a separate HTML file for every lesson."
+      ],
+      "code": "LESSON NAVIGATION:\n\nPrevious -> Moves backward\nNext     -> Moves forward\nComplete -> Records progress\n\nCONTROLLER:\njs/index.js",
+      "connection": "HTML provides the navigation buttons. CSS styles them. JavaScript controls lesson selection. JSON contains the lesson information.",
+      "challenge": "Imagine the Next button moves to the wrong lesson. Which JavaScript behavior would you ask AI to inspect?"
+    },
+    {
+      "id": "js-7",
+      "title": "How Progress Is Saved",
+      "description": "Understand how your academy remembers completed lessons.",
+      "explanation": [
+        "Your academy keeps track of lessons you mark complete.",
+        "JavaScript stores this information using the browser's localStorage feature.",
+        "When you return using the same browser and stored data, the academy can remember your completed lessons.",
+        "This is different from saving progress to an online account or database.",
+        "Clearing browser data or using another device may mean the progress is not available there.",
+        "Understanding where information is saved helps you plan future app upgrades."
+      ],
+      "code": "PROGRESS SYSTEM:\n\nMark Complete button\n  |\n  v\nJavaScript updates progress\n  |\n  v\nBrowser localStorage\n  |\n  v\nProgress shown on dashboard",
+      "connection": "HTML displays the progress information. JavaScript updates and saves it. CSS styles the progress display. JSON defines the lessons being tracked.",
+      "challenge": "If Jahzara wants her progress available on multiple devices, would localStorage alone be enough? What kind of future upgrade would you ask AI to plan?"
+    },
+    {
+      "id": "js-8",
+      "title": "How the Playground Works",
       "description": "Understand the Run Code feature.",
       "explanation": [
-        "Your academy has three editors: HTML, CSS, and JavaScript.",
-        "The runCode function reads the text inside each editor.",
-        "It combines that code into a webpage and sends it to the preview iframe.",
-        "The iframe displays your practice webpage separately from the academy."
+        "Your academy includes a playground with HTML, CSS, and JavaScript editors.",
+        "The Run Code button calls a JavaScript function called runCode.",
+        "That function reads the contents of the three editors.",
+        "It combines them into a webpage document and displays the result in a sandboxed iframe.",
+        "The iframe provides a separate preview area for the practice code.",
+        "This lets you test AI-generated examples and observe how the different file types work together.",
+        "The playground is for small learning examples, not for running untrusted or sensitive code."
       ],
-      "code": "const html = '<h1>Hello!</h1>';\nconst css = 'h1 { color: purple; }';",
-      "connection": "The playground combines HTML for content, CSS for styling, and JavaScript for interactions. The iframe displays the result.",
-      "challenge": "Create a heading, style it blue, and add a button that changes the heading.",
-      "playground": {
-        "html": "<h1 id=\"title\">Hello!</h1><button id=\"change\">Change Title</button>",
-        "css": "h1 { color: blue; } button { padding: 12px; }",
-        "js": "document.querySelector('#change').addEventListener('click', () => { document.querySelector('#title').textContent = 'JavaScript works!'; });"
-      }
+      "code": "CODE PLAYGROUND:\n\nHTML editor -> Structure\nCSS editor  -> Appearance\nJS editor   -> Behavior\n\nRun Code\n   |\n   v\nJavaScript combines the content\n   |\n   v\nPreview iframe",
+      "connection": "The playground demonstrates how HTML, CSS, and JavaScript combine to create a working webpage.",
+      "challenge": "You want to add a Reset Playground button. Describe what it should do, which files would need changes, and how you would test it."
+    },
+    {
+      "id": "js-9",
+      "title": "Using AI to Build JavaScript Features",
+      "description": "Learn how to request features without breaking existing code.",
+      "explanation": [
+        "AI can help create new JavaScript functions and interactive features.",
+        "Before requesting a feature, explain what it should do and which page it belongs on.",
+        "Identify the existing files and the HTML elements the feature should control.",
+        "Tell AI to preserve working functions and avoid unrelated changes.",
+        "Ask it to explain how the new feature connects to the existing app.",
+        "After adding the feature, test both the new behavior and the older features."
+      ],
+      "code": "AI FEATURE REQUEST:\n\nAdd a Reset Playground button.\n\nHTML: Add the button to index.html.\nCSS: Match existing button styling.\nJS: Restore the default editor content.\n\nKeep Run Code working.\nDo not remove existing features.\nExplain every file connection.",
+      "connection": "New features often require coordinated HTML, CSS, and JavaScript changes. JSON may also be involved when the feature uses structured information.",
+      "challenge": "Write an AI request for a button that shows a random encouraging message. Include the button's purpose, required files, and how you would test it."
+    },
+    {
+      "id": "js-10",
+      "title": "Troubleshooting JavaScript",
+      "description": "Learn how to identify why a feature stopped working.",
+      "explanation": [
+        "Sometimes a button looks correct but does nothing.",
+        "That often means the problem involves JavaScript or its connection to HTML.",
+        "The JavaScript file might not be loading, the button ID might not match, or an error might stop the code.",
+        "Sometimes the feature depends on JSON data that failed to load.",
+        "Browser developer tools can show JavaScript errors and failed file requests.",
+        "Instead of asking AI to rewrite the entire app, describe the exact problem and ask it to inspect the relevant files."
+      ],
+      "code": "FEATURE TROUBLESHOOTING:\n\n1. Does the button exist in HTML?\n2. Does its ID match JavaScript?\n3. Is index.js loading?\n4. Are there console errors?\n5. Does required JSON data load?\n6. Did another change break the feature?",
+      "connection": "JavaScript troubleshooting often involves checking its connections to HTML elements, JSON data, and the browser environment.",
+      "challenge": "The course cards appear, but clicking one does not open its lessons. Explain what you would ask AI to inspect before replacing the entire JavaScript file."
+    },
+    {
+      "id": "js-11",
+      "title": "Final Challenge: Plan a Working Feature",
+      "description": "Use your knowledge to design an interactive app upgrade.",
+      "explanation": [
+        "You've learned that JavaScript gives websites interactive behavior.",
+        "You understand how buttons connect to functions, how JSON supplies information, and how the app updates HTML.",
+        "You also know how to describe new features to AI and test whether they work.",
+        "You don't have to memorize every JavaScript command.",
+        "As you build more projects, the same patterns will appear again and again.",
+        "Your goal is to understand what the app should do, how the files connect, and how to guide AI to build it correctly.",
+        "I'm here to help you through the whole process as your academy continues growing."
+      ],
+      "code": "MY FEATURE PLAN:\n\nFeature name:\nWhat it does:\nHTML elements needed:\nCSS styling needed:\nJavaScript behavior:\nJSON data needed:\nHow I will test it:",
+      "connection": "A working feature often combines HTML for the interface, CSS for appearance, JavaScript for behavior, and JSON for organized information.",
+      "challenge": "Design a new feature for Jahzara Codes. Explain what it does, which files AI should create or edit, how they connect, and how you would test the completed feature."
     }
   ]
 }
