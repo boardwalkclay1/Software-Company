@@ -1,74 +1,164 @@
-
 {
-  "title": "HTML Foundations",
+  "title": "HTML: Understanding Website Structure",
+  "description": "Learn how HTML organizes a website and connects its different files.",
   "lessons": [
     {
       "id": "html-1",
       "title": "What Is HTML?",
-      "description": "HTML creates the structure of a webpage.",
+      "description": "Discover the file that gives a webpage its structure.",
       "explanation": [
-        "Jahzara, look at the heading that says Hey Jahzara! on your dashboard. That heading was created using HTML.",
-        "HTML tells the browser what things are, such as headings, paragraphs, buttons, and pictures.",
-        "Open index.html to see the structure of this very app."
+        "Hey Jahzara! HTML is the foundation of a webpage. It tells the browser what content and elements belong on the screen.",
+        "Think about the heading, buttons, course cards, and lesson area in your own Coding Academy. HTML provides the structure that holds these things.",
+        "The main file of your academy is called index.html.",
+        "AI can write the HTML for you. Right now, your job is to understand what it creates and where it belongs.",
+        "As you see HTML repeatedly while building projects, its patterns will start becoming familiar."
       ],
-      "code": "<h1>Hello Jahzara!</h1>",
-      "connection": "HTML creates the heading. CSS controls its appearance. JavaScript can change its words.",
-      "challenge": "Change the heading in the playground to say I am learning HTML!",
-      "playground": {
-        "html": "<h1>Hello Jahzara!</h1><p>This is my first webpage.</p>",
-        "css": "",
-        "js": ""
-      }
+      "code": "jahzara-codes/\n  index.html\n  css/\n    index.css\n  js/\n    index.js\n  data/\n    html.json",
+      "connection": "HTML provides the page structure. CSS styles it. JavaScript adds behavior. JSON supplies information that JavaScript can display.",
+      "challenge": "Look at your academy's welcome heading and Start Learning button. Which file provides the original HTML elements for these features?"
     },
     {
       "id": "html-2",
-      "title": "Headings and Paragraphs",
-      "description": "Learn how websites display text.",
+      "title": "Why Is It Called index.html?",
+      "description": "Understand the main entry page of a website.",
       "explanation": [
-        "The large titles in your academy use heading elements such as h1 and h2.",
-        "The smaller descriptions underneath use paragraph elements called p.",
-        "HTML gives each piece of text a purpose."
+        "Many websites use a file called index.html as the main page of a folder.",
+        "When a web server is configured to use index.html as its default document, visitors can open the folder's web address and see that page.",
+        "Your academy uses index.html as its main dashboard.",
+        "Other HTML files can create additional pages without replacing the homepage.",
+        "For example, what-is-coding.html and why-coding-matters.html are separate pages in your academy."
       ],
-      "code": "<h1>My Website</h1>\n<h2>About Me</h2>\n<p>I am learning to code!</p>",
-      "connection": "HTML organizes the words. CSS changes their size and color. JavaScript can update them.",
-      "challenge": "Create a heading with your name and a paragraph about something you enjoy.",
-      "playground": {
-        "html": "<h1>My Website</h1><p>I love learning new things!</p>",
-        "css": "",
-        "js": ""
-      }
+      "code": "jahzara-codes/\n  index.html\n  what-is-coding.html\n  why-coding-matters.html",
+      "connection": "Each HTML page can load its own CSS and JavaScript or share files with other pages. Links let visitors move between pages.",
+      "challenge": "If you wanted a new page explaining how AI works, what HTML filename would you ask AI to create, and where would you save it?"
     },
     {
       "id": "html-3",
-      "title": "How Buttons Are Created",
-      "description": "Discover where the academy's buttons come from.",
+      "title": "Understanding Folders and File Paths",
+      "description": "Learn how an HTML page finds other files.",
       "explanation": [
-        "Look at the Start Learning button on your dashboard.",
-        "That button exists because index.html contains a button element.",
-        "HTML creates the button, but JavaScript is what makes it perform an action when clicked."
+        "A file path tells the browser where another file is located.",
+        "Your main HTML file is inside the jahzara-codes folder.",
+        "Its CSS is inside the css folder, and its JavaScript is inside the js folder.",
+        "The ./ at the beginning of a path means to start from the current folder.",
+        "If a path is incorrect, the browser might not find the file.",
+        "This is one of the first things to check when a webpage looks wrong or a feature stops working."
       ],
-      "code": "<button>Click Me</button>",
-      "connection": "HTML creates the button. index.css makes it colorful. index.js listens for clicks and decides what happens.",
-      "challenge": "Create a button that says Jahzara's Button.",
-      "playground": {
-        "html": "<button id=\"my-button\">Click Me!</button>",
-        "css": "button { background: purple; color: white; padding: 15px; border: none; border-radius: 8px; }",
-        "js": "document.querySelector('#my-button').addEventListener('click', () => { alert('You clicked the button!'); });"
-      }
+      "code": "index.html\n  |\n  |-- ./css/index.css\n  |-- ./js/index.js\n  |-- ./img/logos/jahzara-logo.png",
+      "connection": "HTML uses file paths to load CSS, JavaScript, and images. JavaScript can also use paths to request JSON data.",
+      "challenge": "The logo is missing from your homepage. Which folder and filename would you check first? What path should index.html use?"
     },
     {
       "id": "html-4",
-      "title": "Connecting Files Together",
-      "description": "Learn how HTML loads CSS and JavaScript.",
+      "title": "Where Do Buttons Come From?",
+      "description": "Understand how a visible feature begins.",
       "explanation": [
-        "Your academy is not made from one giant file.",
-        "The index.html file loads index.css to style the page.",
-        "It also loads index.js to control the interactive features.",
-        "This allows each file to have its own job."
+        "Look at the Start Learning button on your academy homepage.",
+        "That button is declared inside index.html.",
+        "The button has an ID called start-learning, which lets JavaScript find it.",
+        "It also has CSS classes that control how it looks.",
+        "When you click it, JavaScript responds by opening the HTML course.",
+        "This is a real example of separate files working together."
       ],
-      "code": "\"./css/index.css\"\n\"./js/index.js\"script>",
-      "connection": "HTML links the files together. CSS styles the HTML elements. JavaScript finds those elements and makes them interactive.",
-      "challenge": "Find the CSS and JavaScript file connections near the top of index.html."
+      "code": "FEATURE: Start Learning\n\nindex.html  -> Creates the button\nindex.css  -> Styles the button\nindex.js   -> Responds to the click",
+      "connection": "HTML creates the button. CSS styles its appearance. JavaScript attaches the action. JSON provides the lessons that appear afterward.",
+      "challenge": "Imagine the Start Learning button looks correct but does nothing. Would you first investigate HTML, CSS, JavaScript, or JSON? Explain your reasoning."
+    },
+    {
+      "id": "html-5",
+      "title": "How HTML Connects to CSS",
+      "description": "Learn why your academy has a separate stylesheet.",
+      "explanation": [
+        "Your homepage uses a CSS file called css/index.css.",
+        "Inside index.html, a link element tells the browser where to find that stylesheet.",
+        "The browser loads the CSS and applies its styling rules to matching HTML elements.",
+        "This keeps most of the design separate from the page structure.",
+        "AI can create or update the stylesheet without needing to rewrite all the HTML.",
+        "The file path must match the actual folder structure."
+      ],
+      "code": "HTML FILE:\nindex.html\n\nCSS FILE:\ncss/index.css\n\nCONNECTION:\nHTML loads ./css/index.css",
+      "connection": "HTML links to CSS. CSS uses selectors to style HTML elements. JavaScript can also change elements and their classes.",
+      "challenge": "Your academy suddenly appears without its dark theme or purple buttons. What file and connection should you check?"
+    },
+    {
+      "id": "html-6",
+      "title": "How HTML Connects to JavaScript",
+      "description": "Understand how the page gets its interactive features.",
+      "explanation": [
+        "Your homepage loads a JavaScript file called js/index.js.",
+        "That JavaScript controls the course cards, lesson navigation, progress, and playground.",
+        "The HTML provides places for JavaScript to display information.",
+        "For example, the course-grid element is an empty container in index.html.",
+        "JavaScript fills that container with course buttons after it loads the course information.",
+        "This means the page does not need every course card written directly into HTML."
+      ],
+      "code": "index.html\n  |\n  v\njs/index.js\n  |\n  v\nCreates course cards inside #course-grid",
+      "connection": "HTML provides the container. JavaScript creates and inserts the course cards. JSON supplies lesson data, and CSS styles the cards.",
+      "challenge": "If the course cards are missing but the rest of the homepage appears, which JavaScript feature and HTML container would you ask AI to inspect?"
+    },
+    {
+      "id": "html-7",
+      "title": "How Separate HTML Pages Connect",
+      "description": "Learn how websites become collections of pages.",
+      "explanation": [
+        "Your academy has more than one HTML page.",
+        "The main dashboard links to What Is Coding and Why Coding Matters.",
+        "These links tell the browser which HTML file to open.",
+        "You can add more pages as the academy grows.",
+        "Each new page should have a clear filename and working navigation.",
+        "When asking AI to create a new page, tell it where the page belongs and how users should reach it."
+      ],
+      "code": "index.html\n  |\n  |-- what-is-coding.html\n  |\n  |-- why-coding-matters.html",
+      "connection": "HTML links connect pages. CSS can keep their branding consistent. JavaScript adds interactive features where needed.",
+      "challenge": "Ask AI to plan a new page called my-projects.html. Explain where it belongs and how it should link back to the academy."
+    },
+    {
+      "id": "html-8",
+      "title": "Using AI to Create an HTML Page",
+      "description": "Learn how to request a complete, connected page.",
+      "explanation": [
+        "You do not need to memorize HTML to request a new webpage.",
+        "Tell AI what the page is for, what information it should display, and what features it needs.",
+        "Give AI the correct project folder and filename.",
+        "Explain which existing CSS and JavaScript files it should use.",
+        "Ask AI to preserve working features and avoid changing unrelated files.",
+        "After creating the page, open it and test the navigation and appearance."
+      ],
+      "code": "AI REQUEST:\n\nCreate my-projects.html inside\npublic/apps/jahzara-codes/.\n\nUse the academy's existing design.\nAdd a heading and project cards.\nInclude a link back to index.html.\nDo not change existing working files.",
+      "connection": "AI can generate HTML, but the page still needs correct CSS, JavaScript, image, and navigation connections.",
+      "challenge": "Write an AI request for a new About Jahzara page. Include its filename, location, purpose, styling, and navigation."
+    },
+    {
+      "id": "html-9",
+      "title": "Testing HTML Connections",
+      "description": "Learn how to check whether a page is connected correctly.",
+      "explanation": [
+        "A webpage is not finished just because AI generated a file.",
+        "Open the page in a browser and check that the headings, images, buttons, and links appear.",
+        "Click every navigation link to confirm it opens the intended page.",
+        "Check that the CSS loads and the layout looks correct on a phone.",
+        "If a feature is missing, identify which file or connection might be responsible.",
+        "You can describe the exact problem to AI and ask for a targeted repair."
+      ],
+      "code": "HTML TEST CHECKLIST:\n\n1. Does the page open?\n2. Do the images appear?\n3. Does the CSS load?\n4. Do navigation links work?\n5. Does JavaScript respond?\n6. Does the page fit a phone?",
+      "connection": "Testing HTML means checking its relationships with CSS, JavaScript, images, and other pages.",
+      "challenge": "A new page opens, but its logo is missing and its buttons have no styling. Identify two file paths you would check."
+    },
+    {
+      "id": "html-10",
+      "title": "Final Challenge: Plan a Website",
+      "description": "Use your understanding of structure to plan a real project.",
+      "explanation": [
+        "You've learned that HTML creates the structure of a website.",
+        "You also understand why folders, filenames, and paths matter.",
+        "You know that HTML can connect to CSS, JavaScript, images, and other HTML pages.",
+        "You don't need to handwrite the entire website. AI can help create the files.",
+        "Your responsibility is to plan the structure, explain the requirements, and test the connections.",
+        "As you build more projects, you'll naturally begin recognizing common HTML patterns."
+      ],
+      "code": "my-website/\n  index.html\n  about.html\n  contact.html\n  css/\n    index.css\n  js/\n    index.js\n  img/\n    logo.png",
+      "connection": "HTML provides the pages. CSS controls branding. JavaScript handles interactions. JSON can supply organized information.",
+      "challenge": "Plan a three-page website for someone you know. List the files, their folders, what each page does, and which connections you would ask AI to create."
     }
   ]
 }
