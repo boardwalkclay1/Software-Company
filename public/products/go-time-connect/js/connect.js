@@ -1,20 +1,13 @@
+// ==========================================
+// GO TIME CONNECT - MAIN CONTROLLER
+// ==========================================
 
+import { Auth } from "./modules/auth.js";
 import { Accounts } from "./modules/accounts.js";
 import { Contacts } from "./modules/contacts.js";
 import { Messaging } from "./modules/messaging.js";
 import { Calls } from "./modules/calls.js";
 import { Radio } from "./modules/radio.js";
-
-/*
-  Go Time Connect
-  Main frontend controller
-
-  Accounts, contacts, messaging, calls, and radio
-  are managed by separate modules.
-
-  Current mode: Local demo
-  Backend and real WebRTC signaling not yet connected.
-*/
 
 (() => {
   "use strict";
@@ -47,8 +40,7 @@ import { Radio } from "./modules/radio.js";
         const parsed = JSON.parse(saved);
 
         if (
-          parsed &&
-          parsed.profile &&
+          parsed?.profile &&
           Array.isArray(parsed.contacts) &&
           parsed.messages &&
           typeof parsed.messages === "object"
@@ -57,7 +49,7 @@ import { Radio } from "./modules/radio.js";
         }
       }
     } catch (error) {
-      console.warn("Could not load demo data:", error);
+      console.warn("Demo storage error:", error);
     }
 
     return initialData();
@@ -65,26 +57,23 @@ import { Radio } from "./modules/radio.js";
 
   let data = loadData();
   let selectedContactId = null;
+  let currentUser = null;
 
   function saveData() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     } catch (error) {
-      console.error("Storage error:", error);
+      console.warn("Unable to save demo data:", error);
       showToast("Changes may not persist.");
     }
   }
 
   function showToast(message) {
-    const toast = $("toast");
-    if (!toast) return;
+    const element = $("toast");
+    if (!element) return;
 
-    toast.textContent = message;
-    toast.classList.add("show");
-  }
-
-  function hideToast() {
-    $("toast")?.classList.remove("show");
+    element.textContent = message;
+    element.classList.add("show");
   }
 
   function makeElement(tag, className = "", text) {
@@ -114,9 +103,9 @@ import { Radio } from "./modules/radio.js";
   function setView(view) {
     const titles = {
       chats: ["Messages", "Your conversations"],
-      contacts: ["Contacts", "People in your contact list"],
+      contacts: ["Contacts", "Your demo contacts"],
       calls: ["Calls", "Voice and video preview"],
-      settings: ["Settings", "Manage your profile"]
+      settings: ["Settings", "Account and application settings"]
     };
 
     if (!titles[view]) return;
@@ -135,10 +124,8 @@ import { Radio } from "./modules/radio.js";
       );
     });
 
-    const [title, subtitle] = titles[view];
-
-    $("viewTitle").textContent = title;
-    $("viewSubtitle").textContent = subtitle;
+    $("viewTitle").textContent = titles[view][0];
+    $("viewSubtitle").textContent = titles[view][1];
     $("newChatBtn").hidden = view !== "chats";
 
     if (view === "chats") renderConversations();
@@ -146,13 +133,22 @@ import { Radio } from "./modules/radio.js";
     if (view === "calls") renderCalls();
 
     if (view === "settings") {
-      $("settingsName").value = Accounts.getProfile(data).name;
+      $("settingsName").value = data.profile.name;
     }
   }
 
   function renderProfile() {
-    const profile = Accounts.getProfile(data);
-    $("profileName").textContent = profile.name;
+    $("profileName").textContent =
+      currentUser?.display_name ||
+      Accounts.getProfile(data).name;
+
+    const status = $("profileStatus");
+
+    if (status) {
+      status.textContent = currentUser
+        ? `@${currentUser.username} • Demo workspace`
+        : "Not authenticated";
+    }
   }
 
   function renderConversations() {
@@ -215,7 +211,6 @@ import { Radio } from "./modules/radio.js";
     if (!contact) return;
 
     selectedContactId = id;
-
     renderConversations();
 
     const header = $("chatHeader");
@@ -232,7 +227,6 @@ import { Radio } from "./modules/radio.js";
     );
 
     const info = makeElement("div");
-
     info.append(makeElement("strong", "", contact.name));
     info.append(makeElement("small", "", "@" + contact.handle));
 
@@ -301,15 +295,13 @@ import { Radio } from "./modules/radio.js";
 
     try {
       Messaging.send(data, selectedContactId, text);
-
       saveData();
 
       input.value = "";
-
       renderMessages();
       renderConversations();
 
-      showToast("Saved locally. Not delivered to another user.");
+      showToast("Demo message saved locally. Not delivered.");
     } catch (error) {
       showToast(error.message);
     }
@@ -408,11 +400,12 @@ import { Radio } from "./modules/radio.js";
   function addContact(event) {
     event.preventDefault();
 
-    const name = $("contactName").value.trim();
-    const handle = $("contactHandle").value.trim();
-
     try {
-      Contacts.add(data, name, handle);
+      Contacts.add(
+        data,
+        $("contactName").value,
+        $("contactHandle").value
+      );
 
       saveData();
 
@@ -438,14 +431,14 @@ import { Radio } from "./modules/radio.js";
       saveData();
       renderProfile();
 
-      showToast("Profile saved locally.");
+      showToast("Demo display name saved locally.");
     } catch (error) {
       showToast(error.message);
     }
   }
 
   function resetDemo() {
-    if (!confirm("Clear all Go Time Connect demo data?")) {
+    if (!confirm("Clear all locally saved demo data?")) {
       return;
     }
 
@@ -461,7 +454,6 @@ import { Radio } from "./modules/radio.js";
     $("searchChats").value = "";
     $("messageForm").hidden = true;
     $("chatHeader").textContent = "Select a conversation";
-
     $("messageList").replaceChildren();
 
     renderConversations();
@@ -470,9 +462,38 @@ import { Radio } from "./modules/radio.js";
     showToast("Demo data reset.");
   }
 
-  function init() {
-    renderProfile();
+  async function logout() {
+    try {
+      await Auth.logout();
+    } catch (error) {
+      console.warn("Logout request failed:", error);
+    }
 
+    window.location.replace("./pages/login.html");
+  }
+
+  function addLogoutButton() {
+    if ($("logoutBtn")) return;
+
+    const button = makeButton(
+      "Log Out",
+      "secondary-btn",
+      logout
+    );
+
+    button.id = "logoutBtn";
+
+    const settings = document.querySelector(
+      "#settingsView .settings-panel"
+    );
+
+    if (settings) {
+      const divider = document.createElement("hr");
+      settings.append(divider, button);
+    }
+  }
+
+  function initDashboardEvents() {
     document.querySelectorAll(".nav-btn").forEach(button => {
       button.addEventListener("click", () => {
         setView(button.dataset.view);
@@ -480,7 +501,6 @@ import { Radio } from "./modules/radio.js";
     });
 
     $("messageForm").addEventListener("submit", sendMessage);
-
     $("searchChats").addEventListener(
       "input",
       renderConversations
@@ -506,28 +526,138 @@ import { Radio } from "./modules/radio.js";
       Calls.end();
     });
 
-    $("saveSettingsBtn").addEventListener(
-      "click",
-      saveProfile
-    );
-
-    $("resetDemoBtn").addEventListener(
-      "click",
-      resetDemo
-    );
+    $("saveSettingsBtn").addEventListener("click", saveProfile);
+    $("resetDemoBtn").addEventListener("click", resetDemo);
 
     $("editProfileBtn").addEventListener("click", () => {
       setView("settings");
       $("settingsName").focus();
     });
 
-    document.addEventListener("click", event => {
-      if (!event.target.closest("#toast")) {
-        hideToast();
-      }
-    });
-
+    addLogoutButton();
     setView("chats");
+  }
+
+  async function initDashboard() {
+    if (!Auth.getToken()) {
+      window.location.replace("./pages/login.html");
+      return;
+    }
+
+    try {
+      currentUser = await Auth.validate();
+
+      if (!currentUser) {
+        window.location.replace("./pages/login.html");
+        return;
+      }
+
+      renderProfile();
+      initDashboardEvents();
+
+      const footer = document.querySelector(
+        ".sidebar-footer span:last-child"
+      );
+
+      if (footer) {
+        footer.textContent = "Account connected • Demo workspace";
+      }
+
+    } catch (error) {
+      console.error("Session validation failed:", error);
+
+      const status = $("profileStatus");
+      if (status) status.textContent = "Connection unavailable";
+
+      const main = document.querySelector(".workspace");
+      if (main) {
+        main.replaceChildren();
+
+        const notice = makeElement(
+          "div",
+          "empty-state",
+          "Unable to verify your session. Please check your connection and reload."
+        );
+
+        main.append(notice);
+      }
+    }
+  }
+
+  function showAuthMessage(text, success = false) {
+    const element = $("authMessage");
+    if (!element) return;
+
+    element.textContent = text;
+    element.classList.toggle("success", success);
+  }
+
+  async function handleAuthForm(event, mode) {
+    event.preventDefault();
+
+    const button = $("submitBtn");
+    button.disabled = true;
+    showAuthMessage("");
+
+    try {
+      const username = $("username").value.trim().toLowerCase();
+      const password = $("password").value;
+
+      if (mode === "signup") {
+        const name = $("displayName").value.trim();
+        const confirmation = $("confirmPassword").value;
+
+        if (!name) {
+          throw new Error("Enter your display name.");
+        }
+
+        if (password !== confirmation) {
+          throw new Error("Passwords do not match.");
+        }
+
+        await Auth.register(name, username, password);
+      } else {
+        await Auth.login(username, password);
+      }
+
+      showAuthMessage("Success! Opening Go Time Connect...", true);
+      window.location.replace("../index.html");
+
+    } catch (error) {
+      showAuthMessage(
+        error.message || "Authentication failed."
+      );
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function initAuthPage() {
+    const loginForm = $("loginForm");
+    const signupForm = $("signupForm");
+
+    if (loginForm) {
+      loginForm.addEventListener("submit", event => {
+        handleAuthForm(event, "login");
+      });
+    }
+
+    if (signupForm) {
+      signupForm.addEventListener("submit", event => {
+        handleAuthForm(event, "signup");
+      });
+    }
+  }
+
+  function init() {
+    if ($("loginForm") || $("signupForm")) {
+      initAuthPage();
+      return;
+    }
+
+    if ($("chatsView")) {
+      initDashboard();
+    }
   }
 
   if (document.readyState === "loading") {
