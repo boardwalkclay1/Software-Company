@@ -1,18 +1,22 @@
 {
   "name": "Jahzara's Coding Academy",
-  "short_name": "Jahzara Code",
-  "description": "Learn HTML, CSS, JavaScript, and JSON through interactive lessons, coding challenges, and real projects.",
-  "id": "/apps/jahzara/",
-  "start_url": "/apps/jahzara/index.html",
-  "scope": "/apps/jahzara/",
+  "short_name": "Jahzara Codes",
+  "description": "Learn HTML, CSS, JavaScript, and JSON through interactive coding lessons.",
+  "id": "/apps/jahzara-codes/",
+  "start_url": "/apps/jahzara-codes/index.html",
+  "scope": "/apps/jahzara-codes/",
   "display": "standalone",
   "background_color": "#0b1020",
   "theme_color": "#b69aff",
   "orientation": "any",
   "lang": "en-US",
-  "categories": [
-    "education",
-    "productivity"
-  ],
-  "icons": []
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "/apps/jahzara-codes/img/logos/jahzara-logo.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
 }
