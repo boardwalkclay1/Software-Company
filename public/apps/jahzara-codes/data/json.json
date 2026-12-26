@@ -1,0 +1,170 @@
+{
+  "title": "JSON Bonus: Organizing Information",
+  "description": "Learn how JSON stores information, connects to JavaScript, and helps power websites and apps.",
+  "lessons": [
+    {
+      "id": "json-1",
+      "title": "What Is JSON?",
+      "description": "Understand why apps need organized information.",
+      "explanation": [
+        "Hey Jahzara! JSON is a way to organize information so software can read and use it.",
+        "JSON stands for JavaScript Object Notation. It is a data format, not a programming language.",
+        "Think of JSON as a neatly organized collection of information. It might contain names, products, settings, lessons, or other details.",
+        "Your own Coding Academy uses JSON files to hold the lessons you're reading.",
+        "AI can write these files for you. Your job is to understand what information belongs inside them and how they connect to the app."
+      ],
+      "code": "{\n  \"student\": \"Jahzara\",\n  \"academy\": \"Jahzara Codes\",\n  \"learning\": \"How apps work\"\n}",
+      "connection": "JSON stores information. JavaScript reads that information and uses it to create or update HTML. CSS controls how the information appears on the screen.",
+      "challenge": "Imagine you're creating a profile app. What information would you ask AI to organize in a JSON file? Think of a name, favorite color, and interests."
+    },
+    {
+      "id": "json-2",
+      "title": "JSON Is Just a Saved File",
+      "description": "Learn where JSON files belong in a project.",
+      "explanation": [
+        "JSON files are ordinary text files saved with the .json extension.",
+        "In your academy, the JSON files are stored inside the data folder.",
+        "Keeping information in a separate folder makes a project easier to organize.",
+        "For example, data/json.json contains this course, while js/index.js contains JavaScript that loads the course.",
+        "The folder name and file path matter because JavaScript needs to know where to find the information.",
+        "You don't need to memorize JSON syntax. You need to recognize a JSON file and understand its purpose."
+      ],
+      "code": "jahzara-codes/\n  index.html\n  css/\n    index.css\n  js/\n    index.js\n  data/\n    html.json\n    css.json\n    javascript.json\n    json.json",
+      "connection": "The HTML page loads index.js. JavaScript requests the JSON files from the data folder and displays their information in HTML elements styled by CSS.",
+      "challenge": "File structure challenge: If AI creates a new file called projects.json, which folder should it go in? Explain why."
+    },
+    {
+      "id": "json-3",
+      "title": "Understanding JSON Objects",
+      "description": "Recognize how related information is grouped.",
+      "explanation": [
+        "JSON objects group related pieces of information together.",
+        "Each piece has a name called a key and information called a value.",
+        "For example, a product might have a name, price, and description.",
+        "You can tell AI which details you want saved, and AI can organize them into a JSON object.",
+        "When you look at the file, you should be able to recognize what information it contains.",
+        "You don't need to write every bracket or quotation mark yourself, but the JSON must be valid for the app to read it."
+      ],
+      "code": "{\n  \"product\": \"Purple Notebook\",\n  \"price\": 12,\n  \"available\": true\n}",
+      "connection": "JSON provides the product details. JavaScript can read them and create an HTML product card. CSS gives that card its colors, layout, and branding.",
+      "challenge": "AI instruction challenge: Ask AI to create a JSON object for a product with a name, price, description, and availability. Then identify those four fields in its result."
+    },
+    {
+      "id": "json-4",
+      "title": "Understanding JSON Arrays",
+      "description": "Learn how apps organize lists of information.",
+      "explanation": [
+        "An array is a list of items.",
+        "A JSON file can contain a list of products, lessons, people, tasks, or other information.",
+        "Your academy uses a lessons array to organize multiple lessons inside each course file.",
+        "JavaScript reads the list and creates the lesson buttons you see in the academy.",
+        "This is why we can add more lessons without manually creating a new HTML button for every lesson.",
+        "AI can help expand the list while keeping the existing structure."
+      ],
+      "code": "{\n  \"lessons\": [\n    { \"title\": \"What Is HTML?\" },\n    { \"title\": \"What Is CSS?\" },\n    { \"title\": \"What Is JavaScript?\" }\n  ]\n}",
+      "connection": "JSON stores the lesson list. JavaScript reads each item and creates the lesson navigation. HTML provides the container, and CSS styles the buttons.",
+      "challenge": "Imagine adding five more lessons to your academy. Would you create five buttons in index.html, or ask AI to add five lesson objects to the JSON file? Explain your choice."
+    },
+    {
+      "id": "json-5",
+      "title": "How Your Academy Reads JSON",
+      "description": "Follow the information from a saved file to your screen.",
+      "explanation": [
+        "Let's follow what happens when you open Jahzara Codes.",
+        "First, your browser opens index.html.",
+        "That HTML file loads js/index.js.",
+        "The JavaScript uses a function called loadCourses to request the JSON files.",
+        "The JSON files contain the course information and lessons.",
+        "JavaScript reads that information and creates the course cards and lesson navigation.",
+        "CSS makes everything look organized and colorful.",
+        "You are seeing information from saved files turned into a working app."
+      ],
+      "code": "index.html\n    |\n    v\njs/index.js\n    |\n    v\ndata/json.json\n    |\n    v\nJavaScript creates lesson elements\n    |\n    v\nindex.css styles what you see",
+      "connection": "This is a real example of HTML, JavaScript, JSON, and CSS working together inside your academy.",
+      "challenge": "Connection challenge: Put these in the correct order: JavaScript loads data, HTML loads JavaScript, JSON supplies lessons, lessons appear on screen."
+    },
+    {
+      "id": "json-6",
+      "title": "Why Separate Data from Code?",
+      "description": "Understand how good organization makes upgrades easier.",
+      "explanation": [
+        "Imagine your academy eventually has hundreds of lessons.",
+        "If every lesson were written directly inside index.html, that file could become difficult to manage.",
+        "Instead, we keep lesson information in JSON files and the app's behavior in JavaScript.",
+        "This means we can update lesson content without rewriting the main app controller.",
+        "We can also organize different subjects into separate files.",
+        "This is one reason understanding file structure is so valuable when working with AI."
+      ],
+      "code": "index.html       = Page structure\ncss/index.css    = Appearance\njs/index.js      = App behavior\ndata/html.json   = HTML lessons\ndata/css.json    = CSS lessons\ndata/json.json   = JSON lessons",
+      "connection": "Separating responsibilities helps HTML, CSS, JavaScript, and JSON work together while remaining easier to update and troubleshoot.",
+      "challenge": "Suppose you want to change the explanation in a JSON lesson. Which file would you ask AI to edit? Would you need to redesign the entire homepage?"
+    },
+    {
+      "id": "json-7",
+      "title": "Using AI to Create JSON Files",
+      "description": "Learn how to give AI clear instructions.",
+      "explanation": [
+        "One of your most useful skills will be learning how to explain what you want AI to create.",
+        "Instead of asking AI to make some data, tell it the exact file name, location, and information you need.",
+        "You can also tell AI to preserve the existing structure so your app continues working.",
+        "For this academy, each lesson needs an ID, title, description, explanation, connection, and challenge.",
+        "The JavaScript controller expects a lessons array inside each course file.",
+        "If AI changes the expected structure, the app might not load the lessons correctly."
+      ],
+      "code": "AI REQUEST:\n\nCreate data/projects.json for my app.\n\nInclude a projects array.\nEach project needs:\n- id\n- name\n- description\n- category\n\nReturn valid JSON.\nKeep the structure consistent.\nDo not change my existing files.",
+      "connection": "AI creates the JSON structure. JavaScript must be programmed to read the same structure. HTML displays the resulting information, and CSS styles it.",
+      "challenge": "Write an instruction for AI to create a JSON file containing five beginner-friendly project ideas. Include the file name, folder, and fields each project should have."
+    },
+    {
+      "id": "json-8",
+      "title": "What Happens When JSON Breaks?",
+      "description": "Learn how to recognize and troubleshoot data problems.",
+      "explanation": [
+        "Sometimes an app opens but its information does not appear.",
+        "That doesn't automatically mean the entire app is broken.",
+        "The JSON file might be missing, its path might be wrong, or its contents might contain a formatting mistake.",
+        "JavaScript might also be looking for a field that the JSON file doesn't contain.",
+        "Your academy's JavaScript checks whether lesson data contains a lessons array.",
+        "If loading fails, the current app can show that lessons are coming soon.",
+        "Learning to identify the responsible file helps you give AI a much better repair request."
+      ],
+      "code": "PROBLEM:\nA course card says Lessons coming soon.\n\nCHECK:\n1. Does the JSON file exist?\n2. Is it in the correct folder?\n3. Does JavaScript use the correct path?\n4. Is the JSON valid?\n5. Does it contain a lessons array?",
+      "connection": "A missing JSON file, incorrect JavaScript path, or mismatched data structure can prevent lesson information from appearing in the HTML interface.",
+      "challenge": "Troubleshooting challenge: The HTML course works, but the JSON course says Lessons coming soon. What three things would you ask AI to inspect first?"
+    },
+    {
+      "id": "json-9",
+      "title": "Planning Your Own Data-Powered App",
+      "description": "Discover how organized information becomes a useful tool.",
+      "explanation": [
+        "Now imagine you want to create an app that helps someone organize their daily tasks.",
+        "You could use JSON to describe tasks, categories, and priorities.",
+        "HTML would provide the task list and buttons.",
+        "CSS would make the app attractive and easy to use.",
+        "JavaScript would handle adding, displaying, and completing tasks.",
+        "For information that must be saved permanently or shared between devices, the app would also need an appropriate storage system.",
+        "AI can help create these pieces, but you should understand how they connect."
+      ],
+      "code": "MY TASK APP:\n\nindex.html       = Task list and buttons\ncss/index.css    = Colors and layout\njs/index.js      = Task interactions\ndata/tasks.json  = Example task information",
+      "connection": "JSON supplies structured task information, JavaScript processes it, HTML displays it, and CSS makes the interface easy to use.",
+      "challenge": "Design a simple app that could help someone you know. Decide what information belongs in JSON, what HTML should display, what CSS should style, and what JavaScript should do."
+    },
+    {
+      "id": "json-10",
+      "title": "Final Challenge: Explain Your Academy",
+      "description": "Show that you understand how all four building blocks connect.",
+      "explanation": [
+        "Congratulations, Jahzara! You've reached the final JSON bonus lesson.",
+        "You don't need to memorize every line of code to understand how an app is built.",
+        "By now, you should recognize the jobs of HTML, CSS, JavaScript, and JSON.",
+        "You should also understand why file names, folders, paths, and data structures matter.",
+        "As you keep working with AI and seeing code repeatedly, many patterns will become familiar naturally.",
+        "The goal is to understand enough to organize a project, explain what you want, test the result, and recognize what needs fixing.",
+        "And remember, I'm here to help you learn the whole way. We'll keep upgrading this academy as your skills grow."
+      ],
+      "code": "JAHZARA CODES\n\nHTML       -> Creates the interface\nCSS        -> Styles the interface\nJavaScript -> Controls the features\nJSON       -> Supplies organized data\nAI         -> Helps create and improve files\nYOU        -> Direct the project and test it",
+      "connection": "All four building blocks have different responsibilities. Understanding their connections lets you guide AI and turn your ideas into working software.",
+      "challenge": "Final challenge: Explain how your academy works from the moment index.html opens until a JSON lesson appears on your screen. Then describe one new feature you would ask AI to add, which files it would involve, and how you would test it."
+    }
+  ]
+}
