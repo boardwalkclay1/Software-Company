@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1020">
+
+  <title>Go Time Connect | Admin Dashboard</title>
+
+  <link rel="stylesheet" href="./css/connect-admin.css">
+  <script src="./js/connect-admin.js" defer></script>
+</head>
+
+<body>
+
+  <div class="admin-shell">
+
+    <!-- ===================================
+         SIDEBAR
+    ==================================== -->
+
+    <aside class="sidebar">
+
+      <div class="brand">
+        <div class="brand-logo">GT</div>
+
+        <div class="brand-info">
+          <h1>Go Time</h1>
+          <span>CONNECT ADMIN</span>
+        </div>
+      </div>
+
+      <div class="admin-status">
+        <span class="status-indicator"></span>
+        <span id="systemStatus">Not connected</span>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Admin navigation">
+
+        <button class="nav-item active" data-view="overview">
+          <span>▦</span> Overview
+        </button>
+
+        <button class="nav-item" data-view="users">
+          <span>♙</span> Users
+        </button>
+
+        <button class="nav-item" data-view="activity">
+          <span>◷</span> Activity
+        </button>
+
+        <button class="nav-item" data-view="messages">
+          <span>✉</span> Messaging
+        </button>
+
+        <button class="nav-item" data-view="calls">
+          <span>☎</span> Calls
+        </button>
+
+        <button class="nav-item" data-view="radio">
+          <span>◉</span> Radio Channels
+        </button>
+
+        <button class="nav-item" data-view="reports">
+          <span>▥</span> Reports
+        </button>
+
+        <button class="nav-item" data-view="settings">
+          <span>⚙</span> Settings
+        </button>
+
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="/admin/">← Main Admin</a>
+        <small>Go Time Connect Management</small>
+      </div>
+
+    </aside>
+
+
+    <!-- ===================================
+         MAIN CONTENT
+    ==================================== -->
+
+    <main class="main-content">
+
+      <header class="topbar">
+
+        <div>
+          <p class="eyebrow">GO TIME SOFTWARE COMPANY</p>
+          <h2 id="pageTitle">Overview</h2>
+          <p id="pageSubtitle">Connect platform statistics</p>
+        </div>
+
+        <div class="topbar-actions">
+          <span id="lastUpdated">Not updated</span>
+
+          <button id="refreshBtn" class="btn btn-secondary">
+            Refresh
+          </button>
+        </div>
+
+      </header>
+
+
+      <!-- ===================================
+           OVERVIEW
+      ==================================== -->
+
+      <section id="overviewView" class="view active">
+
+        <div class="section-heading">
+          <div>
+            <h3>Platform Overview</h3>
+            <p>Current usage across Go Time Connect.</p>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+
+          <article class="stat-card">
+            <span class="stat-label">Registered Users</span>
+            <strong id="statRegisteredUsers">--</strong>
+            <small>Total active accounts</small>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-label">Recently Online</span>
+            <strong id="statOnlineUsers">--</strong>
+            <small>Heartbeat in last 2 minutes</small>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-label">Daily Active Users</span>
+            <strong id="statDailyUsers">--</strong>
+            <small>Last 24 hours</small>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-label">Weekly Active Users</span>
+            <strong id="statWeeklyUsers">--</strong>
+            <small>Last 7 days</small>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-label">Monthly Active Users</span>
+            <strong id="statMonthlyUsers">--</strong>
+            <small>Last 30 days</small>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-label">Total Messages</span>
+            <strong id="statMessages">--</strong>
+            <small>Stored messages</small>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-label">Messages Today</span>
+            <strong id="statMessagesToday">--</strong>
+            <small>Since midnight UTC</small>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-label">Conversations</span>
+            <strong id="statConversations">--</strong>
+            <small>Created conversations</small>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-label">Total Calls</span>
+            <strong id="statCalls">--</strong>
+            <small>Recorded call attempts</small>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-label">Active Calls</span>
+            <strong id="statActiveCalls">--</strong>
+            <small>Marked active in database</small>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-label">Saved Contacts</span>
+            <strong id="statContacts">--</strong>
+            <small>Total saved contact relationships</small>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-label">Radio Channels</span>
+            <strong id="statRadioChannels">--</strong>
+            <small>Active channel records</small>
+          </article>
+
+        </div>
+
+        <div class="dashboard-grid">
+
+          <article class="panel">
+            <div class="panel-heading">
+              <h3>Daily Activity</h3>
+              <span>Last 30 days</span>
+            </div>
+
+            <div id="dailyActivityChart" class="chart-container">
+              <p class="empty-state">Waiting for activity data.</p>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <h3>Feature Usage</h3>
+              <span>Recorded events</span>
+            </div>
+
+            <div id="featureUsageChart" class="chart-container">
+              <p class="empty-state">Waiting for feature data.</p>
+            </div>
+          </article>
+
+        </div>
+
+      </section>
+
+
+      <!-- ===================================
+           USERS
+      ==================================== -->
+
+      <section id="usersView" class="view">
+
+        <div class="section-heading">
+          <div>
+            <h3>Registered Users</h3>
+            <p>View accounts and their recorded activity.</p>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <input
+            type="search"
+            id="userSearch"
+            placeholder="Search users..."
+            aria-label="Search users"
+          >
+
+          <select id="userStatusFilter" aria-label="Filter users">
+            <option value="all">All Users</option>
+            <option value="active">Active</option>
+            <option value="suspended">Suspended</option>
+            <option value="deleted">Deleted</option>
+          </select>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Display Name</th>
+                <th>Status</th>
+                <th>Joined</th>
+                <th>Last Activity</th>
+                <th>Events</th>
+              </tr>
+            </thead>
+
+            <tbody id="usersTableBody">
+              <tr>
+                <td colspan="6" class="empty-state">
+                  No user data loaded.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="table-note">
+          User listing is limited to the first 100 records returned by
+          the statistics API.
+        </p>
+
+      </section>
+
+
+      <!-- ===================================
+           ACTIVITY
+      ==================================== -->
+
+      <section id="activityView" class="view">
+
+        <div class="section-heading">
+          <div>
+            <h3>User Activity</h3>
+            <p>Recorded logins, messages, calls, and interactions.</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div id="activitySummary" class="summary-grid">
+            <p class="empty-state">No activity data loaded.</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Daily Activity Records</h3>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Unique Users</th>
+                  <th>Events</th>
+                  <th>Logins</th>
+                  <th>Messages</th>
+                  <th>Calls</th>
+                </tr>
+              </thead>
+
+              <tbody id="activityTableBody">
+                <tr>
+                  <td colspan="6" class="empty-state">
+                    Waiting for activity data.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+
+      <!-- ===================================
+           MESSAGING
+      ==================================== -->
+
+      <section id="messagesView" class="view">
+
+        <div class="section-heading">
+          <div>
+            <h3>Messaging Statistics</h3>
+            <p>Message volume and conversation activity.</p>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+
+          <article class="stat-card">
+            <span class="stat-label">Total Messages</span>
+            <strong id="messageTotal">--</strong>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-label">Messages Today</span>
+            <strong id="messageToday">--</strong>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-label">Conversations</span>
+            <strong id="messageConversations">--</strong>
+          </article>
+
+        </div>
+
+        <div class="panel">
+          <h3>Messaging Overview</h3>
+          <p>
+            This dashboard reports message counts and activity.
+            Private message contents are not displayed.
+          </p>
+        </div>
+
+      </section>
+
+
+      <!-- ===================================
+           CALLS
+      ==================================== -->
+
+      <section id="callsView" class="view">
+
+        <div class="section-heading">
+          <div>
+            <h3>Calling Statistics</h3>
+            <p>Call records and platform calling activity.</p>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+
+          <article class="stat-card">
+            <span class="stat-label">Total Calls</span>
+            <strong id="callTotal">--</strong>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-label">Active Calls</span>
+            <strong id="callActive">--</strong>
+          </article>
+
+        </div>
+
+        <div class="panel">
+          <h3>Calling System</h3>
+          <p>
+            Call records are available through the backend.
+            Live WebRTC signaling and audio are not connected yet.
+          </p>
+        </div>
+
+      </section>
+
+
+      <!-- ===================================
+           RADIO CHANNELS
+      ==================================== -->
+
+      <section id="radioView" class="view">
+
+        <div class="section-heading">
+          <div>
+            <h3>Radio Channels</h3>
+            <p>Go Time and future RTG crew radio usage.</p>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+
+          <article class="stat-card">
+            <span class="stat-label">Active Channels</span>
+            <strong id="radioTotal">--</strong>
+          </article>
+
+        </div>
+
+        <div class="panel">
+          <h3>Radio Network</h3>
+          <p>
+            Radio channel records will appear in these statistics.
+            Live voice channels and individual channel management
+            are planned for a later module.
+          </p>
+        </div>
+
+      </section>
+
+
+      <!-- ===================================
+           REPORTS
+      ==================================== -->
+
+      <section id="reportsView" class="view">
+
+        <div class="section-heading">
+          <div>
+            <h3>Reports</h3>
+            <p>Export available statistics for your records.</p>
+          </div>
+        </div>
+
+        <div class="report-actions">
+
+          <article class="panel">
+            <h3>Platform Summary</h3>
+            <p>Download the overview statistics as a JSON file.</p>
+            <button id="exportOverviewBtn" class="btn btn-primary">
+              Export Overview
+            </button>
+          </article>
+
+          <article class="panel">
+            <h3>Daily Activity</h3>
+            <p>Download daily activity counts as a CSV file.</p>
+            <button id="exportActivityBtn" class="btn btn-primary">
+              Export Activity
+            </button>
+          </article>
+
+          <article class="panel">
+            <h3>Users</h3>
+            <p>Export the user records returned by the API.</p>
+            <button id="exportUsersBtn" class="btn btn-primary">
+              Export Users
+            </button>
+          </article>
+
+        </div>
+
+      </section>
+
+
+      <!-- ===================================
+           SETTINGS
+      ==================================== -->
+
+      <section id="settingsView" class="view">
+
+        <div class="section-heading">
+          <div>
+            <h3>Dashboard Settings</h3>
+            <p>Configure your statistics dashboard connection.</p>
+          </div>
+        </div>
+
+        <div class="panel settings-panel">
+
+          <h3>Statistics API</h3>
+
+          <label for="apiBase">
+            API Base Path
+          </label>
+
+          <input
+            id="apiBase"
+            type="text"
+            value="/api/connect/stats"
+            readonly
+          >
+
+          <label for="adminKey">
+            Statistics Admin Key
+          </label>
+
+          <input
+            id="adminKey"
+            type="password"
+            placeholder="Enter admin key"
+            autocomplete="off"
+          >
+
+          <p class="settings-note">
+            The key is used to authorize statistics requests.
+            It should not be included directly in public HTML or JavaScript.
+          </p>
+
+          <div class="settings-actions">
+            <button id="connectApiBtn" class="btn btn-primary">
+              Connect Dashboard
+            </button>
+
+            <button id="disconnectApiBtn" class="btn btn-secondary">
+              Disconnect
+            </button>
+          </div>
+
+          <hr>
+
+          <h3>Dashboard Information</h3>
+
+          <div class="settings-details">
+            <p>Application: <strong>Go Time Connect</strong></p>
+            <p>Backend: <strong>Cloudflare Workers</strong></p>
+            <p>Database: <strong>Cloudflare D1</strong></p>
+            <p>Statistics Module: <strong>Connect Stats Worker</strong></p>
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- ===================================
+           FOOTER
+      ==================================== -->
+
+      <footer class="main-footer">
+        <span>Go Time Connect Admin</span>
+        <span id="footerConnectionStatus">Disconnected</span>
+      </footer>
+
+    </main>
+
+  </div>
+
+
+  <!-- =====================================
+       GLOBAL NOTIFICATION
+  ====================================== -->
+
+  <div
+    id="adminToast"
+    class="toast"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+</body>
+</html>
