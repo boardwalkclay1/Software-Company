@@ -1,82 +1,165 @@
-
 {
-  "title": "CSS Styling",
+  "title": "CSS: Styling and Branding Apps",
+  "description": "Learn how CSS controls appearance, layouts, branding, and responsive design.",
   "lessons": [
     {
       "id": "css-1",
       "title": "What Is CSS?",
-      "description": "CSS makes webpages look beautiful.",
+      "description": "Discover how plain webpages become beautiful interfaces.",
       "explanation": [
-        "Look at the dark background and purple buttons in your academy.",
-        "Those colors come from css/index.css.",
-        "CSS controls colors, fonts, spacing, borders, and layouts.",
-        "Without CSS, the same HTML content would have a much simpler appearance."
+        "Jahzara, CSS controls how HTML elements look on the screen.",
+        "Look at your academy's dark background, purple buttons, rounded cards, and colorful labels.",
+        "Those design choices come mainly from css/index.css.",
+        "CSS controls colors, fonts, spacing, borders, layouts, and visual effects.",
+        "AI can write the CSS for you. Your job is to understand what appearance you want and which file controls it."
       ],
-      "code": "body {\n  background: purple;\n  color: white;\n}",
-      "connection": "HTML creates the page. CSS selects HTML elements and changes how they look. JavaScript can also change their styles.",
-      "challenge": "Change the playground background to your favorite color.",
-      "playground": {
-        "html": "<h1>My Colorful Page</h1><p>CSS makes this beautiful!</p>",
-        "css": "body { background: purple; color: white; text-align: center; padding: 30px; }",
-        "js": ""
-      }
+      "code": "index.html     = Page structure\ncss/index.css  = Page appearance",
+      "connection": "HTML creates the visible elements. CSS styles those elements. JavaScript can change their appearance by updating classes or styles.",
+      "challenge": "Look at your academy. Identify three things controlled by CSS and explain how they affect the design."
     },
     {
       "id": "css-2",
-      "title": "Styling Buttons",
-      "description": "Learn how the academy's buttons get their appearance.",
+      "title": "What Is Branding?",
+      "description": "Learn how a website gets its own identity.",
       "explanation": [
-        "The Start Learning and Run Code buttons use CSS classes.",
-        "In index.html, the buttons have class names such as btn and btn-primary.",
-        "In index.css, those class names control the button colors, padding, and rounded corners.",
-        "JavaScript controls what happens when you click the buttons."
+        "Branding helps people recognize a website, app, or business.",
+        "Your academy uses its own name, logo, colors, and visual style.",
+        "The logo is an image file, while CSS controls how it appears on the page.",
+        "CSS also controls the colors, typography, spacing, and appearance of buttons and cards.",
+        "You can ask AI to create a consistent design across multiple pages.",
+        "A strong brand should remain recognizable even when new features are added."
       ],
-      "code": ".btn-primary {\n  background: purple;\n  color: white;\n  padding: 12px;\n  border-radius: 10px;\n}",
-      "connection": "The HTML class connects the button to its CSS styling. JavaScript uses the button's ID to connect its click action.",
-      "challenge": "Change the button background to orange and make its corners rounder.",
-      "playground": {
-        "html": "<button class=\"btn-primary\">My Button</button>",
-        "css": ".btn-primary { background: purple; color: white; padding: 12px; border: none; border-radius: 10px; }",
-        "js": ""
-      }
+      "code": "JAHZARA CODES BRAND:\n\nLogo   -> img/logos/jahzara-logo.png\nColors -> css/index.css\nFonts  -> css/index.css\nLayout -> css/index.css",
+      "connection": "HTML displays the logo and content. CSS controls the visual identity. JavaScript adds interactions without needing to replace the branding.",
+      "challenge": "Imagine designing an app for a friend. Choose three brand colors, a font style, and a logo idea. Explain what you would ask AI to create."
     },
     {
       "id": "css-3",
-      "title": "Classes and IDs",
-      "description": "Learn how CSS finds specific elements.",
+      "title": "How CSS Finds HTML Elements",
+      "description": "Understand classes, IDs, and styling connections.",
       "explanation": [
-        "HTML elements can have classes and IDs.",
-        "A class can be shared by several elements.",
-        "An ID identifies a particular element on the page.",
-        "CSS uses a dot for a class and a hashtag for an ID."
+        "CSS needs a way to identify which HTML elements it should style.",
+        "HTML elements can have class names and IDs.",
+        "A class can be shared by many elements, while an ID should uniquely identify one element on a page.",
+        "Your academy uses classes such as btn and btn-primary to style buttons.",
+        "JavaScript can also use IDs to find buttons and connect actions.",
+        "You don't need to memorize the syntax yet. Just understand that these names create connections."
       ],
-      "code": ".message { color: blue; }\n#special-title { color: orange; }",
-      "connection": "HTML assigns classes and IDs. CSS uses them to style elements. JavaScript uses selectors to find and control those same elements.",
-      "challenge": "Give a paragraph the class message and make its text green.",
-      "playground": {
-        "html": "<h1 id=\"special-title\">Hello!</h1><p class=\"message\">I am learning CSS.</p>",
-        "css": "#special-title { color: orange; } .message { color: blue; }",
-        "js": ""
-      }
+      "code": "HTML BUTTON:\nclass = btn btn-primary\nid = start-learning\n\nCSS:\nStyles the button classes\n\nJAVASCRIPT:\nFinds the button ID",
+      "connection": "HTML provides class names and IDs. CSS uses selectors to style elements. JavaScript can use selectors to find and control them.",
+      "challenge": "The Start Learning button has the right words but the wrong color. Which file would you investigate first, and why?"
     },
     {
       "id": "css-4",
-      "title": "Layouts and Mobile Screens",
-      "description": "Learn why the academy fits different screen sizes.",
+      "title": "Understanding Colors and Themes",
+      "description": "Learn how an app can have a consistent color scheme.",
       "explanation": [
-        "Your academy has course cards arranged in a grid.",
-        "The course-grid class in index.css controls that layout.",
-        "CSS media queries change the layout when the screen gets smaller.",
-        "That is why the app can rearrange its cards on a phone."
+        "A theme is a collection of visual choices used throughout an app.",
+        "Your academy uses a dark background with purple accents.",
+        "Its stylesheet contains CSS variables that store reusable colors.",
+        "Instead of changing every button individually, a developer can update shared theme values.",
+        "AI can help create new themes while keeping the existing layout and features.",
+        "When changing a theme, test the text contrast and readability."
       ],
-      "code": ".cards {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 10px;\n}",
-      "connection": "HTML creates the cards. CSS arranges them. JavaScript creates the course cards from the course information.",
-      "challenge": "Change the grid from two columns to one column.",
-      "playground": {
-        "html": "<div class=\"cards\"><div>HTML</div><div>CSS</div><div>JavaScript</div><div>JSON</div></div>",
-        "css": ".cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .cards div { background: lavender; padding: 20px; border-radius: 10px; }",
-        "js": ""
-      }
+      "code": "THEME SETTINGS:\n\nBackground -> Dark navy\nCards      -> Dark blue\nAccent     -> Purple\nText       -> Light colors\n\nFILE:\ncss/index.css",
+      "connection": "CSS variables control reusable appearance settings. HTML provides the elements, and JavaScript can support theme switching if that feature is implemented.",
+      "challenge": "Ask AI to plan a second theme for Jahzara Codes. Explain which CSS values should change and which working features must stay untouched."
+    },
+    {
+      "id": "css-5",
+      "title": "How Layouts Work",
+      "description": "Understand how elements are arranged on the screen.",
+      "explanation": [
+        "CSS does more than change colors.",
+        "It also controls where elements appear and how much space they use.",
+        "Your academy displays course cards using a grid layout.",
+        "The course-grid class helps organize those cards into columns.",
+        "CSS Grid and Flexbox are common tools for arranging elements.",
+        "You can ask AI to adjust a layout without rewriting the content inside each card."
+      ],
+      "code": "COURSE CARD SYSTEM:\n\nindex.html\n  -> Contains course-grid\n\nindex.js\n  -> Creates course cards\n\nindex.css\n  -> Arranges the cards",
+      "connection": "HTML provides the container. JavaScript creates the course cards from course information. CSS determines how the cards are arranged.",
+      "challenge": "You want the academy's course cards to appear in two columns instead of four on a tablet. Which file should AI edit?"
+    },
+    {
+      "id": "css-6",
+      "title": "Making Apps Work on Phones",
+      "description": "Learn why responsive design matters.",
+      "explanation": [
+        "People use websites on phones, tablets, laptops, and large monitors.",
+        "Responsive design allows a layout to adapt to different screen sizes.",
+        "Your academy uses CSS media queries to rearrange cards and editors on smaller screens.",
+        "The same HTML content can be displayed differently depending on the available space.",
+        "When asking AI to build a page, always mention mobile-friendly design.",
+        "Test your app on different screen sizes instead of assuming it looks correct everywhere."
+      ],
+      "code": "DESKTOP:\n[HTML] [CSS] [JavaScript] [JSON]\n\nPHONE:\n[HTML] [CSS]\n[JavaScript] [JSON]\n\nCONTROLLED BY:\nCSS responsive layout rules",
+      "connection": "HTML provides the content. CSS rearranges it for different screens. JavaScript can continue controlling the same features.",
+      "challenge": "Your homepage looks great on a computer but the cards overflow on a phone. What should you ask AI to inspect and repair?"
+    },
+    {
+      "id": "css-7",
+      "title": "Styling Buttons Without Breaking Them",
+      "description": "Understand the difference between appearance and behavior.",
+      "explanation": [
+        "A button has both an appearance and a behavior.",
+        "CSS controls its colors, borders, spacing, and hover effects.",
+        "JavaScript controls what happens when it is clicked.",
+        "Changing the button's color should not require rewriting its JavaScript action.",
+        "When using AI, you can request a visual update while telling it to preserve the button's ID and functionality.",
+        "This is an important way to avoid breaking working features."
+      ],
+      "code": "BUTTON UPDATE REQUEST:\n\nChange the Start Learning button\nfrom purple to green.\n\nEdit only the necessary CSS.\nKeep its ID and JavaScript\nclick behavior unchanged.",
+      "connection": "HTML creates the button. CSS controls its appearance. JavaScript controls its click behavior. Each part should remain connected.",
+      "challenge": "Ask AI to redesign the Run Code button without changing what happens when Jahzara clicks it."
+    },
+    {
+      "id": "css-8",
+      "title": "Using AI to Create a Design",
+      "description": "Learn how to describe a visual style clearly.",
+      "explanation": [
+        "You can use AI to help design websites and apps.",
+        "The better you describe your design, the more useful the generated CSS can be.",
+        "Tell AI your preferred colors, layout, fonts, spacing, and overall feeling.",
+        "Explain whether the design should be playful, professional, simple, or bold.",
+        "Give AI the correct CSS filename and location.",
+        "Ask it to preserve existing functionality and make the design responsive."
+      ],
+      "code": "AI DESIGN REQUEST:\n\nUpdate css/index.css.\n\nUse a dark purple theme.\nMake cards rounded and modern.\nKeep buttons easy to read.\nSupport phones and desktops.\nDo not change JavaScript behavior.",
+      "connection": "AI generates CSS based on your design instructions. The stylesheet connects to HTML elements through selectors and class names.",
+      "challenge": "Write a complete AI request for a colorful personal website design. Include colors, layout, mobile support, and instructions to preserve existing features."
+    },
+    {
+      "id": "css-9",
+      "title": "Troubleshooting CSS",
+      "description": "Learn how to identify design problems.",
+      "explanation": [
+        "Sometimes a website works correctly but looks wrong.",
+        "A stylesheet might not be loading because its file path is incorrect.",
+        "A CSS selector might not match the HTML element.",
+        "Another CSS rule might be overriding the intended styling.",
+        "A responsive layout might need adjustments for smaller screens.",
+        "Before asking AI to rewrite the whole page, identify the specific visual problem and the likely file responsible."
+      ],
+      "code": "DESIGN TROUBLESHOOTING:\n\n1. Does the CSS file exist?\n2. Is the HTML link correct?\n3. Does the selector match?\n4. Is another rule overriding it?\n5. Does it work on mobile?",
+      "connection": "CSS problems often involve the connection between HTML class names, stylesheet paths, and styling rules.",
+      "challenge": "Your academy buttons work when clicked, but their colors and rounded corners disappear. Explain what you would check before changing JavaScript."
+    },
+    {
+      "id": "css-10",
+      "title": "Final Challenge: Create a Brand Plan",
+      "description": "Plan a complete visual identity for an app.",
+      "explanation": [
+        "You've learned that CSS controls the appearance and layout of a website.",
+        "You understand how colors, fonts, spacing, and responsive design work together.",
+        "You also know why CSS should remain connected to the correct HTML elements.",
+        "AI can generate the stylesheet, but you guide the design and test the result.",
+        "As you build more apps, common CSS patterns will become familiar.",
+        "Your goal is to understand how to direct the design without breaking the app's behavior."
+      ],
+      "code": "MY APP BRAND PLAN:\n\nApp name:\nLogo idea:\nPrimary color:\nBackground color:\nFont style:\nButton style:\nCard layout:\nMobile layout:",
+      "connection": "HTML creates the interface. CSS gives it a recognizable brand. JavaScript controls interactions, and JSON can provide the content.",
+      "challenge": "Design a brand plan for an app that helps someone. Explain what AI should create in CSS, what HTML elements it should style, and how you would test the result."
     }
   ]
 }
