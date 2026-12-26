@@ -1,21 +1,22 @@
 /*
-  GO TIME CONNECT
-  Backend API Worker Module
+  GO TIME CONNECT - MAIN API MODULE
 
   Routes: /api/connect/*
   D1 binding: env.DB
 
-  No default export.
-  Import handleConnectRequest into your main Worker.
+  Statistics:
+  src/modules/connect-stats-worker.js
 */
 
+import {
+  recordConnectActivity,
+  handleConnectStatsRequest
+} from "./connect-stats-worker.js";
+
 const json = (data, status = 200) =>
-  new Response(JSON.stringify(data), {
+  Response.json(data, {
     status,
-    headers: {
-      "Content-Type": "application/json",
-      "Cache-Control": "no-store"
-    }
+    headers: { "Cache-Control": "no-store" }
   });
 
 const fail = (message, status = 400) =>
@@ -23,21 +24,19 @@ const fail = (message, status = 400) =>
 
 const uid = () => crypto.randomUUID();
 
-const bytesToHex = bytes =>
+const hex = bytes =>
   Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
 
-async function sha256(value) {
+async function sha256(text) {
   const digest = await crypto.subtle.digest(
     "SHA-256",
-    new TextEncoder().encode(value)
+    new TextEncoder().encode(text)
   );
-  return bytesToHex(new Uint8Array(digest));
+  return hex(new Uint8Array(digest));
 }
 
-async function hashPassword(password, salt = null) {
-  const actualSalt = salt ||
-    bytesToHex(crypto.getRandomValues(new Uint8Array(16)));
-
+async function passwordHash(password, salt = null) {
+  const s = salt || hex(crypto.getRandomValues(new Uint8Array(16)));
   const key = await crypto.subtle.importKey(
     "raw",
     new TextEncoder().encode(password),
@@ -46,54 +45,52 @@ async function hashPassword(password, salt = null) {
     ["deriveBits"]
   );
 
-  const hash = await crypto.subtle.deriveBits({
+  const bits = await crypto.subtle.deriveBits({
     name: "PBKDF2",
-    salt: new TextEncoder().encode(actualSalt),
+    salt: new TextEncoder().encode(s),
     iterations: 210000,
     hash: "SHA-256"
   }, key, 256);
 
-  return `pbkdf2$210000$${actualSalt}$${bytesToHex(new Uint8Array(hash))}`;
+  return `pbkdf2$210000$${s}$${hex(new Uint8Array(bits))}`;
 }
 
 async function verifyPassword(password, stored) {
   const parts = String(stored || "").split("$");
 
-  if (
-    parts.length !== 4 ||
-    parts[0] !== "pbkdf2" ||
-    parts[1] !== "210000"
-  ) return false;
+  if (parts.length !== 4 ||
+      parts[0] !== "pbkdf2" ||
+      parts[1] !== "210000") return false;
 
-  const calculated = await hashPassword(password, parts[2]);
-  const expected = new TextEncoder().encode(stored);
-  const actual = new TextEncoder().encode(calculated);
+  const actual = await passwordHash(password, parts[2]);
+  const a = new TextEncoder().encode(actual);
+  const b = new TextEncoder().encode(stored);
 
-  if (expected.length !== actual.length) return false;
+  if (a.length !== b.length) return false;
 
   let difference = 0;
-  for (let i = 0; i < expected.length; i++) {
-    difference |= expected[i] ^ actual[i];
+  for (let i = 0; i < a.length; i++) {
+    difference |= a[i] ^ b[i];
   }
+
   return difference === 0;
 }
 
-async function bodyJSON(request) {
+async function readBody(request) {
   if (!request.headers.get("content-type")?.includes("application/json")) {
     throw new Error("JSON body required");
   }
+
   const text = await request.text();
   if (text.length > 20000) throw new Error("Request too large");
+
   return JSON.parse(text);
 }
 
-async function createSession(db, userId) {
-  const token = bytesToHex(
-    crypto.getRandomValues(new Uint8Array(32))
-  );
-
+async function session(db, userId) {
+  const token = hex(crypto.getRandomValues(new Uint8Array(32)));
   const expires = new Date(
-    Date.now() + 30 * 24 * 60 * 60 * 1000
+    Date.now() + 30 * 86400000
   ).toISOString();
 
   await db.prepare(`
@@ -105,7 +102,7 @@ async function createSession(db, userId) {
   return { token, expires_at: expires };
 }
 
-async function authenticate(request, db) {
+async function auth(request, db) {
   const header = request.headers.get("Authorization") || "";
   if (!header.startsWith("Bearer ")) return null;
 
@@ -123,26 +120,28 @@ async function authenticate(request, db) {
   `).bind(await sha256(token), new Date().toISOString()).first();
 }
 
-async function register(db, body) {
+async function register(db, body, env) {
   const username = String(body.username || "").trim().toLowerCase();
-  const displayName = String(body.display_name || "").trim();
+  const name = String(body.display_name || "").trim();
   const password = String(body.password || "");
 
   if (!/^[a-z0-9_.-]{3,30}$/.test(username)) {
     return fail("Invalid username");
   }
-  if (!displayName || displayName.length > 40) {
+
+  if (!name || name.length > 40) {
     return fail("Invalid display name");
   }
+
   if (password.length < 12 || password.length > 128) {
     return fail("Password must be 12-128 characters");
   }
 
-  const existing = await db.prepare(
+  const exists = await db.prepare(
     "SELECT id FROM connect_users WHERE username = ?"
   ).bind(username).first();
 
-  if (existing) return fail("Username unavailable", 409);
+  if (exists) return fail("Username unavailable", 409);
 
   const id = uid();
 
@@ -152,22 +151,23 @@ async function register(db, body) {
       (id, username, display_name, password_hash)
       VALUES (?, ?, ?, ?)
     `).bind(
-      id, username, displayName, await hashPassword(password)
+      id, username, name, await passwordHash(password)
     ).run();
   } catch {
     return fail("Registration failed", 409);
   }
 
-  const session = await createSession(db, id);
+  const loginSession = await session(db, id);
+  await recordConnectActivity(env, id, "register");
 
   return json({
     success: true,
-    user: { id, username, display_name: displayName },
-    ...session
+    user: { id, username, display_name: name },
+    ...loginSession
   }, 201);
 }
 
-async function login(db, body) {
+async function login(db, body, env) {
   const username = String(body.username || "").trim().toLowerCase();
   const password = String(body.password || "");
 
@@ -181,7 +181,8 @@ async function login(db, body) {
     return fail("Invalid credentials", 401);
   }
 
-  const session = await createSession(db, user.id);
+  const loginSession = await session(db, user.id);
+  await recordConnectActivity(env, user.id, "login");
 
   return json({
     success: true,
@@ -190,11 +191,11 @@ async function login(db, body) {
       username: user.username,
       display_name: user.display_name
     },
-    ...session
+    ...loginSession
   });
 }
 
-async function listContacts(db, user) {
+async function contacts(db, user) {
   const { results } = await db.prepare(`
     SELECT u.id, u.username, u.display_name, c.nickname
     FROM connect_contacts c
@@ -206,7 +207,7 @@ async function listContacts(db, user) {
   return json({ success: true, contacts: results });
 }
 
-async function addContact(db, user, body) {
+async function addContact(db, user, body, env) {
   const username = String(body.username || "").trim().toLowerCase();
 
   const target = await db.prepare(`
@@ -224,10 +225,27 @@ async function addContact(db, user, body) {
     VALUES (?, ?, ?)
   `).bind(uid(), user.id, target.id).run();
 
+  await recordConnectActivity(env, user.id, "contact");
+
   return json({ success: true });
 }
 
-async function createConversation(db, user, body) {
+async function participant(db, userId, conversationId) {
+  return Boolean(await db.prepare(`
+    SELECT 1 FROM connect_participants
+    WHERE user_id = ? AND conversation_id = ?
+  `).bind(userId, conversationId).first());
+}
+
+async function blocked(db, first, second) {
+  return Boolean(await db.prepare(`
+    SELECT 1 FROM connect_blocks
+    WHERE (blocker_id = ? AND blocked_id = ?)
+       OR (blocker_id = ? AND blocked_id = ?)
+  `).bind(first, second, second, first).first());
+}
+
+async function createConversation(db, user, body, env) {
   const targetId = String(body.user_id || "");
 
   if (!targetId || targetId === user.id) {
@@ -240,14 +258,9 @@ async function createConversation(db, user, body) {
   `).bind(targetId).first();
 
   if (!target) return fail("Recipient unavailable", 404);
-
-  const blocked = await db.prepare(`
-    SELECT 1 FROM connect_blocks
-    WHERE (blocker_id = ? AND blocked_id = ?)
-       OR (blocker_id = ? AND blocked_id = ?)
-  `).bind(user.id, targetId, targetId, user.id).first();
-
-  if (blocked) return fail("Conversation unavailable", 403);
+  if (await blocked(db, user.id, targetId)) {
+    return fail("Conversation unavailable", 403);
+  }
 
   const existing = await db.prepare(`
     SELECT c.id
@@ -263,7 +276,10 @@ async function createConversation(db, user, body) {
   `).bind(user.id, targetId).first();
 
   if (existing) {
-    return json({ success: true, conversation_id: existing.id });
+    return json({
+      success: true,
+      conversation_id: existing.id
+    });
   }
 
   const id = uid();
@@ -285,14 +301,9 @@ async function createConversation(db, user, body) {
     `).bind(id, targetId)
   ]);
 
-  return json({ success: true, conversation_id: id }, 201);
-}
+  await recordConnectActivity(env, user.id, "conversation");
 
-async function isParticipant(db, userId, conversationId) {
-  return Boolean(await db.prepare(`
-    SELECT 1 FROM connect_participants
-    WHERE user_id = ? AND conversation_id = ?
-  `).bind(userId, conversationId).first());
+  return json({ success: true, conversation_id: id }, 201);
 }
 
 async function listConversations(db, user) {
@@ -308,8 +319,8 @@ async function listConversations(db, user) {
   return json({ success: true, conversations: results });
 }
 
-async function listMessages(db, user, conversationId) {
-  if (!await isParticipant(db, user.id, conversationId)) {
+async function listMessages(db, user, id) {
+  if (!await participant(db, user.id, id)) {
     return fail("Access denied", 403);
   }
 
@@ -317,15 +328,19 @@ async function listMessages(db, user, conversationId) {
     SELECT id, conversation_id, sender_id,
            message_type, body, created_at
     FROM connect_messages
-    WHERE conversation_id = ? AND deleted_at IS NULL
+    WHERE conversation_id = ?
+      AND deleted_at IS NULL
     ORDER BY created_at DESC, id DESC
     LIMIT 100
-  `).bind(conversationId).all();
+  `).bind(id).all();
 
-  return json({ success: true, messages: results.reverse() });
+  return json({
+    success: true,
+    messages: results.reverse()
+  });
 }
 
-async function sendMessage(db, user, body) {
+async function sendMessage(db, user, body, env) {
   const conversationId = String(body.conversation_id || "");
   const text = String(body.text || "").trim();
 
@@ -333,24 +348,20 @@ async function sendMessage(db, user, body) {
     return fail("Message must be 1-2000 characters");
   }
 
-  if (!await isParticipant(db, user.id, conversationId)) {
+  if (!await participant(db, user.id, conversationId)) {
     return fail("Access denied", 403);
   }
 
-  const blocked = await db.prepare(`
-    SELECT 1 FROM connect_blocks b
-    JOIN connect_participants p
-      ON p.user_id = b.blocker_id OR p.user_id = b.blocked_id
-    WHERE p.conversation_id = ?
-      AND (
-        (b.blocker_id = ? AND b.blocked_id = p.user_id)
-        OR
-        (b.blocked_id = ? AND b.blocker_id = p.user_id)
-      )
-    LIMIT 1
-  `).bind(conversationId, user.id, user.id).first();
+  const others = await db.prepare(`
+    SELECT user_id FROM connect_participants
+    WHERE conversation_id = ? AND user_id <> ?
+  `).bind(conversationId, user.id).all();
 
-  if (blocked) return fail("Messaging unavailable", 403);
+  for (const other of others.results) {
+    if (await blocked(db, user.id, other.user_id)) {
+      return fail("Messaging unavailable", 403);
+    }
+  }
 
   const id = uid();
 
@@ -368,14 +379,16 @@ async function sendMessage(db, user, body) {
     `).bind(conversationId)
   ]);
 
+  await recordConnectActivity(env, user.id, "message");
+
   return json({ success: true, message_id: id }, 201);
 }
 
-async function createCall(db, user, body) {
+async function createCall(db, user, body, env) {
   const conversationId = String(body.conversation_id || "");
   const type = body.call_type === "video" ? "video" : "audio";
 
-  if (!await isParticipant(db, user.id, conversationId)) {
+  if (!await participant(db, user.id, conversationId)) {
     return fail("Access denied", 403);
   }
 
@@ -387,16 +400,18 @@ async function createCall(db, user, body) {
     VALUES (?, ?, ?, ?, 'ringing')
   `).bind(id, conversationId, user.id, type).run();
 
+  await recordConnectActivity(env, user.id, "call");
+
   return json({
     success: true,
     call_id: id,
     status: "ringing",
-    note: "Call record only. WebRTC signaling not connected."
+    note: "Call record created. WebRTC signaling is not connected."
   }, 201);
 }
 
 async function endCall(db, user, body) {
-  const callId = String(body.call_id || "");
+  const id = String(body.call_id || "");
 
   const result = await db.prepare(`
     UPDATE connect_calls
@@ -410,7 +425,7 @@ async function endCall(db, user, body) {
           WHERE user_id = ?
         )
       )
-  `).bind(callId, user.id, user.id).run();
+  `).bind(id, user.id, user.id).run();
 
   if (!result.meta?.changes) {
     return fail("Call unavailable", 404);
@@ -419,18 +434,21 @@ async function endCall(db, user, body) {
   return json({ success: true, status: "ended" });
 }
 
-// Main route controller
 export async function handleConnectRequest(request, env) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "");
   const method = request.method;
 
-  if (!path.startsWith("/api/connect/") &&
-      path !== "/api/connect") {
+  if (!path.startsWith("/api/connect/")) {
     return fail("Not a Connect route", 404);
   }
 
   if (!env.DB) return fail("D1 DB binding missing", 503);
+
+  // Statistics module is registered before normal API routes.
+  if (path.startsWith("/api/connect/stats/")) {
+    return handleConnectStatsRequest(request, env);
+  }
 
   try {
     if (path === "/api/connect/health" && method === "GET") {
@@ -443,18 +461,23 @@ export async function handleConnectRequest(request, env) {
     }
 
     if (method === "POST" && path === "/api/connect/register") {
-      return await register(env.DB, await bodyJSON(request));
+      return register(env.DB, await readBody(request), env);
     }
 
     if (method === "POST" && path === "/api/connect/login") {
-      return await login(env.DB, await bodyJSON(request));
+      return login(env.DB, await readBody(request), env);
     }
 
-    const user = await authenticate(request, env.DB);
+    const user = await auth(request, env.DB);
     if (!user) return fail("Authentication required", 401);
 
     if (path === "/api/connect/me" && method === "GET") {
       return json({ success: true, user });
+    }
+
+    if (path === "/api/connect/heartbeat" && method === "POST") {
+      await recordConnectActivity(env, user.id, "heartbeat");
+      return json({ success: true });
     }
 
     if (path === "/api/connect/logout" && method === "POST") {
@@ -469,46 +492,53 @@ export async function handleConnectRequest(request, env) {
       return json({ success: true });
     }
 
-    if (path === "/api/connect/contacts" && method === "GET") {
-      return listContacts(env.DB, user);
+    if (path === "/api/connect/contacts") {
+      if (method === "GET") return contacts(env.DB, user);
+      if (method === "POST") {
+        return addContact(env.DB, user, await readBody(request), env);
+      }
     }
 
-    if (path === "/api/connect/contacts" && method === "POST") {
-      return addContact(env.DB, user, await bodyJSON(request));
+    if (path === "/api/connect/conversations") {
+      if (method === "GET") {
+        return listConversations(env.DB, user);
+      }
+      if (method === "POST") {
+        return createConversation(
+          env.DB, user, await readBody(request), env
+        );
+      }
     }
 
-    if (path === "/api/connect/conversations" && method === "GET") {
-      return listConversations(env.DB, user);
-    }
-
-    if (path === "/api/connect/conversations" && method === "POST") {
-      return createConversation(env.DB, user, await bodyJSON(request));
-    }
-
-    if (path === "/api/connect/messages" && method === "GET") {
-      return listMessages(
-        env.DB,
-        user,
-        url.searchParams.get("conversation_id") || ""
-      );
-    }
-
-    if (path === "/api/connect/messages" && method === "POST") {
-      return sendMessage(env.DB, user, await bodyJSON(request));
+    if (path === "/api/connect/messages") {
+      if (method === "GET") {
+        return listMessages(
+          env.DB,
+          user,
+          url.searchParams.get("conversation_id") || ""
+        );
+      }
+      if (method === "POST") {
+        return sendMessage(
+          env.DB, user, await readBody(request), env
+        );
+      }
     }
 
     if (path === "/api/connect/calls" && method === "POST") {
-      return createCall(env.DB, user, await bodyJSON(request));
+      return createCall(
+        env.DB, user, await readBody(request), env
+      );
     }
 
     if (path === "/api/connect/calls/end" && method === "POST") {
-      return endCall(env.DB, user, await bodyJSON(request));
+      return endCall(env.DB, user, await readBody(request));
     }
 
     return fail("Endpoint not found", 404);
 
   } catch (error) {
-    console.error("Go Time Connect:", error);
+    console.error("Connect API error:", error);
 
     if (error instanceof SyntaxError) {
       return fail("Invalid JSON", 400);
