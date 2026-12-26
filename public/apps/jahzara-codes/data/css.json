@@ -1,0 +1,82 @@
+
+{
+  "title": "CSS Styling",
+  "lessons": [
+    {
+      "id": "css-1",
+      "title": "What Is CSS?",
+      "description": "CSS makes webpages look beautiful.",
+      "explanation": [
+        "Look at the dark background and purple buttons in your academy.",
+        "Those colors come from css/index.css.",
+        "CSS controls colors, fonts, spacing, borders, and layouts.",
+        "Without CSS, the same HTML content would have a much simpler appearance."
+      ],
+      "code": "body {\n  background: purple;\n  color: white;\n}",
+      "connection": "HTML creates the page. CSS selects HTML elements and changes how they look. JavaScript can also change their styles.",
+      "challenge": "Change the playground background to your favorite color.",
+      "playground": {
+        "html": "<h1>My Colorful Page</h1><p>CSS makes this beautiful!</p>",
+        "css": "body { background: purple; color: white; text-align: center; padding: 30px; }",
+        "js": ""
+      }
+    },
+    {
+      "id": "css-2",
+      "title": "Styling Buttons",
+      "description": "Learn how the academy's buttons get their appearance.",
+      "explanation": [
+        "The Start Learning and Run Code buttons use CSS classes.",
+        "In index.html, the buttons have class names such as btn and btn-primary.",
+        "In index.css, those class names control the button colors, padding, and rounded corners.",
+        "JavaScript controls what happens when you click the buttons."
+      ],
+      "code": ".btn-primary {\n  background: purple;\n  color: white;\n  padding: 12px;\n  border-radius: 10px;\n}",
+      "connection": "The HTML class connects the button to its CSS styling. JavaScript uses the button's ID to connect its click action.",
+      "challenge": "Change the button background to orange and make its corners rounder.",
+      "playground": {
+        "html": "<button class=\"btn-primary\">My Button</button>",
+        "css": ".btn-primary { background: purple; color: white; padding: 12px; border: none; border-radius: 10px; }",
+        "js": ""
+      }
+    },
+    {
+      "id": "css-3",
+      "title": "Classes and IDs",
+      "description": "Learn how CSS finds specific elements.",
+      "explanation": [
+        "HTML elements can have classes and IDs.",
+        "A class can be shared by several elements.",
+        "An ID identifies a particular element on the page.",
+        "CSS uses a dot for a class and a hashtag for an ID."
+      ],
+      "code": ".message { color: blue; }\n#special-title { color: orange; }",
+      "connection": "HTML assigns classes and IDs. CSS uses them to style elements. JavaScript uses selectors to find and control those same elements.",
+      "challenge": "Give a paragraph the class message and make its text green.",
+      "playground": {
+        "html": "<h1 id=\"special-title\">Hello!</h1><p class=\"message\">I am learning CSS.</p>",
+        "css": "#special-title { color: orange; } .message { color: blue; }",
+        "js": ""
+      }
+    },
+    {
+      "id": "css-4",
+      "title": "Layouts and Mobile Screens",
+      "description": "Learn why the academy fits different screen sizes.",
+      "explanation": [
+        "Your academy has course cards arranged in a grid.",
+        "The course-grid class in index.css controls that layout.",
+        "CSS media queries change the layout when the screen gets smaller.",
+        "That is why the app can rearrange its cards on a phone."
+      ],
+      "code": ".cards {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 10px;\n}",
+      "connection": "HTML creates the cards. CSS arranges them. JavaScript creates the course cards from the course information.",
+      "challenge": "Change the grid from two columns to one column.",
+      "playground": {
+        "html": "<div class=\"cards\"><div>HTML</div><div>CSS</div><div>JavaScript</div><div>JSON</div></div>",
+        "css": ".cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .cards div { background: lavender; padding: 20px; border-radius: 10px; }",
+        "js": ""
+      }
+    }
+  ]
+}
