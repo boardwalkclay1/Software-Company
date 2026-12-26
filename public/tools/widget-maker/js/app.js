@@ -1,53 +1,41 @@
 /*
  * GO TIME WIDGET MAKER
- * Main Application Controller
+ * Main Controller
  *
- * Core:
- * - Photo upload
- * - Rectangle hotspots
- * - Feature library
- * - Property editor
- * - Live testing
- * - Project JSON download
- * - Standalone HTML export
- *
- * Future modules belong in ./modules/
+ * Modular version 2
  */
 
-const $ = id => document.getElementById(id);
+import {
+  removeBackground
+} from "./modules/background-remover.js";
 
-const FEATURES = [
-  {
-    id: "message",
-    name: "Show Message",
-    description: "Display a popup message.",
-    help: "Enter the message to display when clicked."
-  },
-  {
-    id: "link",
-    name: "Open Website",
-    description: "Open a website in a new tab.",
-    help: "Enter a complete HTTPS website URL."
-  },
-  {
-    id: "toggle",
-    name: "Toggle Information",
-    description: "Show or hide a text panel.",
-    help: "Enter the information that should appear."
-  },
-  {
-    id: "counter",
-    name: "Counter",
-    description: "Increase a number with each click.",
-    help: "Enter an optional label for the counter."
-  },
-  {
-    id: "color",
-    name: "Change Background",
-    description: "Change the widget background color.",
-    help: "Enter a CSS color, such as #ffbf32."
-  }
-];
+import {
+  createHotspot,
+  normalizeRect,
+  moveHotspot,
+  resizeHotspot,
+  duplicateHotspot,
+  findOverlaps
+} from "./modules/hotspot-editor.js";
+
+import {
+  createProject,
+  downloadProject,
+  importProject
+} from "./modules/project-manager.js";
+
+import {
+  FEATURES,
+  getFeature,
+  createActionRuntime
+} from "./modules/action-engine.js";
+
+import {
+  downloadWidget,
+  downloadWidgetGuide
+} from "./modules/widget-exporter.js";
+
+const $ = id => document.getElementById(id);
 
 const state = {
   name: "My Interactive Widget",
@@ -56,7 +44,9 @@ const state = {
   selectedId: null,
   mode: "edit",
   drawing: false,
-  nextId: 1
+  nextId: 1,
+  busy: false,
+  backgroundColor: "transparent"
 };
 
 const stage = $("widgetStage");
@@ -64,8 +54,11 @@ const image = $("widgetImage");
 const hotspotLayer = $("hotspotLayer");
 const drawBox = $("drawBox");
 
+const runtime = createActionRuntime(stage);
+
 let drawStart = null;
 let drawMode = false;
+let dragging = null;
 
 function status(message) {
   $("statusText").textContent = message;
@@ -77,11 +70,20 @@ function selectedHotspot() {
   );
 }
 
-function featureById(id) {
-  return FEATURES.find(item => item.id === id) || FEATURES[0];
+function updateButtons() {
+  const ready = Boolean(state.image);
+
+  $("addHotspotBtn").disabled =
+    !ready || state.busy || state.mode !== "edit";
+
+  $("removeBackgroundBtn").disabled =
+    !ready || state.busy;
+
+  $("saveBtn").disabled = !ready || state.busy;
+  $("exportBtn").disabled = !ready || state.busy;
 }
 
-function createFeatureLibrary() {
+function renderFeatureLibrary() {
   const library = $("featureLibrary");
   const selector = $("hotspotAction");
 
@@ -104,46 +106,56 @@ function createFeatureLibrary() {
     const option = document.createElement("option");
     option.value = feature.id;
     option.textContent = feature.name;
+
     selector.append(option);
   }
 }
 
-function updateButtons() {
-  const hasImage = Boolean(state.image);
+function readFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
 
-  $("addHotspotBtn").disabled =
-    !hasImage || state.mode !== "edit";
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(
+      new Error("Unable to read image.")
+    );
 
-  $("exportBtn").disabled = !hasImage;
-  $("saveBtn").disabled = !hasImage;
+    reader.readAsDataURL(file);
+  });
+}
+
+function decodeImage(source) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(
+      new Error("Unable to decode image.")
+    );
+
+    img.src = source;
+  });
 }
 
 async function loadImage(file) {
-  if (!file) return;
+  if (!file || state.busy) return;
 
   if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
-    alert("Please upload PNG, JPG, or WebP.");
+    alert("Choose a PNG, JPG or WebP image.");
     return;
   }
 
   if (file.size > 15 * 1024 * 1024) {
-    alert("Please choose an image smaller than 15 MB.");
+    alert("Image must be smaller than 15 MB.");
     return;
   }
 
+  state.busy = true;
+  updateButtons();
+
   try {
     const dataURL = await readFile(file);
-
-    await new Promise((resolve, reject) => {
-      const testImage = new Image();
-
-      testImage.onload = resolve;
-      testImage.onerror = () => reject(
-        new Error("Unable to decode image.")
-      );
-
-      testImage.src = dataURL;
-    });
+    await decodeImage(dataURL);
 
     state.image = dataURL;
     state.hotspots = [];
@@ -156,33 +168,75 @@ async function loadImage(file) {
     $("emptyState").hidden = true;
     $("imageInfo").textContent = file.name;
 
+    runtime.reset();
     setMode("edit");
     render();
 
-    status("Image loaded. Draw your first interactive area.");
+    status("Image loaded. Ready to create interactive areas.");
+
   } catch (error) {
     alert(error.message);
     status("Image upload failed.");
+
+  } finally {
+    state.busy = false;
+    updateButtons();
   }
 }
 
-function readFile(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
+async function processBackground() {
+  if (!state.image || state.busy) return;
 
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(
-      new Error("Unable to read the image.")
+  const input = prompt(
+    "Background color tolerance (0-255):",
+    "45"
+  );
+
+  if (input === null) return;
+
+  const tolerance = Number(input);
+
+  if (!Number.isFinite(tolerance) || tolerance < 0 || tolerance > 255) {
+    alert("Enter a number from 0 to 255.");
+    return;
+  }
+
+  state.busy = true;
+  updateButtons();
+  status("Removing background...");
+
+  try {
+    const result = await removeBackground(
+      state.image,
+      {
+        tolerance,
+        feather: 1
+      }
     );
 
-    reader.readAsDataURL(file);
-  });
+    state.image = result.dataURL;
+    image.src = result.dataURL;
+
+    status(
+      `Background processed. ${result.removedPixels} pixels removed.`
+    );
+
+  } catch (error) {
+    console.error(error);
+    alert(error.message);
+    status("Background removal failed.");
+
+  } finally {
+    state.busy = false;
+    updateButtons();
+  }
 }
 
 function setMode(mode) {
   state.mode = mode;
   drawMode = false;
   state.drawing = false;
+  dragging = null;
   drawBox.hidden = true;
 
   $("editModeBtn").classList.toggle(
@@ -196,7 +250,10 @@ function setMode(mode) {
   $("modeLabel").textContent =
     mode === "edit" ? "Edit Mode" : "Live Test Mode";
 
-  updateButtons();
+  if (mode === "edit") {
+    runtime.reset();
+  }
+
   render();
 }
 
@@ -205,12 +262,21 @@ function pointFromEvent(event) {
 
   return {
     x: Math.max(0, Math.min(100,
-      ((event.clientX - rect.left) / rect.width) * 100
+      (event.clientX - rect.left) / rect.width * 100
     )),
     y: Math.max(0, Math.min(100,
-      ((event.clientY - rect.top) / rect.height) * 100
+      (event.clientY - rect.top) / rect.height * 100
     ))
   };
+}
+
+function updateDrawBox(start, end) {
+  Object.assign(drawBox.style, {
+    left: Math.min(start.x, end.x) + "%",
+    top: Math.min(start.y, end.y) + "%",
+    width: Math.abs(end.x - start.x) + "%",
+    height: Math.abs(end.y - start.y) + "%"
+  });
 }
 
 function beginDrawing() {
@@ -235,12 +301,42 @@ stage.addEventListener("pointerdown", event => {
 });
 
 stage.addEventListener("pointermove", event => {
-  if (!state.drawing || !drawStart) return;
+  if (state.drawing && drawStart) {
+    updateDrawBox(drawStart, pointFromEvent(event));
+    return;
+  }
 
-  updateDrawBox(drawStart, pointFromEvent(event));
+  if (!dragging) return;
+
+  const hotspot = state.hotspots.find(
+    item => item.id === dragging.id
+  );
+
+  if (!hotspot) return;
+
+  const point = pointFromEvent(event);
+
+  const deltaX = point.x - dragging.start.x;
+  const deltaY = point.y - dragging.start.y;
+
+  const moved = moveHotspot(
+    dragging.original,
+    deltaX,
+    deltaY
+  );
+
+  Object.assign(hotspot, moved);
+  renderHotspots();
 });
 
 stage.addEventListener("pointerup", event => {
+  if (dragging) {
+    dragging = null;
+    render();
+    status("Interactive area moved.");
+    return;
+  }
+
   if (!state.drawing || !drawStart) return;
 
   const end = pointFromEvent(event);
@@ -260,7 +356,7 @@ stage.addEventListener("pointerup", event => {
     return;
   }
 
-  const hotspot = {
+  const hotspot = createHotspot({
     id: state.nextId++,
     name: `Area ${state.nextId - 1}`,
     x,
@@ -268,9 +364,8 @@ stage.addEventListener("pointerup", event => {
     width,
     height,
     action: "message",
-    value: "Hello from my widget!",
-    showOutline: false
-  };
+    value: "Hello from my widget!"
+  });
 
   state.hotspots.push(hotspot);
   state.selectedId = hotspot.id;
@@ -280,41 +375,18 @@ stage.addEventListener("pointerup", event => {
 });
 
 stage.addEventListener("pointercancel", () => {
+  dragging = null;
   state.drawing = false;
   drawMode = false;
   drawStart = null;
   drawBox.hidden = true;
 });
 
-function updateDrawBox(start, end) {
-  const x = Math.min(start.x, end.x);
-  const y = Math.min(start.y, end.y);
-
-  Object.assign(drawBox.style, {
-    left: x + "%",
-    top: y + "%",
-    width: Math.abs(end.x - start.x) + "%",
-    height: Math.abs(end.y - start.y) + "%"
-  });
-}
-
-function render() {
-  renderHotspots();
-  renderHotspotList();
-  renderProperties();
-
-  $("hotspotCount").textContent =
-    `${state.hotspots.length} interactive areas`;
-
-  updateButtons();
-}
-
 function renderHotspots() {
   hotspotLayer.replaceChildren();
 
   for (const hotspot of state.hotspots) {
     const element = document.createElement("div");
-
     element.className = "hotspot";
 
     if (state.mode === "test") {
@@ -341,10 +413,27 @@ function renderHotspots() {
 
     element.title = hotspot.name;
 
+    element.addEventListener("pointerdown", event => {
+      if (state.mode !== "edit" || drawMode) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+
+      state.selectedId = hotspot.id;
+
+      dragging = {
+        id: hotspot.id,
+        start: pointFromEvent(event),
+        original: { ...hotspot }
+      };
+
+      stage.setPointerCapture(event.pointerId);
+    });
+
     element.addEventListener("click", () => {
       if (state.mode === "test") {
-        executeAction(hotspot);
-      } else {
+        runtime.execute(hotspot);
+      } else if (!drawMode) {
         state.selectedId = hotspot.id;
         render();
       }
@@ -368,7 +457,6 @@ function renderHotspotList() {
 
   for (const hotspot of state.hotspots) {
     const button = document.createElement("button");
-
     button.className = "hotspot-item";
 
     if (hotspot.id === state.selectedId) {
@@ -378,10 +466,10 @@ function renderHotspotList() {
     const title = document.createElement("strong");
     title.textContent = hotspot.name;
 
-    const details = document.createElement("small");
-    details.textContent = featureById(hotspot.action).name;
+    const detail = document.createElement("small");
+    detail.textContent = getFeature(hotspot.action).name;
 
-    button.append(title, details);
+    button.append(title, detail);
 
     button.addEventListener("click", () => {
       state.selectedId = hotspot.id;
@@ -404,9 +492,18 @@ function renderProperties() {
   $("hotspotAction").value = hotspot.action;
   $("hotspotValue").value = hotspot.value;
   $("showHotspot").checked = hotspot.showOutline;
+  $("actionHelp").textContent = getFeature(hotspot.action).help;
+}
 
-  $("actionHelp").textContent =
-    featureById(hotspot.action).help;
+function render() {
+  renderHotspots();
+  renderHotspotList();
+  renderProperties();
+
+  $("hotspotCount").textContent =
+    `${state.hotspots.length} interactive areas`;
+
+  updateButtons();
 }
 
 function updateSelected(property, value) {
@@ -417,8 +514,111 @@ function updateSelected(property, value) {
   render();
 }
 
+function setupPrecisionControls() {
+  const editor = $("propertiesEditor");
+
+  const section = document.createElement("div");
+  section.className = "section";
+
+  const title = document.createElement("h2");
+  title.textContent = "Precision Position";
+
+  section.append(title);
+
+  const fields = [
+    ["x", "Left %"],
+    ["y", "Top %"],
+    ["width", "Width %"],
+    ["height", "Height %"]
+  ];
+
+  const inputs = {};
+
+  for (const [key, label] of fields) {
+    const field = document.createElement("div");
+    field.className = "field";
+
+    const text = document.createElement("label");
+    text.textContent = label;
+
+    const input = document.createElement("input");
+    input.type = "number";
+    input.min = "0";
+    input.max = "100";
+    input.step = "0.1";
+
+    input.addEventListener("change", () => {
+      const hotspot = selectedHotspot();
+      if (!hotspot) return;
+
+      const updated = normalizeRect({
+        x: key === "x" ? Number(input.value) : hotspot.x,
+        y: key === "y" ? Number(input.value) : hotspot.y,
+        width: key === "width" ? Number(input.value) : hotspot.width,
+        height: key === "height" ? Number(input.value) : hotspot.height
+      });
+
+      Object.assign(hotspot, updated);
+      render();
+      refresh();
+    });
+
+    field.append(text, input);
+    section.append(field);
+    inputs[key] = input;
+  }
+
+  const duplicate = document.createElement("button");
+  duplicate.className = "btn secondary full";
+  duplicate.textContent = "Duplicate Area";
+
+  duplicate.addEventListener("click", () => {
+    const hotspot = selectedHotspot();
+    if (!hotspot) return;
+
+    const copy = duplicateHotspot(
+      hotspot,
+      state.nextId++
+    );
+
+    state.hotspots.push(copy);
+    state.selectedId = copy.id;
+
+    render();
+    refresh();
+  });
+
+  section.append(duplicate);
+  editor.append(section);
+
+  function refresh() {
+    const hotspot = selectedHotspot();
+    if (!hotspot) return;
+
+    for (const key of Object.keys(inputs)) {
+      inputs[key].value = Number(
+        hotspot[key].toFixed(2)
+      );
+    }
+  }
+
+  return refresh;
+}
+
+const refreshPrecision = setupPrecisionControls();
+
+const originalRenderProperties = renderProperties;
+
+renderProperties = function () {
+  originalRenderProperties();
+  refreshPrecision();
+};
+
 $("hotspotName").addEventListener("change", event => {
-  updateSelected("name", event.target.value.trim() || "Area");
+  updateSelected(
+    "name",
+    event.target.value.trim() || "Area"
+  );
 });
 
 $("hotspotAction").addEventListener("change", event => {
@@ -446,340 +646,20 @@ $("deleteHotspotBtn").addEventListener("click", () => {
 
   state.selectedId = null;
   render();
+
   status("Interactive area deleted.");
 });
 
-/*
- * SHARED ACTION ENGINE
- * Used by the editor and exported widget.
- */
-
-function actionRuntimeSource() {
-  return `
-    const counters = new Map();
-
-    function executeWidgetAction(hotspot, root) {
-      const value = hotspot.value || "";
-
-      switch (hotspot.action) {
-        case "message":
-          window.alert(value || "Button clicked!");
-          break;
-
-        case "link": {
-          try {
-            const url = new URL(value);
-            if (!["https:", "http:"].includes(url.protocol)) {
-              throw new Error("Invalid protocol");
-            }
-            window.open(url.href, "_blank", "noopener,noreferrer");
-          } catch {
-            window.alert("Enter a valid website URL.");
-          }
-          break;
-        }
-
-        case "toggle": {
-          let panel = root.querySelector(".widget-info-panel");
-
-          if (!panel) {
-            panel = document.createElement("div");
-            panel.className = "widget-info-panel";
-            root.append(panel);
-          }
-
-          if (panel.dataset.activeId === String(hotspot.id)) {
-            panel.remove();
-          } else {
-            panel.textContent = value || hotspot.name;
-            panel.dataset.activeId = String(hotspot.id);
-          }
-          break;
-        }
-
-        case "counter": {
-          const count = (counters.get(hotspot.id) || 0) + 1;
-          counters.set(hotspot.id, count);
-
-          let panel = root.querySelector(".widget-info-panel");
-
-          if (!panel) {
-            panel = document.createElement("div");
-            panel.className = "widget-info-panel";
-            root.append(panel);
-          }
-
-          panel.textContent = (value || hotspot.name) + ": " + count;
-          panel.dataset.activeId = "";
-          break;
-        }
-
-        case "color": {
-          const color = value.trim();
-
-          if (
-            window.CSS &&
-            CSS.supports("background-color", color)
-          ) {
-            root.style.backgroundColor = color;
-          } else {
-            window.alert("Enter a valid CSS color.");
-          }
-          break;
-        }
-      }
-    }
-  `;
-}
-
-const liveCounters = new Map();
-
-function executeAction(hotspot) {
-  const value = hotspot.value || "";
-
-  switch (hotspot.action) {
-    case "message":
-      alert(value || "Button clicked!");
-      break;
-
-    case "link":
-      try {
-        const url = new URL(value);
-
-        if (!["http:", "https:"].includes(url.protocol)) {
-          throw new Error("Invalid URL");
-        }
-
-        window.open(url.href, "_blank", "noopener,noreferrer");
-      } catch {
-        alert("Enter a valid website URL.");
-      }
-      break;
-
-    case "toggle":
-      showLivePanel(
-        value || hotspot.name,
-        hotspot.id,
-        true
-      );
-      break;
-
-    case "counter": {
-      const count = (liveCounters.get(hotspot.id) || 0) + 1;
-      liveCounters.set(hotspot.id, count);
-
-      showLivePanel(
-        `${value || hotspot.name}: ${count}`,
-        hotspot.id,
-        false
-      );
-      break;
-    }
-
-    case "color":
-      if (CSS.supports("background-color", value)) {
-        stage.style.backgroundColor = value;
-      } else {
-        alert("Enter a valid CSS color.");
-      }
-      break;
-  }
-}
-
-function showLivePanel(text, id, toggle) {
-  let panel = stage.querySelector(".widget-info-panel");
-
-  if (toggle && panel && panel.dataset.activeId === String(id)) {
-    panel.remove();
-    return;
-  }
-
-  if (!panel) {
-    panel = document.createElement("div");
-    panel.className = "widget-info-panel";
-    stage.append(panel);
-  }
-
-  Object.assign(panel.style, {
-    position: "absolute",
-    left: "5%",
-    right: "5%",
-    bottom: "5%",
-    background: "#111e",
-    color: "#fff",
-    padding: "12px",
-    borderRadius: "8px",
-    textAlign: "center",
-    pointerEvents: "none"
-  });
-
-  panel.textContent = text;
-  panel.dataset.activeId = toggle ? String(id) : "";
-}
-
-/*
- * PROJECT SAVE
- */
-
-function projectData() {
-  return {
-    version: 1,
+function currentProject() {
+  return createProject({
     name: $("widgetName").value,
     image: state.image,
-    hotspots: state.hotspots.map(item => ({ ...item }))
-  };
-}
-
-function downloadBlob(blob, filename) {
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-
-  anchor.href = url;
-  anchor.download = filename;
-
-  document.body.append(anchor);
-  anchor.click();
-  anchor.remove();
-
-  setTimeout(() => URL.revokeObjectURL(url), 30000);
-}
-
-function safeFilename(value) {
-  return String(value || "widget")
-    .toLowerCase()
-    .replace(/[^a-z0-9-]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60) || "widget";
-}
-
-function saveProject() {
-  if (!state.image) return;
-
-  const json = JSON.stringify(projectData(), null, 2);
-
-  downloadBlob(
-    new Blob([json], { type: "application/json" }),
-    safeFilename($("widgetName").value) + "-project.json"
-  );
-
-  status("Editable project downloaded.");
-}
-
-/*
- * STANDALONE HTML EXPORT
- */
-
-function buildWidgetHTML() {
-  const project = projectData();
-
-  // Escape HTML-sensitive characters inside embedded JSON.
-  const json = JSON.stringify(project)
-    .replace(/</g, "\\u003c")
-    .replace(/>/g, "\\u003e")
-    .replace(/&/g, "\\u0026");
-
-  const runtime = actionRuntimeSource();
-
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Interactive Widget</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:transparent;font-family:Arial,sans-serif}
-.widget-root{position:relative;width:100%;max-width:900px;margin:auto}
-.widget-image{display:block;width:100%;height:auto}
-.widget-hotspot{position:absolute;border:2px solid transparent;background:transparent;cursor:pointer;padding:0}
-.widget-hotspot:focus-visible{outline:3px solid #ffbf32}
-.widget-hotspot.visible{border:2px dashed #ffbf32;background:#ffbf3222}
-.widget-info-panel{position:absolute;bottom:5%;left:5%;right:5%;padding:12px;border-radius:8px;background:#111e;color:#fff;text-align:center;pointer-events:none}
-</style>
-</head>
-<body>
-<div class="widget-root" id="widgetRoot">
-  <img class="widget-image" id="widgetImage" alt="Interactive widget">
-</div>
-
-<script id="widgetData" type="application/json">${json}</script>
-<script>
-${runtime}
-
-const project = JSON.parse(
-  document.getElementById("widgetData").textContent
-);
-
-const root = document.getElementById("widgetRoot");
-document.getElementById("widgetImage").src = project.image;
-
-for (const hotspot of project.hotspots) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "widget-hotspot";
-  button.setAttribute("aria-label", hotspot.name);
-
-  if (hotspot.showOutline) button.classList.add("visible");
-
-  button.style.left = hotspot.x + "%";
-  button.style.top = hotspot.y + "%";
-  button.style.width = hotspot.width + "%";
-  button.style.height = hotspot.height + "%";
-
-  button.addEventListener("click", () => {
-    executeWidgetAction(hotspot, root);
+    hotspots: state.hotspots,
+    backgroundColor: state.backgroundColor
   });
-
-  root.append(button);
-}
-<\/script>
-</body>
-</html>`;
 }
 
-function exportWidget() {
-  if (!state.image) {
-    alert("Upload an image first.");
-    return;
-  }
-
-  const html = buildWidgetHTML();
-
-  downloadBlob(
-    new Blob([html], { type: "text/html;charset=utf-8" }),
-    safeFilename($("widgetName").value) + ".html"
-  );
-
-  status("Standalone HTML widget downloaded.");
-}
-
-/*
- * APP CONTROLS
- */
-
-$("imageInput").addEventListener("change", event => {
-  loadImage(event.target.files[0]);
-});
-
-$("addHotspotBtn").addEventListener("click", beginDrawing);
-
-$("editModeBtn").addEventListener("click", () => {
-  setMode("edit");
-});
-
-$("testModeBtn").addEventListener("click", () => {
-  setMode("test");
-  status("Live Test: click the interactive areas.");
-});
-
-$("saveBtn").addEventListener("click", saveProject);
-$("exportBtn").addEventListener("click", exportWidget);
-
-$("newBtn").addEventListener("click", () => {
-  if (!confirm("Start a new widget? Unsaved work will be lost.")) {
-    return;
-  }
-
+function resetProject() {
   state.image = null;
   state.hotspots = [];
   state.selectedId = null;
@@ -793,21 +673,170 @@ $("newBtn").addEventListener("click", () => {
   $("widgetName").value = "My Interactive Widget";
   $("emptyState").hidden = false;
 
-  stage.style.backgroundColor = "";
-  stage.querySelector(".widget-info-panel")?.remove();
-
-  liveCounters.clear();
-
+  runtime.reset();
   setMode("edit");
   render();
 
   status("New widget ready.");
+}
+
+function setupProjectImport() {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = ".json,application/json";
+  input.hidden = true;
+
+  const button = document.createElement("button");
+  button.className = "btn secondary";
+  button.textContent = "Open Project";
+
+  $("saveBtn").insertAdjacentElement("afterend", button);
+  document.body.append(input);
+
+  button.addEventListener("click", () => input.click());
+
+  input.addEventListener("change", async () => {
+    const file = input.files[0];
+    if (!file) return;
+
+    try {
+      const project = await importProject(file);
+      await decodeImage(project.image);
+
+      state.image = project.image;
+      state.hotspots = project.hotspots;
+      state.selectedId = null;
+      state.nextId = Math.max(
+        1,
+        ...state.hotspots.map(item => item.id + 1)
+      );
+
+      $("widgetName").value = project.name;
+      $("imageInfo").textContent = "Restored project";
+      $("emptyState").hidden = true;
+
+      image.src = project.image;
+      image.hidden = false;
+
+      runtime.reset();
+      setMode("edit");
+      render();
+
+      status("Project restored successfully.");
+
+    } catch (error) {
+      alert(error.message);
+      status("Unable to open project.");
+    }
+
+    input.value = "";
+  });
+}
+
+function setupGuideButton() {
+  const button = document.createElement("button");
+  button.className = "btn secondary";
+  button.textContent = "Download Guide";
+
+  $("exportBtn").insertAdjacentElement("afterend", button);
+
+  button.addEventListener("click", () => {
+    if (!state.image) {
+      alert("Create a widget first.");
+      return;
+    }
+
+    downloadWidgetGuide(currentProject());
+    status("Widget usage guide downloaded.");
+  });
+}
+
+function setupOverlapCheck() {
+  const button = document.createElement("button");
+  button.className = "btn secondary full";
+  button.textContent = "Check Overlapping Areas";
+
+  $("addHotspotBtn").insertAdjacentElement("afterend", button);
+
+  button.addEventListener("click", () => {
+    const overlaps = findOverlaps(state.hotspots);
+
+    if (!overlaps.length) {
+      alert("No overlapping interactive areas found.");
+    } else {
+      alert(
+        `${overlaps.length} overlapping area pairs found.\n\n` +
+        overlaps.map(
+          pair => `Area ${pair.firstId} and Area ${pair.secondId}`
+        ).join("\n")
+      );
+    }
+  });
+}
+
+$("imageInput").addEventListener("change", event => {
+  loadImage(event.target.files[0]);
+});
+
+$("removeBackgroundBtn").addEventListener(
+  "click",
+  processBackground
+);
+
+$("addHotspotBtn").addEventListener(
+  "click",
+  beginDrawing
+);
+
+$("editModeBtn").addEventListener("click", () => {
+  setMode("edit");
+});
+
+$("testModeBtn").addEventListener("click", () => {
+  setMode("test");
+  status("Live Test: click the interactive areas.");
+});
+
+$("saveBtn").addEventListener("click", () => {
+  if (!state.image) return;
+
+  try {
+    downloadProject(currentProject());
+    status("Editable project downloaded.");
+  } catch (error) {
+    alert(error.message);
+  }
+});
+
+$("exportBtn").addEventListener("click", () => {
+  if (!state.image) return;
+
+  try {
+    downloadWidget(currentProject());
+    status("Standalone widget downloaded.");
+  } catch (error) {
+    alert(error.message);
+  }
+});
+
+$("newBtn").addEventListener("click", () => {
+  if (!confirm("Start a new widget? Unsaved work will be lost.")) {
+    return;
+  }
+
+  resetProject();
 });
 
 $("widgetName").addEventListener("change", event => {
   state.name = event.target.value;
 });
 
-createFeatureLibrary();
-updateButtons();
+renderFeatureLibrary();
+setupProjectImport();
+setupGuideButton();
+setupOverlapCheck();
+
+setMode("edit");
 render();
+
+status("Widget Maker ready.");
