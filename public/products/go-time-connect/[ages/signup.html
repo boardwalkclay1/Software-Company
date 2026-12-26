@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10172a">
+
+  <title>Sign Up | Go Time Connect</title>
+
+  <link rel="stylesheet" href="../css/connect-auth.css">
+  <script type="module" src="../js/connect-auth.js"></script>
+</head>
+
+<body>
+  <main class="auth-shell">
+    <section class="auth-card" aria-labelledby="signupTitle">
+
+      <div class="brand">
+        <div class="brand-icon">G</div>
+        <h1>Go Time <span>Connect</span></h1>
+        <p>Your conversations start here.</p>
+      </div>
+
+      <h2 id="signupTitle">Create Account</h2>
+
+      <form id="signupForm">
+
+        <label for="displayName">Display Name</label>
+        <input
+          id="displayName"
+          name="display_name"
+          type="text"
+          maxlength="40"
+          autocomplete="name"
+          placeholder="Your name"
+          required
+        >
+
+        <label for="username">Username</label>
+        <input
+          id="username"
+          name="username"
+          type="text"
+          minlength="3"
+          maxlength="30"
+          pattern="[a-zA-Z0-9_.-]+"
+          autocomplete="username"
+          autocapitalize="none"
+          spellcheck="false"
+          placeholder="Choose a username"
+          required
+        >
+
+        <label for="password">Password</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          minlength="12"
+          maxlength="128"
+          autocomplete="new-password"
+          placeholder="At least 12 characters"
+          required
+        >
+
+        <label for="confirmPassword">Confirm Password</label>
+        <input
+          id="confirmPassword"
+          name="confirm_password"
+          type="password"
+          minlength="12"
+          maxlength="128"
+          autocomplete="new-password"
+          placeholder="Repeat your password"
+          required
+        >
+
+        <button
+          type="submit"
+          id="submitBtn"
+          class="primary-btn"
+        >
+          Create Account
+        </button>
+      </form>
+
+      <p id="authMessage" class="auth-message" role="status" aria-live="polite"></p>
+
+      <p class="auth-switch">
+        Already have an account?
+        <a href="./login.html">Log in</a>
+      </p>
+
+      <p class="back-link">
+        <a href="../index.html">Back to Go Time Connect</a>
+      </p>
+
+    </section>
+  </main>
+</body>
+</html>
