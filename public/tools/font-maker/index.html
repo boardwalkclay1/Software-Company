@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Go Time Font Maker</title>
+  ./css/style.css
+  ./js/app.jsscript>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <span class="eyebrow">GO TIME TOOLS</span>
+      <h1>Font Maker Studio</h1>
+      <p>Create, customize, collect and copy beautiful typography.</p>
+    </div>
+    <span class="version">V1.0</span>
+  </header>
+
+  <main class="workspace">
+    <section class="panel library-panel">
+      <div class="section-heading">
+        <h2>Font Library</h2>
+        <span id="fontCount"></span>
+      </div>
+
+      <input id="fontSearch" type="search" placeholder="Search fonts...">
+
+      <div class="filter-row">
+        <select id="categoryFilter" aria-label="Font category"></select>
+        <label class="favorite-filter">
+          <input type="checkbox" id="favoritesOnly">
+          Favorites
+        </label>
+      </div>
+
+      <div id="fontList" class="font-list"></div>
+    </section>
+
+    <section class="panel editor-panel">
+      <div class="section-heading">
+        <h2>Font Editor</h2>
+        <span id="selectedFontName">Select a font</span>
+      </div>
+
+      <label for="textInput">Your text</label>
+      <textarea id="textInput" rows="3">Boardwalk Clay</textarea>
+
+      <div class="controls">
+        <label>
+          Size <output id="sizeValue">48px</output>
+          <input id="fontSize" type="range" min="12" max="160" value="48">
+        </label>
+
+        <label>
+          Letter spacing <output id="spacingValue">0px</output>
+          <input id="letterSpacing" type="range" min="-3" max="20" value="0">
+        </label>
+
+        <label>
+          Text color
+          <input id="textColor" type="color" value="#facc15">
+        </label>
+
+        <label>
+          Background
+          <input id="backgroundColor" type="color" value="#111827">
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <label><input id="boldToggle" type="checkbox"> Bold</label>
+        <label><input id="italicToggle" type="checkbox"> Italic</label>
+        <label><input id="uppercaseToggle" type="checkbox"> Uppercase</label>
+      </div>
+
+      <h3>Live Preview</h3>
+      <div id="preview" class="preview">
+        <div id="previewText">Boardwalk Clay</div>
+      </div>
+
+      <div class="button-row">
+        <button id="copyText">Copy Text</button>
+        <button id="copyCSS">Copy CSS</button>
+        <button id="copyStyled">Copy Styled</button>
+        <button id="saveDesign" class="primary">Add to Collection</button>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel collection-panel">
+      <div class="section-heading">
+        <h2>My Font Collection</h2>
+        <span id="collectionCount">0 saved</span>
+      </div>
+
+      <p class="hint">Save several styles, then copy the entire collection.</p>
+
+      <div id="collectionList" class="collection-list"></div>
+
+      <div class="button-row">
+        <button id="copyAllText">Copy All Text</button>
+        <button id="copyAllHTML">Copy All HTML</button>
+        <button id="clearCollection" class="danger">Clear</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
