@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+  <title>Jahzara's Coding Academy</title>
+  <link rel="stylesheet" href="./css/index.css">
+  <script src="./js/index.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./index.html">
+      <span class="brand-icon">&lt;/&gt;</span>
+      <span>Jahzara<span class="brand-accent">Code</span></span>
+    </a>
+    <span class="header-label">My Coding Academy</span>
+  </header>
+
+  <main class="app-shell">
+    <section class="welcome">
+      <p class="eyebrow">WELCOME TO YOUR CODING JOURNEY</p>
+      <h1>Hey Jahzara! 👋</h1>
+      <p>
+        Learn how websites are built, styled, and brought to life.
+        We'll connect HTML, CSS, JavaScript, and JSON as we go.
+      </p>
+      <div class="welcome-actions">
+        <button id="start-learning" class="btn btn-primary">
+          Start Learning →
+        </button>
+        <span id="overall-progress">0 lessons completed</span>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="courses-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">YOUR LEARNING PATH</p>
+          <h2 id="courses-title">Choose a course</h2>
+        </div>
+      </div>
+      <div id="course-grid" class="course-grid"></div>
+    </section>
+
+    <section class="section connection-section">
+      <p class="eyebrow">THE BIG PICTURE</p>
+      <h2>How everything connects</h2>
+      <p>Every website is built from pieces that work together.</p>
+
+      <div class="connection-grid">
+        <div class="connection-item html-color">
+          <strong>HTML</strong>
+          <span>Structure</span>
+        </div>
+        <div class="connection-item css-color">
+          <strong>CSS</strong>
+          <span>Appearance</span>
+        </div>
+        <div class="connection-item js-color">
+          <strong>JavaScript</strong>
+          <span>Behavior</span>
+        </div>
+        <div class="connection-item json-color">
+          <strong>JSON</strong>
+          <span>Data</span>
+        </div>
+      </div>
+
+      <p class="connection-explanation">
+        HTML creates the button. CSS styles it. JavaScript makes it
+        respond to clicks. JSON can supply the information it displays.
+      </p>
+    </section>
+
+    <section id="learning-area" class="section learning-area" hidden>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow" id="active-course-label">YOUR LESSON</p>
+          <h2 id="lesson-title">Select a lesson</h2>
+        </div>
+        <button id="back-to-courses" class="btn btn-secondary">
+          All Courses
+        </button>
+      </div>
+
+      <div class="learning-layout">
+        <aside class="lesson-sidebar">
+          <h3>Lessons</h3>
+          <div id="lesson-list" class="lesson-list"></div>
+        </aside>
+
+        <article class="lesson-panel">
+          <div id="lesson-content" class="lesson-content"></div>
+
+          <div class="lesson-actions">
+            <button id="previous-lesson" class="btn btn-secondary">
+              ← Previous
+            </button>
+            <button id="complete-lesson" class="btn btn-primary">
+              Mark Complete ✓
+            </button>
+            <button id="next-lesson" class="btn btn-secondary">
+              Next →
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="playground" class="section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">TRY IT YOURSELF</p>
+          <h2>Code Playground</h2>
+        </div>
+        <button id="run-code" class="btn btn-primary">
+          ▶ Run Code
+        </button>
+      </div>
+
+      <p class="section-description">
+        Change the HTML, CSS, or JavaScript and see how they work together.
+      </p>
+
+      <div class="editor-grid">
+        <div class="editor-panel">
+          <label for="html-editor" class="editor-label html-color">
+            HTML
+          </label>
+          <textarea id="html-editor" spellcheck="false"></textarea>
+        </div>
+
+        <div class="editor-panel">
+          <label for="css-editor" class="editor-label css-color">
+            CSS
+          </label>
+          <textarea id="css-editor" spellcheck="false"></textarea>
+        </div>
+
+        <div class="editor-panel">
+          <label for="js-editor" class="editor-label js-color">
+            JavaScript
+          </label>
+          <textarea id="js-editor" spellcheck="false"></textarea>
+        </div>
+      </div>
+
+      <div class="preview-panel">
+        <div class="preview-header">
+          <strong>Live Preview</strong>
+          <span>HTML + CSS + JavaScript</span>
+        </div>
+        <iframe
+          id="code-preview"
+          title="Code playground preview"
+          sandbox="allow-scripts"
+        ></iframe>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    Made for Jahzara ✨ One line of code at a time.
+  </footer>
+</body>
+</html>
