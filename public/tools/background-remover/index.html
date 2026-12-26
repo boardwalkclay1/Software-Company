@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Go Time Background Remover</title>
+  ./css/style.css
+  ./js/app.jsscript>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <span class="eyebrow">GO TIME TOOLS</span>
+      <h1>Background Remover Studio</h1>
+      <p>Remove backgrounds, refine images and export transparent PNGs.</p>
+    </div>
+    <span class="version">V1.0</span>
+  </header>
+
+  <main class="workspace">
+    <section class="panel">
+      <div class="section-heading">
+        <h2>Image Workspace</h2>
+        <span id="imageInfo">No image loaded</span>
+      </div>
+
+      <label class="upload-zone" for="imageUpload">
+        <span class="upload-icon">+</span>
+        <strong>Choose an image</strong>
+        <small>PNG, JPG or WebP</small>
+      </label>
+      <input id="imageUpload" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+
+      <div class="button-row">
+        <button id="pickColor">Pick Background Color</button>
+        <button id="resetImage">Reset Image</button>
+      </div>
+
+      <h3>Removal Settings</h3>
+
+      <label class="control">
+        Color tolerance
+        <output id="toleranceValue">55</output>
+        <input id="tolerance" type="range" min="0" max="255" value="55">
+      </label>
+
+      <label class="control">
+        Edge softness
+        <output id="softnessValue">25</output>
+        <input id="softness" type="range" min="0" max="100" value="25">
+      </label>
+
+      <label class="control">
+        Background color
+        <input id="removeColor" type="color" value="#ffffff">
+      </label>
+
+      <label class="check-row">
+        <input id="connectedOnly" type="checkbox" checked>
+        Remove only background connected to image edges
+      </label>
+
+      <button id="removeBackground" class="primary wide">
+        Remove Background
+      </button>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel editor-panel">
+      <div class="section-heading">
+        <h2>Live Editor</h2>
+        <span id="viewLabel">After</span>
+      </div>
+
+      <div class="preview-tabs">
+        <button id="beforeView">Before</button>
+        <button id="afterView" class="active">After</button>
+      </div>
+
+      <div class="canvas-container">
+        <canvas id="editorCanvas"></canvas>
+        <p id="emptyMessage">Upload an image to begin editing.</p>
+      </div>
+
+      <div class="section-heading">
+        <h3>Preview Background</h3>
+      </div>
+
+      <div class="button-row">
+        <button data-preview="checker">Transparent</button>
+        <button data-preview="white">White</button>
+        <button data-preview="black">Black</button>
+      </div>
+
+      <div class="button-row">
+        <button id="downloadPNG" class="primary">Download PNG</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <h2>Editing Tools</h2>
+        <span>Expandable</span>
+      </div>
+
+      <div class="tool-list">
+        <div class="tool-item">
+          <strong>Color Background Removal</strong>
+          <small>Available now</small>
+        </div>
+        <div class="tool-item">
+          <strong>AI Subject Detection</strong>
+          <small>Future module</small>
+        </div>
+        <div class="tool-item">
+          <strong>Erase & Restore Brushes</strong>
+          <small>Future module</small>
+        </div>
+        <div class="tool-item">
+          <strong>Image Layers</strong>
+          <small>Future module</small>
+        </div>
+        <div class="tool-item">
+          <strong>Background Replacement</strong>
+          <small>Future module</small>
+        </div>
+        <div class="tool-item">
+          <strong>Batch Processing</strong>
+          <small>Future module</small>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
