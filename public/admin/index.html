@@ -32,6 +32,8 @@
     <a href="/admin/go-store/pages/sales-management.html">
       Manage Sales
     </a>
+    <a href="#connect">Go Time Connect</a>
+    <a href="/admin/connect/">Connect Statistics</a>
     <a href="#commissions">Commissions</a>
     <a href="#investments">Investments</a>
     <a href="#settings">Settings</a>
@@ -50,7 +52,8 @@
 
       <p class="muted">
         Manage Pocket Store sales, representatives,
-        commissions, and future business opportunities.
+        commissions, Go Time Connect, and future
+        business opportunities.
       </p>
 
       <div class="stats">
@@ -98,6 +101,28 @@
           <a class="button secondary"
              href="/products/go-store/sales/">
             Sales Team Dashboard
+          </a>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Go Time Connect Operations</h3>
+
+        <p>
+          Monitor communication platform accounts,
+          active users, messaging activity, calls,
+          and radio channel statistics.
+        </p>
+
+        <div class="actions">
+          <a class="button"
+             href="/admin/connect/">
+            Open Connect Administration
+          </a>
+
+          <a class="button secondary"
+             href="/products/go-time-connect/">
+            Open Go Time Connect
           </a>
         </div>
       </div>
@@ -167,6 +192,34 @@
         <p class="muted">
           Owner authentication, customer activation, and
           private Pocket Page editing are still being developed.
+        </p>
+      </div>
+
+      <div class="panel">
+        <h3>Go Time Connect</h3>
+
+        <p>
+          Go Time's communication platform for messaging,
+          voice and video calling, contacts, and future
+          crew radio communication.
+        </p>
+
+        <div class="actions">
+          <a class="button"
+             href="/products/go-time-connect/">
+            Open Connect App
+          </a>
+
+          <a class="button secondary"
+             href="/admin/connect/">
+            Manage Connect Statistics
+          </a>
+        </div>
+
+        <p class="muted">
+          The communication interface and backend modules are
+          under development. Live WebRTC calls and real-time
+          message delivery are not yet connected.
         </p>
       </div>
     </section>
@@ -275,6 +328,100 @@
           Live representative records are available through
           the Sales Management dashboard after authentication.
         </p>
+      </div>
+    </section>
+
+    <!-- =====================================
+         GO TIME CONNECT MANAGEMENT
+    ====================================== -->
+
+    <section id="connect">
+      <h2>Go Time Connect Management</h2>
+
+      <p class="muted">
+        Monitor accounts, platform activity, communication
+        usage, and future RTG radio integration.
+      </p>
+
+      <div class="cards">
+
+        <article class="panel">
+          <h3>Platform Statistics</h3>
+          <p>
+            Registered users, recent activity, daily and
+            monthly usage, and feature engagement.
+          </p>
+          <div class="actions">
+            <a class="button"
+               href="/admin/connect/">
+              View Statistics
+            </a>
+          </div>
+        </article>
+
+        <article class="panel">
+          <h3>User Accounts</h3>
+          <p>
+            Review registered usernames, account status,
+            join dates, and recorded activity.
+          </p>
+          <div class="actions">
+            <a class="button secondary"
+               href="/admin/connect/">
+              Open User Management
+            </a>
+          </div>
+        </article>
+
+        <article class="panel">
+          <h3>Messaging and Calls</h3>
+          <p>
+            Monitor message volume, conversations,
+            call records, and communication activity.
+          </p>
+          <div class="actions">
+            <a class="button secondary"
+               href="/admin/connect/">
+              View Communication Reports
+            </a>
+          </div>
+        </article>
+
+        <article class="panel">
+          <h3>Radio Channels</h3>
+          <p>
+            Track radio channel records for future
+            Go Time Connect and RTG crew communication.
+          </p>
+          <div class="actions">
+            <a class="button secondary"
+               href="/admin/connect/">
+              View Radio Statistics
+            </a>
+          </div>
+        </article>
+
+      </div>
+
+      <div class="panel">
+        <h3>Connect Application</h3>
+
+        <p>
+          Open the customer-facing Go Time Connect
+          interface to review the current experience.
+        </p>
+
+        <div class="actions">
+          <a class="button"
+             href="/products/go-time-connect/">
+            Launch Go Time Connect
+          </a>
+
+          <a class="button secondary"
+             href="/admin/connect/">
+            Open Connect Admin Dashboard
+          </a>
+        </div>
       </div>
     </section>
 
@@ -452,6 +599,34 @@
             Pocket Page
           </a>
         </div>
+      </div>
+
+      <div class="panel">
+        <h3>Go Time Connect Backend</h3>
+
+        <p>Connect API: <code>/api/connect</code></p>
+        <p>Health Endpoint: <code>/api/connect/health</code></p>
+        <p>Statistics API: <code>/api/connect/stats</code></p>
+        <p>Database Binding: <code>DB</code></p>
+        <p>Statistics Authorization: <code>CONNECT_STATS_KEY</code></p>
+
+        <div class="actions">
+          <a class="button"
+             href="/admin/connect/">
+            Connect Administration
+          </a>
+
+          <a class="button secondary"
+             href="/products/go-time-connect/">
+            Connect Application
+          </a>
+        </div>
+
+        <p class="muted">
+          Statistics access requires the configured admin secret.
+          Real-time calling and messaging services are still
+          under development.
+        </p>
       </div>
     </section>
 
