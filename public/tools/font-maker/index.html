@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Go Time Font Maker</title>
 
-  ./css/style.css
-  ./js/app.jsscript>
+  <link rel="stylesheet" href="./css/style.css">
+  <script type="module" src="./js/app.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -22,13 +22,21 @@
     <section class="panel library-panel">
       <div class="section-heading">
         <h2>Font Library</h2>
-        <span id="fontCount"></span>
+        <span id="fontCount">Loading fonts...</span>
       </div>
 
-      <input id="fontSearch" type="search" placeholder="Search fonts...">
+      <input
+        id="fontSearch"
+        type="search"
+        placeholder="Search fonts..."
+        aria-label="Search fonts"
+      >
 
       <div class="filter-row">
-        <select id="categoryFilter" aria-label="Font category"></select>
+        <select id="categoryFilter" aria-label="Font category">
+          <option value="All">All</option>
+        </select>
+
         <label class="favorite-filter">
           <input type="checkbox" id="favoritesOnly">
           Favorites
@@ -70,22 +78,37 @@
       </div>
 
       <div class="toggle-row">
-        <label><input id="boldToggle" type="checkbox"> Bold</label>
-        <label><input id="italicToggle" type="checkbox"> Italic</label>
-        <label><input id="uppercaseToggle" type="checkbox"> Uppercase</label>
+        <label>
+          <input id="boldToggle" type="checkbox">
+          Bold
+        </label>
+
+        <label>
+          <input id="italicToggle" type="checkbox">
+          Italic
+        </label>
+
+        <label>
+          <input id="uppercaseToggle" type="checkbox">
+          Uppercase
+        </label>
       </div>
 
       <h3>Live Preview</h3>
+
       <div id="preview" class="preview">
         <div id="previewText">Boardwalk Clay</div>
       </div>
 
       <div class="button-row">
-        <button id="copyText">Copy Text</button>
-        <button id="copyCSS">Copy CSS</button>
-        <button id="copyStyled">Copy Styled</button>
-        <button id="saveDesign" class="primary">Add to Collection</button>
+        <button type="button" id="copyText">Copy Text</button>
+        <button type="button" id="copyCSS">Copy CSS</button>
+        <button type="button" id="copyStyled">Copy Styled</button>
+        <button type="button" id="saveDesign" class="primary">
+          Add to Collection
+        </button>
       </div>
+
       <p id="status" class="status" role="status" aria-live="polite"></p>
     </section>
 
@@ -95,14 +118,18 @@
         <span id="collectionCount">0 saved</span>
       </div>
 
-      <p class="hint">Save several styles, then copy the entire collection.</p>
+      <p class="hint">
+        Save several styles, then copy the entire collection.
+      </p>
 
       <div id="collectionList" class="collection-list"></div>
 
       <div class="button-row">
-        <button id="copyAllText">Copy All Text</button>
-        <button id="copyAllHTML">Copy All HTML</button>
-        <button id="clearCollection" class="danger">Clear</button>
+        <button type="button" id="copyAllText">Copy All Text</button>
+        <button type="button" id="copyAllHTML">Copy All HTML</button>
+        <button type="button" id="clearCollection" class="danger">
+          Clear
+        </button>
       </div>
     </section>
   </main>
