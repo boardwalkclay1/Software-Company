@@ -4,6 +4,7 @@
 
 import pocketWorker from "./modules/pocket-worker.js";
 import salesWorker from "./modules/sales-worker.js";
+import { handleConnectRequest } from "./modules/connect-worker.js";
 
 export default {
   async fetch(request, env, ctx) {
@@ -31,6 +32,19 @@ export default {
       path.startsWith("/api/sales/")
     ) {
       return salesWorker.fetch(request, env, ctx);
+    }
+
+    // ======================================
+    // GO TIME CONNECT API
+    // Includes accounts, contacts, messages,
+    // calls, activity and statistics.
+    // ======================================
+
+    if (
+      path === "/api/connect" ||
+      path.startsWith("/api/connect/")
+    ) {
+      return handleConnectRequest(request, env);
     }
 
     // ======================================
