@@ -4,15 +4,26 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#10172a">
+
   <title>Go Time Connect</title>
-  ./css/connect.css
-  ./js/connect.jsscript>
+
+  <link rel="stylesheet" href="./css/connect.css">
+  <script type="module" src="./js/connect.js"></script>
 </head>
+
 <body>
+
   <div class="app-shell">
+
+    <!-- =====================================
+         SIDEBAR
+    ====================================== -->
+
     <aside class="sidebar">
+
       <header class="brand">
         <div class="brand-icon">G</div>
+
         <div>
           <h1>Go Time <span>Connect</span></h1>
           <p>Stay connected, anywhere.</p>
@@ -21,142 +32,388 @@
 
       <div class="profile">
         <div class="avatar me">ME</div>
+
         <div class="profile-info">
           <strong id="profileName">My Account</strong>
           <small id="profileStatus">Local demo mode</small>
         </div>
-        <button id="editProfileBtn" class="icon-btn"
-          title="Edit profile" aria-label="Edit profile">✎</button>
+
+        <button
+          type="button"
+          id="editProfileBtn"
+          class="icon-btn"
+          title="Edit profile"
+          aria-label="Edit profile"
+        >✎</button>
       </div>
 
       <nav class="navigation" aria-label="Main navigation">
-        <button class="nav-btn active" data-view="chats">💬 Chats</button>
-        <button class="nav-btn" data-view="contacts">👥 Contacts</button>
-        <button class="nav-btn" data-view="calls">📞 Calls</button>
-        <button class="nav-btn" data-view="settings">⚙ Settings</button>
+
+        <button
+          type="button"
+          class="nav-btn active"
+          data-view="chats"
+        >💬 Chats</button>
+
+        <button
+          type="button"
+          class="nav-btn"
+          data-view="contacts"
+        >👥 Contacts</button>
+
+        <button
+          type="button"
+          class="nav-btn"
+          data-view="calls"
+        >📞 Calls</button>
+
+        <button
+          type="button"
+          class="nav-btn"
+          data-view="settings"
+        >⚙ Settings</button>
+
       </nav>
 
       <div class="sidebar-footer">
         <span class="status-dot"></span>
         <span>Demo • No server connected</span>
       </div>
+
     </aside>
 
+    <!-- =====================================
+         MAIN WORKSPACE
+    ====================================== -->
+
     <main class="workspace">
+
       <header class="topbar">
         <div>
           <h2 id="viewTitle">Messages</h2>
           <p id="viewSubtitle">Your conversations</p>
         </div>
-        <button id="newChatBtn" class="primary-btn">+ New Chat</button>
+
+        <button
+          type="button"
+          id="newChatBtn"
+          class="primary-btn"
+        >+ New Chat</button>
       </header>
 
+      <!-- ===================================
+           CHATS
+      ==================================== -->
+
       <section id="chatsView" class="view active">
+
         <div class="chat-layout">
+
           <div class="conversation-panel">
-            <label class="sr-only" for="searchChats">Search conversations</label>
-            <input id="searchChats" type="search"
-              placeholder="Search conversations...">
-            <div id="conversationList" class="conversation-list"></div>
+
+            <label class="sr-only" for="searchChats">
+              Search conversations
+            </label>
+
+            <input
+              id="searchChats"
+              type="search"
+              placeholder="Search conversations..."
+            >
+
+            <div
+              id="conversationList"
+              class="conversation-list"
+            ></div>
+
           </div>
 
           <div class="message-panel">
+
             <div id="chatHeader" class="chat-header">
               <span>Select a conversation</span>
             </div>
+
             <div id="messageList" class="message-list">
+
               <div class="empty-state">
                 <div class="empty-icon">💬</div>
+
                 <h3>Welcome to Go Time Connect</h3>
-                <p>Select a conversation or start a new chat.</p>
+
+                <p>
+                  Select a conversation or start a new chat.
+                </p>
               </div>
+
             </div>
-            <form id="messageForm" class="message-form" hidden>
-              <input id="messageInput" type="text"
+
+            <form
+              id="messageForm"
+              class="message-form"
+              hidden
+            >
+
+              <input
+                id="messageInput"
+                type="text"
                 placeholder="Type a message..."
-                maxlength="2000" autocomplete="off" required>
-              <button type="submit" class="primary-btn">Send ➤</button>
+                maxlength="2000"
+                autocomplete="off"
+                required
+              >
+
+              <button type="submit" class="primary-btn">
+                Send ➤
+              </button>
+
             </form>
+
           </div>
+
         </div>
+
       </section>
+
+      <!-- ===================================
+           CONTACTS
+      ==================================== -->
 
       <section id="contactsView" class="view">
+
         <div class="section-heading">
           <h3>My Contacts</h3>
-          <button id="addContactBtn" class="primary-btn">+ Add Contact</button>
+
+          <button
+            type="button"
+            id="addContactBtn"
+            class="primary-btn"
+          >+ Add Contact</button>
         </div>
-        <div id="contactsList" class="contact-grid"></div>
+
+        <div
+          id="contactsList"
+          class="contact-grid"
+        ></div>
+
       </section>
+
+      <!-- ===================================
+           CALLS
+      ==================================== -->
 
       <section id="callsView" class="view">
+
         <div class="section-heading">
-          <h3>Voice & Video</h3>
+          <h3>Voice &amp; Video</h3>
         </div>
+
         <div class="info-panel">
+
           <div class="feature-icon">📞</div>
+
           <h3>Go Time Calling</h3>
-          <p>Call interface preview. Real WebRTC connections will be
-            added when the signaling backend is ready.</p>
-          <div id="callContacts" class="call-contacts"></div>
+
+          <p>
+            Call interface preview. Real WebRTC connections
+            will be added when the signaling backend is ready.
+          </p>
+
+          <div
+            id="callContacts"
+            class="call-contacts"
+          ></div>
+
         </div>
+
       </section>
 
+      <!-- ===================================
+           SETTINGS
+      ==================================== -->
+
       <section id="settingsView" class="view">
+
         <div class="settings-panel">
+
           <h3>Account Settings</h3>
-          <label for="settingsName">Display Name</label>
-          <input id="settingsName" type="text" maxlength="40">
-          <button id="saveSettingsBtn" class="primary-btn">Save Profile</button>
+
+          <label for="settingsName">
+            Display Name
+          </label>
+
+          <input
+            id="settingsName"
+            type="text"
+            maxlength="40"
+            autocomplete="nickname"
+          >
+
+          <button
+            type="button"
+            id="saveSettingsBtn"
+            class="primary-btn"
+          >Save Profile</button>
 
           <hr>
 
           <h3>Connection Status</h3>
-          <p>Mode: <strong>Local demo</strong></p>
-          <p>Messaging server: <strong>Not connected</strong></p>
-          <p>WebRTC signaling: <strong>Not configured</strong></p>
-          <p class="muted">
-            Your demo contacts and messages are stored in this browser only.
-            No account, encryption, or synchronization is enabled.
+
+          <p>
+            Mode: <strong>Local demo</strong>
           </p>
-          <button id="resetDemoBtn" class="danger-outline">
-            Clear Demo Data
-          </button>
+
+          <p>
+            Messaging server:
+            <strong>Not connected</strong>
+          </p>
+
+          <p>
+            WebRTC signaling:
+            <strong>Not configured</strong>
+          </p>
+
+          <p class="muted">
+            Your demo contacts and messages are stored
+            in this browser only. No account authentication,
+            cross-device synchronization, or end-to-end
+            encryption is enabled.
+          </p>
+
+          <button
+            type="button"
+            id="resetDemoBtn"
+            class="danger-outline"
+          >Clear Demo Data</button>
+
         </div>
+
       </section>
+
     </main>
+
   </div>
 
+  <!-- =====================================
+       ADD CONTACT DIALOG
+  ====================================== -->
+
   <dialog id="contactDialog" class="app-dialog">
+
     <form id="contactForm">
+
       <h3>Add Contact</h3>
-      <label for="contactName">Name</label>
-      <input id="contactName" maxlength="40" required>
-      <label for="contactHandle">Username</label>
-      <input id="contactHandle" maxlength="40"
-        placeholder="username" required>
+
+      <label for="contactName">
+        Name
+      </label>
+
+      <input
+        id="contactName"
+        type="text"
+        maxlength="40"
+        required
+      >
+
+      <label for="contactHandle">
+        Username
+      </label>
+
+      <input
+        id="contactHandle"
+        type="text"
+        maxlength="40"
+        placeholder="username"
+        autocapitalize="none"
+        autocomplete="off"
+        required
+      >
+
       <div class="dialog-actions">
-        <button type="button" id="cancelContactBtn"
-          class="secondary-btn">Cancel</button>
-        <button type="submit" class="primary-btn">Add Contact</button>
+
+        <button
+          type="button"
+          id="cancelContactBtn"
+          class="secondary-btn"
+        >Cancel</button>
+
+        <button
+          type="submit"
+          class="primary-btn"
+        >Add Contact</button>
+
       </div>
+
     </form>
+
   </dialog>
 
-  <dialog id="callDialog" class="app-dialog call-dialog">
+  <!-- =====================================
+       CALL DIALOG
+  ====================================== -->
+
+  <dialog
+    id="callDialog"
+    class="app-dialog call-dialog"
+  >
+
     <div class="call-screen">
-      <div class="call-avatar" id="callAvatar">GT</div>
+
+      <div
+        class="call-avatar"
+        id="callAvatar"
+      >GT</div>
+
       <h2 id="callName">Contact</h2>
-      <p id="callStatus">Call preview only</p>
+
+      <p id="callStatus">
+        Call preview only
+      </p>
+
       <div class="call-actions">
-        <button id="muteCallBtn" class="round-btn" disabled>🎙</button>
-        <button id="endCallBtn" class="round-btn end-call">✕</button>
-        <button class="round-btn" disabled>🔊</button>
+
+        <button
+          type="button"
+          id="muteCallBtn"
+          class="round-btn"
+          aria-label="Mute microphone"
+          disabled
+        >🎙</button>
+
+        <button
+          type="button"
+          id="endCallBtn"
+          class="round-btn end-call"
+          aria-label="Close call preview"
+        >✕</button>
+
+        <button
+          type="button"
+          class="round-btn"
+          aria-label="Speaker control unavailable"
+          disabled
+        >🔊</button>
+
       </div>
-      <small>Audio is not connected in this demo.</small>
+
+      <small>
+        Audio is not connected in this demo.
+      </small>
+
     </div>
+
   </dialog>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <!-- =====================================
+       NOTIFICATIONS
+  ====================================== -->
+
+  <div
+    id="toast"
+    class="toast"
+    role="status"
+    aria-live="polite"
+  ></div>
+
 </body>
 </html>
