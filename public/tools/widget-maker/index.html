@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#11151d">
+  <title>Widget Maker | Go Time</title>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">W</div>
+      <div>
+        <h1>Widget Maker</h1>
+        <small>GO TIME SOFTWARE</small>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button id="newBtn" class="btn secondary">New</button>
+      <button id="saveBtn" class="btn secondary">Save Project</button>
+      <button id="exportBtn" class="btn primary">Download Widget</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+
+    <!-- LEFT PANEL -->
+    <aside class="panel tools-panel">
+
+      <h2>Widget Setup</h2>
+
+      <div class="field">
+        <label for="widgetName">Widget Name</label>
+        <input id="widgetName" value="My Interactive Widget">
+      </div>
+
+      <div class="section">
+        <h2>Upload Image</h2>
+
+        <label for="imageInput" class="upload-box">
+          <span class="upload-icon">+</span>
+          <strong>Choose Photo</strong>
+          <small>PNG, JPG or WebP</small>
+        </label>
+
+        <input
+          type="file"
+          id="imageInput"
+          accept="image/png,image/jpeg,image/webp"
+          hidden
+        >
+
+        <p id="imageInfo" class="muted">
+          No image uploaded
+        </p>
+      </div>
+
+      <div class="section">
+        <h2>Image Tools</h2>
+
+        <button id="removeBackgroundBtn" class="btn secondary full" disabled>
+          Remove Background
+        </button>
+
+        <p class="muted">
+          Automatic background removal will be added as an independent module.
+          Transparent PNG images are supported now.
+        </p>
+      </div>
+
+      <div class="section">
+        <h2>Interactive Areas</h2>
+
+        <button id="addHotspotBtn" class="btn primary full" disabled>
+          + Draw Interactive Area
+        </button>
+
+        <p class="muted">
+          Draw a rectangle over the part of the photo you want to make interactive.
+        </p>
+      </div>
+
+      <div class="section">
+        <h2>Available Features</h2>
+
+        <div id="featureLibrary" class="feature-library"></div>
+      </div>
+
+    </aside>
+
+    <!-- CENTER EDITOR -->
+    <section class="editor">
+
+      <div class="editor-toolbar">
+        <div class="toolbar-group">
+          <button id="editModeBtn" class="tool-btn active">Edit</button>
+          <button id="testModeBtn" class="tool-btn">Live Test</button>
+        </div>
+
+        <span id="modeLabel" class="muted">
+          Edit Mode
+        </span>
+      </div>
+
+      <div class="canvas-area" id="canvasArea">
+
+        <div class="widget-stage" id="widgetStage">
+
+          <img
+            id="widgetImage"
+            alt="Uploaded widget design"
+            draggable="false"
+            hidden
+          >
+
+          <div id="hotspotLayer" class="hotspot-layer"></div>
+
+          <div id="drawBox" class="draw-box" hidden></div>
+
+        </div>
+
+        <div id="emptyState" class="empty-state">
+          <div class="empty-symbol">◇</div>
+          <h2>Create Your Interactive Widget</h2>
+          <p>
+            Upload an image, draw interactive areas,
+            assign actions, and test your creation.
+          </p>
+        </div>
+
+      </div>
+
+      <div class="statusbar">
+        <span id="statusText">Ready to create</span>
+        <span id="hotspotCount">0 interactive areas</span>
+      </div>
+
+    </section>
+
+    <!-- RIGHT PANEL -->
+    <aside class="panel properties-panel">
+
+      <h2>Interactive Areas</h2>
+
+      <div id="hotspotList" class="hotspot-list">
+        <p class="muted">No interactive areas yet.</p>
+      </div>
+
+      <div class="section">
+        <h2>Selected Area</h2>
+
+        <div id="noSelection" class="muted">
+          Select an area to edit its properties.
+        </div>
+
+        <div id="propertiesEditor" hidden>
+
+          <div class="field">
+            <label for="hotspotName">Area Name</label>
+            <input id="hotspotName" placeholder="Play Button">
+          </div>
+
+          <div class="field">
+            <label for="hotspotAction">Function</label>
+            <select id="hotspotAction"></select>
+          </div>
+
+          <div class="field">
+            <label for="hotspotValue">Action Value</label>
+            <input id="hotspotValue" placeholder="Text or URL">
+          </div>
+
+          <p id="actionHelp" class="muted"></p>
+
+          <label class="checkline">
+            <input type="checkbox" id="showHotspot">
+            Show area outline in finished widget
+          </label>
+
+          <button id="deleteHotspotBtn" class="btn danger full">
+            Delete Area
+          </button>
+
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Getting Started</h2>
+
+        <ol class="help-list">
+          <li>Upload a photo.</li>
+          <li>Click Draw Interactive Area.</li>
+          <li>Drag over the desired image region.</li>
+          <li>Choose a function and configure it.</li>
+          <li>Switch to Live Test.</li>
+          <li>Download your widget.</li>
+        </ol>
+
+        <p class="muted">
+          The downloaded HTML includes the image, hotspots,
+          styling and action logic.
+        </p>
+      </div>
+
+    </aside>
+
+  </main>
+
+</div>
+
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>
