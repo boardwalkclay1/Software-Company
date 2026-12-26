@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vinyl Layer Studio | Go Time</title>
+  ./css/style.css
+</head>
+<body>
+  <div class="studio">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon">V</span>
+        <div>
+          <h1>Vinyl Layer Studio</h1>
+          <small>Photo to SVG Cutting Studio</small>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="resetBtn" class="btn secondary">Reset</button>
+        <button id="exportCombinedBtn" class="btn primary" disabled>Export SVG</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="panel controls">
+        <h2>Image Source</h2>
+        <label class="upload-zone" for="imageInput" id="dropZone">
+          <span class="upload-icon">+</span>
+          <strong>Upload a photo</strong>
+          <small>JPG, PNG or WebP</small>
+          <span class="upload-link">Choose image</span>
+        </label>
+        <input type="file" id="imageInput" accept="image/png,image/jpeg,image/webp" hidden>
+        <p id="fileInfo" class="muted">No image loaded</p>
+
+        <div class="section">
+          <h2>Color Separation</h2>
+          <div class="field">
+            <label for="colorCount">Number of colors <output id="colorCountValue">5</output></label>
+            <input type="range" id="colorCount" min="2" max="12" value="5">
+          </div>
+          <div class="field">
+            <label for="smoothing">Path smoothing <output id="smoothingValue">65%</output></label>
+            <input type="range" id="smoothing" min="0" max="100" value="65">
+          </div>
+          <div class="field">
+            <label for="minArea">Minimum shape area (px²)</label>
+            <input type="number" id="minArea" min="1" max="10000" value="16">
+          </div>
+          <div class="field">
+            <label for="backgroundMode">Background</label>
+            <select id="backgroundMode">
+              <option value="keep">Keep all colors</option>
+              <option value="corners">Remove corner-connected background</option>
+              <option value="transparent">Use image transparency</option>
+            </select>
+          </div>
+          <button id="processBtn" class="btn primary full" disabled>Generate Layers</button>
+        </div>
+
+        <div class="section">
+          <h2>Cutting Settings</h2>
+          <div class="field">
+            <label for="designWidth">Design width (inches)</label>
+            <input type="number" id="designWidth" min="0.1" max="100" step="0.1" value="6">
+          </div>
+          <label class="checkline">
+            <input type="checkbox" id="registrationMarks" checked>
+            Include registration marks
+          </label>
+          <label class="checkline">
+            <input type="checkbox" id="includeBackground">
+            Include background layer
+          </label>
+        </div>
+      </aside>
+
+      <section class="editor">
+        <div class="editor-toolbar">
+          <div class="view-buttons">
+            <button class="view-btn active" data-view="original">Original</button>
+            <button class="view-btn" data-view="stacked">Stacked</button>
+            <button class="view-btn" data-view="separated">Separated</button>
+          </div>
+          <div class="zoom-controls">
+            <button id="zoomOutBtn" title="Zoom out">−</button>
+            <span id="zoomValue">100%</span>
+            <button id="zoomInBtn" title="Zoom in">+</button>
+            <button id="fitBtn">Fit</button>
+          </div>
+        </div>
+
+        <div class="canvas-area" id="canvasArea">
+          <div class="canvas-holder" id="canvasHolder">
+            <canvas id="previewCanvas"></canvas>
+          </div>
+          <div class="empty-state" id="emptyState">
+            <div class="empty-icon">◇</div>
+            <h2>Your cutting design starts here</h2>
+            <p>Upload a photo to begin separating colors into SVG layers.</p>
+          </div>
+        </div>
+
+        <footer class="statusbar">
+          <span id="statusText">Ready to import an image</span>
+          <span id="imageDimensions">No canvas</span>
+        </footer>
+      </section>
+
+      <aside class="panel layers-panel">
+        <div class="panel-heading">
+          <h2>Layers</h2>
+          <span id="layerCount" class="count">0</span>
+        </div>
+        <p class="muted">Each generated layer becomes a separate vinyl cutting color.</p>
+        <div id="layerList" class="layer-list">
+          <div class="no-layers">Generate layers to see them here.</div>
+        </div>
+        <div class="section">
+          <h2>Color Palette</h2>
+          <div id="paletteList" class="palette-list"></div>
+        </div>
+        <div class="section export-section">
+          <button id="exportLayersBtn" class="btn secondary full" disabled>Download Layer SVGs</button>
+          <button id="exportCombinedSideBtn" class="btn primary full" disabled>Download Combined SVG</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  ./js/app.jsscript>
+</body>
+</html>
