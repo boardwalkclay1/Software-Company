@@ -4,71 +4,69 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#10172a">
+  <title>Log In | Go Time Connect</title>
 
-  <title>Login | Go Time Connect</title>
-
-  <link rel="stylesheet" href="../css/connect-auth.css">
-  <script type="module" src="../js/connect-auth.js"></script>
+  <link rel="stylesheet" href="../css/connect.css">
+  <script type="module" src="../js/connect.js"></script>
 </head>
+<body class="auth-page">
 
-<body>
   <main class="auth-shell">
-    <section class="auth-card" aria-labelledby="loginTitle">
+    <section class="auth-card">
 
-      <div class="brand">
+      <div class="auth-brand">
         <div class="brand-icon">G</div>
         <h1>Go Time <span>Connect</span></h1>
-        <p>Welcome back. Let's get connected.</p>
+        <p>Stay connected, anywhere.</p>
       </div>
 
-      <h2 id="loginTitle">Log In</h2>
+      <h2>Welcome Back</h2>
+      <p class="auth-description">
+        Log in to your Go Time Connect account.
+      </p>
 
       <form id="loginForm">
+
         <label for="username">Username</label>
         <input
           id="username"
-          name="username"
           type="text"
-          minlength="3"
-          maxlength="30"
           autocomplete="username"
           autocapitalize="none"
           spellcheck="false"
-          placeholder="Your username"
+          maxlength="30"
+          placeholder="Enter your username"
           required
         >
 
         <label for="password">Password</label>
         <input
           id="password"
-          name="password"
           type="password"
           autocomplete="current-password"
-          placeholder="Your password"
+          placeholder="Enter your password"
           required
         >
 
         <button
-          type="submit"
           id="submitBtn"
-          class="primary-btn"
+          type="submit"
+          class="primary-btn auth-submit"
         >
           Log In
         </button>
+
       </form>
 
-      <p id="authMessage" class="auth-message" role="status" aria-live="polite"></p>
+      <p id="authMessage" class="auth-message" role="status"></p>
 
       <p class="auth-switch">
-        New to Go Time Connect?
-        <a href="./signup.html">Create an account</a>
-      </p>
-
-      <p class="back-link">
-        <a href="../index.html">Back to Go Time Connect</a>
+        Don't have an account?
+        <a href="./signup.html">Sign Up</a>
       </p>
 
     </section>
   </main>
+
 </body>
 </html>
