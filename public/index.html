@@ -6,46 +6,94 @@
   <meta name="theme-color" content="#0b0f17">
 
   <title>Go Time Software | Apps, Websites & Digital Systems</title>
-  <meta name="description" content="Go Time builds custom apps, websites, automation, integrations and digital products for businesses, creators and entrepreneurs.">
+
+  <meta
+    name="description"
+    content="Go Time builds custom apps, websites, automation, integrations, creative tools and digital products for businesses, creators and entrepreneurs."
+  >
 
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" type="image/png" href="/assets/img/go-time-logo.png">
   <link rel="apple-touch-icon" href="/assets/img/go-time-logo.png">
 
+  <!-- SOCIAL SHARING -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Go Time Software">
   <meta property="og:title" content="Go Time Software | We Build Real Systems">
-  <meta property="og:description" content="Custom software, websites, automation and digital products engineered by Go Time.">
-  <meta property="og:image" content="/assets/img/logos/go-time-logo.png">
+  <meta
+    property="og:description"
+    content="Custom software, websites, automation, creative tools and digital products engineered by Go Time."
+  >
+  <meta property="og:image" content="/assets/img/go-time-logo.png">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Go Time Software">
-  <meta name="twitter:description" content="Real software and digital systems engineered by Go Time.">
-  <meta name="twitter:image" content="/assets/img/logos/go-time-logo.png">
+  <meta
+    name="twitter:description"
+    content="Real software and digital systems engineered by Go Time."
+  >
+  <meta name="twitter:image" content="/assets/img/go-time-logo.png">
 
+  <!-- STYLES -->
   <link rel="stylesheet" href="/css/dropdowns.css">
   <link rel="stylesheet" href="/css/index.css">
+  <link rel="stylesheet" href="/css/catalog.css">
 
+  <!-- MAIN APPLICATION -->
   <script type="module" src="/js/index.js"></script>
+
+  <!-- SHARED CATALOG -->
+  <script type="module">
+    import {
+      initializeScrollingCards
+    } from "/js/shared/scrolling-cards.js";
+
+    function initializeShowcases() {
+      initializeScrollingCards({
+        selector: "#homeToolsCatalog",
+        type: "tools"
+      });
+
+      initializeScrollingCards({
+        selector: "#homeProductsCatalog",
+        type: "products"
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener(
+        "DOMContentLoaded",
+        initializeShowcases,
+        { once: true }
+      );
+    } else {
+      initializeShowcases();
+    }
+  </script>
 </head>
 
 <body class="theme-dark">
 
-  <!-- LOGO OPENS FULL NAVIGATION -->
+  <!-- ========================================
+       GO TIME LOGO NAVIGATION
+  ======================================== -->
+
   <header class="site-header">
     <div class="header-inner">
+
       <button
         id="menuTrigger"
         class="logo-block stone-glow"
         type="button"
         aria-label="Open Go Time navigation"
         aria-controls="navPanel"
-        aria-expanded="false">
-
+        aria-expanded="false"
+      >
         <img
           src="/assets/img/go-time-logo.png"
           class="logo-img"
-          alt="Go Time logo">
+          alt="Go Time logo"
+        >
 
         <span class="logo-text-block">
           <span class="logo-line-top">GO</span>
@@ -53,31 +101,49 @@
           <span class="logo-sub">Software Development</span>
         </span>
       </button>
+
     </div>
   </header>
 
-  <!-- REUSABLE FULLSCREEN NAV -->
+  <!-- ========================================
+       FULLSCREEN NAVIGATION
+  ======================================== -->
+
   <nav
     id="navPanel"
     class="nav-panel"
     aria-label="Go Time navigation"
     aria-hidden="true"
-    inert>
-
-    <button id="closeNav" class="close-btn"
-      type="button" aria-label="Close navigation">✕</button>
+    inert
+  >
+    <button
+      id="closeNav"
+      class="close-btn"
+      type="button"
+      aria-label="Close navigation"
+    >
+      ✕
+    </button>
 
     <div id="navLinks" class="nav-links stone-glow"></div>
   </nav>
 
   <main class="page-container" id="start">
 
-    <!-- HERO -->
+    <!-- ========================================
+         HERO
+    ======================================== -->
+
     <section class="home-hero stone-glow">
       <div class="hero-content">
-        <span class="section-eyebrow">GO TIME SOFTWARE DEVELOPMENT</span>
 
-        <h1 class="hero-title">We Build Real Systems</h1>
+        <span class="section-eyebrow">
+          GO TIME SOFTWARE DEVELOPMENT
+        </span>
+
+        <h1 class="hero-title">
+          We Build Real Systems
+        </h1>
 
         <p class="hero-sub">
           Custom Apps • Cinematic Websites • Automation •
@@ -94,29 +160,44 @@
           <a class="primary-action" href="#build-options">
             Build With Go Time
           </a>
+
+          <a class="secondary-action" href="#tools">
+            Explore Our Tools
+          </a>
+
           <a class="secondary-action" href="#products">
             Explore Our Products
           </a>
         </div>
+
       </div>
     </section>
 
-    <!-- TWO PRIMARY CHOICES -->
+    <!-- ========================================
+         TWO PRIMARY CHOICES
+    ======================================== -->
+
     <section class="section build-section" id="build-options">
+
       <div class="section-heading stone-text">
         <span class="section-eyebrow">START HERE</span>
+
         <h2>What Can Go Time Build For You?</h2>
+
         <p>
           Have your own idea? We'll help you develop it.
-          Prefer something ready-made? Explore our Go Time applications.
+          Prefer something ready-made? Explore our Go Time
+          applications and creative tools.
         </p>
       </div>
 
       <div class="build-choice-grid">
 
         <article class="build-choice-card">
-          <div class="choice-icon">⌨️</div>
+          <div class="choice-icon" aria-hidden="true">⌨️</div>
+
           <h3>We Make Apps</h3>
+
           <p>
             Bring us your idea for a web app, business system,
             interactive tool or custom software platform.
@@ -124,8 +205,10 @@
 
           <details class="service-dropdown">
             <summary>What can we build?</summary>
+
             <div class="dropdown-content">
               <p>Custom software designed around your project.</p>
+
               <ul>
                 <li>Business management applications</li>
                 <li>Customer portals and dashboards</li>
@@ -141,8 +224,9 @@
             <a class="bubble-link" href="/pages/apps.html">
               Learn About App Development
             </a>
+
             <a class="primary-action" href="/pages/forms/app-request.html">
-              Request & Pay for an App
+              Request &amp; Pay for an App
             </a>
           </div>
 
@@ -153,8 +237,10 @@
         </article>
 
         <article class="build-choice-card">
-          <div class="choice-icon">📦</div>
+          <div class="choice-icon" aria-hidden="true">📦</div>
+
           <h3>Get a Go Time App</h3>
+
           <p>
             Explore ready-made applications and digital products
             developed under the Go Time brand.
@@ -162,6 +248,7 @@
 
           <details class="service-dropdown">
             <summary>Explore our products</summary>
+
             <div class="dropdown-content">
               <ul>
                 <li>Business applications</li>
@@ -170,17 +257,19 @@
                 <li>Interactive tools and widgets</li>
                 <li>Specialized software utilities</li>
               </ul>
+
               <p>
-                Each product has its own information,
-                pricing and account management.
+                Product demonstrations and purchase options
+                are managed individually.
               </p>
             </div>
           </details>
 
           <div class="choice-actions">
-            <a class="bubble-link" href="/pages/app-store.html">
-              Browse Go Time Apps
+            <a class="bubble-link" href="/products/index.html">
+              Browse Go Time Products
             </a>
+
             <a class="primary-action" href="#products">
               Featured Products
             </a>
@@ -190,98 +279,230 @@
       </div>
     </section>
 
-    <!-- SERVICES GENERATED BY JS -->
+    <!-- ========================================
+         SERVICES
+         GENERATED BY EXISTING JS
+    ======================================== -->
+
     <section class="section" id="services">
       <div class="section-heading stone-text">
         <span class="section-eyebrow">OUR SERVICES</span>
+
         <h2>Technology Built Around Your Needs</h2>
-        <p>Explore a service, learn what's included, or request a project.</p>
-      </div>
-      <div id="serviceGrid" class="service-grid"></div>
-    </section>
 
-    <!-- PORTFOLIO GENERATED BY JS -->
-    <section class="section" id="portfolio">
-      <div class="section-heading stone-text">
-        <span class="section-eyebrow">FEATURED DEVELOPMENT WORK</span>
-        <h2>Explore What We Build</h2>
-        <p>Interactive projects and applications developed through Go Time.</p>
-      </div>
-      <div id="portfolioGrid" class="portfolio-grid"></div>
-    </section>
-
-    <!-- FEATURED PRODUCTS -->
-    <section class="section" id="products">
-      <div class="section-heading stone-text">
-        <span class="section-eyebrow">GO TIME PRODUCTS</span>
-        <h2>Our Featured Digital Products</h2>
         <p>
-          Explore our portable storefront and digital menu platform,
-          each with its own product experience.
+          Explore a service, learn what's included,
+          or request a project.
         </p>
       </div>
 
+      <div id="serviceGrid" class="service-grid"></div>
+    </section>
+
+    <!-- ========================================
+         GO TIME TOOLS SHOWCASE
+    ======================================== -->
+
+    <section class="section catalog-showcase" id="tools">
+
+      <div class="section-heading stone-text">
+        <span class="section-eyebrow">GO TIME CREATIVE TOOLS</span>
+
+        <h2>Powerful Tools for Creative Work</h2>
+
+        <p>
+          Explore our collection of browser-based development,
+          design, image editing and content creation tools.
+          Each tool has its own workspace and features.
+        </p>
+      </div>
+
+      <div
+        id="homeToolsCatalog"
+        class="gt-catalog-container"
+        data-gotime-catalog="tools"
+        aria-label="Go Time tools catalog"
+      ></div>
+
+      <div class="bubble-links">
+        <a class="bubble-link" href="/tools/index.html">
+          Explore All Go Time Tools →
+        </a>
+      </div>
+
+    </section>
+
+    <!-- ========================================
+         PORTFOLIO
+         GENERATED BY EXISTING JS
+    ======================================== -->
+
+    <section class="section" id="portfolio">
+
+      <div class="section-heading stone-text">
+        <span class="section-eyebrow">
+          FEATURED DEVELOPMENT WORK
+        </span>
+
+        <h2>Explore What We Build</h2>
+
+        <p>
+          Interactive projects and applications
+          developed through Go Time.
+        </p>
+      </div>
+
+      <div id="portfolioGrid" class="portfolio-grid"></div>
+
+    </section>
+
+    <!-- ========================================
+         GO TIME PRODUCTS SHOWCASE
+    ======================================== -->
+
+    <section class="section catalog-showcase" id="products">
+
+      <div class="section-heading stone-text">
+        <span class="section-eyebrow">GO TIME PRODUCTS</span>
+
+        <h2>Our Digital Products</h2>
+
+        <p>
+          Discover our portable storefront, communication
+          platform and QR-powered digital menu solutions.
+          Explore each product and its current demonstration.
+        </p>
+      </div>
+
+      <div
+        id="homeProductsCatalog"
+        class="gt-catalog-container"
+        data-gotime-catalog="products"
+        aria-label="Go Time products catalog"
+      ></div>
+
+      <!-- PRESERVED FOR EXISTING PRODUCT JS -->
       <div id="productGrid" class="product-grid"></div>
 
       <div class="bubble-links">
+        <a class="bubble-link" href="/products/index.html">
+          Explore All Go Time Products →
+        </a>
+
         <a class="bubble-link" href="/pages/app-store.html">
-          Browse All Go Time Apps
+          Browse Go Time Apps →
         </a>
       </div>
+
     </section>
 
-    <!-- OPPORTUNITIES GENERATED BY JS -->
+    <!-- ========================================
+         OPPORTUNITIES
+         GENERATED BY EXISTING JS
+    ======================================== -->
+
     <section class="section" id="opportunities">
+
       <div class="section-heading stone-text">
         <span class="section-eyebrow">WORK WITH GO TIME</span>
-        <h2>Sales & Career Opportunities</h2>
+
+        <h2>Sales &amp; Career Opportunities</h2>
+
         <p>
           Interested in representing Go Time or contributing
           to our development projects?
         </p>
       </div>
+
       <div id="opportunityGrid" class="opportunity-grid"></div>
+
     </section>
 
-    <!-- CONTACT -->
+    <!-- ========================================
+         CONTACT
+    ======================================== -->
+
     <section class="section contact-section" id="contact">
+
       <div class="contact-cta">
-        <span class="section-eyebrow">LET'S BUILD SOMETHING</span>
-        <h2 class="stone-text">Have an Idea? Let's Talk.</h2>
+        <span class="section-eyebrow">
+          LET'S BUILD SOMETHING
+        </span>
+
+        <h2 class="stone-text">
+          Have an Idea? Let's Talk.
+        </h2>
+
         <p class="stone-text">
-          Tell us what you want to create, improve, automate or connect.
+          Tell us what you want to create, improve,
+          automate or connect.
         </p>
+
         <div class="hero-actions">
           <a class="primary-action" href="/pages/forms/app-request.html">
             Start a Project
           </a>
+
           <a class="secondary-action" href="/pages/contact.html">
             Contact Go Time
           </a>
         </div>
       </div>
+
     </section>
 
   </main>
 
-  <a href="/pages/contact.html" class="floating-contact">Contact</a>
+  <!-- ========================================
+       FLOATING CONTACT
+  ======================================== -->
+
+  <a
+    href="/pages/contact.html"
+    class="floating-contact"
+  >
+    Contact
+  </a>
+
+  <!-- ========================================
+       FOOTER
+  ======================================== -->
 
   <footer class="site-footer">
+
     <div class="footer-inner">
+
       <div class="footer-company">
         <img
           src="/assets/img/go-time-logo.png"
           alt="Go Time logo"
-          class="footer-logo">
+          class="footer-logo"
+        >
 
         <h3>GO TIME SOFTWARE</h3>
+
         <p>
           Custom Software Development • Digital Products •
           Automation • Connected Technology
         </p>
+
+        <div class="bubble-links">
+          <a class="bubble-link" href="/tools/index.html">
+            Tools
+          </a>
+
+          <a class="bubble-link" href="/products/index.html">
+            Products
+          </a>
+
+          <a class="bubble-link" href="/pages/contact.html">
+            Contact
+          </a>
+        </div>
       </div>
 
       <div id="footerColumns" class="footer-columns"></div>
+
     </div>
 
     <div class="footer-bottom">
@@ -289,9 +510,6 @@
         &copy; <span id="currentYear"></span>
         Go Time Software. All rights reserved.
       </span>
-      <span>Designed, Developed & Engineered by Go Time</span>
-    </div>
-  </footer>
 
-</body>
-</html>
+      <span>
+        Designed, Developed &amp; Engineered by Go
