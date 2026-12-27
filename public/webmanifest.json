@@ -1,0 +1,27 @@
+{
+  "id": "/",
+  "name": "Go Time",
+  "short_name": "Go Time",
+  "description": "Go Time is a software development platform offering innovative digital products, business applications, utilities, and interactive tools. Engineered by Go Time.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0f17",
+  "theme_color": "#0b0f17",
+  "lang": "en-US",
+  "dir": "ltr",
+  "categories": [
+    "business",
+    "productivity",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "/assets/img/go-time-logo.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
