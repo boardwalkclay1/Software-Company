@@ -18,6 +18,7 @@ import { initRegistryIO } from "./modules/registry-io.js";
 import { initDragDrop } from "./modules/drag-drop.js";
 import { initValidator } from "./modules/validator.js";
 import { initAnchorEditor } from "./modules/anchor-editor.js";
+import { initBulkImport } from "./modules/bulk-import.js";
 
 function initialize() {
   initCore();
@@ -28,6 +29,7 @@ function initialize() {
   initDragDrop();
   initValidator();
   initAnchorEditor();
+  initBulkImport();
 }
 
 if (document.readyState === "loading") {
