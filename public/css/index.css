@@ -1,80 +1,31 @@
 /* ==========================================================
    GO TIME SOFTWARE
    COMPLETE HOMEPAGE STYLESHEET
-   File: public/css/index.css
-
-   Connected files:
-   /index.html
-   /js/index.js
-   /js/nav.js
-   /css/dropdowns.css
-
-   Main features:
-   - Full background image
-   - Stone-glow typography
-   - Clickable logo navigation
-   - Fullscreen navigation overlay
-   - Responsive homepage hero
-   - Custom development choices
-   - Service cards and dropdowns
-   - Portfolio previews
-   - Pocket Store and QR Menu products
-   - Sales and career opportunities
-   - Contact section
-   - Footer
-   - Scroll reveal effects
-   ========================================================== */
-
-
-/* ==========================================================
-   01. DESIGN VARIABLES
    ========================================================== */
 
 :root {
   --gt-bg: #080b11;
   --gt-black: #05070b;
   --gt-dark: #101722;
-
   --gt-panel: rgba(10, 15, 24, 0.84);
   --gt-panel-light: rgba(27, 35, 48, 0.86);
-  --gt-panel-hover: rgba(36, 46, 62, 0.92);
-
   --gt-white: #f4f5f7;
   --gt-silver: #d4d8de;
   --gt-muted: #aeb7c4;
-
   --gt-orange: #ff9d27;
   --gt-yellow: #ffd35c;
   --gt-red: #ff5555;
-  --gt-green: #42d69d;
-
-  --gt-border: rgba(255, 255, 255, 0.15);
-  --gt-border-strong: rgba(255, 255, 255, 0.28);
-
-  --gt-glow:
-    0 0 22px rgba(255, 255, 255, 0.13);
-
-  --gt-shadow:
-    0 14px 38px rgba(0, 0, 0, 0.45);
-
+  --gt-border: rgba(255,255,255,0.15);
+  --gt-border-strong: rgba(255,255,255,0.28);
+  --gt-shadow: 0 14px 38px rgba(0,0,0,0.45);
   --gt-radius: 16px;
   --gt-radius-lg: 24px;
-
   --gt-max-width: 1200px;
-
-  --gt-font:
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Arial,
-    sans-serif;
+  --gt-font: system-ui, -apple-system, BlinkMacSystemFont,
+             "Segoe UI", Arial, sans-serif;
 }
 
-
-/* ==========================================================
-   02. GLOBAL RESET
-   ========================================================== */
+/* GLOBAL */
 
 *,
 *::before,
@@ -99,6 +50,24 @@ body {
 
 body.nav-open {
   overflow: hidden;
+}
+
+body.theme-dark {
+  background-image: url("/assets/img/go-time-background.jpg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
+}
+
+body.theme-dark::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: rgba(0,0,0,0.60);
+  backdrop-filter: blur(2px);
 }
 
 button,
@@ -164,126 +133,72 @@ li {
   color: var(--gt-black);
 }
 
-
-/* ==========================================================
-   03. ORIGINAL GO TIME BACKGROUND
-   ========================================================== */
-
-body.theme-dark {
-  background-image:
-    url("/assets/img/go-time-background.jpg");
-
-  background-repeat: no-repeat;
-  background-position: center center;
-  background-size: cover;
-  background-attachment: fixed;
-}
-
-body.theme-dark::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-
-  background: rgba(0, 0, 0, 0.60);
-  backdrop-filter: blur(2px);
-
-  z-index: -1;
-  pointer-events: none;
-}
-
-
-/* ==========================================================
-   04. STONE GLOW TYPOGRAPHY
-   ========================================================== */
+/* STONE GLOW */
 
 .stone-glow,
 .stone-glow a,
 .stone-text {
   color: var(--gt-white);
-
   text-shadow:
-    0 0 6px rgba(255, 255, 255, 0.35),
-    0 0 12px rgba(255, 255, 255, 0.25),
-    0 0 18px rgba(0, 0, 0, 0.90);
+    0 0 6px rgba(255,255,255,0.35),
+    0 0 12px rgba(255,255,255,0.25),
+    0 0 18px rgba(0,0,0,0.9);
 }
 
 .section-eyebrow {
   display: inline-block;
-
   color: var(--gt-yellow);
-
   font-size: 12px;
   font-weight: 850;
   letter-spacing: 2.5px;
   text-transform: uppercase;
 }
 
-.small-note {
+.small-note,
+.section-note {
   font-size: 13px;
   color: var(--gt-muted);
 }
 
 .section-note {
   margin-top: 25px;
-  font-size: 13px;
-  color: var(--gt-muted);
 }
 
-
-/* ==========================================================
-   05. HEADER
-   ========================================================== */
+/* HEADER */
 
 .site-header {
   position: relative;
   z-index: 100;
-
   width: 100%;
-
-  background: rgba(6, 9, 15, 0.72);
-
-  border-bottom:
-    1px solid var(--gt-border);
-
+  background: rgba(6,9,15,0.72);
+  border-bottom: 1px solid var(--gt-border);
   backdrop-filter: blur(12px);
 }
 
 .header-inner {
-  width: min(100%, 1440px);
+  width: min(100%,1440px);
   margin: auto;
-
   padding: 18px 26px;
-
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 28px;
 }
 
-
-/* ==========================================================
-   06. CLICKABLE GO TIME LOGO
-   ========================================================== */
+/* CLICKABLE LOGO */
 
 .logo-block {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-
   flex-shrink: 0;
-
   padding: 0;
   border: 0;
   background: transparent;
-
   color: white;
   text-align: left;
-
   cursor: pointer;
-
-  transition:
-    opacity 0.2s ease,
-    transform 0.2s ease;
+  transition: opacity .2s, transform .2s;
 }
 
 .logo-block:hover {
@@ -291,36 +206,24 @@ body.theme-dark::before {
 }
 
 .logo-block:active {
-  transform: scale(0.98);
+  transform: scale(.98);
 }
 
 .logo-img {
   width: 66px;
   height: 66px;
-
   object-fit: contain;
-
-  filter:
-    drop-shadow(
-      0 0 9px rgba(255, 255, 255, 0.20)
-    );
-
-  transition:
-    filter 0.2s ease,
-    transform 0.2s ease;
+  filter: drop-shadow(0 0 9px rgba(255,255,255,.2));
+  transition: filter .2s;
 }
 
 .logo-block:hover .logo-img {
-  filter:
-    drop-shadow(
-      0 0 14px rgba(255, 211, 92, 0.55)
-    );
+  filter: drop-shadow(0 0 14px rgba(255,211,92,.55));
 }
 
 .logo-text-block {
   display: flex;
   flex-direction: column;
-
   line-height: 1;
   font-weight: 900;
 }
@@ -337,74 +240,51 @@ body.theme-dark::before {
 
 .logo-sub {
   margin-top: 5px;
-
   font-size: 10px;
   font-weight: 500;
   letter-spacing: 1.1px;
-
-  opacity: 0.85;
+  opacity: .85;
 }
 
-
-/* ==========================================================
-   07. FULLSCREEN NAVIGATION
-   ========================================================== */
+/* FULLSCREEN NAVIGATION */
 
 .nav-panel {
   position: fixed;
   inset: 0;
-
   z-index: 9999;
-
   display: flex;
   flex-direction: column;
-
-  padding:
-    30px clamp(20px, 5vw, 70px);
-
-  background:
-    rgba(4, 7, 12, 0.97);
-
+  padding: 30px clamp(20px,5vw,70px);
+  background: rgba(4,7,12,.97);
   backdrop-filter: blur(14px);
-
   overflow-y: auto;
   overscroll-behavior: contain;
-
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
-
   transform: translateX(-100%);
-
   transition:
-    transform 0.35s ease,
-    opacity 0.35s ease,
-    visibility 0.35s ease;
+    transform .35s ease,
+    opacity .35s ease,
+    visibility .35s ease;
 }
 
 .nav-panel.open {
   visibility: visible;
   opacity: 1;
   pointer-events: auto;
-
   transform: translateX(0);
 }
 
 .close-btn {
   align-self: flex-end;
-
   border: 0;
   padding: 5px 14px;
-
   background: transparent;
   color: var(--gt-red);
-
   font-size: 38px;
   font-weight: 700;
-
-  transition:
-    color 0.2s,
-    transform 0.2s;
+  transition: color .2s, transform .2s;
 }
 
 .close-btn:hover {
@@ -415,22 +295,16 @@ body.theme-dark::before {
 .nav-links {
   display: flex;
   flex-direction: column;
-
   gap: 14px;
-
   max-width: 650px;
   width: 100%;
-
   margin: 25px auto 60px;
 }
 
 .nav-group-label {
   display: block;
-
   margin: 18px 10px 3px;
-
   color: var(--gt-yellow);
-
   font-size: 11px;
   font-weight: 900;
   letter-spacing: 2px;
@@ -439,25 +313,16 @@ body.theme-dark::before {
 
 .nav-links a {
   display: block;
-
   padding: 9px 12px;
-
   border-radius: 9px;
-
-  font-size:
-    clamp(19px, 3vw, 27px);
-
+  font-size: clamp(19px,3vw,27px);
   font-weight: 750;
-
-  transition:
-    background 0.2s,
-    transform 0.2s,
-    color 0.2s;
+  transition: background .2s, transform .2s, color .2s;
 }
 
 .nav-links a:hover {
   color: var(--gt-yellow);
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255,255,255,.08);
   transform: translateX(5px);
 }
 
@@ -467,31 +332,21 @@ body.theme-dark::before {
 
 .nav-divider {
   height: 1px;
-
   margin: 14px 0;
-
   background: var(--gt-border);
 }
 
-
-/* ==========================================================
-   08. SHARED PAGE SECTIONS
-   ========================================================== */
+/* SECTIONS */
 
 .page-container {
   width: 100%;
 }
 
 .section {
-  width:
-    min(100%, var(--gt-max-width));
-
+  width: min(100%,var(--gt-max-width));
   margin: 0 auto;
-
   padding: 85px 24px;
-
   text-align: center;
-
   opacity: 1;
   transform: none;
 }
@@ -502,9 +357,7 @@ body.theme-dark::before {
 }
 
 .section-heading h2 {
-  font-size:
-    clamp(28px, 4vw, 43px);
-
+  font-size: clamp(28px,4vw,43px);
   margin: 12px 0;
 }
 
@@ -513,15 +366,10 @@ body.theme-dark::before {
   margin: 12px auto 0;
 }
 
-
-/* ==========================================================
-   09. SCROLL REVEAL ANIMATIONS
-   ========================================================== */
+/* SECTION REVEAL */
 
 body.reveal-ready .section {
-  transition:
-    opacity 0.65s ease,
-    transform 0.65s ease;
+  transition: opacity .65s ease, transform .65s ease;
 }
 
 body.reveal-ready .section:not(.visible) {
@@ -534,20 +382,14 @@ body.reveal-ready .section.visible {
   transform: translateY(0);
 }
 
-
-/* ==========================================================
-   10. HERO
-   ========================================================== */
+/* HERO */
 
 .home-hero {
   min-height: 560px;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   padding: 90px 24px 110px;
-
   text-align: center;
 }
 
@@ -557,32 +399,24 @@ body.reveal-ready .section.visible {
 }
 
 .hero-title {
-  font-size:
-    clamp(39px, 7vw, 76px);
-
+  font-size: clamp(39px,7vw,76px);
   font-weight: 900;
   line-height: 1.08;
   letter-spacing: -2px;
-
   margin: 18px 0;
 }
 
 .hero-sub {
-  font-size:
-    clamp(17px, 2.3vw, 23px);
-
+  font-size: clamp(17px,2.3vw,23px);
   color: var(--gt-white);
-
   font-weight: 650;
   line-height: 1.55;
-
   margin: 15px 0;
 }
 
 .hero-description {
   max-width: 700px;
   margin: 20px auto;
-
   font-size: 16px;
   color: var(--gt-silver);
 }
@@ -591,17 +425,12 @@ body.reveal-ready .section.visible {
   display: flex;
   justify-content: center;
   align-items: center;
-
   gap: 13px;
   flex-wrap: wrap;
-
   margin-top: 28px;
 }
 
-
-/* ==========================================================
-   11. BUTTON SYSTEM
-   ========================================================== */
+/* BUTTONS */
 
 .primary-action,
 .secondary-action,
@@ -609,58 +438,39 @@ body.reveal-ready .section.visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-
   min-height: 44px;
-
   padding: 11px 20px;
-
   border-radius: 10px;
-
   font-size: 14px;
   font-weight: 800;
   text-align: center;
-
   transition:
-    transform 0.2s ease,
-    background 0.2s ease,
-    box-shadow 0.2s ease;
+    transform .2s ease,
+    background .2s ease,
+    box-shadow .2s ease;
 }
 
 .primary-action {
-  background:
-    linear-gradient(
-      135deg,
-      var(--gt-yellow),
-      var(--gt-orange)
-    );
-
+  background: linear-gradient(
+    135deg,
+    var(--gt-yellow),
+    var(--gt-orange)
+  );
   color: #10141c;
-
-  box-shadow:
-    0 5px 20px rgba(255, 157, 39, 0.18);
+  box-shadow: 0 5px 20px rgba(255,157,39,.18);
 }
 
 .secondary-action {
-  border:
-    1px solid var(--gt-border-strong);
-
-  background:
-    rgba(255, 255, 255, 0.09);
-
+  border: 1px solid var(--gt-border-strong);
+  background: rgba(255,255,255,.09);
   color: white;
 }
 
 .bubble-link {
-  background:
-    rgba(255, 255, 255, 0.12);
-
-  border:
-    1px solid var(--gt-border);
-
+  background: rgba(255,255,255,.12);
+  border: 1px solid var(--gt-border);
   color: var(--gt-white);
-
-  box-shadow:
-    0 0 12px rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 12px rgba(255,255,255,.08);
 }
 
 .primary-action:hover,
@@ -670,56 +480,36 @@ body.reveal-ready .section.visible {
 }
 
 .primary-action:hover {
-  box-shadow:
-    0 8px 25px rgba(255, 157, 39, 0.30);
+  box-shadow: 0 8px 25px rgba(255,157,39,.30);
 }
 
 .secondary-action:hover,
 .bubble-link:hover {
-  background:
-    rgba(255, 255, 255, 0.19);
+  background: rgba(255,255,255,.19);
 }
 
-
-/* ==========================================================
-   12. PRIMARY BUILD CHOICES
-   ========================================================== */
+/* BUILD CHOICES */
 
 .build-choice-grid {
   display: grid;
-
-  grid-template-columns:
-    repeat(2, minmax(0, 1fr));
-
+  grid-template-columns: repeat(2,minmax(0,1fr));
   gap: 22px;
 }
 
 .build-choice-card {
   display: flex;
   flex-direction: column;
-
   padding: 34px;
-
   background: var(--gt-panel);
-
-  border:
-    1px solid var(--gt-border-strong);
-
+  border: 1px solid var(--gt-border-strong);
   border-radius: var(--gt-radius-lg);
-
   box-shadow: var(--gt-shadow);
-
   text-align: left;
-
-  transition:
-    border-color 0.25s,
-    transform 0.25s;
+  transition: border-color .25s, transform .25s;
 }
 
 .build-choice-card:hover {
-  border-color:
-    rgba(255, 211, 92, 0.45);
-
+  border-color: rgba(255,211,92,.45);
   transform: translateY(-3px);
 }
 
@@ -740,10 +530,8 @@ body.reveal-ready .section.visible {
 .choice-actions {
   display: flex;
   flex-wrap: wrap;
-
   gap: 10px;
   margin-top: auto;
-
   padding-top: 22px;
 }
 
@@ -751,56 +539,40 @@ body.reveal-ready .section.visible {
   margin-top: 15px;
 }
 
-
-/* ==========================================================
-   13. DROPDOWNS
-   ========================================================== */
+/* DROPDOWNS */
 
 .service-dropdown,
 .portfolio-details {
   margin-top: 18px;
-
-  border:
-    1px solid var(--gt-border);
-
+  border: 1px solid var(--gt-border);
   border-radius: 12px;
-
   overflow: hidden;
-
-  background:
-    rgba(255, 255, 255, 0.045);
-
+  background: rgba(255,255,255,.045);
   text-align: left;
 }
 
 .service-dropdown summary,
 .portfolio-details summary {
   padding: 13px 16px;
-
   cursor: pointer;
   font-weight: 800;
-
   color: var(--gt-white);
-
-  transition: background 0.2s;
+  transition: background .2s;
 }
 
 .service-dropdown summary:hover,
 .portfolio-details summary:hover {
-  background:
-    rgba(255, 255, 255, 0.08);
+  background: rgba(255,255,255,.08);
 }
 
 .service-dropdown[open] summary,
 .portfolio-details[open] summary {
-  border-bottom:
-    1px solid var(--gt-border);
+  border-bottom: 1px solid var(--gt-border);
 }
 
 .dropdown-content,
 .portfolio-details p {
   padding: 15px 18px;
-
   font-size: 14px;
   color: var(--gt-muted);
 }
@@ -817,17 +589,11 @@ body.reveal-ready .section.visible {
   color: var(--gt-silver);
 }
 
-
-/* ==========================================================
-   14. SERVICE CARDS
-   ========================================================== */
+/* SERVICE CARDS */
 
 .service-grid {
   display: grid;
-
-  grid-template-columns:
-    repeat(3, minmax(0, 1fr));
-
+  grid-template-columns: repeat(3,minmax(0,1fr));
   gap: 20px;
 }
 
@@ -837,34 +603,24 @@ body.reveal-ready .section.visible {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-
+  min-width: 0;
   padding: 26px;
-
   border-radius: var(--gt-radius);
-
-  border:
-    1px solid var(--gt-border);
-
+  border: 1px solid var(--gt-border);
   background: var(--gt-panel);
-
   box-shadow: var(--gt-shadow);
-
   text-align: left;
-
   transition:
-    transform 0.25s,
-    border-color 0.25s,
-    background 0.25s;
+    transform .25s,
+    border-color .25s,
+    background .25s;
 }
 
 .service-card:hover,
 .product-card:hover,
 .opportunity-card:hover {
   transform: translateY(-4px);
-
-  border-color:
-    rgba(255, 211, 92, 0.35);
-
+  border-color: rgba(255,211,92,.35);
   background: var(--gt-panel-light);
 }
 
@@ -891,9 +647,7 @@ body.reveal-ready .section.visible {
 .product-actions {
   display: flex;
   flex-wrap: wrap;
-
   gap: 9px;
-
   margin-top: auto;
   padding-top: 18px;
 }
@@ -908,34 +662,21 @@ body.reveal-ready .section.visible {
   margin-bottom: 20px;
 }
 
-
-/* ==========================================================
-   15. PORTFOLIO
-   ========================================================== */
+/* PORTFOLIO */
 
 .portfolio-grid {
   display: grid;
-
-  grid-template-columns:
-    repeat(2, minmax(0, 1fr));
-
+  grid-template-columns: repeat(2,minmax(0,1fr));
   gap: 24px;
 }
 
 .preview-card {
+  min-width: 0;
   padding: 25px;
-
   border-radius: var(--gt-radius);
-
-  border:
-    1px solid var(--gt-border);
-
-  background:
-    rgba(0, 0, 0, 0.60);
-
-  box-shadow:
-    0 0 25px rgba(0, 0, 0, 0.55);
-
+  border: 1px solid var(--gt-border);
+  background: rgba(0,0,0,.60);
+  box-shadow: 0 0 25px rgba(0,0,0,.55);
   text-align: left;
 }
 
@@ -943,7 +684,6 @@ body.reveal-ready .section.visible {
   font-size: 11px;
   letter-spacing: 1.5px;
   font-weight: 850;
-
   color: var(--gt-yellow);
 }
 
@@ -958,15 +698,11 @@ body.reveal-ready .section.visible {
 
 .preview-card iframe {
   display: block;
-
   width: 100%;
   height: 330px;
-
   border: 0;
   border-radius: 12px;
-
   background: #000;
-
   margin: 20px 0;
 }
 
@@ -980,23 +716,18 @@ body.reveal-ready .section.visible {
   margin-top: 20px;
 }
 
+/* FEATURED PRODUCTS */
 
-/* ==========================================================
-   16. FEATURED GO TIME PRODUCTS
-   ========================================================== */
-
-.product-grid {
+.product-grid,
+#products .product-grid {
   display: grid;
-
-  grid-template-columns:
-    repeat(2, minmax(0, 1fr));
-
+  grid-template-columns: repeat(2,minmax(0,1fr));
   gap: 22px;
 }
 
 .product-card {
   position: relative;
-  padding: 32px;
+  padding: 26px;
 }
 
 .product-card h3 {
@@ -1019,21 +750,12 @@ body.reveal-ready .section.visible {
 .product-status {
   display: inline-flex;
   align-self: flex-start;
-
   margin-top: 14px;
-
   padding: 6px 13px;
-
   border-radius: 50px;
-
-  background:
-    rgba(255, 211, 92, 0.12);
-
-  border:
-    1px solid rgba(255, 211, 92, 0.28);
-
+  background: rgba(255,211,92,.12);
+  border: 1px solid rgba(255,211,92,.28);
   color: var(--gt-yellow);
-
   font-size: 11px;
   font-weight: 800;
 }
@@ -1042,17 +764,47 @@ body.reveal-ready .section.visible {
   margin-top: 30px;
 }
 
+/* PRODUCT PHOTO FRAMES */
 
-/* ==========================================================
-   17. OPPORTUNITIES
-   ========================================================== */
+.product-photo {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 13px;
+  background: #141e2d;
+  border: 1px solid var(--gt-border);
+  margin-bottom: 20px;
+  display: grid;
+  place-items: center;
+}
+
+.product-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  transition: transform .3s ease;
+}
+
+.product-card:hover .product-photo img {
+  transform: scale(1.035);
+}
+
+.product-photo-fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-size: 65px;
+  background: linear-gradient(135deg,#172235,#263b54);
+}
+
+/* OPPORTUNITIES */
 
 .opportunity-grid {
   display: grid;
-
-  grid-template-columns:
-    repeat(2, minmax(0, 1fr));
-
+  grid-template-columns: repeat(2,minmax(0,1fr));
   gap: 22px;
 }
 
@@ -1069,32 +821,20 @@ body.reveal-ready .section.visible {
   margin-bottom: 12px;
 }
 
-
-/* ==========================================================
-   18. CONTACT CTA
-   ========================================================== */
+/* CONTACT */
 
 .contact-cta {
   max-width: 950px;
   margin: auto;
-
   padding: 50px 35px;
-
-  background:
-    rgba(10, 15, 24, 0.86);
-
-  border:
-    1px solid var(--gt-border-strong);
-
+  background: rgba(10,15,24,.86);
+  border: 1px solid var(--gt-border-strong);
   border-radius: var(--gt-radius-lg);
-
   box-shadow: var(--gt-shadow);
 }
 
 .contact-cta h2 {
-  font-size:
-    clamp(28px, 4vw, 45px);
-
+  font-size: clamp(28px,4vw,45px);
   margin: 15px 0;
 }
 
@@ -1103,84 +843,44 @@ body.reveal-ready .section.visible {
   margin: 0 auto;
 }
 
-
-/* ==========================================================
-   19. FLOATING CONTACT BUTTON
-   ========================================================== */
+/* FLOATING CONTACT */
 
 .floating-contact {
   position: fixed;
-
   bottom: 22px;
   right: 22px;
-
   z-index: 1000;
-
   display: inline-flex;
   align-items: center;
   justify-content: center;
-
   padding: 13px 21px;
-
   border-radius: 50px;
-
-  background:
-    linear-gradient(
-      135deg,
-      #d9d9d9,
-      #f2f2f2
-    );
-
+  background: linear-gradient(135deg,#d9d9d9,#f2f2f2);
   color: #111;
-
-  border:
-    1px solid rgba(255, 255, 255, 0.45);
-
+  border: 1px solid rgba(255,255,255,.45);
   font-weight: 850;
-
-  box-shadow:
-    0 0 16px rgba(0, 0, 0, 0.60);
-
-  transition:
-    transform 0.2s ease,
-    background 0.2s ease;
+  box-shadow: 0 0 16px rgba(0,0,0,.60);
+  transition: transform .2s, background .2s;
 }
 
 .floating-contact:hover {
-  background:
-    linear-gradient(
-      135deg,
-      #ffffff,
-      #e6e6e6
-    );
-
+  background: linear-gradient(135deg,#fff,#e6e6e6);
   transform: scale(1.05);
 }
 
-
-/* ==========================================================
-   20. FOOTER
-   ========================================================== */
+/* FOOTER */
 
 .site-footer {
-  background:
-    rgba(4, 7, 12, 0.95);
-
-  border-top:
-    1px solid var(--gt-border);
-
+  background: rgba(4,7,12,.95);
+  border-top: 1px solid var(--gt-border);
   padding: 55px 24px 20px;
 }
 
 .footer-inner {
   max-width: var(--gt-max-width);
   margin: auto;
-
   display: grid;
-
-  grid-template-columns:
-    1.2fr 2fr;
-
+  grid-template-columns: 1.2fr 2fr;
   gap: 50px;
 }
 
@@ -1202,10 +902,7 @@ body.reveal-ready .section.visible {
 
 .footer-columns {
   display: grid;
-
-  grid-template-columns:
-    repeat(4, minmax(0, 1fr));
-
+  grid-template-columns: repeat(4,minmax(0,1fr));
   gap: 20px;
 }
 
@@ -1217,19 +914,14 @@ body.reveal-ready .section.visible {
 
 .footer-column h4 {
   margin: 0 0 10px;
-
   color: var(--gt-white);
   font-size: 15px;
 }
 
 .footer-column a {
   color: var(--gt-muted);
-
   font-size: 13px;
-
-  transition:
-    color 0.2s,
-    transform 0.2s;
+  transition: color .2s, transform .2s;
 }
 
 .footer-column a:hover {
@@ -1239,53 +931,32 @@ body.reveal-ready .section.visible {
 
 .footer-bottom {
   max-width: var(--gt-max-width);
-
   margin: 40px auto 0;
   padding-top: 20px;
-
-  border-top:
-    1px solid var(--gt-border);
-
+  border-top: 1px solid var(--gt-border);
   display: flex;
   justify-content: space-between;
-
   gap: 15px;
   flex-wrap: wrap;
-
   font-size: 12px;
   color: var(--gt-muted);
 }
 
+/* TABLETS */
 
-/* ==========================================================
-   21. RESPONSIVE TABLET
-   ========================================================== */
-
-@media (max-width: 1050px) {
-
+@media (max-width:1050px) {
   .service-grid {
-    grid-template-columns:
-      repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2,minmax(0,1fr));
   }
 
   .footer-inner {
     grid-template-columns: 1fr;
   }
-
-  .footer-columns {
-    grid-template-columns:
-      repeat(4, minmax(0, 1fr));
-  }
-
 }
 
+/* MOBILE */
 
-/* ==========================================================
-   22. RESPONSIVE MOBILE
-   ========================================================== */
-
-@media (max-width: 768px) {
-
+@media (max-width:768px) {
   html {
     scroll-padding-top: 65px;
   }
@@ -1331,13 +1002,13 @@ body.reveal-ready .section.visible {
   .build-choice-grid,
   .portfolio-grid,
   .product-grid,
+  #products .product-grid,
   .opportunity-grid {
     grid-template-columns: 1fr;
   }
 
   .service-grid {
-    grid-template-columns:
-      repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2,minmax(0,1fr));
   }
 
   .build-choice-card,
@@ -1350,30 +1021,23 @@ body.reveal-ready .section.visible {
   }
 
   .footer-columns {
-    grid-template-columns:
-      repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2,minmax(0,1fr));
   }
 
   .floating-contact {
     bottom: 14px;
     right: 14px;
-
     padding: 11px 16px;
-
     font-size: 13px;
   }
-
 }
 
+/* SMALL PHONES */
 
-/* ==========================================================
-   23. SMALL PHONES
-   ========================================================== */
-
-@media (max-width: 520px) {
-
+@media (max-width:520px) {
   .service-grid,
-  .product-grid {
+  .product-grid,
+  #products .product-grid {
     grid-template-columns: 1fr;
   }
 
@@ -1418,12 +1082,16 @@ body.reveal-ready .section.visible {
     height: 230px;
   }
 
+  .product-photo {
+    aspect-ratio: 4 / 3;
+  }
+
   .contact-cta {
     padding: 35px 20px;
   }
 
   .footer-columns {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2,minmax(0,1fr));
     gap: 30px 15px;
   }
 
@@ -1443,16 +1111,11 @@ body.reveal-ready .section.visible {
   .nav-links a {
     font-size: 20px;
   }
-
 }
 
-
-/* ==========================================================
-   24. REDUCED MOTION / ACCESSIBILITY
-   ========================================================== */
+/* ACCESSIBILITY */
 
 @media (prefers-reduced-motion: reduce) {
-
   html {
     scroll-behavior: auto;
   }
@@ -1460,14 +1123,13 @@ body.reveal-ready .section.visible {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
+    animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: .01ms !important;
   }
 
   body.reveal-ready .section {
     opacity: 1 !important;
     transform: none !important;
   }
-
 }
