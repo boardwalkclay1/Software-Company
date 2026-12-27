@@ -1,0 +1,229 @@
+:root {
+  color-scheme: dark;
+  --bg: #090d15;
+  --panel: #151c29;
+  --text: #f6f8fc;
+  --muted: #a0adbf;
+  --accent: #ffba25;
+  --danger: #f04b58;
+  --border: rgba(255,255,255,.12);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+button, select, input { font: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .4; cursor: not-allowed; }
+
+.app {
+  width: 100%;
+  max-width: 650px;
+  min-height: 100dvh;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 18px;
+}
+
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark { font-size: 35px; color: var(--accent); }
+.brand h1 { margin: 0; font-size: 18px; letter-spacing: 2px; }
+.brand small { font-size: 9px; letter-spacing: 2px; color: var(--muted); }
+
+.icon-btn, .control-btn, .gallery-button {
+  border: 1px solid var(--border);
+  background: rgba(20,26,37,.72);
+  color: white;
+  border-radius: 14px;
+}
+
+.icon-btn { width: 42px; height: 42px; font-size: 22px; }
+
+.camera-stage {
+  position: relative;
+  flex: 1;
+  min-height: 330px;
+  background: #030508;
+  overflow: hidden;
+}
+
+#cameraPreview {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+}
+
+.camera-message {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 25px;
+  text-align: center;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.camera-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 15px;
+  pointer-events: none;
+}
+
+.camera-overlay button { pointer-events: auto; }
+
+.status-row, .quick-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-pill, .recording-timer {
+  padding: 8px 12px;
+  border-radius: 20px;
+  background: rgba(0,0,0,.65);
+  font-size: 12px;
+}
+
+.recording-timer { color: #ff6b77; font-weight: 700; }
+.control-btn { flex: 1; height: 43px; font-size: 19px; }
+.control-btn.active { color: var(--accent); border-color: var(--accent); }
+
+.capture-panel {
+  padding: 18px 20px 20px;
+  background: var(--panel);
+}
+
+.mode-selector { display: flex; justify-content: center; gap: 28px; }
+.mode-btn {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  padding: 10px;
+}
+.mode-btn.active { color: var(--accent); border-bottom: 2px solid var(--accent); }
+
+.zoom-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 15px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.zoom-row input { flex: 1; min-width: 0; accent-color: var(--accent); }
+
+.capture-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.gallery-button { width: 58px; height: 58px; font-size: 25px; }
+
+.capture-button {
+  width: 80px;
+  height: 80px;
+  border: 5px solid white;
+  border-radius: 50%;
+  background: transparent;
+  display: grid;
+  place-items: center;
+}
+
+.capture-button span {
+  width: 60px;
+  height: 60px;
+  background: white;
+  border-radius: 50%;
+  transition: .2s;
+}
+
+.capture-button.video-mode span { background: var(--danger); }
+.capture-button.recording span {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  background: var(--danger);
+}
+
+.secondary-button {
+  width: 95px;
+  min-height: 48px;
+  padding: 8px;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#captureHint { text-align: center; color: var(--muted); font-size: 12px; }
+
+.settings-panel {
+  padding: 20px;
+  border-top: 1px solid var(--border);
+  background: var(--panel);
+}
+.settings-panel h2 { margin-top: 0; font-size: 18px; }
+.setting-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+  font-size: 14px;
+}
+.setting-line input { accent-color: var(--accent); }
+.setting-line select {
+  background: var(--bg);
+  color: white;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+}
+.settings-note { color: var(--muted); font-size: 12px; line-height: 1.5; }
+
+.app-footer {
+  text-align: center;
+  padding: 12px;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--muted);
+}
+
+.hidden { display: none !important; }
+
+@media (max-width: 360px) {
+  .capture-panel { padding: 12px; }
+  .capture-button { width: 68px; height: 68px; }
+  .capture-button span { width: 50px; height: 50px; }
+  .secondary-button { width: 85px; }
+}
