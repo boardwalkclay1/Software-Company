@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090d15">
+  <meta name="description" content="Go Camera by Go Time Software">
+  <title>Go Camera | Go Time Software</title>
+  ./css/index.css
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">◎</span>
+        <div>
+          <h1>GO CAMERA</h1>
+          <small>GO TIME SOFTWARE</small>
+        </div>
+      </div>
+      <button id="settingsBtn" class="icon-btn" aria-label="Camera settings">⚙</button>
+    </header>
+
+    <section class="camera-stage" aria-label="Camera viewfinder">
+      <video id="cameraPreview" autoplay muted playsinline></video>
+      <canvas id="photoCanvas" hidden></canvas>
+
+      <div id="cameraMessage" class="camera-message">
+        Tap Start Camera to begin
+      </div>
+
+      <div class="camera-overlay">
+        <div class="status-row">
+          <span id="cameraStatus" class="status-pill">Camera off</span>
+          <span id="recordingTimer" class="recording-timer hidden">● 00:00</span>
+        </div>
+
+        <div class="quick-controls">
+          <button id="flashBtn" class="control-btn" aria-label="Toggle torch" title="Torch">⚡</button>
+          <button id="timerBtn" class="control-btn" aria-label="Capture timer" title="Timer">◷</button>
+          <button id="audioBtn" class="control-btn active" aria-label="Toggle recording audio" title="Audio">🎙</button>
+          <button id="voiceBtn" class="control-btn" aria-label="Voice commands" title="Voice commands">🎤</button>
+          <button id="switchCameraBtn" class="control-btn" aria-label="Switch camera" title="Switch camera">↻</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="capture-panel">
+      <div class="mode-selector" aria-label="Camera mode">
+        <button class="mode-btn active" data-mode="photo">PHOTO</button>
+        <button class="mode-btn" data-mode="video">VIDEO</button>
+      </div>
+
+      <div class="zoom-row">
+        <label for="zoomSlider">Zoom</label>
+        <input id="zoomSlider" type="range" min="1" max="1" step="0.1" value="1" disabled>
+        <span id="zoomValue">1.0×</span>
+      </div>
+
+      <div class="capture-controls">
+        <button id="galleryBtn" class="gallery-button" aria-label="Open gallery">▦</button>
+        <button id="captureBtn" class="capture-button" aria-label="Take photo">
+          <span></span>
+        </button>
+        <button id="startCameraBtn" class="secondary-button">Start Camera</button>
+      </div>
+
+      <p id="captureHint" aria-live="polite">Ready to capture</p>
+    </section>
+
+    <section id="settingsPanel" class="settings-panel hidden">
+      <h2>Camera settings</h2>
+      <label class="setting-line">
+        <span>Record microphone audio</span>
+        <input id="audioSetting" type="checkbox" checked>
+      </label>
+      <label class="setting-line">
+        <span>Capture delay</span>
+        <select id="timerSetting">
+          <option value="0">Off</option>
+          <option value="3">3 seconds</option>
+          <option value="5">5 seconds</option>
+          <option value="10">10 seconds</option>
+        </select>
+      </label>
+      <p class="settings-note">Location, categories, gallery storage and custom voice commands will be added in later modules.</p>
+    </section>
+
+    <footer class="app-footer">GO TIME SOFTWARE · GO CAMERA</footer>
+  </main>
+
+  ./js/index.jsscript>
+</body>
+</html>
