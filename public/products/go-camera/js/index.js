@@ -1,203 +1,239 @@
-/**
- * Go Camera - Camera engine
- * Handles camera access, photos, torch, zoom and video recording.
- * Gallery persistence will be connected in the storage module.
- */
+import { GoCamera, downloadMedia } from "./camera.js";
 
-export class GoCamera {
-  constructor(videoElement, canvasElement) {
-    this.video = videoElement;
-    this.canvas = canvasElement;
-    this.stream = null;
-    this.recorder = null;
-    this.chunks = [];
-    this.facingMode = "environment";
-    this.audioEnabled = true;
-    this.torchEnabled = false;
-    this.recording = false;
-    this.recordingStarted = 0;
-    this.recordingTimerId = null;
-    this.onTimer = null;
+const $ = id => document.getElementById(id);
+
+const camera = new GoCamera($("cameraPreview"), $("photoCanvas"));
+
+let mode = "photo";
+let timerSeconds = 0;
+let busy = false;
+
+function message(text) {
+  $("captureHint").textContent = text;
+}
+
+function updateStatus() {
+  $("cameraStatus").textContent = camera.recording
+    ? "● Recording"
+    : camera.stream ? "Camera ready" : "Camera off";
+
+  $("cameraMessage").classList.toggle("hidden", Boolean(camera.stream));
+  $("captureBtn").classList.toggle("recording", camera.recording);
+  $("captureBtn").classList.toggle("video-mode", mode === "video");
+
+  $("captureBtn").setAttribute(
+    "aria-label",
+    camera.recording ? "Stop recording" :
+    mode === "video" ? "Start recording" : "Take photo"
+  );
+
+  $("recordingTimer").classList.toggle("hidden", !camera.recording);
+  $("startCameraBtn").textContent = camera.stream ? "Stop Camera" : "Start Camera";
+  $("audioBtn").classList.toggle("active", camera.audioEnabled);
+  $("flashBtn").classList.toggle("active", camera.torchEnabled);
+}
+
+function updateCapabilities(capabilities = {}) {
+  const flash = $("flashBtn");
+  flash.disabled = !capabilities.torch;
+  flash.title = capabilities.torch ? "Toggle torch" : "Torch unavailable";
+
+  const slider = $("zoomSlider");
+  if (capabilities.zoom) {
+    slider.disabled = false;
+    slider.min = capabilities.zoom.min;
+    slider.max = capabilities.zoom.max;
+    slider.step = capabilities.zoom.step || 0.1;
+    slider.value = camera.getVideoTrack()?.getSettings().zoom || capabilities.zoom.min;
+  } else {
+    slider.disabled = true;
+    slider.min = 1;
+    slider.max = 1;
+    slider.value = 1;
   }
 
-  async start() {
-    if (!navigator.mediaDevices?.getUserMedia) {
-      throw new Error("Camera access requires HTTPS or localhost and a supported browser.");
+  $("zoomValue").textContent = Number(slider.value).toFixed(1) + "×";
+}
+
+function setMode(nextMode) {
+  if (camera.recording || busy) return;
+  mode = nextMode;
+
+  document.querySelectorAll(".mode-btn").forEach(button => {
+    button.classList.toggle("active", button.dataset.mode === mode);
+  });
+
+  updateStatus();
+  message(mode === "photo" ? "Ready to capture" : "Ready to record");
+}
+
+function fileName(prefix, extension) {
+  return `go-camera-${prefix}-${new Date().toISOString().replace(/[:.]/g, "-")}.${extension}`;
+}
+
+async function toggleCamera() {
+  if (busy || camera.recording) return;
+  busy = true;
+
+  try {
+    if (camera.stream) {
+      await camera.stop();
+      updateCapabilities();
+      message("Camera stopped");
+    } else {
+      const capabilities = await camera.start();
+      updateCapabilities(capabilities);
+      message("Camera ready");
     }
+  } catch (error) {
+    message(error.message);
+  } finally {
+    busy = false;
+    updateStatus();
+  }
+}
 
-    await this.stop();
-
-    this.stream = await navigator.mediaDevices.getUserMedia({
-      video: {
-        facingMode: { ideal: this.facingMode },
-        width: { ideal: 1920 },
-        height: { ideal: 1080 }
-      },
-      audio: this.audioEnabled
-    });
-
-    this.video.srcObject = this.stream;
-    await this.video.play();
-    return this.getCapabilities();
+async function capture() {
+  if (busy) return;
+  if (!camera.stream) {
+    message("Start the camera first");
+    return;
   }
 
-  async stop() {
-    if (this.recording) {
-      throw new Error("Stop recording before closing the camera.");
-    }
+  busy = true;
 
-    this.stream?.getTracks().forEach(track => track.stop());
-    this.stream = null;
-    this.video.srcObject = null;
-    this.torchEnabled = false;
-  }
-
-  getVideoTrack() {
-    return this.stream?.getVideoTracks()[0] || null;
-  }
-
-  getCapabilities() {
-    const track = this.getVideoTrack();
-    return track?.getCapabilities?.() || {};
-  }
-
-  async switchCamera() {
-    if (this.recording) throw new Error("Stop recording before switching cameras.");
-    this.facingMode = this.facingMode === "environment" ? "user" : "environment";
-    return this.start();
-  }
-
-  async setTorch(enabled) {
-    const track = this.getVideoTrack();
-    const capabilities = this.getCapabilities();
-
-    if (!track || !capabilities.torch) {
-      throw new Error("Torch control is not supported on this camera.");
-    }
-
-    await track.applyConstraints({
-      advanced: [{ torch: Boolean(enabled) }]
-    });
-
-    this.torchEnabled = Boolean(enabled);
-  }
-
-  async setZoom(value) {
-    const track = this.getVideoTrack();
-    const zoom = this.getCapabilities().zoom;
-
-    if (!track || !zoom) {
-      throw new Error("Zoom control is unavailable on this camera.");
-    }
-
-    const level = Math.max(zoom.min, Math.min(zoom.max, Number(value)));
-    await track.applyConstraints({ advanced: [{ zoom: level }] });
-    return level;
-  }
-
-  async takePhoto() {
-    if (!this.stream || !this.video.videoWidth) {
-      throw new Error("Camera is not ready.");
-    }
-
-    const canvas = this.canvas;
-    canvas.width = this.video.videoWidth;
-    canvas.height = this.video.videoHeight;
-
-    const context = canvas.getContext("2d");
-    context.drawImage(this.video, 0, 0, canvas.width, canvas.height);
-
-    return new Promise((resolve, reject) => {
-      canvas.toBlob(
-        blob => blob ? resolve(blob) : reject(new Error("Photo capture failed.")),
-        "image/jpeg",
-        0.92
-      );
-    });
-  }
-
-  async setAudio(enabled) {
-    if (this.recording) {
-      throw new Error("Stop recording before changing audio.");
-    }
-
-    this.audioEnabled = Boolean(enabled);
-    if (this.stream) return this.start();
-    return {};
-  }
-
-  startRecording() {
-    if (!this.stream) throw new Error("Start the camera first.");
-    if (this.recording) return;
-
-    if (typeof MediaRecorder === "undefined") {
-      throw new Error("Video recording is not supported in this browser.");
-    }
-
-    const types = [
-      "video/webm;codecs=vp9,opus",
-      "video/webm;codecs=vp8,opus",
-      "video/webm",
-      "video/mp4"
-    ];
-
-    const mimeType = types.find(type => MediaRecorder.isTypeSupported(type));
-    const options = mimeType ? { mimeType } : undefined;
-
-    this.chunks = [];
-    this.recorder = new MediaRecorder(this.stream, options);
-
-    this.recorder.ondataavailable = event => {
-      if (event.data.size > 0) this.chunks.push(event.data);
-    };
-
-    this.recorder.start(1000);
-    this.recording = true;
-    this.recordingStarted = Date.now();
-
-    this.recordingTimerId = setInterval(() => {
-      this.onTimer?.(Math.floor((Date.now() - this.recordingStarted) / 1000));
-    }, 250);
-  }
-
-  stopRecording() {
-    return new Promise((resolve, reject) => {
-      if (!this.recorder || !this.recording) {
-        reject(new Error("No active recording."));
-        return;
+  try {
+    if (camera.recording) {
+      const blob = await camera.stopRecording();
+      const extension = blob.type.includes("mp4") ? "mp4" : "webm";
+      downloadMedia(blob, fileName("video", extension));
+      message("Video saved to downloads");
+    } else if (mode === "video") {
+      camera.startRecording();
+      message("Recording video...");
+    } else {
+      if (timerSeconds) {
+        for (let remaining = timerSeconds; remaining > 0; remaining--) {
+          message(`Taking photo in ${remaining}...`);
+          await new Promise(resolve => setTimeout(resolve, 1000));
+        }
       }
 
-      const recorder = this.recorder;
-
-      recorder.onstop = () => {
-        clearInterval(this.recordingTimerId);
-        this.recording = false;
-        this.recorder = null;
-
-        const type = recorder.mimeType || "video/webm";
-        resolve(new Blob(this.chunks, { type }));
-        this.chunks = [];
-      };
-
-      recorder.onerror = event => {
-        clearInterval(this.recordingTimerId);
-        this.recording = false;
-        reject(event.error || new Error("Recording failed."));
-      };
-
-      recorder.stop();
-    });
+      const blob = await camera.takePhoto();
+      downloadMedia(blob, fileName("photo", "jpg"));
+      message("Photo saved to downloads");
+    }
+  } catch (error) {
+    message(error.message);
+  } finally {
+    busy = false;
+    updateStatus();
   }
 }
 
-export function downloadMedia(blob, filename) {
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = filename;
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
+camera.onTimer = seconds => {
+  const minutes = String(Math.floor(seconds / 60)).padStart(2, "0");
+  const remainder = String(seconds % 60).padStart(2, "0");
+  $("recordingTimer").textContent = `● ${minutes}:${remainder}`;
+};
 
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
+$("startCameraBtn").addEventListener("click", toggleCamera);
+$("captureBtn").addEventListener("click", capture);
+
+document.querySelectorAll(".mode-btn").forEach(button => {
+  button.addEventListener("click", () => setMode(button.dataset.mode));
+});
+
+$("settingsBtn").addEventListener("click", () => {
+  $("settingsPanel").classList.toggle("hidden");
+});
+
+$("timerSetting").addEventListener("change", event => {
+  timerSeconds = Number(event.target.value);
+  message(timerSeconds ? `${timerSeconds}-second photo timer` : "Timer off");
+});
+
+$("timerBtn").addEventListener("click", () => {
+  const choices = [0, 3, 5, 10];
+  timerSeconds = choices[(choices.indexOf(timerSeconds) + 1) % choices.length];
+  $("timerSetting").value = String(timerSeconds);
+  message(timerSeconds ? `Timer: ${timerSeconds} seconds` : "Timer off");
+});
+
+async function changeAudio(enabled) {
+  if (busy || camera.recording) {
+    $("audioSetting").checked = camera.audioEnabled;
+    return;
+  }
+
+  busy = true;
+  try {
+    const capabilities = await camera.setAudio(enabled);
+    updateCapabilities(capabilities);
+    message(enabled ? "Audio enabled" : "Audio disabled");
+  } catch (error) {
+    $("audioSetting").checked = camera.audioEnabled;
+    message(error.message);
+  } finally {
+    busy = false;
+    updateStatus();
+  }
 }
+
+$("audioBtn").addEventListener("click", async () => {
+  const enabled = !camera.audioEnabled;
+  await changeAudio(enabled);
+  $("audioSetting").checked = camera.audioEnabled;
+});
+
+$("audioSetting").addEventListener("change", event => {
+  changeAudio(event.target.checked);
+});
+
+$("switchCameraBtn").addEventListener("click", async () => {
+  if (busy || camera.recording) return;
+  busy = true;
+
+  try {
+    const capabilities = await camera.switchCamera();
+    updateCapabilities(capabilities);
+    message("Camera switched");
+  } catch (error) {
+    message(error.message);
+  } finally {
+    busy = false;
+    updateStatus();
+  }
+});
+
+$("flashBtn").addEventListener("click", async () => {
+  try {
+    await camera.setTorch(!camera.torchEnabled);
+    message(camera.torchEnabled ? "Torch on" : "Torch off");
+  } catch (error) {
+    message(error.message);
+  }
+  updateStatus();
+});
+
+$("zoomSlider").addEventListener("input", async event => {
+  try {
+    const value = await camera.setZoom(event.target.value);
+    $("zoomValue").textContent = value.toFixed(1) + "×";
+  } catch (error) {
+    message(error.message);
+  }
+});
+
+$("galleryBtn").addEventListener("click", () => {
+  message("Go Gallery will connect in the storage batch.");
+});
+
+$("voiceBtn").addEventListener("click", () => {
+  message("Voice command module will be connected in a later batch.");
+});
+
+$("voiceBtn").disabled = true;
+$("galleryBtn").disabled = true;
+
+updateStatus();
