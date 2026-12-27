@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chainsaw Clay | Sprite Tester</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #101418;
+    color: #f5f5f5;
+    font-family: Arial, sans-serif;
+  }
+  header {
+    padding: 22px;
+    background: #202a30;
+    text-align: center;
+  }
+  h1 { margin: 0 0 8px; }
+  p { color: #b8c4ca; }
+  main {
+    max-width: 1050px;
+    margin: auto;
+    padding: 22px;
+  }
+  .stage {
+    background: #e5e5e5;
+    border: 3px solid #ffad24;
+    border-radius: 14px;
+    height: 350px;
+    display: grid;
+    place-items: center;
+  }
+  canvas {
+    width: min(100%, 650px);
+    height: 300px;
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+    gap: 15px;
+    margin: 22px 0;
+  }
+  .control {
+    background: #202a30;
+    padding: 15px;
+    border-radius: 10px;
+  }
+  label { display: block; margin-bottom: 9px; }
+  select, input, button {
+    width: 100%;
+    padding: 10px;
+    font: inherit;
+  }
+  button {
+    background: #ffad24;
+    border: 0;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .buttons {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .info {
+    background: #202a30;
+    border-radius: 10px;
+    padding: 18px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Chainsaw Clay Sprite Tester</h1>
+  <p>Test the actual chainsaw sprite sheet before connecting it to the game.</p>
+</header>
+
+<main>
+
+  <div class="stage">
+    <canvas id="gameCanvas" width="650" height="300"></canvas>
+  </div>
+
+  <div class="controls">
+    <div class="control">
+      <label for="animation">Animation row</label>
+      <select id="animation">
+        <option value="0">Row 1 - Idle / Startup</option>
+        <option value="1">Row 2 - Running / Smoke</option>
+        <option value="2">Row 3 - Cutting</option>
+        <option value="3">Row 4 - Heat / Recovery</option>
+        <option value="4">Row 5 - Viewing Angles</option>
+      </select>
+    </div>
+
+    <div class="control">
+      <label for="speed">Animation speed: <span id="speedValue">8</span> FPS</label>
+      <input id="speed" type="range" min="1" max="24" value="8">
+    </div>
+
+    <div class="control">
+      <label for="frame">Frame: <span id="frameValue">1</span></label>
+      <input id="frame" type="range" min="0" max="9" value="0">
+    </div>
+
+    <div class="control">
+      <label>Playback</label>
+      <button id="playPause">Pause</button>
+    </div>
+  </div>
+
+  <div class="buttons">
+    <button id="previousFrame">Previous Frame</button>
+    <button id="nextFrame">Next Frame</button>
+  </div>
+
+  <div class="info">
+    <strong id="status">Loading sprite sheet...</strong>
+    <p id="dimensions"></p>
+    <p id="frameInfo"></p>
+  </div>
+
+</main>
+
+<script>
+"use strict";
+
+const SHEET_PATH = "./img/sprites/chainsaw.png";
+const COLUMNS = 10;
+const ROWS = 5;
+
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+const image = new Image();
+image.src = SHEET_PATH;
+
+let row = 0;
+let frame = 0;
+let fps = 8;
+let playing = true;
+let lastTime = 0;
+let accumulator = 0;
+let ready = false;
+
+let frameWidth = 0;
+let frameHeight = 0;
+
+const animationSelect = document.getElementById("animation");
+const speedSlider = document.getElementById("speed");
+const frameSlider = document.getElementById("frame");
+const playPause = document.getElementById("playPause");
+
+image.onload = () => {
+  ready = true;
+
+  frameWidth = image.naturalWidth / COLUMNS;
+  frameHeight = image.naturalHeight / ROWS;
+
+  document.getElementById("status").textContent =
+    "Sprite sheet loaded successfully.";
+
+  document.getElementById("dimensions").textContent =
+    `Sheet: ${image.naturalWidth} × ${image.naturalHeight} pixels`;
+
+  draw();
+};
+
+image.onerror = () => {
+  document.getElementById("status").textContent =
+    "Could not load chainsaw.png. Check the image path.";
+};
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  if (!ready) return;
+
+  const sourceX = frame * frameWidth;
+  const sourceY = row * frameHeight;
+
+  const scale = Math.min(
+    2.5,
+    280 / frameWidth,
+    250 / frameHeight
+  );
+
+  const width = frameWidth * scale;
+  const height = frameHeight * scale;
+
+  const x = (canvas.width - width) / 2;
+  const y = (canvas.height - height) / 2;
+
+  ctx.imageSmoothingEnabled = true;
+
+  ctx.drawImage(
+    image,
+    sourceX,
+    sourceY,
+    frameWidth,
+    frameHeight,
+    x,
+    y,
+    width,
+    height
+  );
+
+  document.getElementById("frameValue").textContent = frame + 1;
+  document.getElementById("frameInfo").textContent =
+    `Row ${row + 1}, Frame ${frame + 1}, Global Index ${row * COLUMNS + frame}`;
+
+  frameSlider.value = frame;
+}
+
+function animate(time) {
+  if (!lastTime) lastTime = time;
+
+  const delta = Math.min(time - lastTime, 250);
+  lastTime = time;
+
+  if (playing && ready) {
+    accumulator += delta;
+
+    const interval = 1000 / fps;
+
+    while (accumulator >= interval) {
+      frame = (frame + 1) % COLUMNS;
+      accumulator -= interval;
+    }
+  }
+
+  draw();
+  requestAnimationFrame(animate);
+}
+
+animationSelect.addEventListener("change", () => {
+  row = Number(animationSelect.value);
+  frame = 0;
+  accumulator = 0;
+  draw();
+});
+
+speedSlider.addEventListener("input", () => {
+  fps = Number(speedSlider.value);
+  document.getElementById("speedValue").textContent = fps;
+});
+
+frameSlider.addEventListener("input", () => {
+  frame = Number(frameSlider.value);
+  playing = false;
+  playPause.textContent = "Play";
+  draw();
+});
+
+playPause.addEventListener("click", () => {
+  playing = !playing;
+  playPause.textContent = playing ? "Pause" : "Play";
+});
+
+document.getElementById("previousFrame").addEventListener("click", () => {
+  playing = false;
+  playPause.textContent = "Play";
+  frame = (frame - 1 + COLUMNS) % COLUMNS;
+  draw();
+});
+
+document.getElementById("nextFrame").addEventListener("click", () => {
+  playing = false;
+  playPause.textContent = "Play";
+  frame = (frame + 1) % COLUMNS;
+  draw();
+});
+
+requestAnimationFrame(animate);
+</script>
+
+</body>
+</html>
