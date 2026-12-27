@@ -2,636 +2,514 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex,nofollow">
-  <meta name="theme-color" content="#09111c">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0f17">
 
-  <title>Go Time | Owner Headquarters</title>
+  <title>Go Time Software | Apps, Websites & Digital Systems</title>
 
-  <link rel="stylesheet" href="/admin/css/admin.css">
-  <script src="/admin/js/admin.js" defer></script>
+  <meta
+    name="description"
+    content="Go Time builds custom apps, websites, automation, integrations, creative tools and digital products for businesses, creators and entrepreneurs."
+  >
+
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/assets/img/go-time-logo.png">
+  <link rel="apple-touch-icon" href="/assets/img/go-time-logo.png">
+
+  <!-- SOCIAL SHARING -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Go Time Software">
+  <meta property="og:title" content="Go Time Software | We Build Real Systems">
+  <meta
+    property="og:description"
+    content="Custom software, websites, automation, creative tools and digital products engineered by Go Time."
+  >
+  <meta property="og:image" content="/assets/img/go-time-logo.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Go Time Software">
+  <meta
+    name="twitter:description"
+    content="Real software and digital systems engineered by Go Time."
+  >
+  <meta name="twitter:image" content="/assets/img/go-time-logo.png">
+
+  <!-- STYLES -->
+  <link rel="stylesheet" href="/css/dropdowns.css">
+  <link rel="stylesheet" href="/css/index.css">
+  <link rel="stylesheet" href="/css/catalog.css">
+
+  <!-- MAIN APPLICATION -->
+  <script type="module" src="/js/index.js"></script>
+
+  <!-- SHARED CATALOG -->
+  <script type="module">
+    import {
+      initializeScrollingCards
+    } from "/js/shared/scrolling-cards.js";
+
+    function initializeShowcases() {
+      initializeScrollingCards({
+        selector: "#homeToolsCatalog",
+        type: "tools"
+      });
+
+      initializeScrollingCards({
+        selector: "#homeProductsCatalog",
+        type: "products"
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener(
+        "DOMContentLoaded",
+        initializeShowcases,
+        { once: true }
+      );
+    } else {
+      initializeShowcases();
+    }
+  </script>
 </head>
 
-<body>
+<body class="theme-dark">
 
-<header class="topbar">
-  <a class="brand" href="/">GO<span>TIME</span></a>
-  <span class="role">OWNER HEADQUARTERS</span>
-</header>
+  <!-- ========================================
+       GO TIME LOGO NAVIGATION
+  ======================================== -->
 
-<div class="layout">
+  <header class="site-header">
+    <div class="header-inner">
 
-  <!-- OWNER NAVIGATION -->
-  <nav class="sidebar" aria-label="Owner navigation">
-    <a href="#overview">Overview</a>
-    <a href="#directory">Tools &amp; Products</a>
-    <a href="#products">Products</a>
-    <a href="#orders">Orders</a>
-    <a href="#sellers">Sales Team</a>
-    <a href="/admin/go-store/pages/sales-management.html">
-      Manage Sales
-    </a>
-    <a href="#connect">Go Time Connect</a>
-    <a href="/admin/connect/">Connect Statistics</a>
-    <a href="#commissions">Commissions</a>
-    <a href="#investments">Investments</a>
-    <a href="#settings">Settings</a>
+      <button
+        id="menuTrigger"
+        class="logo-block stone-glow"
+        type="button"
+        aria-label="Open Go Time navigation"
+        aria-controls="navPanel"
+        aria-expanded="false"
+      >
+        <img
+          src="/assets/img/go-time-logo.png"
+          class="logo-img"
+          alt="Go Time logo"
+        >
+
+        <span class="logo-text-block">
+          <span class="logo-line-top">GO</span>
+          <span class="logo-line-mid">TIME</span>
+          <span class="logo-sub">Software Development</span>
+        </span>
+      </button>
+
+    </div>
+  </header>
+
+  <!-- ========================================
+       FULLSCREEN NAVIGATION
+  ======================================== -->
+
+  <nav
+    id="navPanel"
+    class="nav-panel"
+    aria-label="Go Time navigation"
+    aria-hidden="true"
+    inert
+  >
+    <button
+      id="closeNav"
+      class="close-btn"
+      type="button"
+      aria-label="Close navigation"
+    >
+      ✕
+    </button>
+
+    <div id="navLinks" class="nav-links stone-glow"></div>
   </nav>
 
-  <main id="main">
+  <main class="page-container" id="start">
 
-    <!-- BUSINESS OVERVIEW -->
-    <section id="overview">
-      <p class="eyebrow">GO TIME BUSINESS CENTER</p>
-      <h1>Business Headquarters</h1>
+    <!-- ========================================
+         HERO
+    ======================================== -->
 
-      <p class="muted">
-        Manage Pocket Store sales, representatives,
-        commissions, Go Time Connect, and future
-        business opportunities.
-      </p>
+    <section class="home-hero stone-glow">
+      <div class="hero-content">
 
-      <div class="stats">
-        <article class="stat">
-          <span>Paid Orders</span>
-          <strong id="totalOrders">—</strong>
-        </article>
+        <span class="section-eyebrow">
+          GO TIME SOFTWARE DEVELOPMENT
+        </span>
 
-        <article class="stat">
-          <span>Revenue</span>
-          <strong id="totalRevenue">—</strong>
-        </article>
+        <h1 class="hero-title">
+          We Build Real Systems
+        </h1>
 
-        <article class="stat">
-          <span>Active Sellers</span>
-          <strong id="activeSellers">—</strong>
-        </article>
-
-        <article class="stat">
-          <span>Commissions Due</span>
-          <strong id="commissionsDue">—</strong>
-        </article>
-      </div>
-
-      <div class="notice" id="connectionStatus" role="status">
-        Live business data has not been loaded.
-      </div>
-
-      <div class="panel">
-        <h3>Sales Operations</h3>
-        <p>
-          Manage your Go-Store sales team, customer leads,
-          verified sales, commissions, and representative payouts.
+        <p class="hero-sub">
+          Custom Apps • Cinematic Websites • Automation •
+          Integrations • IoT Systems • Electronic Repairs
         </p>
 
-        <div class="actions">
-          <a class="button"
-             href="/admin/sales/index.html">
-            Open Sales Management
-          </a>
-
-          <a class="button secondary"
-             href="/products/go-store/sales/">
-            Sales Team Dashboard
-          </a>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h3>Go Time Connect Operations</h3>
-        <p>
-          Monitor communication platform accounts,
-          active users, messaging activity, calls,
-          and radio channel statistics.
+        <p class="hero-description">
+          From your first idea to a working digital product,
+          Go Time designs and develops practical technology
+          for businesses, creators and entrepreneurs.
         </p>
 
-        <div class="actions">
-          <a class="button"
-             href="/admin/connect/">
-            Open Connect Administration
+        <div class="hero-actions">
+          <a class="primary-action" href="#build-options">
+            Build With Go Time
           </a>
 
-          <a class="button secondary"
-             href="/products/go-time-connect/">
-            Open Go Time Connect
+          <a class="secondary-action" href="#tools">
+            Explore Our Tools
+          </a>
+
+          <a class="secondary-action" href="#products">
+            Explore Our Products
           </a>
         </div>
+
       </div>
     </section>
 
-    <!-- TOOLS AND PRODUCTS DIRECTORY -->
-    <section id="directory">
-      <p class="eyebrow">GO TIME QUICK ACCESS</p>
-      <h2>Tools &amp; Products Directory</h2>
+    <!-- ========================================
+         TWO PRIMARY CHOICES
+    ======================================== -->
 
-      <p class="muted">
-        Open your existing Go Time tools and products
-        directly from Owner Headquarters.
-      </p>
+    <section class="section build-section" id="build-options">
 
-      <div class="panel">
-        <details id="adminTools">
-          <summary>Go Time Tools (6)</summary>
+      <div class="section-heading stone-text">
+        <span class="section-eyebrow">START HERE</span>
 
-          <div class="actions">
-            <a href="/tools/background-remover/index.html">
-              Background Remover
-            </a>
-
-            <a href="/tools/font-maker/index.html">
-              Font Maker
-            </a>
-
-            <a href="/tools/sprite-registry/index.html">
-              Sprite Registry
-            </a>
-
-            <a href="/tools/vinyl-layer-studio/index.html">
-              Vinyl Layer Studio
-            </a>
-
-            <a href="/tools/website-extractor/index.html">
-              Website Extractor
-            </a>
-
-            <a href="/tools/widget-maker/index.html">
-              Widget Maker
-            </a>
-          </div>
-        </details>
-      </div>
-
-      <div class="panel">
-        <details id="adminProducts">
-          <summary>Go Time Products (3)</summary>
-
-          <div class="actions">
-            <a href="/products/go-store/index.html">
-              Go Store
-            </a>
-
-            <a href="/products/go-time-connect/index.html">
-              Go Time Connect
-            </a>
-
-            <a href="/products/qr-menu/index.html">
-              QR Menu
-            </a>
-          </div>
-        </details>
-      </div>
-    </section>
-
-    <!-- PRODUCT MANAGEMENT -->
-    <section id="products">
-      <h2>Product Management</h2>
-
-      <div class="panel">
-        <p class="eyebrow">FLAGSHIP PRODUCT</p>
-        <h3>Go Time Pocket Store</h3>
-        <p>Your Entire Store. Right in Your Pocket.</p>
-
-        <div class="actions">
-          <a class="button"
-             href="/products/go-store.html">
-            Product Page
-          </a>
-
-          <a class="button secondary"
-             href="/products/go-store/guides/demo/">
-            Demo
-          </a>
-
-          <a class="button secondary"
-             href="/products/go-store/guides/customer-guide.html">
-            Customer Guide
-          </a>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h3>Product Catalog</h3>
+        <h2>What Can Go Time Build For You?</h2>
 
         <p>
-          Product information is currently maintained in
-          <code>/products/data/products.json</code>.
-        </p>
-
-        <p class="muted">
-          The product catalog editor will be connected separately
-          from the Sales Management system.
+          Have your own idea? We'll help you develop it.
+          Prefer something ready-made? Explore our Go Time
+          applications and creative tools.
         </p>
       </div>
 
-      <div class="panel">
-        <h3>Pocket Page Platform</h3>
+      <div class="build-choice-grid">
 
-        <p>
-          Customer-owned online storefronts with their own
-          products, branding, and public store pages.
-        </p>
+        <article class="build-choice-card">
+          <div class="choice-icon" aria-hidden="true">⌨️</div>
 
-        <div class="actions">
-          <a class="button secondary"
-             href="/products/go-store/pocket-page/">
-            View Pocket Page
-          </a>
-        </div>
+          <h3>We Make Apps</h3>
 
-        <p class="muted">
-          Owner authentication, customer activation, and
-          private Pocket Page editing are still being developed.
-        </p>
-      </div>
-
-      <div class="panel">
-        <h3>Go Time Connect</h3>
-
-        <p>
-          Go Time's communication platform for messaging,
-          voice and video calling, contacts, and future
-          crew radio communication.
-        </p>
-
-        <div class="actions">
-          <a class="button"
-             href="/products/go-time-connect/">
-            Open Connect App
-          </a>
-
-          <a class="button secondary"
-             href="/admin/connect/">
-            Manage Connect Statistics
-          </a>
-        </div>
-
-        <p class="muted">
-          The communication interface and backend modules are
-          under development. Live WebRTC calls and real-time
-          message delivery are not yet connected.
-        </p>
-      </div>
-    </section>
-
-    <!-- CUSTOMER ORDERS -->
-    <section id="orders">
-      <h2>Customer Orders</h2>
-
-      <div class="panel">
-        <p class="muted">
-          This section is reserved for the main Go Time
-          customer order system. Sales-team transactions
-          are managed separately.
-        </p>
-
-        <div class="actions">
-          <a class="button secondary"
-             href="/admin/go-store/pages/sales-management.html">
-            View Sales Transactions
-          </a>
-        </div>
-      </div>
-
-      <div class="panel table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Order</th>
-              <th>Customer</th>
-              <th>Items</th>
-              <th>Payment</th>
-              <th>Shipping</th>
-            </tr>
-          </thead>
-
-          <tbody id="ordersTable">
-            <tr>
-              <td colspan="5">Awaiting order data.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- SALES TEAM -->
-    <section id="sellers">
-      <h2>Sales Team Management</h2>
-
-      <div class="panel">
-        <h3>Go Time Sales Administration</h3>
-
-        <p>
-          Register representatives, assign customer leads,
-          record Go-Store sales, approve commissions,
-          and track completed payouts.
-        </p>
-
-        <div class="actions">
-          <a class="button"
-             href="/admin/go-store/pages/sales-management.html">
-            Manage Entire Sales Team
-          </a>
-
-          <a class="button secondary"
-             href="/products/go-store/sales/">
-            Representative Dashboard
-          </a>
-
-          <a class="button secondary"
-             href="/admin/go-store/pages/pocket-sales-plan.html">
-            Sales Plan
-          </a>
-        </div>
-      </div>
-
-      <div class="panel table-scroll">
-        <h3>Representative Overview</h3>
-
-        <table>
-          <thead>
-            <tr>
-              <th>Seller</th>
-              <th>Status</th>
-              <th>Commission</th>
-              <th>Sales</th>
-              <th>Owed</th>
-            </tr>
-          </thead>
-
-          <tbody id="sellersTable">
-            <tr>
-              <td colspan="5">
-                No representative records loaded.
-              </td>
-            </tr>
-          </tbody>
-        </table>
-
-        <p class="muted">
-          Live representative records are available through
-          the Sales Management dashboard after authentication.
-        </p>
-      </div>
-    </section>
-
-    <!-- GO TIME CONNECT MANAGEMENT -->
-    <section id="connect">
-      <h2>Go Time Connect Management</h2>
-
-      <p class="muted">
-        Monitor accounts, platform activity, communication
-        usage, and future RTG radio integration.
-      </p>
-
-      <div class="cards">
-        <article class="panel">
-          <h3>Platform Statistics</h3>
           <p>
-            Registered users, recent activity, daily and
-            monthly usage, and feature engagement.
+            Bring us your idea for a web app, business system,
+            interactive tool or custom software platform.
           </p>
 
-          <div class="actions">
-            <a class="button" href="/admin/connect/">
-              View Statistics
+          <details class="service-dropdown">
+            <summary>What can we build?</summary>
+
+            <div class="dropdown-content">
+              <p>Custom software designed around your project.</p>
+
+              <ul>
+                <li>Business management applications</li>
+                <li>Customer portals and dashboards</li>
+                <li>Interactive web applications</li>
+                <li>Databases and API integrations</li>
+                <li>Scheduling and booking systems</li>
+                <li>Custom widgets and automation</li>
+              </ul>
+            </div>
+          </details>
+
+          <div class="choice-actions">
+            <a class="bubble-link" href="/pages/apps.html">
+              Learn About App Development
+            </a>
+
+            <a class="primary-action" href="/pages/forms/app-request.html">
+              Request &amp; Pay for an App
             </a>
           </div>
-        </article>
 
-        <article class="panel">
-          <h3>User Accounts</h3>
-          <p>
-            Review registered usernames, account status,
-            join dates, and recorded activity.
-          </p>
-
-          <div class="actions">
-            <a class="button secondary" href="/admin/connect/">
-              Open User Management
-            </a>
-          </div>
-        </article>
-
-        <article class="panel">
-          <h3>Messaging and Calls</h3>
-          <p>
-            Monitor message volume, conversations,
-            call records, and communication activity.
-          </p>
-
-          <div class="actions">
-            <a class="button secondary" href="/admin/connect/">
-              View Communication Reports
-            </a>
-          </div>
-        </article>
-
-        <article class="panel">
-          <h3>Radio Channels</h3>
-          <p>
-            Track radio channel records for future
-            Go Time Connect and RTG crew communication.
-          </p>
-
-          <div class="actions">
-            <a class="button secondary" href="/admin/connect/">
-              View Radio Statistics
-            </a>
-          </div>
-        </article>
-      </div>
-
-      <div class="panel">
-        <h3>Connect Application</h3>
-
-        <p>
-          Open the customer-facing Go Time Connect
-          interface to review the current experience.
-        </p>
-
-        <div class="actions">
-          <a class="button"
-             href="/products/go-time-connect/">
-            Launch Go Time Connect
-          </a>
-
-          <a class="button secondary"
-             href="/admin/connect/">
-            Open Connect Admin Dashboard
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- COMMISSION PLANNING -->
-    <section id="commissions">
-      <h2>Commission Planning</h2>
-
-      <div class="panel">
-        <p>
-          Calculate how much a representative could earn
-          and what remains after product costs.
-        </p>
-
-        <div class="form-grid">
-          <div>
-            <label for="salePrice">Selling Price ($)</label>
-            <input id="salePrice" type="number"
-                   min="0" step="0.01" value="100">
-          </div>
-
-          <div>
-            <label for="unitCost">Cost Per Unit ($)</label>
-            <input id="unitCost" type="number"
-                   min="0" step="0.01" value="45">
-          </div>
-
-          <div>
-            <label for="platformFee">Fees Per Unit ($)</label>
-            <input id="platformFee" type="number"
-                   min="0" step="0.01" value="5">
-          </div>
-
-          <div>
-            <label for="commissionRate">Commission (%)</label>
-            <input id="commissionRate" type="number"
-                   min="0" max="100" step="0.5" value="15">
-          </div>
-
-          <div>
-            <label for="salesQuantity">Units Sold</label>
-            <input id="salesQuantity" type="number"
-                   min="0" step="1" value="10">
-          </div>
-        </div>
-
-        <div class="stats">
-          <article class="stat">
-            <span>Revenue</span>
-            <strong id="calcRevenue">$0.00</strong>
-          </article>
-
-          <article class="stat">
-            <span>Seller Earnings</span>
-            <strong id="calcCommission">$0.00</strong>
-          </article>
-
-          <article class="stat">
-            <span>Product Costs + Fees</span>
-            <strong id="calcCosts">$0.00</strong>
-          </article>
-
-          <article class="stat">
-            <span>Remaining Contribution</span>
-            <strong id="calcProfit">$0.00</strong>
-          </article>
-        </div>
-
-        <p class="muted">
-          Planning estimates only. Not actual profit or
-          approved commission terms.
-        </p>
-
-        <div class="actions">
-          <a class="button secondary"
-             href="/admin/go-store/pages/sales-management.html">
-            Manage Actual Commissions
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- INVESTMENT PLANNING -->
-    <section id="investments">
-      <h2>Investment Opportunities</h2>
-
-      <p class="muted">
-        Internal planning concepts. No investment offers
-        are active.
-      </p>
-
-      <div class="cards">
-        <article class="panel">
-          <h3>Inventory Funding</h3>
-          <p>Finance a production batch under negotiated terms.</p>
-        </article>
-
-        <article class="panel">
-          <h3>Revenue Sharing</h3>
-          <p>
-            Explore a fixed-term, capped
-            revenue-sharing arrangement.
+          <p class="small-note">
+            Project requests and payment processing will be
+            connected through the Go Time Forms system.
           </p>
         </article>
 
-        <article class="panel">
-          <h3>Business Loans</h3>
+        <article class="build-choice-card">
+          <div class="choice-icon" aria-hidden="true">📦</div>
+
+          <h3>Get a Go Time App</h3>
+
           <p>
-            Borrow capital with agreed repayment terms.
+            Explore ready-made applications and digital products
+            developed under the Go Time brand.
           </p>
+
+          <details class="service-dropdown">
+            <summary>Explore our products</summary>
+
+            <div class="dropdown-content">
+              <ul>
+                <li>Business applications</li>
+                <li>Digital menus and storefronts</li>
+                <li>Portable connected devices</li>
+                <li>Interactive tools and widgets</li>
+                <li>Specialized software utilities</li>
+              </ul>
+
+              <p>
+                Product demonstrations and purchase options
+                are managed individually.
+              </p>
+            </div>
+          </details>
+
+          <div class="choice-actions">
+            <a class="bubble-link" href="/products/index.html">
+              Browse Go Time Products
+            </a>
+
+            <a class="primary-action" href="#products">
+              Featured Products
+            </a>
+          </div>
         </article>
 
-        <article class="panel">
-          <h3>Equity Partnerships</h3>
-          <p>
-            Explore negotiated ownership with professional review.
-          </p>
-        </article>
-      </div>
-
-      <div class="notice">
-        Funding arrangements require legal and financial
-        review before accepting investments or publishing terms.
       </div>
     </section>
 
-    <!-- SYSTEM SETTINGS -->
-    <section id="settings">
-      <h2>System Settings</h2>
+    <!-- ========================================
+         SERVICES
+         GENERATED BY EXISTING JS
+    ======================================== -->
 
-      <div class="panel">
-        <h3>Cloudflare Connections</h3>
+    <section class="section" id="services">
+      <div class="section-heading stone-text">
+        <span class="section-eyebrow">OUR SERVICES</span>
 
-        <p>D1 Database: <code>go-time</code></p>
-        <p>D1 Binding: <code>DB</code></p>
-        <p>R2 Binding: <code>GO_TIME_R2</code></p>
-        <p>Payment Provider: Payhip</p>
-        <p>Backend: Cloudflare Worker</p>
+        <h2>Technology Built Around Your Needs</h2>
 
-        <p class="muted">
-          These bindings were reported in your successful
-          Cloudflare deployment. Live data access still
-          depends on the relevant API routes and authentication.
+        <p>
+          Explore a service, learn what's included,
+          or request a project.
         </p>
       </div>
 
-      <div class="panel">
-        <h3>Go-Store Backend Services</h3>
+      <div id="serviceGrid" class="service-grid"></div>
+    </section>
 
-        <p>Sales API: <code>/api/sales</code></p>
-        <p>Pocket Page API: <code>/api/pocket</code></p>
+    <!-- ========================================
+         GO TIME TOOLS SHOWCASE
+    ======================================== -->
 
-        <div class="actions">
-          <a class="button secondary"
-             href="/admin/go-store/pages/sales-management.html">
-            Sales Administration
+    <section class="section catalog-showcase" id="tools">
+
+      <div class="section-heading stone-text">
+        <span class="section-eyebrow">GO TIME CREATIVE TOOLS</span>
+
+        <h2>Powerful Tools for Creative Work</h2>
+
+        <p>
+          Explore our collection of browser-based development,
+          design, image editing and content creation tools.
+          Each tool has its own workspace and features.
+        </p>
+      </div>
+
+      <div
+        id="homeToolsCatalog"
+        class="gt-catalog-container"
+        data-gotime-catalog="tools"
+        aria-label="Go Time tools catalog"
+      ></div>
+
+      <div class="bubble-links">
+        <a class="bubble-link" href="/tools/index.html">
+          Explore All Go Time Tools →
+        </a>
+      </div>
+
+    </section>
+
+    <!-- ========================================
+         PORTFOLIO
+         GENERATED BY EXISTING JS
+    ======================================== -->
+
+    <section class="section" id="portfolio">
+
+      <div class="section-heading stone-text">
+        <span class="section-eyebrow">
+          FEATURED DEVELOPMENT WORK
+        </span>
+
+        <h2>Explore What We Build</h2>
+
+        <p>
+          Interactive projects and applications
+          developed through Go Time.
+        </p>
+      </div>
+
+      <div id="portfolioGrid" class="portfolio-grid"></div>
+
+    </section>
+
+    <!-- ========================================
+         GO TIME PRODUCTS SHOWCASE
+    ======================================== -->
+
+    <section class="section catalog-showcase" id="products">
+
+      <div class="section-heading stone-text">
+        <span class="section-eyebrow">GO TIME PRODUCTS</span>
+
+        <h2>Our Digital Products</h2>
+
+        <p>
+          Discover our portable storefront, communication
+          platform and QR-powered digital menu solutions.
+          Explore each product and its current demonstration.
+        </p>
+      </div>
+
+      <div
+        id="homeProductsCatalog"
+        class="gt-catalog-container"
+        data-gotime-catalog="products"
+        aria-label="Go Time products catalog"
+      ></div>
+
+      <!-- PRESERVED FOR EXISTING PRODUCT JS -->
+      <div id="productGrid" class="product-grid"></div>
+
+      <div class="bubble-links">
+        <a class="bubble-link" href="/products/index.html">
+          Explore All Go Time Products →
+        </a>
+
+        <a class="bubble-link" href="/pages/app-store.html">
+          Browse Go Time Apps →
+        </a>
+      </div>
+
+    </section>
+
+    <!-- ========================================
+         OPPORTUNITIES
+         GENERATED BY EXISTING JS
+    ======================================== -->
+
+    <section class="section" id="opportunities">
+
+      <div class="section-heading stone-text">
+        <span class="section-eyebrow">WORK WITH GO TIME</span>
+
+        <h2>Sales &amp; Career Opportunities</h2>
+
+        <p>
+          Interested in representing Go Time or contributing
+          to our development projects?
+        </p>
+      </div>
+
+      <div id="opportunityGrid" class="opportunity-grid"></div>
+
+    </section>
+
+    <!-- ========================================
+         CONTACT
+    ======================================== -->
+
+    <section class="section contact-section" id="contact">
+
+      <div class="contact-cta">
+        <span class="section-eyebrow">
+          LET'S BUILD SOMETHING
+        </span>
+
+        <h2 class="stone-text">
+          Have an Idea? Let's Talk.
+        </h2>
+
+        <p class="stone-text">
+          Tell us what you want to create, improve,
+          automate or connect.
+        </p>
+
+        <div class="hero-actions">
+          <a class="primary-action" href="/pages/forms/app-request.html">
+            Start a Project
           </a>
 
-          <a class="button secondary"
-             href="/products/go-store/pocket-page/">
-            Pocket Page
+          <a class="secondary-action" href="/pages/contact.html">
+            Contact Go Time
           </a>
         </div>
       </div>
 
-      <div class="panel">
-        <h3>Go Time Connect Backend</h3>
+    </section>
 
-        <p>Connect API: <code>/api/connect</code></p>
-        <p>Health Endpoint: <code>/api/connect/health</code></p>
-        <p>Statistics API: <code>/api/connect/stats</code></p>
-        <p>Database Binding: <code>DB</code></p>
-        <p>Statistics Authorization: <code>CONNECT_STATS_KEY</code></p>
+  </main>
 
-        <div class="actions">
-          <a class="button"
+  <!-- ========================================
+       FLOATING CONTACT
+  ======================================== -->
+
+  <a
+    href="/pages/contact.html"
+    class="floating-contact"
+  >
+    Contact
+  </a>
+
+  <!-- ========================================
+       FOOTER
+  ======================================== -->
+
+  <footer class="site-footer">
+
+    <div class="footer-inner">
+
+      <div class="footer-company">
+        <img
+          src="/assets/img/go-time-logo.png"
+          alt="Go Time logo"
+          class="footer-logo"
+        >
+
+        <h3>GO TIME SOFTWARE</h3>
+
+        <p>
+          Custom Software Development • Digital Products •
+          Automation • Connected Technology
+        </p>
+
+        <div class="bubble-links">
+          <a class="bubble-link" href="/tools/index.html">
+            Tools
+          </a>
+
+          <a class="bubble-link" href="/products/index.html">
+            Products
+          </a>
+
+          <a class="bubble-link" href="/pages/contact.html">
+            Contact
+          </a>
+        </div>
+      </div>
+
+      <div id="footerColumns" class="footer-columns"></div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <span>
+        &copy; <span id="currentYear"></span>
+        Go Time Software. All rights reserved.
+      </span>
+
+      <span>
+        Designed, Developed &amp; Engineered by Go
