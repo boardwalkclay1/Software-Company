@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Go-Fi Workspace: build, edit, preview and understand projects locally.">
+  <title>Go-Fi Workspace | Go Time</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">G<span>F</span></div>
+        <div>
+          <strong>Go-Fi Workspace</strong>
+          <small>Local Project Studio</small>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <span id="saveStatus" class="status">Ready</span>
+        <button id="importBtn" class="btn">Import Files</button>
+        <button id="newProjectBtn" class="btn primary">+ Project</button>
+        <input id="fileInput" type="file" multiple hidden>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="project-picker">
+        <label for="projectSelect">Project</label>
+        <select id="projectSelect"></select>
+      </div>
+      <div class="project-picker">
+        <label for="branchSelect">Branch</label>
+        <select id="branchSelect"></select>
+      </div>
+      <button id="branchBtn" class="btn">Duplicate Branch</button>
+      <button id="exportBtn" class="btn">Download File</button>
+      <button id="shareBtn" class="btn">Share</button>
+    </div>
+
+    <nav class="modebar" aria-label="Workspace modes">
+      <button class="mode active" data-mode="browse">Browse</button>
+      <button class="mode" data-mode="edit">Edit</button>
+      <button class="mode" data-mode="explain">Explain</button>
+      <button class="mode" data-mode="structure">Structure</button>
+    </nav>
+
+    <div class="layout-controls">
+      <span>Layout</span>
+      <button class="layout-btn active" data-layout="split">Split</button>
+      <button class="layout-btn" data-layout="editor">Editor</button>
+      <button class="layout-btn" data-layout="preview">Preview</button>
+      <button class="layout-btn" data-layout="stack">Stacked</button>
+      <label class="auto-preview">
+        <input type="checkbox" id="autoPreview" checked>
+        Auto preview
+      </label>
+      <button id="refreshPreview" class="btn small">Refresh</button>
+    </div>
+
+    <main id="workspace" class="workspace split">
+      <aside class="explorer panel">
+        <div class="panel-heading">
+          <h2>Project Explorer</h2>
+          <button id="addFileBtn" class="icon-btn" title="New file">+</button>
+        </div>
+        <div id="fileTree" class="file-tree"></div>
+        <div class="explorer-footer">
+          <span id="fileCount">0 files</span>
+          <span>Stored locally</span>
+        </div>
+      </aside>
+
+      <section class="editor-panel panel">
+        <div class="panel-heading">
+          <h2>Code Editor</h2>
+          <span id="activeFileLabel">No file selected</span>
+        </div>
+        <div id="editorTabs" class="editor-tabs"></div>
+        <textarea id="codeEditor" spellcheck="false"
+          aria-label="Code editor"
+          placeholder="Select a file to start editing."></textarea>
+        <div class="editor-footer">
+          <span id="editorInfo">Plain text editor</span>
+          <span>Auto-save enabled</span>
+        </div>
+      </section>
+
+      <section class="preview-panel panel">
+        <div class="panel-heading">
+          <h2>Live Preview</h2>
+          <span id="previewStatus">Waiting</span>
+        </div>
+        <div class="preview-address">
+          <span id="previewPath">/index.html</span>
+          <select id="previewSize" aria-label="Preview device size">
+            <option value="desktop">Desktop</option>
+            <option value="tablet">Tablet</option>
+            <option value="mobile">Phone</option>
+          </select>
+        </div>
+        <div class="preview-stage">
+          <iframe id="previewFrame" title="Project preview"
+            sandbox="allow-scripts"></iframe>
+        </div>
+      </section>
+
+      <aside id="insightPanel" class="insight-panel panel">
+        <div class="panel-heading">
+          <h2 id="insightTitle">Project Insights</h2>
+        </div>
+        <div id="insightContent" class="insight-content">
+          Select a file to inspect its connections.
+        </div>
+      </aside>
+    </main>
+
+    <section class="diagnostics panel">
+      <div class="panel-heading">
+        <h2>Diagnostics</h2>
+        <span id="issueCount">0 issues</span>
+      </div>
+      <div id="diagnosticList" class="diagnostic-list">
+        No issues detected.
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <span>Go-Fi Workspace · Go Time</span>
+      <span>Local-first development environment</span>
+    </footer>
+  </div>
+
+  <dialog id="nameDialog">
+    <form method="dialog" id="nameForm">
+      <h2 id="dialogTitle">Enter a name</h2>
+      <input id="nameInput" type="text" required maxlength="100">
+      <div class="dialog-actions">
+        <button value="cancel" class="btn">Cancel</button>
+        <button id="confirmName" value="confirm" class="btn primary">Create</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
