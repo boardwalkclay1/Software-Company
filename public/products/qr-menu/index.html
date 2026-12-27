@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="Go Time QR Menu, a digital menu and ordering experience.">
+  <title>Go Time | QR Menu</title>
+  <link rel="stylesheet" href="./css/index.css">
+  <script type="module" src="./js/index.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="./index.html">GO <span>TIME</span></a>
+  <nav aria-label="Main navigation">
+    <button class="nav-btn active" data-view="menu">Menu</button>
+    <button class="nav-btn" data-view="cart">
+      Cart <span id="cartCount">0</span>
+    </button>
+    <button class="nav-btn" data-view="admin">Owner Studio</button>
+  </nav>
+</header>
+
+<main class="container">
+
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="eyebrow">POWERED BY GO TIME</span>
+      <h1 id="businessName">Your Business Menu</h1>
+      <p id="businessDescription">Fresh choices, made easy.</p>
+      <div class="hero-details">
+        <span id="businessHours">Hours not set</span>
+        <span id="businessPhone"></span>
+      </div>
+      <div id="businessStatus" class="status">Demo menu</div>
+    </div>
+  </section>
+
+  <div id="notice" class="notice" role="status" hidden></div>
+
+  <!-- PUBLIC MENU -->
+  <section id="menuView" class="view">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">EXPLORE</span>
+        <h2>Our Menu</h2>
+      </div>
+      <p>Browse categories and build your order.</p>
+    </div>
+
+    <div class="toolbar">
+      <input id="menuSearch" type="search"
+        placeholder="Search food, drinks, and more..."
+        aria-label="Search menu">
+      <div id="categoryFilters" class="filters"></div>
+    </div>
+
+    <div id="menuGrid" class="menu-grid"></div>
+
+    <div class="menu-footer">
+      <p>Prices and availability are subject to confirmation by the business.</p>
+      <button id="openCart" class="btn primary">View Cart</button>
+    </div>
+  </section>
+
+  <!-- CUSTOMER CART -->
+  <section id="cartView" class="view" hidden>
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">YOUR SELECTIONS</span>
+        <h2>Your Cart</h2>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div id="cartItems"></div>
+      <div class="total-line">
+        <strong>Estimated subtotal</strong>
+        <strong id="cartTotal">$0.00</strong>
+      </div>
+      <p class="hint">
+        Taxes, fees, and final availability are not included.
+        Checkout and payment are not connected yet.
+      </p>
+      <button id="requestOrder" class="btn primary">
+        Prepare Order Summary
+      </button>
+      <button id="clearCart" class="btn secondary">Clear Cart</button>
+      <div id="orderSummary" class="order-summary" hidden>
+        <h3>Order Summary</h3>
+        <textarea id="orderText" rows="8" readonly></textarea>
+        <button id="copyOrder" class="btn secondary">Copy Summary</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOCAL EDITOR -->
+  <section id="adminView" class="view" hidden>
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">GO TIME BUSINESS STUDIO</span>
+        <h2>Menu Management</h2>
+      </div>
+    </div>
+
+    <div class="warning">
+      <strong>Local prototype editor</strong>
+      <p>
+        Changes are stored only in this browser. This is not a secure
+        business login or a paid subscription system. Do not use this
+        editor to manage live customer data.
+      </p>
+    </div>
+
+    <div class="admin-grid">
+      <form id="businessForm" class="panel">
+        <h3>Business Information</h3>
+
+        <label for="editBusinessName">Business name</label>
+        <input id="editBusinessName" required maxlength="80">
+
+        <label for="editDescription">Description</label>
+        <textarea id="editDescription" rows="3" maxlength="300"></textarea>
+
+        <label for="editHours">Business hours</label>
+        <input id="editHours" maxlength="120"
+          placeholder="Mon–Sat, 9 AM–7 PM">
+
+        <label for="editPhone">Contact phone</label>
+        <input id="editPhone" type="tel" maxlength="30">
+
+        <label for="editCurrency">Currency</label>
+        <select id="editCurrency">
+          <option value="USD">USD</option>
+          <option value="EUR">EUR</option>
+          <option value="GBP">GBP</option>
+        </select>
+
+        <button class="btn primary" type="submit">Save Business Details</button>
+      </form>
+
+      <form id="itemForm" class="panel">
+        <h3 id="itemFormTitle">Add Menu Item</h3>
+        <input id="itemId" type="hidden">
+
+        <label for="itemName">Item name</label>
+        <input id="itemName" required maxlength="100">
+
+        <label for="itemDescription">Description</label>
+        <textarea id="itemDescription" rows="3" maxlength="400"></textarea>
+
+        <label for="itemCategory">Category</label>
+        <input id="itemCategory" required maxlength="60"
+          placeholder="Food, Drinks, Desserts">
+
+        <label for="itemPrice">Price</label>
+        <input id="itemPrice" type="number" min="0" max="99999"
+          step="0.01" required>
+
+        <label for="itemImage">Image URL (HTTPS)</label>
+        <input id="itemImage" type="url" placeholder="https://...">
+
+        <label class="check">
+          <input id="itemAvailable" type="checkbox" checked>
+          Available for customers
+        </label>
+
+        <div class="button-row">
+          <button class="btn primary" type="submit">Save Item</button>
+          <button id="cancelEdit" class="btn secondary"
+            type="button">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <div class="section-heading compact">
+        <h3>Manage Menu Items</h3>
+        <span id="itemCount">0 items</span>
+      </div>
+      <div id="adminItems" class="admin-items"></div>
+    </div>
+
+    <div class="panel">
+      <h3>Menu Data & Future Integrations</h3>
+      <p>
+        Export your menu to JSON, or import a previously exported
+        Go Time menu file. These actions currently affect local data only.
+      </p>
+
+      <div class="button-row">
+        <button id="exportJson" class="btn primary">Export JSON</button>
+        <label class="btn secondary file-label" for="importJson">
+          Import JSON
+        </label>
+        <input id="importJson" type="file" accept=".json,application/json" hidden>
+        <button id="resetDemo" class="btn danger">Reset Demo</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Commercial Integration Status</h3>
+      <div class="integration-list">
+        <div><span>Menu editor</span><b class="ready">Local demo</b></div>
+        <div><span>JSON import/export</span><b class="ready">Ready</b></div>
+        <div><span>Cloud database</span><b>Not connected</b></div>
+        <div><span>Business login</span><b>Not connected</b></div>
+        <div><span>Subscription enforcement</span><b>Not connected</b></div>
+        <div><span>Online ordering</span><b>Not connected</b></div>
+        <div><span>Payment processing</span><b>Not connected</b></div>
+        <div><span>QR generator</span><b>Planned</b></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <strong>GO <span>TIME</span></strong>
+  <p>Digital Menus & Business Tools</p>
+  <small>Prototype edition. Not a live ordering or payment service.</small>
+</footer>
+
+</body>
+</html>
