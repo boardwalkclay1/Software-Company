@@ -13,13 +13,18 @@ Connected to:
 - public/js/nav.js
 
 Responsibilities:
-- Initialize reusable navigation
+- Initialize reusable fullscreen navigation
 - Render services and project links
 - Render portfolio previews
-- Render product cards with photos
-- Render opportunities
+- Render Pocket Store and QR Menu with photos
+- Render sales and employment opportunities
 - Render footer navigation
 - Reveal sections on scroll
+- Update footer year
+
+Future:
+- Company-wide forms: /js/forms.js
+- Product-specific forms remain in product folders
 ========================================================
 */
 
@@ -200,9 +205,14 @@ const portfolio = [
 ];
 
 /* =====================================================
-   FEATURED PRODUCTS
-   Replace image paths if your screenshots use
-   different filenames.
+   FEATURED GO TIME PRODUCTS
+
+   Product images:
+   /assets/img/products/pocket-store.png
+   /assets/img/products/qr-menu.png
+
+   The images are displayed inside matching frames.
+   If an image is missing, the product icon appears.
 ===================================================== */
 
 const products = [
@@ -253,7 +263,7 @@ const products = [
 ];
 
 /* =====================================================
-   OPPORTUNITIES
+   SALES & EMPLOYMENT OPPORTUNITIES
 ===================================================== */
 
 const opportunities = [
@@ -345,6 +355,7 @@ function element(tag, className = "", text = "") {
   }
 
   node.textContent = text;
+
   return node;
 }
 
@@ -358,7 +369,9 @@ function makeList(items) {
   const list = document.createElement("ul");
 
   items.forEach(text => {
-    list.appendChild(element("li", "", text));
+    list.appendChild(
+      element("li", "", text)
+    );
   });
 
   return list;
@@ -372,19 +385,23 @@ function makeDetails(summaryText, items, note = "") {
   content.appendChild(makeList(items));
 
   if (note) {
-    content.appendChild(element("p", "", note));
+    content.appendChild(
+      element("p", "", note)
+    );
   }
 
   details.append(summary, content);
+
   return details;
 }
 
 /* =====================================================
-   RENDER SERVICES
+   RENDER SERVICE CARDS
 ===================================================== */
 
 function renderServices() {
   const container = document.getElementById("serviceGrid");
+
   if (!container) return;
 
   const fragment = document.createDocumentFragment();
@@ -392,15 +409,31 @@ function renderServices() {
   services.forEach(service => {
     const card = element("article", "service-card");
 
-    card.appendChild(element("div", "service-icon", service.icon));
-    card.appendChild(element("h3", "", service.title));
-    card.appendChild(element("p", "", service.description));
-    card.appendChild(makeDetails("What's Included?", service.details));
+    card.appendChild(
+      element("div", "service-icon", service.icon)
+    );
+
+    card.appendChild(
+      element("h3", "", service.title)
+    );
+
+    card.appendChild(
+      element("p", "", service.description)
+    );
+
+    card.appendChild(
+      makeDetails(
+        "What's Included?",
+        service.details
+      )
+    );
 
     const actions = element("div", "service-actions");
 
     service.links.forEach(link => {
-      actions.appendChild(makeLink(link.label, link.href));
+      actions.appendChild(
+        makeLink(link.label, link.href)
+      );
     });
 
     card.appendChild(actions);
@@ -416,6 +449,7 @@ function renderServices() {
 
 function renderPortfolio() {
   const container = document.getElementById("portfolioGrid");
+
   if (!container) return;
 
   const fragment = document.createDocumentFragment();
@@ -423,11 +457,20 @@ function renderPortfolio() {
   portfolio.forEach(project => {
     const card = element("article", "preview-card");
 
-    card.appendChild(element("div", "portfolio-label", project.label));
-    card.appendChild(element("h3", "stone-text", project.title));
-    card.appendChild(element("p", "stone-text", project.description));
+    card.appendChild(
+      element("div", "portfolio-label", project.label)
+    );
+
+    card.appendChild(
+      element("h3", "stone-text", project.title)
+    );
+
+    card.appendChild(
+      element("p", "stone-text", project.description)
+    );
 
     const iframe = document.createElement("iframe");
+
     iframe.src = project.url;
     iframe.title = `${project.title} live preview`;
     iframe.loading = "lazy";
@@ -446,13 +489,25 @@ function renderPortfolio() {
     external.rel = "noopener noreferrer";
 
     actions.appendChild(external);
-    actions.appendChild(makeLink(project.moreLabel, project.more));
+
+    actions.appendChild(
+      makeLink(
+        project.moreLabel,
+        project.more
+      )
+    );
 
     card.appendChild(actions);
 
     const details = element("details", "portfolio-details");
-    details.appendChild(element("summary", "", "Project Description"));
-    details.appendChild(element("p", "stone-text", project.details));
+
+    details.appendChild(
+      element("summary", "", "Project Description")
+    );
+
+    details.appendChild(
+      element("p", "stone-text", project.details)
+    );
 
     card.appendChild(details);
     fragment.appendChild(card);
@@ -462,46 +517,85 @@ function renderPortfolio() {
 }
 
 /* =====================================================
-   RENDER PRODUCTS WITH PHOTOS
+   RENDER PRODUCT CARDS WITH PHOTOS
 ===================================================== */
 
 function renderProducts() {
   const container = document.getElementById("productGrid");
+
   if (!container) return;
 
   const fragment = document.createDocumentFragment();
 
   products.forEach(product => {
     const card = element("article", "product-card");
-    const photo = element("div", "product-photo");
 
+    /*
+    --------------------------------------------
+    PRODUCT IMAGE
+    --------------------------------------------
+    */
+
+    const photo = element("div", "product-photo");
     const image = document.createElement("img");
-    image.src = product.image;
+
     image.alt = `${product.title} product preview`;
     image.loading = "lazy";
     image.decoding = "async";
 
     image.onerror = () => {
       photo.replaceChildren(
-        element("div", "product-photo-fallback", product.icon)
+        element(
+          "div",
+          "product-photo-fallback",
+          product.icon
+        )
       );
     };
+
+    image.src = product.image;
 
     photo.appendChild(image);
     card.appendChild(photo);
 
-    card.appendChild(element("h3", "", product.title));
-    card.appendChild(element("p", "", product.description));
-    card.appendChild(makeList(product.details));
+    /*
+    --------------------------------------------
+    PRODUCT INFORMATION
+    --------------------------------------------
+    */
 
     card.appendChild(
-      element("span", "product-status", product.status)
+      element("h3", "", product.title)
     );
+
+    card.appendChild(
+      element("p", "", product.description)
+    );
+
+    card.appendChild(
+      makeList(product.details)
+    );
+
+    card.appendChild(
+      element(
+        "span",
+        "product-status",
+        product.status
+      )
+    );
+
+    /*
+    --------------------------------------------
+    PRODUCT LINKS
+    --------------------------------------------
+    */
 
     const actions = element("div", "product-actions");
 
     product.links.forEach(link => {
-      actions.appendChild(makeLink(link.label, link.href));
+      actions.appendChild(
+        makeLink(link.label, link.href)
+      );
     });
 
     card.appendChild(actions);
@@ -517,6 +611,7 @@ function renderProducts() {
 
 function renderOpportunities() {
   const container = document.getElementById("opportunityGrid");
+
   if (!container) return;
 
   const fragment = document.createDocumentFragment();
@@ -524,9 +619,17 @@ function renderOpportunities() {
   opportunities.forEach(opportunity => {
     const card = element("article", "opportunity-card");
 
-    card.appendChild(element("div", "service-icon", opportunity.icon));
-    card.appendChild(element("h3", "", opportunity.title));
-    card.appendChild(element("p", "", opportunity.description));
+    card.appendChild(
+      element("div", "service-icon", opportunity.icon)
+    );
+
+    card.appendChild(
+      element("h3", "", opportunity.title)
+    );
+
+    card.appendChild(
+      element("p", "", opportunity.description)
+    );
 
     card.appendChild(
       makeDetails(
@@ -551,21 +654,27 @@ function renderOpportunities() {
 }
 
 /* =====================================================
-   RENDER FOOTER
+   RENDER FOOTER NAVIGATION
 ===================================================== */
 
 function renderFooter() {
   const container = document.getElementById("footerColumns");
+
   if (!container) return;
 
   const fragment = document.createDocumentFragment();
 
   footerGroups.forEach(group => {
     const column = element("div", "footer-column");
-    column.appendChild(element("h4", "", group.title));
+
+    column.appendChild(
+      element("h4", "", group.title)
+    );
 
     group.links.forEach(([label, href]) => {
-      column.appendChild(makeLink(label, href, ""));
+      column.appendChild(
+        makeLink(label, href, "")
+      );
     });
 
     fragment.appendChild(column);
@@ -575,7 +684,7 @@ function renderFooter() {
 }
 
 /* =====================================================
-   SECTION REVEAL
+   SCROLL REVEAL
 ===================================================== */
 
 function initializeReveals() {
@@ -585,8 +694,69 @@ function initializeReveals() {
     !("IntersectionObserver" in window) ||
     window.matchMedia("(prefers-reduced-motion: reduce)").matches
   ) {
-    sections.forEach(section => section.classList.add("visible"));
+    sections.forEach(section => {
+      section.classList.add("visible");
+    });
+
     return;
   }
 
-  const observer
+  const observer = new IntersectionObserver(
+    entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    {
+      threshold: 0.08,
+      rootMargin: "0px 0px 50px 0px"
+    }
+  );
+
+  sections.forEach(section => {
+    observer.observe(section);
+  });
+
+  document.body.classList.add("reveal-ready");
+}
+
+/* =====================================================
+   INITIALIZATION
+===================================================== */
+
+function initialize() {
+  // Reusable fullscreen navigation
+  initGoTimeNav();
+
+  // Homepage content
+  renderServices();
+  renderPortfolio();
+  renderProducts();
+  renderOpportunities();
+  renderFooter();
+
+  // Section animations
+  initializeReveals();
+
+  // Footer copyright year
+  const year = document.getElementById("currentYear");
+
+  if (year) {
+    year.textContent = String(
+      new Date().getFullYear()
+    );
+  }
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener(
+    "DOMContentLoaded",
+    initialize,
+    { once: true }
+  );
+} else {
+  initialize();
+}
