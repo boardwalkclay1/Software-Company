@@ -3,223 +3,579 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111827">
-  <meta name="description" content="Go Time QR Menu, a digital menu and ordering experience.">
-  <title>Go Time | QR Menu</title>
+  <meta name="theme-color" content="#0b0f17">
+
+  <meta name="description"
+    content="Go Time QR Menu helps restaurants, cafes, food trucks, and vendors create digital menus, manage products, and share menus with QR codes.">
+
+  <title>Go Time QR Menu | Digital Menus for Business</title>
+
+  <!-- Shared Go Time branding -->
+  <link rel="stylesheet" href="./css/gotime-brand.css">
+
+  <!-- QR Menu landing page styles -->
   <link rel="stylesheet" href="./css/index.css">
+
+  <!-- Modular landing page controller -->
   <script type="module" src="./js/index.js"></script>
 </head>
+
 <body>
 
-<header class="topbar">
-  <a class="brand" href="./index.html">GO <span>TIME</span></a>
-  <nav aria-label="Main navigation">
-    <button class="nav-btn active" data-view="menu">Menu</button>
-    <button class="nav-btn" data-view="cart">
-      Cart <span id="cartCount">0</span>
+<!-- HEADER -->
+<header class="site-header">
+  <div class="container header-inner">
+
+    <a class="gt-brand" href="./index.html"
+       aria-label="Go Time QR Menu home">
+
+      <span class="gt-logo-fallback" data-logo-fallback>GT</span>
+      <img data-gt-logo alt="Go Time logo" hidden>
+
+      <span>GO <span>TIME</span></span>
+    </a>
+
+    <button
+      id="mobileMenuButton"
+      class="mobile-menu-button"
+      type="button"
+      aria-label="Open navigation"
+      aria-controls="mainNavigation"
+      aria-expanded="false">
+      ☰
     </button>
-    <button class="nav-btn" data-view="admin">Owner Studio</button>
-  </nav>
+
+    <nav id="mainNavigation"
+         class="navigation"
+         aria-label="Main navigation">
+
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#use-cases">Use Cases</a>
+      <a href="#preview">Preview</a>
+      <a href="./pages/pricing.html">Pricing</a>
+
+      <a href="./pages/login.html" class="login-link">
+        Log In
+      </a>
+
+      <a href="./pages/signup.html"
+         class="gt-button gt-button--primary">
+        Get Started
+      </a>
+    </nav>
+  </div>
 </header>
 
-<main class="container">
+<main>
 
+  <!-- HERO -->
   <section class="hero">
-    <div class="hero-copy">
-      <span class="eyebrow">POWERED BY GO TIME</span>
-      <h1 id="businessName">Your Business Menu</h1>
-      <p id="businessDescription">Fresh choices, made easy.</p>
-      <div class="hero-details">
-        <span id="businessHours">Hours not set</span>
-        <span id="businessPhone"></span>
-      </div>
-      <div id="businessStatus" class="status">Demo menu</div>
-    </div>
-  </section>
+    <div class="container hero-layout">
 
-  <div id="notice" class="notice" role="status" hidden></div>
+      <div class="hero-content">
 
-  <!-- PUBLIC MENU -->
-  <section id="menuView" class="view">
-    <div class="section-heading">
-      <div>
-        <span class="eyebrow">EXPLORE</span>
-        <h2>Our Menu</h2>
-      </div>
-      <p>Browse categories and build your order.</p>
-    </div>
+        <span class="gt-badge">
+          GO TIME BUSINESS TOOLS
+        </span>
 
-    <div class="toolbar">
-      <input id="menuSearch" type="search"
-        placeholder="Search food, drinks, and more..."
-        aria-label="Search menu">
-      <div id="categoryFilters" class="filters"></div>
-    </div>
+        <h1>
+          Your Menu.
+          <span class="gt-gradient-text">One QR Code.</span>
+          A Better Customer Experience.
+        </h1>
 
-    <div id="menuGrid" class="menu-grid"></div>
+        <p>
+          Turn your restaurant, cafe, food truck, or shop menu
+          into a mobile-friendly digital experience.
+          Update products, prices, photos, and availability
+          from one convenient business dashboard.
+        </p>
 
-    <div class="menu-footer">
-      <p>Prices and availability are subject to confirmation by the business.</p>
-      <button id="openCart" class="btn primary">View Cart</button>
-    </div>
-  </section>
+        <div class="hero-actions">
+          <a href="./pages/signup.html"
+             class="gt-button gt-button--primary">
+            Create Your Menu →
+          </a>
 
-  <!-- CUSTOMER CART -->
-  <section id="cartView" class="view" hidden>
-    <div class="section-heading">
-      <div>
-        <span class="eyebrow">YOUR SELECTIONS</span>
-        <h2>Your Cart</h2>
-      </div>
-    </div>
-
-    <div class="panel">
-      <div id="cartItems"></div>
-      <div class="total-line">
-        <strong>Estimated subtotal</strong>
-        <strong id="cartTotal">$0.00</strong>
-      </div>
-      <p class="hint">
-        Taxes, fees, and final availability are not included.
-        Checkout and payment are not connected yet.
-      </p>
-      <button id="requestOrder" class="btn primary">
-        Prepare Order Summary
-      </button>
-      <button id="clearCart" class="btn secondary">Clear Cart</button>
-      <div id="orderSummary" class="order-summary" hidden>
-        <h3>Order Summary</h3>
-        <textarea id="orderText" rows="8" readonly></textarea>
-        <button id="copyOrder" class="btn secondary">Copy Summary</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- LOCAL EDITOR -->
-  <section id="adminView" class="view" hidden>
-    <div class="section-heading">
-      <div>
-        <span class="eyebrow">GO TIME BUSINESS STUDIO</span>
-        <h2>Menu Management</h2>
-      </div>
-    </div>
-
-    <div class="warning">
-      <strong>Local prototype editor</strong>
-      <p>
-        Changes are stored only in this browser. This is not a secure
-        business login or a paid subscription system. Do not use this
-        editor to manage live customer data.
-      </p>
-    </div>
-
-    <div class="admin-grid">
-      <form id="businessForm" class="panel">
-        <h3>Business Information</h3>
-
-        <label for="editBusinessName">Business name</label>
-        <input id="editBusinessName" required maxlength="80">
-
-        <label for="editDescription">Description</label>
-        <textarea id="editDescription" rows="3" maxlength="300"></textarea>
-
-        <label for="editHours">Business hours</label>
-        <input id="editHours" maxlength="120"
-          placeholder="Mon–Sat, 9 AM–7 PM">
-
-        <label for="editPhone">Contact phone</label>
-        <input id="editPhone" type="tel" maxlength="30">
-
-        <label for="editCurrency">Currency</label>
-        <select id="editCurrency">
-          <option value="USD">USD</option>
-          <option value="EUR">EUR</option>
-          <option value="GBP">GBP</option>
-        </select>
-
-        <button class="btn primary" type="submit">Save Business Details</button>
-      </form>
-
-      <form id="itemForm" class="panel">
-        <h3 id="itemFormTitle">Add Menu Item</h3>
-        <input id="itemId" type="hidden">
-
-        <label for="itemName">Item name</label>
-        <input id="itemName" required maxlength="100">
-
-        <label for="itemDescription">Description</label>
-        <textarea id="itemDescription" rows="3" maxlength="400"></textarea>
-
-        <label for="itemCategory">Category</label>
-        <input id="itemCategory" required maxlength="60"
-          placeholder="Food, Drinks, Desserts">
-
-        <label for="itemPrice">Price</label>
-        <input id="itemPrice" type="number" min="0" max="99999"
-          step="0.01" required>
-
-        <label for="itemImage">Image URL (HTTPS)</label>
-        <input id="itemImage" type="url" placeholder="https://...">
-
-        <label class="check">
-          <input id="itemAvailable" type="checkbox" checked>
-          Available for customers
-        </label>
-
-        <div class="button-row">
-          <button class="btn primary" type="submit">Save Item</button>
-          <button id="cancelEdit" class="btn secondary"
-            type="button">Cancel</button>
+          <a href="#preview"
+             class="gt-button gt-button--outline">
+            Explore the Preview
+          </a>
         </div>
-      </form>
-    </div>
 
-    <div class="panel">
-      <div class="section-heading compact">
-        <h3>Manage Menu Items</h3>
-        <span id="itemCount">0 items</span>
+        <div class="hero-highlights">
+          <span>✓ Mobile-Friendly</span>
+          <span>✓ Easy Menu Management</span>
+          <span>✓ QR Code Sharing</span>
+        </div>
       </div>
-      <div id="adminItems" class="admin-items"></div>
-    </div>
 
-    <div class="panel">
-      <h3>Menu Data & Future Integrations</h3>
-      <p>
-        Export your menu to JSON, or import a previously exported
-        Go Time menu file. These actions currently affect local data only.
+      <!-- ILLUSTRATIVE PHONE PREVIEW -->
+      <div class="hero-preview">
+        <div class="phone-frame">
+          <div class="phone-screen">
+
+            <div class="preview-top">
+              <small>POWERED BY GO TIME</small>
+              <strong>Sample Cafe</strong>
+              <span>Fresh favorites, made daily.</span>
+            </div>
+
+            <div class="preview-tabs">
+              <span>All</span>
+              <span>Food</span>
+              <span>Drinks</span>
+            </div>
+
+            <div class="preview-food">
+              <div class="preview-emoji">🍔</div>
+              <div>
+                <strong>House Burger</strong>
+                <small>Freshly prepared</small>
+                <b>$12.99</b>
+              </div>
+            </div>
+
+            <div class="preview-food">
+              <div class="preview-emoji">🥤</div>
+              <div>
+                <strong>Fresh Lemonade</strong>
+                <small>Refreshing and cold</small>
+                <b>$3.99</b>
+              </div>
+            </div>
+
+            <div class="preview-food">
+              <div class="preview-emoji">🍰</div>
+              <div>
+                <strong>Chocolate Cake</strong>
+                <small>Rich and delicious</small>
+                <b>$5.50</b>
+              </div>
+            </div>
+
+            <div class="preview-bottom">
+              Sample Menu Interface
+            </div>
+
+          </div>
+        </div>
+
+        <p class="preview-caption">
+          Illustrative interface preview. Final features may vary.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features" class="section">
+    <div class="container">
+
+      <div class="section-heading">
+        <span class="gt-eyebrow">PRODUCT FEATURES</span>
+        <h2>Everything you need to manage your menu.</h2>
+        <p>
+          Make it easier for customers to browse
+          and easier for your business to stay updated.
+        </p>
+      </div>
+
+      <div class="feature-grid">
+
+        <a class="feature-card"
+           href="./pages/features.html#digital-menu">
+          <div class="feature-icon">📱</div>
+          <h3>Digital Menus</h3>
+          <p>
+            Give customers a clean, mobile-friendly
+            menu they can browse from their phones.
+          </p>
+          <span>Explore Feature →</span>
+        </a>
+
+        <a class="feature-card"
+           href="./pages/features.html#qr-codes">
+          <div class="feature-icon">▦</div>
+          <h3>QR Code Access</h3>
+          <p>
+            Share your menu through QR codes
+            placed on tables, counters, and signs.
+          </p>
+          <span>Explore Feature →</span>
+        </a>
+
+        <a class="feature-card"
+           href="./pages/features.html#menu-management">
+          <div class="feature-icon">✏️</div>
+          <h3>Menu Management</h3>
+          <p>
+            Edit descriptions, prices, categories,
+            and item availability.
+          </p>
+          <span>Explore Feature →</span>
+        </a>
+
+        <a class="feature-card"
+           href="./pages/features.html#photos">
+          <div class="feature-icon">🖼️</div>
+          <h3>Product Photos</h3>
+          <p>
+            Display appealing images alongside
+            your food, drinks, and other products.
+          </p>
+          <span>Explore Feature →</span>
+        </a>
+
+        <a class="feature-card"
+           href="./pages/features.html#branding">
+          <div class="feature-icon">🎨</div>
+          <h3>Business Branding</h3>
+          <p>
+            Give your digital menu a recognizable
+            identity with your business information.
+          </p>
+          <span>Explore Feature →</span>
+        </a>
+
+        <a class="feature-card"
+           href="./pages/features.html#dashboard">
+          <div class="feature-icon">⚙️</div>
+          <h3>Business Dashboard</h3>
+          <p>
+            Manage your menu through an organized
+            owner interface.
+          </p>
+          <span>Explore Feature →</span>
+        </a>
+
+      </div>
+
+      <div class="section-action">
+        <a href="./pages/features.html"
+           class="gt-button gt-button--dark">
+          View All Features →
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how-it-works" class="section section-dark">
+    <div class="container">
+
+      <div class="section-heading">
+        <span class="gt-eyebrow">SIMPLE WORKFLOW</span>
+        <h2>From menu setup to customer access.</h2>
+        <p>
+          A straightforward experience designed
+          for busy business owners.
+        </p>
+      </div>
+
+      <div class="steps-grid">
+
+        <div class="step-card">
+          <span class="step-number">01</span>
+          <h3>Create Your Account</h3>
+          <p>
+            Sign up for Go Time and set up
+            your business profile.
+          </p>
+        </div>
+
+        <div class="step-card">
+          <span class="step-number">02</span>
+          <h3>Build Your Menu</h3>
+          <p>
+            Add categories, products, descriptions,
+            prices, and photos.
+          </p>
+        </div>
+
+        <div class="step-card">
+          <span class="step-number">03</span>
+          <h3>Share Your QR Code</h3>
+          <p>
+            Place your menu QR code where
+            customers can easily scan it.
+          </p>
+        </div>
+
+        <div class="step-card">
+          <span class="step-number">04</span>
+          <h3>Manage & Update</h3>
+          <p>
+            Keep your menu current as
+            your products and prices change.
+          </p>
+        </div>
+
+      </div>
+
+      <div class="section-action">
+        <a href="./pages/how-it-works.html"
+           class="gt-button gt-button--outline">
+          Learn How It Works →
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- USE CASES -->
+  <section id="use-cases" class="section">
+    <div class="container">
+
+      <div class="section-heading">
+        <span class="gt-eyebrow">WHO IT'S FOR</span>
+        <h2>Built for businesses of all sizes.</h2>
+        <p>
+          From a single food truck to a busy cafe,
+          Go Time QR Menu can support different
+          menu-based businesses.
+        </p>
+      </div>
+
+      <div class="use-case-grid">
+
+        <a class="use-case-card"
+           href="./pages/use-cases.html#restaurants">
+          <div class="use-case-visual">🍽️</div>
+          <h3>Restaurants</h3>
+          <p>Table menus, specials, and changing selections.</p>
+          <span>Learn More →</span>
+        </a>
+
+        <a class="use-case-card"
+           href="./pages/use-cases.html#cafes">
+          <div class="use-case-visual">☕</div>
+          <h3>Cafes & Coffee Shops</h3>
+          <p>Drinks, pastries, daily specials, and seasonal items.</p>
+          <span>Learn More →</span>
+        </a>
+
+        <a class="use-case-card"
+           href="./pages/use-cases.html#food-trucks">
+          <div class="use-case-visual">🚚</div>
+          <h3>Food Trucks</h3>
+          <p>Portable menus for mobile vendors and events.</p>
+          <span>Learn More →</span>
+        </a>
+
+        <a class="use-case-card"
+           href="./pages/use-cases.html#vendors">
+          <div class="use-case-visual">🛍️</div>
+          <h3>Pop-Up Vendors</h3>
+          <p>Quick product displays for markets and pop-ups.</p>
+          <span>Learn More →</span>
+        </a>
+
+      </div>
+
+      <div class="section-action">
+        <a href="./pages/use-cases.html"
+           class="gt-button gt-button--dark">
+          Explore All Use Cases →
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SCREENSHOTS / PREVIEWS -->
+  <section id="preview" class="section section-dark">
+    <div class="container">
+
+      <div class="section-heading">
+        <span class="gt-eyebrow">PRODUCT PREVIEW</span>
+        <h2>See what Go Time QR Menu is designed to offer.</h2>
+        <p>
+          Explore the planned customer experience
+          and business management interface.
+        </p>
+      </div>
+
+      <div id="screenshotGallery" class="screenshot-grid"></div>
+
+      <p class="preview-disclaimer">
+        Interface concepts are shown for illustration.
+        Actual screenshots will replace these previews
+        as the product is developed.
       </p>
 
-      <div class="button-row">
-        <button id="exportJson" class="btn primary">Export JSON</button>
-        <label class="btn secondary file-label" for="importJson">
-          Import JSON
-        </label>
-        <input id="importJson" type="file" accept=".json,application/json" hidden>
-        <button id="resetDemo" class="btn danger">Reset Demo</button>
-      </div>
     </div>
+  </section>
 
-    <div class="panel">
-      <h3>Commercial Integration Status</h3>
-      <div class="integration-list">
-        <div><span>Menu editor</span><b class="ready">Local demo</b></div>
-        <div><span>JSON import/export</span><b class="ready">Ready</b></div>
-        <div><span>Cloud database</span><b>Not connected</b></div>
-        <div><span>Business login</span><b>Not connected</b></div>
-        <div><span>Subscription enforcement</span><b>Not connected</b></div>
-        <div><span>Online ordering</span><b>Not connected</b></div>
-        <div><span>Payment processing</span><b>Not connected</b></div>
-        <div><span>QR generator</span><b>Planned</b></div>
+  <!-- BUSINESS BENEFITS -->
+  <section class="section">
+    <div class="container">
+
+      <div class="section-heading">
+        <span class="gt-eyebrow">WHY GO DIGITAL</span>
+        <h2>Spend less time managing printed menus.</h2>
       </div>
+
+      <div class="benefits-grid">
+
+        <div class="benefit">
+          <h3>Update Without Reprinting</h3>
+          <p>
+            Change prices and products digitally
+            instead of replacing printed menus.
+          </p>
+        </div>
+
+        <div class="benefit">
+          <h3>Make Browsing Easier</h3>
+          <p>
+            Organize products into categories
+            that customers can search.
+          </p>
+        </div>
+
+        <div class="benefit">
+          <h3>Keep Information Organized</h3>
+          <p>
+            Manage item descriptions and availability
+            from a consistent interface.
+          </p>
+        </div>
+
+        <div class="benefit">
+          <h3>Grow With Your Business</h3>
+          <p>
+            A modular foundation for future
+            ordering, loyalty, and customer tools.
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- PRICING CTA -->
+  <section class="pricing-banner">
+    <div class="container pricing-banner-inner">
+
+      <div>
+        <span class="gt-eyebrow">GO TIME QR MENU</span>
+        <h2>Ready to give your menu a digital upgrade?</h2>
+        <p>
+          Explore the product, review available plans,
+          and get started with Go Time.
+        </p>
+      </div>
+
+      <div class="pricing-actions">
+        <a href="./pages/pricing.html"
+           class="gt-button gt-button--outline">
+          View Pricing
+        </a>
+
+        <a href="./pages/signup.html"
+           class="gt-button gt-button--primary">
+          Get Started →
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section">
+    <div class="container faq-container">
+
+      <div class="section-heading">
+        <span class="gt-eyebrow">QUESTIONS</span>
+        <h2>Frequently Asked Questions</h2>
+      </div>
+
+      <div id="faqList" class="faq-list"></div>
+
+      <div class="section-action">
+        <a href="./pages/how-it-works.html"
+           class="gt-button gt-button--dark">
+          More Information →
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="final-cta">
+    <div class="container">
+
+      <span class="gt-eyebrow">POWERED BY GO TIME</span>
+      <h2>Your business deserves a better menu experience.</h2>
+      <p>
+        Start building a digital menu experience
+        designed around your business.
+      </p>
+
+      <div class="hero-actions centered">
+        <a href="./pages/signup.html"
+           class="gt-button gt-button--primary">
+          Create an Account →
+        </a>
+
+        <a href="./pages/login.html"
+           class="gt-button gt-button--outline">
+          Already Have an Account?
+        </a>
+      </div>
+
     </div>
   </section>
 
 </main>
 
-<footer>
-  <strong>GO <span>TIME</span></strong>
-  <p>Digital Menus & Business Tools</p>
-  <small>Prototype edition. Not a live ordering or payment service.</small>
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="container">
+
+    <div class="footer-top">
+
+      <div class="footer-brand">
+        <a class="gt-brand" href="./index.html">
+          <span class="gt-logo-fallback" data-logo-fallback>GT</span>
+          <img data-gt-logo alt="Go Time logo" hidden>
+          <span>GO <span>TIME</span></span>
+        </a>
+
+        <p>
+          Practical digital tools designed
+          to help businesses operate smarter.
+        </p>
+      </div>
+
+      <div class="footer-links">
+        <h4>Product</h4>
+        <a href="./pages/features.html">Features</a>
+        <a href="./pages/how-it-works.html">How It Works</a>
+        <a href="./pages/use-cases.html">Use Cases</a>
+        <a href="./pages/pricing.html">Pricing</a>
+      </div>
+
+      <div class="footer-links">
+        <h4>Account</h4>
+        <a href="./pages/signup.html">Sign Up</a>
+        <a href="./pages/login.html">Log In</a>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <span>© <span id="currentYear"></span> Go Time. All rights reserved.</span>
+      <span>Go Time QR Menu</span>
+    </div>
+
+  </div>
 </footer>
 
 </body>
