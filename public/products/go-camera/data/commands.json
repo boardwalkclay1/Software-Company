@@ -1,0 +1,102 @@
+[
+  {
+    "id": "start-recording",
+    "action": "startRecording",
+    "phrases": ["record now", "start recording", "record video"],
+    "enabled": true
+  },
+  {
+    "id": "stop-recording",
+    "action": "stopRecording",
+    "phrases": ["stop recording", "stop video"],
+    "enabled": true
+  },
+  {
+    "id": "record-10",
+    "action": "timedRecording",
+    "duration": 10,
+    "phrases": ["record for ten seconds", "record for 10 seconds"],
+    "enabled": true
+  },
+  {
+    "id": "record-20",
+    "action": "timedRecording",
+    "duration": 20,
+    "phrases": ["record for twenty seconds", "record for 20 seconds"],
+    "enabled": true
+  },
+  {
+    "id": "record-30",
+    "action": "timedRecording",
+    "duration": 30,
+    "phrases": ["record for thirty seconds", "record for 30 seconds"],
+    "enabled": true
+  },
+  {
+    "id": "take-photo",
+    "action": "takePhoto",
+    "count": 1,
+    "phrases": ["take a photo", "take a picture", "snap a photo"],
+    "enabled": true
+  },
+  {
+    "id": "take-5",
+    "action": "takePhotos",
+    "count": 5,
+    "phrases": ["take five photos", "take 5 photos"],
+    "enabled": true
+  },
+  {
+    "id": "take-10",
+    "action": "takePhotos",
+    "count": 10,
+    "phrases": ["take ten photos", "take 10 photos"],
+    "enabled": true
+  },
+  {
+    "id": "torch-on",
+    "action": "setTorch",
+    "enabledValue": true,
+    "phrases": ["turn flash on", "flash on", "turn torch on"],
+    "enabled": true
+  },
+  {
+    "id": "torch-off",
+    "action": "setTorch",
+    "enabledValue": false,
+    "phrases": ["turn flash off", "flash off", "turn torch off"],
+    "enabled": true
+  },
+  {
+    "id": "audio-on",
+    "action": "setAudio",
+    "enabledValue": true,
+    "phrases": ["turn audio on", "record audio"],
+    "enabled": true
+  },
+  {
+    "id": "audio-off",
+    "action": "setAudio",
+    "enabledValue": false,
+    "phrases": ["turn audio off", "mute recording"],
+    "enabled": true
+  },
+  {
+    "id": "switch-camera",
+    "action": "switchCamera",
+    "phrases": ["switch camera", "flip camera"],
+    "enabled": true
+  },
+  {
+    "id": "zoom-in",
+    "action": "zoomIn",
+    "phrases": ["zoom in"],
+    "enabled": true
+  },
+  {
+    "id": "zoom-out",
+    "action": "zoomOut",
+    "phrases": ["zoom out"],
+    "enabled": true
+  }
+]
