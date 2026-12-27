@@ -1,31 +1,43 @@
 /* ==========================================================
    GO TIME SOFTWARE
-   MAIN HOMEPAGE STYLESHEET
-   Path: public/css/index.css
+   COMPLETE HOMEPAGE STYLESHEET
+   File: public/css/index.css
 
-   Includes:
-   - Global theme and background
-   - Header and navigation
-   - Fullscreen mobile navigation
-   - Hero and calls to action
-   - Service and product categories
-   - Dropdown information panels
+   Connected files:
+   /index.html
+   /js/index.js
+   /js/nav.js
+   /css/dropdowns.css
+
+   Main features:
+   - Full background image
+   - Stone-glow typography
+   - Clickable logo navigation
+   - Fullscreen navigation overlay
+   - Responsive homepage hero
+   - Custom development choices
+   - Service cards and dropdowns
    - Portfolio previews
-   - IoT gallery
+   - Pocket Store and QR Menu products
    - Sales and career opportunities
-   - Contact and footer
-   - Responsive layouts
+   - Contact section
+   - Footer
+   - Scroll reveal effects
    ========================================================== */
 
-/* ==========================
-   DESIGN TOKENS
-========================== */
+
+/* ==========================================================
+   01. DESIGN VARIABLES
+   ========================================================== */
 
 :root {
   --gt-bg: #080b11;
+  --gt-black: #05070b;
   --gt-dark: #101722;
-  --gt-panel: rgba(10, 15, 24, 0.82);
-  --gt-panel-light: rgba(27, 35, 48, 0.84);
+
+  --gt-panel: rgba(10, 15, 24, 0.84);
+  --gt-panel-light: rgba(27, 35, 48, 0.86);
+  --gt-panel-hover: rgba(36, 46, 62, 0.92);
 
   --gt-white: #f4f5f7;
   --gt-silver: #d4d8de;
@@ -34,24 +46,35 @@
   --gt-orange: #ff9d27;
   --gt-yellow: #ffd35c;
   --gt-red: #ff5555;
+  --gt-green: #42d69d;
 
   --gt-border: rgba(255, 255, 255, 0.15);
-  --gt-border-strong: rgba(255, 255, 255, 0.27);
+  --gt-border-strong: rgba(255, 255, 255, 0.28);
 
-  --gt-glow: 0 0 22px rgba(255, 255, 255, 0.13);
-  --gt-shadow: 0 14px 38px rgba(0, 0, 0, 0.45);
+  --gt-glow:
+    0 0 22px rgba(255, 255, 255, 0.13);
+
+  --gt-shadow:
+    0 14px 38px rgba(0, 0, 0, 0.45);
 
   --gt-radius: 16px;
   --gt-radius-lg: 24px;
 
   --gt-max-width: 1200px;
-  --gt-font: system-ui, -apple-system, BlinkMacSystemFont,
-             "Segoe UI", Arial, sans-serif;
+
+  --gt-font:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Arial,
+    sans-serif;
 }
 
-/* ==========================
-   RESET & GLOBAL
-========================== */
+
+/* ==========================================================
+   02. GLOBAL RESET
+   ========================================================== */
 
 *,
 *::before,
@@ -74,27 +97,8 @@ body {
   overflow-x: hidden;
 }
 
-body.theme-dark {
-  background-image: url("/assets/img/go-time-background.jpg");
-  background-repeat: no-repeat;
-  background-position: center center;
-  background-size: cover;
-  background-attachment: fixed;
-}
-
-body.theme-dark::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.60);
-  backdrop-filter: blur(2px);
-  z-index: -1;
-  pointer-events: none;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
+body.nav-open {
+  overflow: hidden;
 }
 
 button,
@@ -108,8 +112,14 @@ button {
   cursor: pointer;
 }
 
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
 img,
-iframe {
+iframe,
+video {
   max-width: 100%;
 }
 
@@ -149,78 +159,42 @@ li {
   outline-offset: 4px;
 }
 
-/* ==========================
-   SHARED LAYOUT
-========================== */
-
-.page-container {
-  width: 100%;
+::selection {
+  background: var(--gt-orange);
+  color: var(--gt-black);
 }
 
-.section {
-  width: min(100%, var(--gt-max-width));
-  margin: 0 auto;
-  padding: 85px 24px;
-  text-align: center;
 
-  opacity: 1;
-  transform: none;
+/* ==========================================================
+   03. ORIGINAL GO TIME BACKGROUND
+   ========================================================== */
+
+body.theme-dark {
+  background-image:
+    url("/assets/img/go-time-background.jpg");
+
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: cover;
+  background-attachment: fixed;
 }
 
-/* Enabled only when reveal JS initializes */
-body.reveal-ready .section:not(.visible) {
-  opacity: 0;
-  transform: translateY(35px);
+body.theme-dark::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+
+  background: rgba(0, 0, 0, 0.60);
+  backdrop-filter: blur(2px);
+
+  z-index: -1;
+  pointer-events: none;
 }
 
-body.reveal-ready .section {
-  transition:
-    opacity 0.65s ease,
-    transform 0.65s ease;
-}
 
-body.reveal-ready .section.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.section-heading {
-  max-width: 790px;
-  margin: 0 auto 38px;
-}
-
-.section-heading h2 {
-  font-size: clamp(28px, 4vw, 43px);
-  margin: 12px 0;
-}
-
-.section-heading p {
-  font-size: 16px;
-  margin: 12px auto 0;
-}
-
-.section-eyebrow {
-  display: inline-block;
-  font-size: 12px;
-  font-weight: 850;
-  letter-spacing: 2.5px;
-  color: var(--gt-yellow);
-  text-transform: uppercase;
-}
-
-.section-note,
-.small-note {
-  font-size: 13px;
-  color: var(--gt-muted);
-}
-
-.section-note {
-  margin-top: 25px;
-}
-
-/* ==========================
-   STONE GLOW
-========================== */
+/* ==========================================================
+   04. STONE GLOW TYPOGRAPHY
+   ========================================================== */
 
 .stone-glow,
 .stone-glow a,
@@ -228,27 +202,56 @@ body.reveal-ready .section.visible {
   color: var(--gt-white);
 
   text-shadow:
-    0 0 6px rgba(255, 255, 255, 0.32),
-    0 0 12px rgba(255, 255, 255, 0.20),
+    0 0 6px rgba(255, 255, 255, 0.35),
+    0 0 12px rgba(255, 255, 255, 0.25),
     0 0 18px rgba(0, 0, 0, 0.90);
 }
 
-/* ==========================
-   HEADER
-========================== */
+.section-eyebrow {
+  display: inline-block;
+
+  color: var(--gt-yellow);
+
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+}
+
+.small-note {
+  font-size: 13px;
+  color: var(--gt-muted);
+}
+
+.section-note {
+  margin-top: 25px;
+  font-size: 13px;
+  color: var(--gt-muted);
+}
+
+
+/* ==========================================================
+   05. HEADER
+   ========================================================== */
 
 .site-header {
   position: relative;
   z-index: 100;
+
   width: 100%;
-  background: rgba(6, 9, 15, 0.70);
-  border-bottom: 1px solid var(--gt-border);
+
+  background: rgba(6, 9, 15, 0.72);
+
+  border-bottom:
+    1px solid var(--gt-border);
+
   backdrop-filter: blur(12px);
 }
 
 .header-inner {
   width: min(100%, 1440px);
   margin: auto;
+
   padding: 18px 26px;
 
   display: flex;
@@ -257,7 +260,10 @@ body.reveal-ready .section.visible {
   gap: 28px;
 }
 
-/* Logo is also the navigation trigger */
+
+/* ==========================================================
+   06. CLICKABLE GO TIME LOGO
+   ========================================================== */
 
 .logo-block {
   display: inline-flex;
@@ -265,23 +271,56 @@ body.reveal-ready .section.visible {
   gap: 12px;
 
   flex-shrink: 0;
-  border: 0;
+
   padding: 0;
+  border: 0;
   background: transparent;
+
   color: white;
   text-align: left;
+
+  cursor: pointer;
+
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.logo-block:hover {
+  transform: scale(1.025);
+}
+
+.logo-block:active {
+  transform: scale(0.98);
 }
 
 .logo-img {
   width: 66px;
   height: 66px;
+
   object-fit: contain;
-  filter: drop-shadow(0 0 9px rgba(255,255,255,.2));
+
+  filter:
+    drop-shadow(
+      0 0 9px rgba(255, 255, 255, 0.20)
+    );
+
+  transition:
+    filter 0.2s ease,
+    transform 0.2s ease;
+}
+
+.logo-block:hover .logo-img {
+  filter:
+    drop-shadow(
+      0 0 14px rgba(255, 211, 92, 0.55)
+    );
 }
 
 .logo-text-block {
   display: flex;
   flex-direction: column;
+
   line-height: 1;
   font-weight: 900;
 }
@@ -298,60 +337,43 @@ body.reveal-ready .section.visible {
 
 .logo-sub {
   margin-top: 5px;
+
   font-size: 10px;
   font-weight: 500;
   letter-spacing: 1.1px;
+
   opacity: 0.85;
 }
 
-/* ==========================
-   DESKTOP NAVIGATION
-========================== */
 
-.main-nav {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.nav-btn {
-  padding: 10px 13px;
-  border-radius: 9px;
-  font-size: 13px;
-  font-weight: 750;
-  transition:
-    background 0.2s ease,
-    color 0.2s ease;
-}
-
-.nav-btn:hover {
-  background: rgba(255,255,255,.13);
-  color: var(--gt-yellow);
-}
-
-/* ==========================
-   FULLSCREEN NAV PANEL
-========================== */
+/* ==========================================================
+   07. FULLSCREEN NAVIGATION
+   ========================================================== */
 
 .nav-panel {
   position: fixed;
   inset: 0;
+
   z-index: 9999;
 
   display: flex;
   flex-direction: column;
 
-  padding: 30px clamp(20px, 5vw, 70px);
-  background: rgba(4, 7, 12, 0.97);
+  padding:
+    30px clamp(20px, 5vw, 70px);
+
+  background:
+    rgba(4, 7, 12, 0.97);
+
   backdrop-filter: blur(14px);
 
   overflow-y: auto;
+  overscroll-behavior: contain;
 
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
+
   transform: translateX(-100%);
 
   transition:
@@ -364,32 +386,69 @@ body.reveal-ready .section.visible {
   visibility: visible;
   opacity: 1;
   pointer-events: auto;
+
   transform: translateX(0);
 }
 
 .close-btn {
   align-self: flex-end;
+
   border: 0;
   padding: 5px 14px;
+
   background: transparent;
   color: var(--gt-red);
+
   font-size: 38px;
+  font-weight: 700;
+
+  transition:
+    color 0.2s,
+    transform 0.2s;
+}
+
+.close-btn:hover {
+  color: #ff9999;
+  transform: rotate(90deg);
 }
 
 .nav-links {
   display: flex;
   flex-direction: column;
-  gap: 17px;
-  max-width: 600px;
-  margin: 30px auto;
+
+  gap: 14px;
+
+  max-width: 650px;
   width: 100%;
+
+  margin: 25px auto 60px;
+}
+
+.nav-group-label {
+  display: block;
+
+  margin: 18px 10px 3px;
+
+  color: var(--gt-yellow);
+
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-transform: uppercase;
 }
 
 .nav-links a {
-  padding: 7px 10px;
-  border-radius: 8px;
-  font-size: clamp(19px, 3vw, 27px);
+  display: block;
+
+  padding: 9px 12px;
+
+  border-radius: 9px;
+
+  font-size:
+    clamp(19px, 3vw, 27px);
+
   font-weight: 750;
+
   transition:
     background 0.2s,
     transform 0.2s,
@@ -398,26 +457,97 @@ body.reveal-ready .section.visible {
 
 .nav-links a:hover {
   color: var(--gt-yellow);
-  background: rgba(255,255,255,.08);
+  background: rgba(255, 255, 255, 0.08);
   transform: translateX(5px);
+}
+
+.nav-links a.current-page {
+  color: var(--gt-yellow);
 }
 
 .nav-divider {
   height: 1px;
+
+  margin: 14px 0;
+
   background: var(--gt-border);
+}
+
+
+/* ==========================================================
+   08. SHARED PAGE SECTIONS
+   ========================================================== */
+
+.page-container {
+  width: 100%;
+}
+
+.section {
+  width:
+    min(100%, var(--gt-max-width));
+
+  margin: 0 auto;
+
+  padding: 85px 24px;
+
+  text-align: center;
+
+  opacity: 1;
+  transform: none;
+}
+
+.section-heading {
+  max-width: 790px;
+  margin: 0 auto 38px;
+}
+
+.section-heading h2 {
+  font-size:
+    clamp(28px, 4vw, 43px);
+
   margin: 12px 0;
 }
 
-/* ==========================
-   HERO
-========================== */
+.section-heading p {
+  font-size: 16px;
+  margin: 12px auto 0;
+}
+
+
+/* ==========================================================
+   09. SCROLL REVEAL ANIMATIONS
+   ========================================================== */
+
+body.reveal-ready .section {
+  transition:
+    opacity 0.65s ease,
+    transform 0.65s ease;
+}
+
+body.reveal-ready .section:not(.visible) {
+  opacity: 0;
+  transform: translateY(35px);
+}
+
+body.reveal-ready .section.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+
+/* ==========================================================
+   10. HERO
+   ========================================================== */
 
 .home-hero {
   min-height: 560px;
+
   display: flex;
   align-items: center;
   justify-content: center;
+
   padding: 90px 24px 110px;
+
   text-align: center;
 }
 
@@ -427,24 +557,32 @@ body.reveal-ready .section.visible {
 }
 
 .hero-title {
-  font-size: clamp(39px, 7vw, 76px);
+  font-size:
+    clamp(39px, 7vw, 76px);
+
   font-weight: 900;
   line-height: 1.08;
   letter-spacing: -2px;
+
   margin: 18px 0;
 }
 
 .hero-sub {
-  font-size: clamp(17px, 2.3vw, 23px);
+  font-size:
+    clamp(17px, 2.3vw, 23px);
+
   color: var(--gt-white);
+
   font-weight: 650;
   line-height: 1.55;
+
   margin: 15px 0;
 }
 
 .hero-description {
   max-width: 700px;
   margin: 20px auto;
+
   font-size: 16px;
   color: var(--gt-silver);
 }
@@ -453,14 +591,17 @@ body.reveal-ready .section.visible {
   display: flex;
   justify-content: center;
   align-items: center;
+
   gap: 13px;
   flex-wrap: wrap;
+
   margin-top: 28px;
 }
 
-/* ==========================
-   BUTTONS
-========================== */
+
+/* ==========================================================
+   11. BUTTON SYSTEM
+   ========================================================== */
 
 .primary-action,
 .secondary-action,
@@ -470,7 +611,9 @@ body.reveal-ready .section.visible {
   justify-content: center;
 
   min-height: 44px;
+
   padding: 11px 20px;
+
   border-radius: 10px;
 
   font-size: 14px;
@@ -484,26 +627,40 @@ body.reveal-ready .section.visible {
 }
 
 .primary-action {
-  background: linear-gradient(
-    135deg,
-    var(--gt-yellow),
-    var(--gt-orange)
-  );
+  background:
+    linear-gradient(
+      135deg,
+      var(--gt-yellow),
+      var(--gt-orange)
+    );
+
   color: #10141c;
-  box-shadow: 0 5px 20px rgba(255,157,39,.18);
+
+  box-shadow:
+    0 5px 20px rgba(255, 157, 39, 0.18);
 }
 
 .secondary-action {
-  border: 1px solid var(--gt-border-strong);
-  background: rgba(255,255,255,.09);
+  border:
+    1px solid var(--gt-border-strong);
+
+  background:
+    rgba(255, 255, 255, 0.09);
+
   color: white;
 }
 
 .bubble-link {
-  background: rgba(255,255,255,.12);
-  border: 1px solid var(--gt-border);
+  background:
+    rgba(255, 255, 255, 0.12);
+
+  border:
+    1px solid var(--gt-border);
+
   color: var(--gt-white);
-  box-shadow: 0 0 12px rgba(255,255,255,.08);
+
+  box-shadow:
+    0 0 12px rgba(255, 255, 255, 0.08);
 }
 
 .primary-action:hover,
@@ -513,31 +670,57 @@ body.reveal-ready .section.visible {
 }
 
 .primary-action:hover {
-  box-shadow: 0 8px 25px rgba(255,157,39,.3);
+  box-shadow:
+    0 8px 25px rgba(255, 157, 39, 0.30);
 }
 
 .secondary-action:hover,
 .bubble-link:hover {
-  background: rgba(255,255,255,.19);
+  background:
+    rgba(255, 255, 255, 0.19);
 }
 
-/* ==========================
-   MAIN BUILD CHOICES
-========================== */
+
+/* ==========================================================
+   12. PRIMARY BUILD CHOICES
+   ========================================================== */
 
 .build-choice-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
   gap: 22px;
 }
 
 .build-choice-card {
-  background: var(--gt-panel);
-  border: 1px solid var(--gt-border-strong);
-  border-radius: var(--gt-radius-lg);
+  display: flex;
+  flex-direction: column;
+
   padding: 34px;
+
+  background: var(--gt-panel);
+
+  border:
+    1px solid var(--gt-border-strong);
+
+  border-radius: var(--gt-radius-lg);
+
   box-shadow: var(--gt-shadow);
+
   text-align: left;
+
+  transition:
+    border-color 0.25s,
+    transform 0.25s;
+}
+
+.build-choice-card:hover {
+  border-color:
+    rgba(255, 211, 92, 0.45);
+
+  transform: translateY(-3px);
 }
 
 .choice-icon {
@@ -550,52 +733,74 @@ body.reveal-ready .section.visible {
   margin: 0 0 12px;
 }
 
-.build-choice-card p {
+.build-choice-card > p {
   font-size: 15px;
 }
 
 .choice-actions {
   display: flex;
   flex-wrap: wrap;
+
   gap: 10px;
-  margin-top: 22px;
+  margin-top: auto;
+
+  padding-top: 22px;
 }
 
-/* ==========================
-   DROPDOWN DETAILS
-========================== */
+.build-choice-card .small-note {
+  margin-top: 15px;
+}
+
+
+/* ==========================================================
+   13. DROPDOWNS
+   ========================================================== */
 
 .service-dropdown,
 .portfolio-details {
   margin-top: 18px;
-  border: 1px solid var(--gt-border);
+
+  border:
+    1px solid var(--gt-border);
+
   border-radius: 12px;
+
   overflow: hidden;
-  background: rgba(255,255,255,.045);
+
+  background:
+    rgba(255, 255, 255, 0.045);
+
   text-align: left;
 }
 
 .service-dropdown summary,
 .portfolio-details summary {
   padding: 13px 16px;
+
   cursor: pointer;
   font-weight: 800;
+
   color: var(--gt-white);
+
+  transition: background 0.2s;
 }
 
 .service-dropdown summary:hover,
 .portfolio-details summary:hover {
-  background: rgba(255,255,255,.08);
+  background:
+    rgba(255, 255, 255, 0.08);
 }
 
 .service-dropdown[open] summary,
 .portfolio-details[open] summary {
-  border-bottom: 1px solid var(--gt-border);
+  border-bottom:
+    1px solid var(--gt-border);
 }
 
 .dropdown-content,
 .portfolio-details p {
   padding: 15px 18px;
+
   font-size: 14px;
   color: var(--gt-muted);
 }
@@ -612,13 +817,17 @@ body.reveal-ready .section.visible {
   color: var(--gt-silver);
 }
 
-/* ==========================
-   SERVICES
-========================== */
+
+/* ==========================================================
+   14. SERVICE CARDS
+   ========================================================== */
 
 .service-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0,1fr));
+
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+
   gap: 20px;
 }
 
@@ -630,11 +839,33 @@ body.reveal-ready .section.visible {
   align-items: stretch;
 
   padding: 26px;
+
   border-radius: var(--gt-radius);
-  border: 1px solid var(--gt-border);
+
+  border:
+    1px solid var(--gt-border);
+
   background: var(--gt-panel);
+
   box-shadow: var(--gt-shadow);
+
   text-align: left;
+
+  transition:
+    transform 0.25s,
+    border-color 0.25s,
+    background 0.25s;
+}
+
+.service-card:hover,
+.product-card:hover,
+.opportunity-card:hover {
+  transform: translateY(-4px);
+
+  border-color:
+    rgba(255, 211, 92, 0.35);
+
+  background: var(--gt-panel-light);
 }
 
 .service-icon,
@@ -660,7 +891,9 @@ body.reveal-ready .section.visible {
 .product-actions {
   display: flex;
   flex-wrap: wrap;
+
   gap: 9px;
+
   margin-top: auto;
   padding-top: 18px;
 }
@@ -675,22 +908,34 @@ body.reveal-ready .section.visible {
   margin-bottom: 20px;
 }
 
-/* ==========================
-   PORTFOLIO
-========================== */
+
+/* ==========================================================
+   15. PORTFOLIO
+   ========================================================== */
 
 .portfolio-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0,1fr));
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
   gap: 24px;
 }
 
 .preview-card {
   padding: 25px;
+
   border-radius: var(--gt-radius);
-  border: 1px solid var(--gt-border);
-  background: rgba(0,0,0,.60);
-  box-shadow: 0 0 25px rgba(0,0,0,.55);
+
+  border:
+    1px solid var(--gt-border);
+
+  background:
+    rgba(0, 0, 0, 0.60);
+
+  box-shadow:
+    0 0 25px rgba(0, 0, 0, 0.55);
+
   text-align: left;
 }
 
@@ -698,6 +943,7 @@ body.reveal-ready .section.visible {
   font-size: 11px;
   letter-spacing: 1.5px;
   font-weight: 850;
+
   color: var(--gt-yellow);
 }
 
@@ -712,11 +958,15 @@ body.reveal-ready .section.visible {
 
 .preview-card iframe {
   display: block;
+
   width: 100%;
   height: 330px;
+
   border: 0;
   border-radius: 12px;
+
   background: #000;
+
   margin: 20px 0;
 }
 
@@ -730,14 +980,31 @@ body.reveal-ready .section.visible {
   margin-top: 20px;
 }
 
-/* ==========================
-   PRODUCTS
-========================== */
+
+/* ==========================================================
+   16. FEATURED GO TIME PRODUCTS
+   ========================================================== */
 
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0,1fr));
-  gap: 20px;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 22px;
+}
+
+.product-card {
+  position: relative;
+  padding: 32px;
+}
+
+.product-card h3 {
+  font-size: 25px;
+}
+
+.product-card > p {
+  font-size: 15px;
 }
 
 .product-card ul {
@@ -745,79 +1012,47 @@ body.reveal-ready .section.visible {
   color: var(--gt-silver);
 }
 
+.product-card li {
+  margin-bottom: 9px;
+}
+
 .product-status {
   display: inline-flex;
   align-self: flex-start;
+
   margin-top: 14px;
-  padding: 5px 12px;
+
+  padding: 6px 13px;
+
   border-radius: 50px;
-  background: rgba(255,211,92,.12);
-  border: 1px solid rgba(255,211,92,.28);
+
+  background:
+    rgba(255, 211, 92, 0.12);
+
+  border:
+    1px solid rgba(255, 211, 92, 0.28);
+
   color: var(--gt-yellow);
+
   font-size: 11px;
   font-weight: 800;
 }
 
-/* ==========================
-   IOT IMAGE STRIP
-========================== */
-
-.iot-strip-gallery {
-  overflow: hidden;
-  width: 100%;
-  margin: 35px auto;
-  border-radius: 14px;
+#products .bubble-links {
+  margin-top: 30px;
 }
 
-.iot-strip-track {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  width: max-content;
-  animation: scrollStrip 28s linear infinite;
-}
 
-.iot-strip-track img {
-  height: 120px;
-  width: auto;
-  max-width: none;
-  border-radius: 10px;
-  box-shadow: 0 0 12px #000;
-}
-
-.iot-strip-gallery:hover .iot-strip-track {
-  animation-play-state: paused;
-}
-
-@keyframes scrollStrip {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-
-.iot-feature-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0,1fr));
-  gap: 20px;
-  margin-top: 25px;
-}
-
-.iot-feature-grid .preview-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.iot-feature-grid .bubble-link {
-  margin-top: auto;
-}
-
-/* ==========================
-   OPPORTUNITIES
-========================== */
+/* ==========================================================
+   17. OPPORTUNITIES
+   ========================================================== */
 
 .opportunity-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0,1fr));
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
   gap: 22px;
 }
 
@@ -830,22 +1065,36 @@ body.reveal-ready .section.visible {
   margin-top: 22px;
 }
 
-/* ==========================
-   CONTACT CTA
-========================== */
+.opportunity-card .service-dropdown {
+  margin-bottom: 12px;
+}
+
+
+/* ==========================================================
+   18. CONTACT CTA
+   ========================================================== */
 
 .contact-cta {
   max-width: 950px;
   margin: auto;
+
   padding: 50px 35px;
-  background: rgba(10,15,24,.86);
-  border: 1px solid var(--gt-border-strong);
+
+  background:
+    rgba(10, 15, 24, 0.86);
+
+  border:
+    1px solid var(--gt-border-strong);
+
   border-radius: var(--gt-radius-lg);
+
   box-shadow: var(--gt-shadow);
 }
 
 .contact-cta h2 {
-  font-size: clamp(28px,4vw,45px);
+  font-size:
+    clamp(28px, 4vw, 45px);
+
   margin: 15px 0;
 }
 
@@ -854,14 +1103,17 @@ body.reveal-ready .section.visible {
   margin: 0 auto;
 }
 
-/* ==========================
-   FLOATING CONTACT
-========================== */
+
+/* ==========================================================
+   19. FLOATING CONTACT BUTTON
+   ========================================================== */
 
 .floating-contact {
   position: fixed;
+
   bottom: 22px;
   right: 22px;
+
   z-index: 1000;
 
   display: inline-flex;
@@ -869,40 +1121,66 @@ body.reveal-ready .section.visible {
   justify-content: center;
 
   padding: 13px 21px;
+
   border-radius: 50px;
 
-  background: linear-gradient(135deg,#d9d9d9,#f2f2f2);
+  background:
+    linear-gradient(
+      135deg,
+      #d9d9d9,
+      #f2f2f2
+    );
+
   color: #111;
-  border: 1px solid rgba(255,255,255,.45);
+
+  border:
+    1px solid rgba(255, 255, 255, 0.45);
 
   font-weight: 850;
-  box-shadow: 0 0 16px rgba(0,0,0,.6);
+
+  box-shadow:
+    0 0 16px rgba(0, 0, 0, 0.60);
 
   transition:
-    transform .2s ease,
-    background .2s ease;
+    transform 0.2s ease,
+    background 0.2s ease;
 }
 
 .floating-contact:hover {
-  background: linear-gradient(135deg,#fff,#e6e6e6);
+  background:
+    linear-gradient(
+      135deg,
+      #ffffff,
+      #e6e6e6
+    );
+
   transform: scale(1.05);
 }
 
-/* ==========================
-   FOOTER
-========================== */
+
+/* ==========================================================
+   20. FOOTER
+   ========================================================== */
 
 .site-footer {
-  background: rgba(4,7,12,.95);
-  border-top: 1px solid var(--gt-border);
+  background:
+    rgba(4, 7, 12, 0.95);
+
+  border-top:
+    1px solid var(--gt-border);
+
   padding: 55px 24px 20px;
 }
 
 .footer-inner {
   max-width: var(--gt-max-width);
   margin: auto;
+
   display: grid;
-  grid-template-columns: 1.2fr 2fr;
+
+  grid-template-columns:
+    1.2fr 2fr;
+
   gap: 50px;
 }
 
@@ -924,7 +1202,10 @@ body.reveal-ready .section.visible {
 
 .footer-columns {
   display: grid;
-  grid-template-columns: repeat(4,minmax(0,1fr));
+
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+
   gap: 20px;
 }
 
@@ -936,28 +1217,38 @@ body.reveal-ready .section.visible {
 
 .footer-column h4 {
   margin: 0 0 10px;
+
   color: var(--gt-white);
   font-size: 15px;
 }
 
 .footer-column a {
   color: var(--gt-muted);
+
   font-size: 13px;
-  transition: color .2s;
+
+  transition:
+    color 0.2s,
+    transform 0.2s;
 }
 
 .footer-column a:hover {
   color: var(--gt-yellow);
+  transform: translateX(3px);
 }
 
 .footer-bottom {
   max-width: var(--gt-max-width);
+
   margin: 40px auto 0;
   padding-top: 20px;
-  border-top: 1px solid var(--gt-border);
+
+  border-top:
+    1px solid var(--gt-border);
 
   display: flex;
   justify-content: space-between;
+
   gap: 15px;
   flex-wrap: wrap;
 
@@ -965,35 +1256,36 @@ body.reveal-ready .section.visible {
   color: var(--gt-muted);
 }
 
-/* ==========================
-   RESPONSIVE - TABLETS
-========================== */
+
+/* ==========================================================
+   21. RESPONSIVE TABLET
+   ========================================================== */
 
 @media (max-width: 1050px) {
-  .main-nav {
-    gap: 3px;
-  }
 
-  .nav-btn {
-    padding: 8px;
-    font-size: 12px;
-  }
-
-  .service-grid,
-  .product-grid {
-    grid-template-columns: repeat(2,minmax(0,1fr));
+  .service-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
   }
 
   .footer-inner {
     grid-template-columns: 1fr;
   }
+
+  .footer-columns {
+    grid-template-columns:
+      repeat(4, minmax(0, 1fr));
+  }
+
 }
 
-/* ==========================
-   RESPONSIVE - MOBILE
-========================== */
+
+/* ==========================================================
+   22. RESPONSIVE MOBILE
+   ========================================================== */
 
 @media (max-width: 768px) {
+
   html {
     scroll-padding-top: 65px;
   }
@@ -1004,10 +1296,6 @@ body.reveal-ready .section.visible {
 
   .header-inner {
     padding: 13px 18px;
-  }
-
-  .main-nav {
-    display: none;
   }
 
   .logo-img {
@@ -1021,6 +1309,10 @@ body.reveal-ready .section.visible {
 
   .logo-line-mid {
     font-size: 25px;
+  }
+
+  .logo-sub {
+    font-size: 9px;
   }
 
   .home-hero {
@@ -1038,14 +1330,14 @@ body.reveal-ready .section.visible {
 
   .build-choice-grid,
   .portfolio-grid,
-  .iot-feature-grid,
+  .product-grid,
   .opportunity-grid {
     grid-template-columns: 1fr;
   }
 
-  .service-grid,
-  .product-grid {
-    grid-template-columns: repeat(2,minmax(0,1fr));
+  .service-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
   }
 
   .build-choice-card,
@@ -1057,27 +1349,29 @@ body.reveal-ready .section.visible {
     height: 260px;
   }
 
-  .iot-strip-track img {
-    height: 90px;
-  }
-
   .footer-columns {
-    grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
   }
 
   .floating-contact {
     bottom: 14px;
     right: 14px;
+
     padding: 11px 16px;
+
     font-size: 13px;
   }
+
 }
 
-/* ==========================
-   RESPONSIVE - SMALL PHONES
-========================== */
+
+/* ==========================================================
+   23. SMALL PHONES
+   ========================================================== */
 
 @media (max-width: 520px) {
+
   .service-grid,
   .product-grid {
     grid-template-columns: 1fr;
@@ -1137,13 +1431,28 @@ body.reveal-ready .section.visible {
     flex-direction: column;
     text-align: center;
   }
+
+  .nav-panel {
+    padding: 20px 16px;
+  }
+
+  .nav-links {
+    gap: 10px;
+  }
+
+  .nav-links a {
+    font-size: 20px;
+  }
+
 }
 
-/* ==========================
-   REDUCED MOTION
-========================== */
+
+/* ==========================================================
+   24. REDUCED MOTION / ACCESSIBILITY
+   ========================================================== */
 
 @media (prefers-reduced-motion: reduce) {
+
   html {
     scroll-behavior: auto;
   }
@@ -1160,4 +1469,5 @@ body.reveal-ready .section.visible {
     opacity: 1 !important;
     transform: none !important;
   }
+
 }
