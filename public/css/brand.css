@@ -1,0 +1,71 @@
+/*
+==========================================
+GO TIME | DEVELOPER BRANDING
+Reusable across Go Time applications
+
+Logo:
+ /assets/img/logos/go-time-logo.png
+
+Attribution:
+ Engineered by Go Time
+==========================================
+*/
+
+.gt-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+  font-family: inherit;
+}
+
+.gt-brand::before {
+  content: "";
+  display: block;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+
+  background-image: url("/assets/img/logos/go-time-logo.png");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
+
+.gt-brand > span,
+.gt-brand > img {
+  display: none !important;
+}
+
+.gt-brand::after {
+  content: "Engineered by Go Time";
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  opacity: 0.85;
+}
+
+.gt-brand:hover {
+  opacity: 0.8;
+}
+
+.gt-brand--large::before {
+  width: 54px;
+  height: 54px;
+}
+
+.gt-brand--large::after {
+  font-size: 14px;
+}
+
+@media (max-width: 480px) {
+  .gt-brand::before {
+    width: 32px;
+    height: 32px;
+  }
+
+  .gt-brand::after {
+    font-size: 11px;
+  }
+}
