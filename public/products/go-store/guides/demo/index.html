@@ -3,49 +3,54 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101010">
 
-  <meta
-    name="description"
-    content="Try the interactive Go Time Pocket Store demo. Explore the customer storefront, Go-Zone experience, and owner administration dashboard."
-  >
+  <meta name="description"
+    content="Try the Go Time Pocket Store interactive demo. Explore the customer storefront, Go-Zone and owner administration dashboard.">
 
   <title>Go Time Pocket Store | Interactive Demo</title>
 
-  <link
-    rel="stylesheet"
-    href="/products/go-store/guides/css/guide.css"
-  >
+  <link rel="icon" type="image/png"
+    href="/assets/img/go-time-logo.png">
+
+  <link rel="stylesheet"
+    href="/products/go-store/guides/css/guide.css">
 
   <script
     src="/products/go-store/guides/js/script.js"
-    defer
-  ></script>
+    defer></script>
 </head>
 
 <body class="demo-page">
 
   <!-- HEADER -->
   <header class="topbar">
+
     <a href="/index.html" class="brand">
-      GO<span>TIME</span>
+      <img src="/assets/img/go-time-logo.png"
+        alt="Go Time logo">
+      <span>GO <b>TIME</b></span>
     </a>
 
     <div class="top-actions">
-      <button id="customerTab" class="active" type="button">
+      <button id="customerTab" class="active"
+        type="button" aria-pressed="true">
         Customer View
       </button>
 
-      <button id="adminTab" type="button">
+      <button id="adminTab" type="button"
+        aria-pressed="false">
         Admin Demo
       </button>
 
-      <button id="resetDemo" class="subtle" type="button">
+      <button id="resetDemo" class="subtle"
+        type="button">
         Reset Demo
       </button>
     </div>
   </header>
 
-  <!-- DEMO NAVIGATION -->
+  <!-- NAVIGATION -->
   <nav class="guide-nav" aria-label="Demo navigation">
     <a href="/products/index.html">All Products</a>
     <a href="/products/go-store.html">Pocket Store</a>
@@ -59,48 +64,43 @@
 
   <!-- HERO -->
   <section class="hero">
-    <div class="eyebrow">
-      GO TIME PRESENTS
-    </div>
+    <div class="hero-inner">
+      <div class="eyebrow">GO TIME PRESENTS</div>
 
-    <h1>Pocket Store</h1>
+      <h1>Pocket Store</h1>
+      <h2>Your Entire Store. Right in Your Pocket.</h2>
 
-    <h2>Your Entire Store. Right in Your Pocket.</h2>
+      <p>
+        A portable Wi-Fi storefront that travels wherever
+        you go. Nearby customers connect to your personal
+        Go-Zone, browse products, view QR information,
+        and submit numbered orders.
+      </p>
 
-    <p>
-      Go Time Pocket Store gives you a portable storefront
-      that travels wherever you go. Nearby customers can
-      join your Go-Zone, browse your products, view prices,
-      and submit orders directly from their phones.
-    </p>
-
-    <p>
-      Explore the interactive demonstration below to see
-      how customers shop and how store owners manage
-      their products, branding, and orders.
-    </p>
-
-    <div class="chips">
-      <span>Up to 10 Products</span>
-      <span>Personal Go-Zone</span>
-      <span>QR Advertising</span>
-      <span>Order Management</span>
-      <span>Private Admin</span>
+      <div class="chips">
+        <span>Up to 10 Products</span>
+        <span>Offline Storefront</span>
+        <span>Go-Zone Wi-Fi</span>
+        <span>QR Advertising</span>
+        <span>Order Tracking</span>
+        <span>Private Admin</span>
+      </div>
     </div>
   </section>
 
   <main class="container">
 
-    <!-- DEMO NOTICE -->
     <div class="demo-notice">
       <strong>Interactive Simulation</strong>
       <p>
-        This is a demonstration of Go Time Pocket Store.
-        No real money is transferred, no actual orders
-        are submitted, and no physical device settings
-        are changed.
+        This demo uses sample data in your browser.
+        No actual Wi-Fi settings change, no real payment
+        is processed, and no order is sent to a device.
       </p>
     </div>
+
+    <div id="demoMessage" class="message"
+      role="status" aria-live="polite" hidden></div>
 
     <!-- CUSTOMER VIEW -->
     <section id="customerView" class="view">
@@ -112,23 +112,22 @@
         </div>
 
         <p>
-          Try placing a simulated order, then switch
-          to Admin to see how it appears.
+          Browse products, simulate an order,
+          then switch to Admin to manage it.
         </p>
       </div>
 
       <div class="two-column">
 
-        <!-- CUSTOMER PHONE PREVIEW -->
+        <!-- PHONE PREVIEW -->
         <div class="phone">
-
           <div class="phone-top">
             <span>●●●</span>
-            <span>GO-ZONE CONNECTED</span>
+            <span id="phoneNetwork">GO-ZONE CONNECTED</span>
             <span>▰</span>
           </div>
 
-          <div class="phone-content">
+          <div class="phone-content" id="phoneContent">
 
             <div id="customerLogo"></div>
 
@@ -136,80 +135,101 @@
               My Pocket Store
             </h2>
 
+            <p class="store-subtitle">
+              Your personal portable storefront
+            </p>
+
             <!-- STOREFRONT -->
             <div id="storeArea">
-
               <div id="productCards"></div>
 
+              <div class="order-form" id="orderFormArea">
+                <h3>Complete Your Order</h3>
+
+                <label for="customerNickname">
+                  Nickname or Clothing Description
+                </label>
+
+                <input id="customerNickname"
+                  maxlength="32"
+                  placeholder="Example: Blue hat">
+
+                <label for="customerProduct">
+                  Product
+                </label>
+
+                <select id="customerProduct"></select>
+
+                <label for="customerQuantity">
+                  Quantity
+                </label>
+
+                <input id="customerQuantity"
+                  type="number"
+                  min="1" max="20" value="1">
+
+                <div class="order-estimate">
+                  <span>Estimated Total</span>
+                  <strong id="customerTotal">$0.00</strong>
+                </div>
+              </div>
+
+              <!-- PAYMENT QR -->
               <div class="qr-panel" id="paymentPanel">
                 <h3>Payment QR</h3>
-
-                <div
-                  id="zelleImage"
-                  class="qr-image"
-                ></div>
+                <div id="zelleImage" class="qr-image"></div>
 
                 <p>
                   Confirm the payment recipient
                   before sending money.
                 </p>
-              </div>
 
+                <button id="paymentSent" type="button">
+                  Payment Sent
+                </button>
+
+                <p class="hint">
+                  Demo only. This button records a simulated
+                  payment report, not a verified payment.
+                </p>
+              </div>
             </div>
 
             <!-- ADVERTISING -->
-            <div
-              id="advertisingArea"
-              class="qr-panel"
-            >
+            <div id="advertisingArea" class="qr-panel" hidden>
               <h2 id="advertisingHeading"></h2>
-
-              <div
-                id="advertisingImage"
-                class="qr-image"
-              ></div>
-
+              <div id="advertisingImage" class="qr-image"></div>
               <p>SCAN TO EXPLORE</p>
             </div>
 
             <!-- ORDER TICKET -->
-            <div
-              id="ticketArea"
-              class="ticket"
-              hidden
-            >
+            <div id="ticketArea" class="ticket" hidden>
               <p>YOUR POCKET STORE ORDER NUMBER</p>
-
               <div id="ticketNumber"></div>
-
               <h3 id="ticketNickname"></h3>
-
               <p id="ticketProduct"></p>
+              <p id="ticketStatus">Payment Reported</p>
 
               <p>
                 Show this number to the seller
                 when collecting your items.
               </p>
 
-              <button
-                id="backToStore"
-                type="button"
-              >
+              <button id="backToStore" type="button">
                 Back to Store
               </button>
             </div>
 
-            <!-- CUSTOMER HELP -->
             <details class="customer-help">
               <summary>How to Order</summary>
-
               <ol>
-                <li>Select the products you want.</li>
-                <li>Enter a nickname or clothing description.</li>
-                <li>Use the payment QR to send payment.</li>
-                <li>Press Payment Sent.</li>
-                <li>Receive your order number.</li>
-                <li>Show your number to the seller.</li>
+                <li>Connect to the seller's Go-Zone.</li>
+                <li>Browse available products.</li>
+                <li>Choose a product and quantity.</li>
+                <li>Enter a recognizable nickname.</li>
+                <li>Follow the seller's payment instructions.</li>
+                <li>Report payment and receive an order number.</li>
+                <li>Show your number when collecting the order.</li>
               </ol>
             </details>
 
@@ -224,7 +244,7 @@
             <b>1</b>
             <p>
               Join the seller's Go-Zone using
-              your phone's connection settings.
+              your phone's Wi-Fi settings.
             </p>
           </div>
 
@@ -232,7 +252,7 @@
             <b>2</b>
             <p>
               The storefront may open automatically
-              through the device's captive portal.
+              through the captive portal.
             </p>
           </div>
 
@@ -240,55 +260,46 @@
             <b>3</b>
             <p>
               Browse products, select quantities,
-              and provide a recognizable nickname.
+              and enter a nickname.
             </p>
           </div>
 
           <div class="step">
             <b>4</b>
             <p>
-              Report payment and receive
-              a numbered order ticket.
+              Follow payment instructions and
+              receive a numbered ticket.
             </p>
           </div>
 
           <div class="step">
             <b>5</b>
             <p>
-              Show the order number to the seller
+              Show the ticket number to the seller
               when collecting the order.
             </p>
           </div>
 
           <div class="info">
-            <strong>Important</strong>
+            <strong>Offline Operation</strong>
             <p>
-              Pocket Store operates locally without
-              internet access for browsing and ordering.
-              External payment services and advertising
-              destinations still require internet access.
+              Local browsing and ordering can operate
+              without internet. External payment services
+              and websites may still require connectivity.
             </p>
           </div>
 
-          <p>
-            <a
-              href="/products/go-store/guides/customer-guide.html"
-              class="guide-button"
-            >
-              Read the Complete Guide
-            </a>
-          </p>
+          <a class="guide-button"
+            href="/products/go-store/guides/customer-guide.html">
+            Read Complete Customer Guide
+          </a>
         </aside>
 
       </div>
     </section>
 
     <!-- ADMIN VIEW -->
-    <section
-      id="adminView"
-      class="view"
-      hidden
-    >
+    <section id="adminView" class="view" hidden>
 
       <div class="section-heading">
         <div>
@@ -297,8 +308,8 @@
         </div>
 
         <p>
-          Change demo settings and see them
-          reflected in Customer View.
+          Change settings and preview the results
+          on the customer side.
         </p>
       </div>
 
@@ -309,10 +320,7 @@
             <h2>Pocket Store Administration</h2>
             <p>Owner Dashboard Demonstration</p>
           </div>
-
-          <span class="status-dot">
-            DEMO ACTIVE
-          </span>
+          <span class="status-dot">DEMO ACTIVE</span>
         </div>
 
         <!-- PRODUCTS -->
@@ -320,10 +328,7 @@
           <summary>Products & Pricing</summary>
 
           <div class="panel-body">
-            <label for="productCount">
-              Number of Products
-            </label>
-
+            <label for="productCount">Number of Products</label>
             <select id="productCount"></select>
 
             <div id="productEditors"></div>
@@ -333,8 +338,8 @@
             </button>
 
             <p class="hint">
-              Choose between 1 and 10 products.
-              Unused product slots remain hidden.
+              Configure between 1 and 10 products.
+              Only enabled products appear to customers.
             </p>
           </div>
         </details>
@@ -344,51 +349,39 @@
           <summary>Store Appearance</summary>
 
           <div class="panel-body">
-
             <label for="storeName">Store Name</label>
             <input id="storeName" maxlength="50">
 
-            <label for="displayMode">
-              Display Mode
-            </label>
-
+            <label for="displayMode">Display Mode</label>
             <select id="displayMode">
-              <option value="store">
-                Store Only
-              </option>
-              <option value="qr">
-                Advertising QR Only
-              </option>
-              <option value="both">
-                Store + Advertising QR
-              </option>
+              <option value="store">Store Only</option>
+              <option value="qr">Advertising QR Only</option>
+              <option value="both">Store + Advertising QR</option>
             </select>
 
-            <label for="logoUpload">
-              Store Logo
-            </label>
+            <label for="logoUpload">Store Logo</label>
+            <input id="logoUpload" type="file"
+              accept="image/png,image/jpeg">
 
-            <input
-              id="logoUpload"
-              type="file"
-              accept="image/png,image/jpeg"
-            >
-
-            <button
-              id="removeLogo"
-              class="outline"
-              type="button"
-            >
+            <button id="removeLogo" class="outline"
+              type="button">
               Remove Logo
             </button>
 
-            <button
-              id="saveAppearance"
-              type="button"
-            >
-              Save Appearance
+            <label for="backgroundUpload">
+              Store Background Image
+            </label>
+            <input id="backgroundUpload" type="file"
+              accept="image/png,image/jpeg">
+
+            <button id="removeBackground"
+              class="outline" type="button">
+              Remove Background
             </button>
 
+            <button id="saveAppearance" type="button">
+              Save Appearance
+            </button>
           </div>
         </details>
 
@@ -397,40 +390,27 @@
           <summary>Advertising QR</summary>
 
           <div class="panel-body">
+            <label for="adTitle">Advertising Title</label>
+            <input id="adTitle" maxlength="64">
 
-            <label for="adTitle">
-              Advertising Title
-            </label>
+            <label for="adUpload">Advertising QR Image</label>
+            <input id="adUpload" type="file"
+              accept="image/png,image/jpeg">
 
-            <input
-              id="adTitle"
-              maxlength="64"
-            >
+            <button id="removeAd" class="outline"
+              type="button">
+              Remove Advertising Image
+            </button>
 
-            <label for="adUpload">
-              Advertising QR Image
-            </label>
-
-            <input
-              id="adUpload"
-              type="file"
-              accept="image/png,image/jpeg"
-            >
-
-            <button
-              id="saveAdvertising"
-              type="button"
-            >
+            <button id="saveAdvertising" type="button">
               Save Advertising
             </button>
 
             <p class="hint">
-              Upload a QR image containing your
-              destination information. Pocket Store
-              displays the uploaded image rather
-              than generating a new QR code.
+              Upload a QR image containing your destination.
+              The device displays the image rather than
+              generating a new QR code.
             </p>
-
           </div>
         </details>
 
@@ -439,72 +419,56 @@
           <summary>Payment QR</summary>
 
           <div class="panel-body">
-
             <label for="zelleUpload">
-              Zelle Payment QR Image
+              Payment QR Image
             </label>
 
-            <input
-              id="zelleUpload"
-              type="file"
-              accept="image/png,image/jpeg"
-            >
+            <input id="zelleUpload" type="file"
+              accept="image/png,image/jpeg">
+
+            <button id="removePaymentQR"
+              class="outline" type="button">
+              Remove Payment QR
+            </button>
 
             <p class="hint">
-              Demonstration only. No actual
-              payment is processed.
+              Payment reporting does not verify
+              that money was received.
             </p>
-
           </div>
         </details>
 
-        <!-- GO-ZONE SETTINGS -->
+        <!-- GO-ZONE -->
         <details>
           <summary>Go-Zone Connection Settings</summary>
 
           <div class="panel-body">
-
             <label for="wifiName">
               Go-Zone Network Name
             </label>
 
-            <input
-              id="wifiName"
-              maxlength="32"
-            >
+            <input id="wifiName" maxlength="32">
 
             <label for="wifiPassword">
               Connection Password
             </label>
 
-            <input
-              id="wifiPassword"
-              type="text"
-              maxlength="63"
-            >
+            <input id="wifiPassword"
+              type="text" maxlength="63">
 
             <label class="checkline">
-              <input
-                id="wifiProtected"
-                type="checkbox"
-              >
+              <input id="wifiProtected" type="checkbox">
               Require Connection Password
             </label>
 
-            <button
-              id="saveWifi"
-              type="button"
-            >
+            <button id="saveWifi" type="button">
               Save Go-Zone Settings
             </button>
 
             <p class="hint">
-              On the physical device, changing
-              connection settings restarts the
-              local access point. This demo
-              only updates simulated settings.
+              These are simulated settings.
+              No actual Wi-Fi network is created or changed.
             </p>
-
           </div>
         </details>
 
@@ -522,12 +486,10 @@
                 <strong id="reportedCount">0</strong>
                 <span>Reported</span>
               </div>
-
               <div>
                 <strong id="verifiedCount">0</strong>
                 <span>Verified</span>
               </div>
-
               <div>
                 <strong id="fulfilledCount">0</strong>
                 <span>Fulfilled</span>
@@ -536,25 +498,17 @@
 
             <div id="orderList"></div>
 
-            <button
-              id="clearFulfilled"
-              class="outline"
-              type="button"
-            >
+            <button id="clearFulfilled"
+              class="outline" type="button">
               Remove Fulfilled Orders
             </button>
-
           </div>
         </details>
 
         <!-- HELP -->
         <details>
           <summary>How Everything Works</summary>
-
-          <div
-            class="panel-body"
-            id="adminHelp"
-          ></div>
+          <div class="panel-body" id="adminHelp"></div>
         </details>
 
         <!-- SYSTEM -->
@@ -562,19 +516,60 @@
           <summary>System Information</summary>
 
           <div class="panel-body">
-            <p>
-              <strong>Device:</strong>
-              ESP8266 NodeMCU
+            <p><strong>Platform:</strong> ESP8266</p>
+            <p><strong>Local Store Address:</strong>
+              <code>http://192.168.4.1</code>
             </p>
-
-            <p>
-              <strong>Go-Zone Store Address:</strong>
-              http://192.168.4.1
+            <p><strong>Local Admin Address:</strong>
+              <code>http://192.168.4.1/admin</code>
             </p>
+            <p><strong>Product Capacity:</strong> 10</p>
+            <p><strong>Demo Storage:</strong> Browser localStorage</p>
+            <p><strong>Demo Mode:</strong> Offline simulation</p>
+          </div>
+        </details>
 
-            <p>
-              <strong>Admin Address:</strong>
-              http://192.168.4.1/admin
-            </p>
+        <div class="admin-actions">
+          <button id="previewCustomer" type="button">
+            Preview Customer Store
+          </button>
+        </div>
 
-            <p>
+      </div>
+    </section>
+
+    <!-- SALES CTA -->
+    <section class="sales-cta">
+      <h2>Take Your Store Anywhere.</h2>
+
+      <p>
+        Pocket Store combines a portable storefront,
+        customer ordering, QR advertising and owner
+        controls in one compact system.
+      </p>
+
+      <div class="cta-actions">
+        <a href="/products/go-store.html"
+          class="guide-button">
+          Explore Pocket Store
+        </a>
+
+        <a href="/products/go-store/guides/customer-guide.html"
+          class="guide-button secondary">
+          Customer Guide
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <img src="/assets/img/logos/go-time-logo.png"
+      alt="Go Time Software logo">
+
+    <p>Designed, Developed & Engineered by Go Time</p>
+    <small>Pocket Store Interactive Demonstration</small>
+  </footer>
+
+</body>
+</html>
