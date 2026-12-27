@@ -2,68 +2,41 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1.0">
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0b0f17">
 
   <title>Go Time Software | Apps, Websites & Digital Systems</title>
+  <meta name="description" content="Go Time builds custom apps, websites, automation, integrations and digital products for businesses, creators and entrepreneurs.">
 
-  <meta name="description"
-        content="Go Time Software develops custom apps, websites, automation, integrations, IoT systems and digital products. Explore our work or request a custom build.">
-
-  <!-- MAIN GO TIME PWA -->
   <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/assets/img/go-time-logo.png">
+  <link rel="apple-touch-icon" href="/assets/img/go-time-logo.png">
 
-  <link rel="icon"
-        type="image/png"
-        href="/assets/img/go-time-logo.png">
-
-  <link rel="apple-touch-icon"
-        href="/assets/img/go-time-logo.png">
-
-  <!-- SOCIAL PREVIEW -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Go Time Software">
-  <meta property="og:title"
-        content="Go Time Software | We Build Real Systems">
-  <meta property="og:description"
-        content="Custom software development, websites, apps, automation, integrations, IoT and ready-made digital products.">
-  <meta property="og:image"
-        content="/assets/img/logos/go-time-logo.png">
+  <meta property="og:title" content="Go Time Software | We Build Real Systems">
+  <meta property="og:description" content="Custom software, websites, automation and digital products engineered by Go Time.">
+  <meta property="og:image" content="/assets/img/logos/go-time-logo.png">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title"
-        content="Go Time Software">
-  <meta name="twitter:description"
-        content="Apps, websites and real digital systems engineered by Go Time.">
-  <meta name="twitter:image"
-        content="/assets/img/logos/go-time-logo.png">
+  <meta name="twitter:title" content="Go Time Software">
+  <meta name="twitter:description" content="Real software and digital systems engineered by Go Time.">
+  <meta name="twitter:image" content="/assets/img/logos/go-time-logo.png">
 
-  <!-- EXISTING STYLES -->
   <link rel="stylesheet" href="/css/dropdowns.css">
-
-  <!-- NEW HOMEPAGE STYLES -->
   <link rel="stylesheet" href="/css/index.css">
 
-  <!-- MAIN HOMEPAGE CONTROLLER -->
   <script type="module" src="/js/index.js"></script>
 </head>
 
 <body class="theme-dark">
 
-  <!-- ==========================================
-       HEADER
-  =========================================== -->
-
+  <!-- LOGO OPENS FULL NAVIGATION -->
   <header class="site-header">
-
     <div class="header-inner">
-
-      <!-- GO TIME LOGO / MOBILE MENU TRIGGER -->
       <button
-        class="logo-block stone-glow"
         id="menuTrigger"
+        class="logo-block stone-glow"
         type="button"
         aria-label="Open Go Time navigation"
         aria-controls="navPanel"
@@ -79,125 +52,32 @@
           <span class="logo-line-mid">TIME</span>
           <span class="logo-sub">Software Development</span>
         </span>
-
       </button>
-
-      <!-- DESKTOP NAV -->
-      <nav class="main-nav stone-glow"
-           aria-label="Main navigation">
-
-        <a class="nav-btn" href="#start">Home</a>
-
-        <a class="nav-btn" href="#build-options">
-          Build With Us
-        </a>
-
-        <a class="nav-btn" href="#services">
-          Services
-        </a>
-
-        <a class="nav-btn" href="#portfolio">
-          Our Work
-        </a>
-
-        <a class="nav-btn" href="#products">
-          Products
-        </a>
-
-        <a class="nav-btn" href="#opportunities">
-          Opportunities
-        </a>
-
-        <a class="nav-btn" href="/pages/contact.html">
-          Contact
-        </a>
-
-      </nav>
-
     </div>
-
   </header>
 
-  <!-- ==========================================
-       FULLSCREEN NAVIGATION
-  =========================================== -->
-
+  <!-- REUSABLE FULLSCREEN NAV -->
   <nav
     id="navPanel"
     class="nav-panel"
-    aria-label="Expanded navigation"
+    aria-label="Go Time navigation"
     aria-hidden="true"
     inert>
 
-    <button
-      id="closeNav"
-      class="close-btn"
-      type="button"
-      aria-label="Close navigation">
-      ✕
-    </button>
+    <button id="closeNav" class="close-btn"
+      type="button" aria-label="Close navigation">✕</button>
 
-    <div class="nav-links stone-glow">
-
-      <a href="/index.html">Home</a>
-
-      <a href="#build-options">Build With Go Time</a>
-
-      <a href="/pages/apps.html">Applications</a>
-
-      <a href="/pages/sites.html">Websites</a>
-
-      <a href="/pages/iot.html">IoT Systems</a>
-
-      <a href="/pages/tools.html">Developer Tools</a>
-
-      <a href="/pages/widgets.html">Widgets</a>
-
-      <a href="/pages/repair.html">Electronic Repairs</a>
-
-      <a href="/pages/pricing.html">Pricing</a>
-
-      <a href="/pages/contact.html">Contact</a>
-
-      <div class="nav-divider"></div>
-
-      <a href="/products/go-store/sales/index.html">
-        Sales Team
-      </a>
-
-      <a href="/products/go-store/pocket-page/index.html">
-        Pocket Page
-      </a>
-
-      <a href="/pages/app-store.html">
-        Go Time App Store
-      </a>
-
-      <a href="/products/qr-menu/index.html">
-        Go Time QR Menu
-      </a>
-
-    </div>
-
+    <div id="navLinks" class="nav-links stone-glow"></div>
   </nav>
 
   <main class="page-container" id="start">
 
-    <!-- ==========================================
-         MAIN HERO
-    =========================================== -->
-
+    <!-- HERO -->
     <section class="home-hero stone-glow">
-
       <div class="hero-content">
+        <span class="section-eyebrow">GO TIME SOFTWARE DEVELOPMENT</span>
 
-        <span class="section-eyebrow">
-          GO TIME SOFTWARE DEVELOPMENT
-        </span>
-
-        <h1 class="hero-title">
-          We Build Real Systems
-        </h1>
+        <h1 class="hero-title">We Build Real Systems</h1>
 
         <p class="hero-sub">
           Custom Apps • Cinematic Websites • Automation •
@@ -211,1156 +91,206 @@
         </p>
 
         <div class="hero-actions">
-
-          <a class="primary-action"
-             href="#build-options">
+          <a class="primary-action" href="#build-options">
             Build With Go Time
           </a>
-
-          <a class="secondary-action"
-             href="#products">
+          <a class="secondary-action" href="#products">
             Explore Our Products
           </a>
-
         </div>
-
       </div>
-
     </section>
 
-    <!-- ==========================================
-         PRIMARY CUSTOMER CHOICE
-    =========================================== -->
-
-    <section
-      class="section build-section"
-      id="build-options">
-
+    <!-- TWO PRIMARY CHOICES -->
+    <section class="section build-section" id="build-options">
       <div class="section-heading stone-text">
-
-        <span class="section-eyebrow">
-          START HERE
-        </span>
-
+        <span class="section-eyebrow">START HERE</span>
         <h2>What Can Go Time Build For You?</h2>
-
         <p>
           Have your own idea? We'll help you develop it.
-          Prefer something ready-made? Explore our Go Time
-          applications and products.
+          Prefer something ready-made? Explore our Go Time applications.
         </p>
-
       </div>
 
       <div class="build-choice-grid">
 
-        <!-- CUSTOM DEVELOPMENT -->
         <article class="build-choice-card">
-
           <div class="choice-icon">⌨️</div>
-
           <h3>We Make Apps</h3>
-
           <p>
-            Bring us your idea for a mobile-friendly web app,
-            business system, interactive tool or custom platform.
+            Bring us your idea for a web app, business system,
+            interactive tool or custom software platform.
           </p>
 
           <details class="service-dropdown">
-
-            <summary>
-              What can we build?
-            </summary>
-
+            <summary>What can we build?</summary>
             <div class="dropdown-content">
-
-              <p>
-                Go Time develops software tailored to your
-                project, workflow and goals.
-              </p>
-
+              <p>Custom software designed around your project.</p>
               <ul>
                 <li>Business management applications</li>
                 <li>Customer portals and dashboards</li>
                 <li>Interactive web applications</li>
-                <li>Custom databases and API integrations</li>
+                <li>Databases and API integrations</li>
                 <li>Scheduling and booking systems</li>
-                <li>Internal business tools</li>
-                <li>Custom widgets and interfaces</li>
-                <li>Automation and connected systems</li>
+                <li>Custom widgets and automation</li>
               </ul>
-
-              <p>
-                Each project starts with its requirements,
-                expected features, and development scope.
-              </p>
-
             </div>
-
           </details>
 
           <div class="choice-actions">
-
-            <a
-              class="bubble-link"
-              href="/pages/apps.html">
+            <a class="bubble-link" href="/pages/apps.html">
               Learn About App Development
             </a>
-
-            <a
-              class="primary-action"
-              href="/pages/forms/app-request.html">
+            <a class="primary-action" href="/pages/forms/app-request.html">
               Request & Pay for an App
             </a>
-
           </div>
 
           <p class="small-note">
-            The request and payment workflow will be connected
-            when the Go Time Forms system is ready.
+            Project requests and payment processing will be
+            connected through the Go Time Forms system.
           </p>
-
         </article>
 
-        <!-- READY-MADE PRODUCTS -->
         <article class="build-choice-card">
-
           <div class="choice-icon">📦</div>
-
           <h3>Get a Go Time App</h3>
-
           <p>
             Explore ready-made applications and digital products
             developed under the Go Time brand.
           </p>
 
           <details class="service-dropdown">
-
-            <summary>
-              Explore our products
-            </summary>
-
+            <summary>Explore our products</summary>
             <div class="dropdown-content">
-
-              <p>
-                Our products are designed to solve specific
-                problems without requiring a custom development
-                project for every customer.
-              </p>
-
               <ul>
                 <li>Business applications</li>
                 <li>Digital menus and storefronts</li>
                 <li>Portable connected devices</li>
                 <li>Interactive tools and widgets</li>
-                <li>Specialized business utilities</li>
+                <li>Specialized software utilities</li>
               </ul>
-
               <p>
                 Each product has its own information,
-                pricing, signup and management experience.
+                pricing and account management.
               </p>
-
             </div>
-
           </details>
 
           <div class="choice-actions">
-
-            <a
-              class="bubble-link"
-              href="/pages/app-store.html">
+            <a class="bubble-link" href="/pages/app-store.html">
               Browse Go Time Apps
             </a>
-
-            <a
-              class="primary-action"
-              href="#products">
-              View Featured Products
+            <a class="primary-action" href="#products">
+              Featured Products
             </a>
-
           </div>
-
         </article>
 
       </div>
-
     </section>
 
-    <!-- ==========================================
-         SERVICES
-    =========================================== -->
-
+    <!-- SERVICES GENERATED BY JS -->
     <section class="section" id="services">
-
       <div class="section-heading stone-text">
-
-        <span class="section-eyebrow">
-          OUR SERVICES
-        </span>
-
+        <span class="section-eyebrow">OUR SERVICES</span>
         <h2>Technology Built Around Your Needs</h2>
-
-        <p>
-          Choose a service to learn more or start
-          a project request.
-        </p>
-
+        <p>Explore a service, learn what's included, or request a project.</p>
       </div>
-
-      <div class="service-grid">
-
-        <!-- WEBSITES -->
-        <article class="service-card">
-
-          <div class="service-icon">🌐</div>
-
-          <h3>Website Development</h3>
-
-          <p>
-            Custom websites, landing pages,
-            business websites and interactive experiences.
-          </p>
-
-          <details class="service-dropdown">
-            <summary>What's Included?</summary>
-
-            <div class="dropdown-content">
-              <ul>
-                <li>Responsive layouts</li>
-                <li>Custom branding and design</li>
-                <li>Navigation and content sections</li>
-                <li>Contact and inquiry forms</li>
-                <li>Optional dashboards and integrations</li>
-                <li>Deployment planning</li>
-              </ul>
-            </div>
-          </details>
-
-          <div class="service-actions">
-            <a href="/pages/sites.html"
-               class="bubble-link">
-              Learn More
-            </a>
-
-            <a href="/pages/forms/website-request.html"
-               class="bubble-link">
-              Request Website
-            </a>
-          </div>
-
-        </article>
-
-        <!-- APPLICATIONS -->
-        <article class="service-card">
-
-          <div class="service-icon">📱</div>
-
-          <h3>Custom Applications</h3>
-
-          <p>
-            Interactive software, business applications,
-            dashboards and customer-facing systems.
-          </p>
-
-          <details class="service-dropdown">
-            <summary>App Development Options</summary>
-
-            <div class="dropdown-content">
-              <ul>
-                <li>Progressive web applications</li>
-                <li>Business dashboards</li>
-                <li>Customer management tools</li>
-                <li>Data-driven applications</li>
-                <li>Interactive interfaces</li>
-                <li>Custom software modules</li>
-              </ul>
-            </div>
-          </details>
-
-          <div class="service-actions">
-            <a href="/pages/apps.html"
-               class="bubble-link">
-              Learn More
-            </a>
-
-            <a href="/pages/forms/app-request.html"
-               class="bubble-link">
-              Request App
-            </a>
-          </div>
-
-        </article>
-
-        <!-- AUTOMATION -->
-        <article class="service-card">
-
-          <div class="service-icon">⚙️</div>
-
-          <h3>Business Automation</h3>
-
-          <p>
-            Reduce repetitive work through custom
-            workflows, notifications and connected tools.
-          </p>
-
-          <details class="service-dropdown">
-            <summary>Automation Examples</summary>
-
-            <div class="dropdown-content">
-              <ul>
-                <li>Automated notifications</li>
-                <li>Customer inquiry workflows</li>
-                <li>Data processing</li>
-                <li>Scheduled operations</li>
-                <li>Internal workflow tools</li>
-                <li>System-to-system automation</li>
-              </ul>
-            </div>
-          </details>
-
-          <div class="service-actions">
-            <a href="/pages/forms/automation-request.html"
-               class="bubble-link">
-              Request Automation
-            </a>
-          </div>
-
-        </article>
-
-        <!-- INTEGRATIONS -->
-        <article class="service-card">
-
-          <div class="service-icon">🔗</div>
-
-          <h3>Custom Integrations</h3>
-
-          <p>
-            Connect applications, databases,
-            websites and supported third-party services.
-          </p>
-
-          <details class="service-dropdown">
-            <summary>Integration Services</summary>
-
-            <div class="dropdown-content">
-              <ul>
-                <li>API connections</li>
-                <li>Database integrations</li>
-                <li>Custom backend services</li>
-                <li>Dashboard integrations</li>
-                <li>Data synchronization</li>
-                <li>Existing system upgrades</li>
-              </ul>
-            </div>
-          </details>
-
-          <div class="service-actions">
-            <a href="/pages/forms/integration-request.html"
-               class="bubble-link">
-              Request Integration
-            </a>
-          </div>
-
-        </article>
-
-        <!-- IOT -->
-        <article class="service-card">
-
-          <div class="service-icon">📡</div>
-
-          <h3>IoT & Connected Devices</h3>
-
-          <p>
-            Software-connected hardware, sensors,
-            local interfaces and custom device projects.
-          </p>
-
-          <details class="service-dropdown">
-            <summary>Connected Technology</summary>
-
-            <div class="dropdown-content">
-              <ul>
-                <li>ESP-based projects</li>
-                <li>Local Wi-Fi interfaces</li>
-                <li>Sensor dashboards</li>
-                <li>Device monitoring</li>
-                <li>Portable digital systems</li>
-                <li>Custom prototypes</li>
-              </ul>
-            </div>
-          </details>
-
-          <div class="service-actions">
-            <a href="/pages/iot.html"
-               class="bubble-link">
-              Learn More
-            </a>
-
-            <a href="/pages/forms/integration-request.html"
-               class="bubble-link">
-              Discuss Project
-            </a>
-          </div>
-
-        </article>
-
-        <!-- REPAIRS -->
-        <article class="service-card">
-
-          <div class="service-icon">🛠️</div>
-
-          <h3>Electronic Repairs</h3>
-
-          <p>
-            Electronics troubleshooting, repair
-            requests and hardware replacement services.
-          </p>
-
-          <details class="service-dropdown">
-            <summary>Repair Categories</summary>
-
-            <div class="dropdown-content">
-              <ul>
-                <li>Phones and tablets</li>
-                <li>Laptops</li>
-                <li>Electronic components</li>
-                <li>Microcontrollers</li>
-                <li>Sensors and IoT devices</li>
-                <li>Custom electronics</li>
-              </ul>
-            </div>
-          </details>
-
-          <div class="service-actions">
-            <a href="/pages/repair.html"
-               class="bubble-link">
-              Repair Information
-            </a>
-
-            <a href="/pages/contact.html"
-               class="bubble-link">
-              Request Repair
-            </a>
-          </div>
-
-        </article>
-
-      </div>
-
+      <div id="serviceGrid" class="service-grid"></div>
     </section>
 
-    <!-- ==========================================
-         PORTFOLIO
-    =========================================== -->
-
+    <!-- PORTFOLIO GENERATED BY JS -->
     <section class="section" id="portfolio">
-
       <div class="section-heading stone-text">
-
-        <span class="section-eyebrow">
-          FEATURED DEVELOPMENT WORK
-        </span>
-
+        <span class="section-eyebrow">FEATURED DEVELOPMENT WORK</span>
         <h2>Explore What We Build</h2>
-
-        <p>
-          Explore interactive projects and
-          applications developed through Go Time.
-        </p>
-
+        <p>Interactive projects and applications developed through Go Time.</p>
       </div>
-
-      <div class="portfolio-grid">
-
-        <!-- COMIC UNIVERSE -->
-        <article class="preview-card">
-
-          <div class="portfolio-label">
-            WEBSITE / INTERACTIVE PLATFORM
-          </div>
-
-          <h3 class="stone-text">
-            Comic Universe
-          </h3>
-
-          <p class="stone-text">
-            An interactive comic platform combining
-            stories, characters, media and connected lore.
-          </p>
-
-          <iframe
-            src="https://comic-lct.pages.dev/"
-            title="Comic Universe live website preview"
-            loading="lazy">
-          </iframe>
-
-          <div class="portfolio-actions">
-
-            <a
-              class="bubble-link"
-              href="https://comic-lct.pages.dev/"
-              target="_blank"
-              rel="noopener noreferrer">
-              Open Live Website
-            </a>
-
-            <a
-              class="bubble-link"
-              href="/pages/sites.html">
-              More Websites
-            </a>
-
-          </div>
-
-          <details class="portfolio-details">
-
-            <summary>
-              Project Description
-            </summary>
-
-            <p class="stone-text">
-              Comic Universe explores an interconnected
-              fictional world through comics, visual media,
-              storytelling and interactive content.
-            </p>
-
-          </details>
-
-        </article>
-
-        <!-- THE GUILD -->
-        <article class="preview-card">
-
-          <div class="portfolio-label">
-            APPLICATION / EDUCATIONAL EXPERIENCE
-          </div>
-
-          <h3 class="stone-text">
-            The Guild
-          </h3>
-
-          <p class="stone-text">
-            A themed educational application using
-            ranks, progression and interactive learning.
-          </p>
-
-          <iframe
-            src="https://the-guild-855.pages.dev/"
-            title="The Guild live application preview"
-            loading="lazy">
-          </iframe>
-
-          <div class="portfolio-actions">
-
-            <a
-              class="bubble-link"
-              href="https://the-guild-855.pages.dev/"
-              target="_blank"
-              rel="noopener noreferrer">
-              Open Live App
-            </a>
-
-            <a
-              class="bubble-link"
-              href="/pages/apps.html">
-              More Applications
-            </a>
-
-          </div>
-
-          <details class="portfolio-details">
-
-            <summary>
-              Project Description
-            </summary>
-
-            <p class="stone-text">
-              The Guild teaches options trading concepts
-              through a medieval-themed experience featuring
-              ranks, lore, achievements and progression.
-            </p>
-
-          </details>
-
-        </article>
-
-      </div>
-
+      <div id="portfolioGrid" class="portfolio-grid"></div>
     </section>
 
-    <!-- ==========================================
-         GO TIME PRODUCTS
-    =========================================== -->
-
+    <!-- FEATURED PRODUCTS -->
     <section class="section" id="products">
-
       <div class="section-heading stone-text">
-
-        <span class="section-eyebrow">
-          GO TIME PRODUCTS
-        </span>
-
-        <h2>Explore Go Time Applications & Products</h2>
-
+        <span class="section-eyebrow">GO TIME PRODUCTS</span>
+        <h2>Our Featured Digital Products</h2>
         <p>
-          Software and connected products designed
-          for specific business and everyday needs.
+          Explore our portable storefront and digital menu platform,
+          each with its own product experience.
         </p>
-
       </div>
 
-      <div class="product-grid">
-
-        <!-- QR MENU -->
-        <article class="product-card">
-
-          <div class="product-icon">▦</div>
-
-          <h3>Go Time QR Menu</h3>
-
-          <p>
-            Digital menus for restaurants, cafes,
-            food trucks and vendors.
-          </p>
-
-          <ul>
-            <li>Mobile-friendly menus</li>
-            <li>Menu management concept</li>
-            <li>QR sharing workflow</li>
-            <li>Interactive customer and owner demo</li>
-          </ul>
-
-          <span class="product-status">
-            In Development
-          </span>
-
-          <div class="product-actions">
-
-            <a
-              class="bubble-link"
-              href="/products/qr-menu/index.html">
-              Product Details
-            </a>
-
-            <a
-              class="bubble-link"
-              href="/products/qr-menu/pages/demo.html">
-              Try Demo
-            </a>
-
-          </div>
-
-        </article>
-
-        <!-- POCKET STORE -->
-        <article class="product-card">
-
-          <div class="product-icon">🛍️</div>
-
-          <h3>Go Time Pocket Store</h3>
-
-          <p>
-            A portable digital storefront concept
-            built around local Wi-Fi access.
-          </p>
-
-          <ul>
-            <li>Portable product catalog</li>
-            <li>Customer storefront</li>
-            <li>Local Wi-Fi access</li>
-            <li>Owner configuration</li>
-          </ul>
-
-          <span class="product-status">
-            Prototype
-          </span>
-
-          <div class="product-actions">
-
-            <a
-              class="bubble-link"
-              href="/products/go-store/pocket-page/index.html">
-              Explore Pocket Page
-            </a>
-
-          </div>
-
-        </article>
-
-        <!-- MORE APPS -->
-        <article class="product-card">
-
-          <div class="product-icon">🧩</div>
-
-          <h3>Go Time App Collection</h3>
-
-          <p>
-            Explore applications, interactive
-            tools and other Go Time projects.
-          </p>
-
-          <ul>
-            <li>Business utilities</li>
-            <li>Interactive applications</li>
-            <li>Developer tools</li>
-            <li>Specialized software</li>
-          </ul>
-
-          <div class="product-actions">
-
-            <a
-              class="bubble-link"
-              href="/pages/app-store.html">
-              Browse App Store
-            </a>
-
-            <a
-              class="bubble-link"
-              href="/pages/tools.html">
-              Explore Tools
-            </a>
-
-          </div>
-
-        </article>
-
-      </div>
-
-      <p class="section-note stone-text">
-        Individual Go Time products maintain their own
-        signup, billing, dashboard and support workflows.
-      </p>
-
-    </section>
-
-    <!-- ==========================================
-         IOT & ELECTRONICS GALLERY
-         ORIGINAL IMAGE CALLS PRESERVED
-    =========================================== -->
-
-    <section class="section" id="iot">
-
-      <div class="section-heading stone-text">
-
-        <span class="section-eyebrow">
-          HARDWARE & SOFTWARE
-        </span>
-
-        <h2>IoT Systems & Electronics</h2>
-
-        <p>
-          We connect software to the physical world
-          through sensors, devices, electronics and
-          custom interfaces.
-        </p>
-
-      </div>
-
-      <div class="iot-strip-gallery">
-
-        <div class="iot-strip-track">
-
-          <img src="/assets/img/broke-top.jpg"
-               alt="Electronics">
-
-          <img src="/assets/img/broken-electronics.png"
-               alt="Broken electronics">
-
-          <img src="/assets/img/red-chip.png"
-               alt="Microcontroller">
-
-          <img src="/assets/img/phone/go-full-phone.jpg"
-               alt="Phone">
-
-          <img src="/assets/img/phone/go-dead-phone.jpg"
-               alt="Phone repair">
-
-          <img src="/assets/img/solder.png"
-               alt="Soldering">
-
-          <img src="/assets/img/white-chip.png"
-               alt="Electronic chip">
-
-          <img src="/assets/img/laptop/fix-top.jpg"
-               alt="Laptop repair">
-
-          <img src="/assets/img/laptop/broke-top.jpg"
-               alt="Laptop">
-
-          <img src="/assets/img/broken-electronics.png"
-               alt="Electronics repair">
-
-          <img src="/assets/img/red-chip.png"
-               alt="Circuit board">
-
-          <img src="/assets/img/solder.png"
-               alt="Soldering equipment">
-
-          <img src="/assets/img/white-chip.png"
-               alt="Chip">
-
-          <img src="/assets/img/laptop/dead-top.jpg"
-               alt="Laptop repair">
-
-          <img src="/assets/img/laptop/full-top.jpg"
-               alt="Laptop">
-
-        </div>
-
-      </div>
-
-      <div class="iot-feature-grid">
-
-        <!-- RADAR -->
-        <article class="preview-card">
-
-          <h3 class="stone-text">
-            CYD Motion Sensor & Perimeter Radar
-          </h3>
-
-          <p class="stone-text">
-            A perimeter monitoring concept featuring
-            radar visualization, live sweep,
-            detection points and multi-zone monitoring.
-          </p>
-
-          <a
-            class="bubble-link"
-            href="/demos/cyd-motion-radar.html"
-            target="_blank"
-            rel="noopener noreferrer">
-            Open Motion Sensor Radar Demo
-          </a>
-
-        </article>
-
-        <!-- REPAIRS -->
-        <article class="preview-card">
-
-          <h3 class="stone-text">
-            Electronic Repairs & Hardware Replacement
-          </h3>
-
-          <p class="stone-text">
-            Repairs and troubleshooting for phones,
-            tablets, laptops, IoT devices,
-            microcontrollers, sensors and
-            custom electronics.
-          </p>
-
-          <a
-            class="bubble-link"
-            href="/pages/contact.html">
-            Request a Repair
-          </a>
-
-        </article>
-
-      </div>
+      <div id="productGrid" class="product-grid"></div>
 
       <div class="bubble-links">
-
-        <a
-          class="bubble-link"
-          href="/pages/iot.html">
-          More IoT Projects
+        <a class="bubble-link" href="/pages/app-store.html">
+          Browse All Go Time Apps
         </a>
-
-        <a
-          class="bubble-link"
-          href="/pages/app-store.html">
-          Go Time App Store
-        </a>
-
       </div>
-
     </section>
 
-    <!-- ==========================================
-         SALES & EMPLOYMENT
-    =========================================== -->
-
+    <!-- OPPORTUNITIES GENERATED BY JS -->
     <section class="section" id="opportunities">
-
       <div class="section-heading stone-text">
-
-        <span class="section-eyebrow">
-          WORK WITH GO TIME
-        </span>
-
+        <span class="section-eyebrow">WORK WITH GO TIME</span>
         <h2>Sales & Career Opportunities</h2>
-
         <p>
-          Interested in representing Go Time products
-          or working with our development business?
+          Interested in representing Go Time or contributing
+          to our development projects?
         </p>
-
       </div>
-
-      <div class="opportunity-grid">
-
-        <!-- SALES -->
-        <article class="opportunity-card">
-
-          <div class="service-icon">🤝</div>
-
-          <h3>Sales Opportunities</h3>
-
-          <p>
-            Apply to help introduce Go Time services
-            and products to potential customers.
-          </p>
-
-          <details class="service-dropdown">
-
-            <summary>
-              About Sales Opportunities
-            </summary>
-
-            <div class="dropdown-content">
-
-              <p>
-                Go Time is developing a sales program
-                around software and digital services.
-              </p>
-
-              <ul>
-                <li>Customer introductions</li>
-                <li>Product demonstrations</li>
-                <li>Service referrals</li>
-                <li>Sales application review</li>
-              </ul>
-
-              <p>
-                Compensation and eligibility details
-                will be provided through the program.
-              </p>
-
-            </div>
-
-          </details>
-
-          <a
-            class="primary-action"
-            href="/pages/forms/sales-application.html">
-            Apply for Sales
-          </a>
-
-        </article>
-
-        <!-- EMPLOYMENT -->
-        <article class="opportunity-card">
-
-          <div class="service-icon">💼</div>
-
-          <h3>Employment & Collaboration</h3>
-
-          <p>
-            Submit your experience and interests
-            for consideration on Go Time projects.
-          </p>
-
-          <details class="service-dropdown">
-
-            <summary>
-              Areas of Interest
-            </summary>
-
-            <div class="dropdown-content">
-
-              <ul>
-                <li>Software development</li>
-                <li>Web design</li>
-                <li>UI and UX</li>
-                <li>Technical support</li>
-                <li>Hardware and electronics</li>
-                <li>Project collaboration</li>
-              </ul>
-
-              <p>
-                Submitting an application does not
-                guarantee an available position.
-              </p>
-
-            </div>
-
-          </details>
-
-          <a
-            class="primary-action"
-            href="/pages/forms/employment-application.html">
-            Submit Application
-          </a>
-
-        </article>
-
-      </div>
-
+      <div id="opportunityGrid" class="opportunity-grid"></div>
     </section>
 
-    <!-- ==========================================
-         COMPANY CONTACT CTA
-    =========================================== -->
-
+    <!-- CONTACT -->
     <section class="section contact-section" id="contact">
-
       <div class="contact-cta">
-
-        <span class="section-eyebrow">
-          LET'S BUILD SOMETHING
-        </span>
-
-        <h2 class="stone-text">
-          Have an Idea? Let's Talk.
-        </h2>
-
+        <span class="section-eyebrow">LET'S BUILD SOMETHING</span>
+        <h2 class="stone-text">Have an Idea? Let's Talk.</h2>
         <p class="stone-text">
-          Tell us what you want to create,
-          improve, automate or connect.
-          We'll help determine the next steps.
+          Tell us what you want to create, improve, automate or connect.
         </p>
-
         <div class="hero-actions">
-
-          <a
-            class="primary-action"
-            href="/pages/forms/app-request.html">
+          <a class="primary-action" href="/pages/forms/app-request.html">
             Start a Project
           </a>
-
-          <a
-            class="secondary-action"
-            href="/pages/contact.html">
+          <a class="secondary-action" href="/pages/contact.html">
             Contact Go Time
           </a>
-
         </div>
-
       </div>
-
     </section>
 
   </main>
 
-  <!-- ==========================================
-       FLOATING CONTACT
-  =========================================== -->
-
-  <a
-    href="/pages/contact.html"
-    class="floating-contact">
-    Contact
-  </a>
-
-  <!-- ==========================================
-       FOOTER
-  =========================================== -->
+  <a href="/pages/contact.html" class="floating-contact">Contact</a>
 
   <footer class="site-footer">
-
     <div class="footer-inner">
-
       <div class="footer-company">
-
         <img
           src="/assets/img/go-time-logo.png"
           alt="Go Time logo"
           class="footer-logo">
 
         <h3>GO TIME SOFTWARE</h3>
-
         <p>
           Custom Software Development • Digital Products •
           Automation • Connected Technology
         </p>
-
       </div>
 
-      <div class="footer-columns">
-
-        <div class="footer-column">
-
-          <h4>Company</h4>
-
-          <a href="/index.html">Home</a>
-          <a href="/pages/apps.html">Apps</a>
-          <a href="/pages/sites.html">Websites</a>
-          <a href="/pages/contact.html">Contact</a>
-
-        </div>
-
-        <div class="footer-column">
-
-          <h4>Services</h4>
-
-          <a href="/pages/forms/app-request.html">
-            Custom App
-          </a>
-
-          <a href="/pages/forms/website-request.html">
-            Website Development
-          </a>
-
-          <a href="/pages/forms/automation-request.html">
-            Automation
-          </a>
-
-          <a href="/pages/forms/integration-request.html">
-            Integration
-          </a>
-
-        </div>
-
-        <div class="footer-column">
-
-          <h4>Products</h4>
-
-          <a href="/pages/app-store.html">
-            App Store
-          </a>
-
-          <a href="/products/qr-menu/index.html">
-            QR Menu
-          </a>
-
-          <a href="/products/go-store/pocket-page/index.html">
-            Pocket Page
-          </a>
-
-        </div>
-
-        <div class="footer-column">
-
-          <h4>Opportunities</h4>
-
-          <a href="/pages/forms/sales-application.html">
-            Sales
-          </a>
-
-          <a href="/pages/forms/employment-application.html">
-            Careers
-          </a>
-
-        </div>
-
-      </div>
-
+      <div id="footerColumns" class="footer-columns"></div>
     </div>
 
     <div class="footer-bottom">
-
       <span>
         &copy; <span id="currentYear"></span>
         Go Time Software. All rights reserved.
       </span>
-
-      <span>
-        Designed, Developed & Engineered by Go Time
-      </span>
-
+      <span>Designed, Developed & Engineered by Go Time</span>
     </div>
-
   </footer>
 
 </body>
