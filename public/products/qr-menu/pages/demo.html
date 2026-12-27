@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0f17">
+  <meta name="description" content="Try the interactive Go Time QR Menu customer and business owner demo.">
+  <title>Live Demo | Go Time QR Menu</title>
+
+  <link rel="stylesheet" href="../css/gotime-brand.css">
+  <link rel="stylesheet" href="../css/demo.css">
+  <script type="module" src="../js/demo.js"></script>
+</head>
+<body>
+
+<header class="demo-header">
+  <div class="demo-container header-inner">
+    <a class="gt-brand" href="../index.html">
+      <span class="gt-logo-fallback" data-logo-fallback>GT</span>
+      <img data-gt-logo alt="Go Time logo" hidden>
+      <span>GO <span>TIME</span></span>
+    </a>
+
+    <nav class="header-links">
+      <a href="../index.html">Product Home</a>
+      <a href="./pricing.html">Pricing</a>
+      <a href="./signup.html" class="gt-button gt-button--primary">
+        Get Started
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main class="demo-container">
+
+  <section class="demo-intro">
+    <span class="gt-badge">INTERACTIVE PRODUCT DEMO</span>
+    <h1>Experience Go Time QR Menu</h1>
+    <p>
+      Explore both sides of the product. Manage a sample business
+      and see how customers experience its digital menu.
+    </p>
+    <div class="demo-alert">
+      <strong>Safe demonstration environment</strong>
+      <span>
+        Sample data only. No real orders, payments, accounts,
+        or business records are created.
+      </span>
+    </div>
+  </section>
+
+  <div class="demo-switcher" role="group" aria-label="Demo view">
+    <button id="showCustomer" class="switch-btn active"
+      type="button" aria-pressed="true">
+      📱 Customer Experience
+    </button>
+    <button id="showOwner" class="switch-btn"
+      type="button" aria-pressed="false">
+      ⚙️ Business Owner Dashboard
+    </button>
+    <button id="resetDemo" class="reset-btn" type="button">
+      Reset Demo
+    </button>
+  </div>
+
+  <div id="demoNotice" class="notice" role="status" hidden></div>
+
+  <!-- CUSTOMER EXPERIENCE -->
+  <section id="customerView" class="demo-view">
+
+    <div class="view-heading">
+      <div>
+        <span class="gt-eyebrow">CUSTOMER VIEW</span>
+        <h2>What your customers see</h2>
+        <p>Browse the menu, search products, and build a sample cart.</p>
+      </div>
+      <span class="demo-label">Customer Preview</span>
+    </div>
+
+    <div class="customer-shell">
+      <div class="restaurant-hero">
+        <span class="restaurant-mark">🍽️</span>
+        <div>
+          <small>POWERED BY GO TIME</small>
+          <h2 id="customerBusinessName">Sample Cafe</h2>
+          <p id="customerBusinessDescription"></p>
+          <div class="restaurant-meta">
+            <span id="customerHours"></span>
+            <span id="customerPhone"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="customer-content">
+        <div class="customer-toolbar">
+          <input id="menuSearch" type="search"
+            placeholder="Search the menu..."
+            aria-label="Search menu">
+          <button id="viewCart" class="gt-button gt-button--primary"
+            type="button">
+            Cart (<span id="cartCount">0</span>)
+          </button>
+        </div>
+
+        <div id="categoryFilters" class="category-filters"></div>
+        <div id="customerMenu" class="menu-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUSINESS OWNER DASHBOARD -->
+  <section id="ownerView" class="demo-view" hidden>
+
+    <div class="view-heading">
+      <div>
+        <span class="gt-eyebrow">BUSINESS OWNER VIEW</span>
+        <h2>Your Menu Dashboard</h2>
+        <p>
+          Edit the sample business and immediately preview
+          changes on the customer side.
+        </p>
+      </div>
+      <span class="demo-label">Owner Preview</span>
+    </div>
+
+    <div class="dashboard-stats">
+      <article class="stat-card">
+        <span>Total Menu Items</span>
+        <strong id="statItems">0</strong>
+      </article>
+      <article class="stat-card">
+        <span>Available Items</span>
+        <strong id="statAvailable">0</strong>
+      </article>
+      <article class="stat-card">
+        <span>Categories</span>
+        <strong id="statCategories">0</strong>
+      </article>
+      <article class="stat-card">
+        <span>Demo Cart Items</span>
+        <strong id="statCart">0</strong>
+      </article>
+    </div>
+
+    <div class="dashboard-grid">
+
+      <form id="businessForm" class="dashboard-panel">
+        <h3>Business Profile</h3>
+
+        <label for="businessName">Business Name</label>
+        <input id="businessName" maxlength="80" required>
+
+        <label for="businessDescription">Business Description</label>
+        <textarea id="businessDescription" maxlength="250"
+          rows="3"></textarea>
+
+        <label for="businessHours">Business Hours</label>
+        <input id="businessHours" maxlength="100">
+
+        <label for="businessPhone">Business Phone</label>
+        <input id="businessPhone" maxlength="30" type="tel">
+
+        <label for="businessCurrency">Currency</label>
+        <select id="businessCurrency">
+          <option value="USD">USD</option>
+          <option value="EUR">EUR</option>
+          <option value="GBP">GBP</option>
+        </select>
+
+        <button type="submit" class="gt-button gt-button--primary">
+          Save Business Profile
+        </button>
+      </form>
+
+      <form id="productForm" class="dashboard-panel">
+        <h3 id="productFormHeading">Add Menu Product</h3>
+        <input id="productId" type="hidden">
+
+        <label for="productName">Product Name</label>
+        <input id="productName" maxlength="100" required>
+
+        <label for="productDescription">Description</label>
+        <textarea id="productDescription" maxlength="300"
+          rows="3"></textarea>
+
+        <label for="productCategory">Category</label>
+        <input id="productCategory" maxlength="50" required
+          placeholder="Food, Drinks, Desserts">
+
+        <label for="productPrice">Price</label>
+        <input id="productPrice" type="number" min="0"
+          max="99999" step="0.01" required>
+
+        <label for="productImage">Photo URL (HTTPS)</label>
+        <input id="productImage" type="url"
+          placeholder="https://example.com/photo.jpg">
+
+        <label class="checkbox-line">
+          <input id="productAvailable" type="checkbox" checked>
+          Available to customers
+        </label>
+
+        <div class="button-group">
+          <button type="submit" class="gt-button gt-button--primary">
+            Save Product
+          </button>
+          <button id="cancelProductEdit" type="button"
+            class="gt-button gt-button--outline">
+            Cancel
+          </button>
+        </div>
+      </form>
+
+    </div>
+
+    <section class="dashboard-panel">
+      <div class="panel-heading">
+        <div>
+          <h3>Manage Menu Products</h3>
+          <p>Change prices, hide sold-out items, or remove products.</p>
+        </div>
+        <button id="previewChanges" type="button"
+          class="gt-button gt-button--primary">
+          Preview Customer Menu →
+        </button>
+      </div>
+
+      <div id="ownerProductList" class="owner-product-list"></div>
+    </section>
+
+    <section class="dashboard-panel">
+      <h3>QR Code & Publishing Preview</h3>
+      <p>
+        In the commercial version, each business will receive
+        a published menu address and a downloadable QR code.
+      </p>
+      <div class="publishing-preview">
+        <div class="qr-placeholder" aria-label="QR feature coming later">
+          <span>▦</span>
+          <small>QR GENERATOR</small>
+        </div>
+        <div>
+          <strong>Permanent Menu Link</strong>
+          <p>
+            Your published menu link will remain the same
+            when you update products and prices.
+          </p>
+          <span class="coming-soon">Not connected in demo</span>
+        </div>
+      </div>
+    </section>
+
+  </section>
+
+  <!-- CART DIALOG -->
+  <dialog id="cartDialog" class="cart-dialog">
+    <div class="dialog-heading">
+      <h2>Sample Cart</h2>
+      <button id="closeCart" type="button"
+        class="icon-button" aria-label="Close cart">✕</button>
+    </div>
+
+    <div id="cartItems"></div>
+
+    <div class="cart-total">
+      <strong>Estimated Subtotal</strong>
+      <strong id="cartTotal">$0.00</strong>
+    </div>
+
+    <p class="cart-disclaimer">
+      This is a demonstration cart. No order will be submitted
+      and no payment will be collected.
+    </p>
+
+    <div class="button-group">
+      <button id="clearCart" type="button"
+        class="gt-button gt-button--outline">Clear Cart</button>
+      <button id="prepareSummary" type="button"
+        class="gt-button gt-button--primary">Prepare Summary</button>
+    </div>
+
+    <div id="summaryPanel" hidden>
+      <h3>Sample Order Summary</h3>
+      <textarea id="orderSummary" rows="7" readonly></textarea>
+      <button id="copySummary" type="button"
+        class="gt-button gt-button--outline">Copy Summary</button>
+    </div>
+  </dialog>
+
+  <section class="demo-bottom-cta">
+    <h2>Like what you see?</h2>
+    <p>Explore Go Time QR Menu plans and learn about the full product.</p>
+    <div class="button-group centered">
+      <a href="./pricing.html" class="gt-button gt-button--outline">
+        View Pricing
+      </a>
+      <a href="./signup.html" class="gt-button gt-button--primary">
+        Get Started →
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="demo-footer">
+  <a class="gt-brand" href="../index.html">
+    <span class="gt-logo-fallback" data-logo-fallback>GT</span>
+    <img data-gt-logo alt="Go Time logo" hidden>
+    <span>GO <span>TIME</span></span>
+  </a>
+  <p>Go Time QR Menu | Interactive Demonstration</p>
+</footer>
+
+</body>
+</html>
