@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0f17">
+  <meta name="description" content="Create a Go Time QR Menu business account.">
+  <title>Sign Up | Go Time QR Menu</title>
+  <link rel="stylesheet" href="../css/gotime-brand.css">
+  <link rel="stylesheet" href="../css/index.css">
+  <script type="module" src="../js/index.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="gt-brand" href="../index.html">
+      <span class="gt-logo-fallback" data-logo-fallback>GT</span>
+      <img data-gt-logo alt="Go Time logo" hidden>
+      <span>GO <span>TIME</span></span>
+    </a>
+    <nav class="navigation" aria-label="Main navigation">
+      <a href="../index.html">Home</a>
+      <a href="./pricing.html">Pricing</a>
+      <a href="./login.html">Log In</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="section">
+    <div class="container" style="max-width:650px">
+      <div class="section-heading">
+        <div>
+          <span class="gt-eyebrow">GO TIME BUSINESS ACCOUNT</span>
+          <h1>Create Your Account</h1>
+          <p>Set up your business profile and prepare to manage your QR menu.</p>
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <p class="preview-disclaimer">
+          Account registration is not connected yet. This form is a frontend
+          preview and will not create an account or charge you.
+        </p>
+
+        <form id="signupForm">
+          <p>
+            <label for="ownerName">Your Name</label>
+            <input id="ownerName" name="ownerName" type="text"
+              autocomplete="name" maxlength="100" required>
+          </p>
+
+          <p>
+            <label for="businessName">Business Name</label>
+            <input id="businessName" name="businessName" type="text"
+              autocomplete="organization" maxlength="120" required>
+          </p>
+
+          <p>
+            <label for="email">Email Address</label>
+            <input id="email" name="email" type="email"
+              autocomplete="email" maxlength="254" required>
+          </p>
+
+          <p>
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password"
+              autocomplete="new-password" minlength="12" required>
+          </p>
+
+          <p>
+            <label for="confirmPassword">Confirm Password</label>
+            <input id="confirmPassword" name="confirmPassword"
+              type="password" autocomplete="new-password"
+              minlength="12" required>
+          </p>
+
+          <p>
+            <label for="selectedPlan">Preferred Plan</label>
+            <select id="selectedPlan" name="plan" required>
+              <option value="starter">Starter - $15/month</option>
+              <option value="growth">Growth - $29/month</option>
+              <option value="pro">Pro - $49/month</option>
+            </select>
+          </p>
+
+          <p>
+            <label>
+              <input id="acceptTerms" type="checkbox" required>
+              I understand this is a preview and that account
+              registration is not yet available.
+            </label>
+          </p>
+
+          <button class="gt-button gt-button--primary" type="submit">
+            Check Registration Details
+          </button>
+
+          <p id="signupMessage" role="status" aria-live="polite"></p>
+        </form>
+
+        <p>Already have an account? <a href="./login.html">Log In</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-bottom">
+    <a class="gt-brand" href="../index.html">GO <span>TIME</span></a>
+    <span>Go Time QR Menu | Signup Preview</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const params = new URLSearchParams(window.location.search);
+  const plan = params.get("plan");
+  const planSelect = document.getElementById("selectedPlan");
+
+  if (["starter", "growth", "pro"].includes(plan)) {
+    planSelect.value = plan;
+  }
+
+  document.getElementById("signupForm").addEventListener("submit", event => {
+    event.preventDefault();
+
+    const password = document.getElementById("password");
+    const confirmation = document.getElementById("confirmPassword");
+    const message = document.getElementById("signupMessage");
+
+    if (password.value !== confirmation.value) {
+      message.textContent = "Passwords do not match.";
+      return;
+    }
+
+    message.textContent =
+      "Details validated locally. Registration is not connected yet. No account was created.";
+    password.value = "";
+    confirmation.value = "";
+  });
+})();
+</script>
+
+</body>
+</html>
