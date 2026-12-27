@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0f17">
+  <meta name="description" content="Log in to your Go Time QR Menu business account.">
+  <title>Log In | Go Time QR Menu</title>
+  <link rel="stylesheet" href="../css/gotime-brand.css">
+  <link rel="stylesheet" href="../css/index.css">
+  <script type="module" src="../js/index.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="gt-brand" href="../index.html">
+      <span class="gt-logo-fallback" data-logo-fallback>GT</span>
+      <img data-gt-logo alt="Go Time logo" hidden>
+      <span>GO <span>TIME</span></span>
+    </a>
+    <nav class="navigation" aria-label="Main navigation">
+      <a href="../index.html">Home</a>
+      <a href="./pricing.html">Pricing</a>
+      <a href="./signup.html" class="gt-button gt-button--primary">Sign Up</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="section">
+    <div class="container" style="max-width:600px">
+      <div class="section-heading">
+        <div>
+          <span class="gt-eyebrow">GO TIME BUSINESS ACCESS</span>
+          <h1>Welcome Back</h1>
+          <p>Sign in to manage your business menu and account.</p>
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <p class="preview-disclaimer">
+          Login is not connected to authentication yet.
+          This page does not verify credentials or open a dashboard.
+        </p>
+
+        <form id="loginForm">
+          <p>
+            <label for="loginEmail">Email Address</label>
+            <input id="loginEmail" name="email" type="email"
+              autocomplete="username" maxlength="254" required>
+          </p>
+
+          <p>
+            <label for="loginPassword">Password</label>
+            <input id="loginPassword" name="password" type="password"
+              autocomplete="current-password" required>
+          </p>
+
+          <button class="gt-button gt-button--primary" type="submit">
+            Log In
+          </button>
+
+          <p id="loginMessage" role="status" aria-live="polite"></p>
+        </form>
+
+        <p>
+          Don't have an account?
+          <a href="./signup.html">Create an Account</a>
+        </p>
+        <p>
+          Password recovery will be added with the authentication module.
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-bottom">
+    <a class="gt-brand" href="../index.html">GO <span>TIME</span></a>
+    <span>Go Time QR Menu | Business Login</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  document.getElementById("loginForm").addEventListener("submit", event => {
+    event.preventDefault();
+
+    document.getElementById("loginMessage").textContent =
+      "Authentication is not connected yet. No login was attempted.";
+
+    document.getElementById("loginPassword").value = "";
+  });
+})();
+</script>
+
+</body>
+</html>
