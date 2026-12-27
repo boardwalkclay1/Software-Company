@@ -1,53 +1,53 @@
-"use strict";
+/*
+========================================
+GO TIME ADMIN
+TOOLS & PRODUCTS NAVIGATION
+========================================
+*/
 
 document.addEventListener("DOMContentLoaded", () => {
-  initializeCalculator();
-});
-
-function initializeCalculator() {
-  const ids = [
-    "salePrice",
-    "unitCost",
-    "platformFee",
-    "commissionRate",
-    "salesQuantity"
+  const directories = [
+    {
+      id: "adminTools",
+      title: "Go Time Tools",
+      items: [
+        ["Background Remover", "/tools/background-remover/index.html"],
+        ["Font Maker", "/tools/font-maker/index.html"],
+        ["Sprite Registry", "/tools/sprite-registry/index.html"],
+        ["Vinyl Layer Studio", "/tools/vinyl-layer-studio/index.html"],
+        ["Website Extractor", "/tools/website-extractor/index.html"],
+        ["Widget Maker", "/tools/widget-maker/index.html"]
+      ]
+    },
+    {
+      id: "adminProducts",
+      title: "Go Time Products",
+      items: [
+        ["Go Store", "/products/go-store/index.html"],
+        ["Go Time Connect", "/products/go-time-connect/index.html"],
+        ["QR Menu", "/products/qr-menu/index.html"]
+      ]
+    }
   ];
 
-  ids.forEach(id => {
-    document.getElementById(id)
-      .addEventListener("input", calculateCommission);
+  directories.forEach(group => {
+    const container = document.getElementById(group.id);
+    if (!container) return;
+
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+
+    summary.textContent = group.title;
+    details.appendChild(summary);
+
+    group.items.forEach(([name, url]) => {
+      const link = document.createElement("a");
+      link.href = url;
+      link.textContent = name;
+      link.className = "admin-directory-link";
+      details.appendChild(link);
+    });
+
+    container.replaceChildren(details);
   });
-
-  calculateCommission();
-}
-
-function calculateCommission() {
-  const get = id => {
-    const value = Number(document.getElementById(id).value);
-    return Number.isFinite(value) ? Math.max(0, value) : 0;
-  };
-
-  const price = get("salePrice");
-  const cost = get("unitCost");
-  const fee = get("platformFee");
-  const rate = Math.min(100, get("commissionRate")) / 100;
-  const quantity = Math.floor(get("salesQuantity"));
-
-  const revenue = price * quantity;
-  const commission = revenue * rate;
-  const costs = (cost + fee) * quantity;
-  const remaining = revenue - commission - costs;
-
-  setMoney("calcRevenue", revenue);
-  setMoney("calcCommission", commission);
-  setMoney("calcCosts", costs);
-  setMoney("calcProfit", remaining);
-}
-
-function setMoney(id, value) {
-  document.getElementById(id).textContent =
-    new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD"
-    }).format(value);
-}
+});
