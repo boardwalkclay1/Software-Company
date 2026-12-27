@@ -1,16 +1,105 @@
-/* ========================================
-   GO TIME OWNER HEADQUARTERS
-   REAL LOGO HEADER
-======================================== */
+@charset "UTF-8";
+
+/* ==========================================
+   GO TIME SOFTWARE
+   OWNER HEADQUARTERS
+   File: /admin/css/admin.css
+========================================== */
+
+:root {
+  --bg: #09111c;
+  --panel: #152235;
+  --panel2: #1d3045;
+  --panel-hover: #243b51;
+  --accent: #c1fa50;
+  --accent-hover: #d6ff85;
+  --text: #f5f8ff;
+  --muted: #aab9c9;
+  --border: #35475a;
+
+  --header-bg: #101d2b;
+  --sidebar-bg: #101b2a;
+  --input-bg: #0b1725;
+
+  --radius: 15px;
+  --radius-sm: 8px;
+
+  --shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+  --shadow-hover: 0 18px 45px rgba(0, 0, 0, 0.22);
+
+  --ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+/* ==========================================
+   RESET
+========================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--accent);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--accent);
+  color: #09111c;
+}
+
+/* ==========================================
+   TOP HEADER AND REAL LOGO
+========================================== */
 
 .topbar {
+  position: relative;
+  z-index: 10;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 20px;
   min-height: 105px;
   padding: 12px 5%;
-  background: #101d2b;
+  background: var(--header-bg);
   border-bottom: 1px solid var(--border);
 }
 
@@ -19,7 +108,14 @@
   align-items: center;
   justify-content: flex-start;
   flex-shrink: 0;
+  color: #fff;
   text-decoration: none;
+  font-size: 25px;
+  font-weight: 900;
+}
+
+.brand span {
+  color: var(--accent);
 }
 
 .brand-logo {
@@ -29,20 +125,464 @@
   max-width: min(60vw, 280px);
   object-fit: contain;
   filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.25));
-  transition: transform 0.2s ease;
+  transition:
+    transform 0.25s var(--ease),
+    filter 0.25s ease;
 }
 
 .brand:hover .brand-logo {
   transform: scale(1.035);
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.35));
+}
+
+.role,
+.eyebrow {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
 }
 
 .role {
-  color: var(--accent);
-  font-size: 12px;
-  font-weight: bold;
-  letter-spacing: 2px;
   text-align: right;
+  white-space: nowrap;
 }
+
+/* ==========================================
+   DASHBOARD LAYOUT
+========================================== */
+
+.layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  min-height: 80vh;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 25px 15px;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+}
+
+.sidebar a {
+  display: block;
+  padding: 13px 15px;
+  border-radius: var(--radius-sm);
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 700;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.sidebar a:hover,
+.sidebar a:focus-visible {
+  background: var(--panel2);
+  color: white;
+  transform: translateX(3px);
+}
+
+main {
+  width: 100%;
+  max-width: 1250px;
+  min-width: 0;
+  padding: 30px 5%;
+}
+
+section {
+  margin-bottom: 70px;
+  scroll-margin-top: 25px;
+}
+
+/* ==========================================
+   TYPOGRAPHY
+========================================== */
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+}
+
+h1 {
+  margin: 12px 0 20px;
+  font-size: clamp(32px, 5vw, 50px);
+}
+
+h2 {
+  margin: 0 0 22px;
+  font-size: clamp(24px, 3vw, 30px);
+}
+
+h3 {
+  margin-top: 0;
+  margin-bottom: 15px;
+}
+
+p {
+  margin-top: 0;
+}
+
+.muted,
+.panel p {
+  color: var(--muted);
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+
+/* ==========================================
+   STATISTICS
+========================================== */
+
+.stats,
+.cards,
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 25px 0;
+}
+
+.stat,
+.panel {
+  min-width: 0;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow);
+}
+
+.stat span {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.stat strong {
+  display: block;
+  margin-top: 8px;
+  color: var(--accent);
+  font-size: clamp(22px, 2.5vw, 28px);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.panel {
+  margin-bottom: 20px;
+}
+
+.cards .panel {
+  margin-bottom: 0;
+}
+
+.notice {
+  margin: 20px 0;
+  padding: 18px;
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--panel2);
+  color: var(--text);
+}
+
+/* ==========================================
+   BUTTONS AND ACTIONS
+========================================== */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 12px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: #111b13;
+  text-decoration: none;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  transition:
+    background 0.2s ease,
+    transform 0.2s var(--ease),
+    border-color 0.2s ease;
+}
+
+.button:hover {
+  background: var(--accent-hover);
+  transform: translateY(-2px);
+}
+
+.button.secondary {
+  background: transparent;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.button.secondary:hover {
+  background: rgba(193, 250, 80, 0.1);
+}
+
+/* ==========================================
+   TOOLS AND PRODUCTS DIRECTORY
+========================================== */
+
+#directory {
+  width: 100%;
+}
+
+#directory .panel {
+  padding: 0;
+  overflow: hidden;
+}
+
+#adminTools,
+#adminProducts {
+  width: 100%;
+}
+
+#adminTools summary,
+#adminProducts summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 22px 24px;
+  background: var(--panel);
+  color: var(--accent);
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  transition: background 0.2s ease;
+}
+
+#adminTools summary::-webkit-details-marker,
+#adminProducts summary::-webkit-details-marker {
+  display: none;
+}
+
+#adminTools summary::after,
+#adminProducts summary::after {
+  content: "+";
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--accent);
+}
+
+#adminTools[open] summary::after,
+#adminProducts[open] summary::after {
+  content: "−";
+}
+
+#adminTools summary:hover,
+#adminProducts summary:hover {
+  background: var(--panel2);
+}
+
+#adminTools[open] summary,
+#adminProducts[open] summary {
+  border-bottom: 1px solid var(--border);
+}
+
+#adminTools .actions,
+#adminProducts .actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 20px 24px 24px;
+}
+
+#adminTools .actions a,
+#adminProducts .actions a {
+  display: flex;
+  align-items: center;
+  min-height: 54px;
+  padding: 13px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel2);
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    transform 0.2s var(--ease);
+}
+
+#adminTools .actions a::before,
+#adminProducts .actions a::before {
+  content: "↗";
+  margin-right: 12px;
+  color: var(--accent);
+  font-size: 18px;
+}
+
+#adminTools .actions a:hover,
+#adminProducts .actions a:hover {
+  border-color: var(--accent);
+  background: var(--panel-hover);
+  transform: translateY(-2px);
+}
+
+/* ==========================================
+   TABLES
+========================================== */
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  min-width: 550px;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 14px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+th {
+  color: var(--accent);
+  font-weight: 800;
+}
+
+tbody tr:hover {
+  background: rgba(255, 255, 255, 0.035);
+}
+
+/* ==========================================
+   FORMS AND INPUTS
+========================================== */
+
+label {
+  display: block;
+  margin: 15px 0 6px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  min-height: 45px;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--input-bg);
+  color: var(--text);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent);
+  outline: 2px solid rgba(193, 250, 80, 0.2);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+}
+
+code {
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   FOOTER
+========================================== */
+
+footer {
+  padding: 25px;
+  border-top: 1px solid var(--border);
+  background: var(--header-bg);
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ==========================================
+   TABLET
+========================================== */
+
+@media (max-width: 1100px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  main {
+    padding: 25px 4%;
+  }
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    flex-direction: row;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 12px 15px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    scrollbar-width: thin;
+  }
+
+  .sidebar a {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .sidebar a:hover {
+    transform: none;
+  }
+
+  main {
+    max-width: none;
+    padding: 25px 5%;
+  }
+}
+
+/* ==========================================
+   MOBILE
+========================================== */
 
 @media (max-width: 600px) {
   .topbar {
@@ -59,11 +599,108 @@
   .role {
     font-size: 10px;
     letter-spacing: 1px;
+    white-space: normal;
+  }
+
+  .stats,
+  .cards,
+  .form-grid,
+  #adminTools .actions,
+  #adminProducts .actions {
+    grid-template-columns: 1fr;
+  }
+
+  main {
+    padding: 20px;
+  }
+
+  section {
+    margin-bottom: 55px;
+  }
+
+  .stat,
+  .panel {
+    padding: 18px;
+  }
+
+  #directory .panel {
+    padding: 0;
+  }
+
+  #adminTools summary,
+  #adminProducts summary {
+    padding: 18px;
+    font-size: 16px;
+  }
+
+  #adminTools .actions,
+  #adminProducts .actions {
+    padding: 16px;
+  }
+
+  .actions {
+    gap: 10px;
+  }
+
+  .button {
+    width: 100%;
+  }
+
+  .topbar {
+    flex-wrap: wrap;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+/* ==========================================
+   SMALL SCREENS
+========================================== */
+
+@media (max-width: 380px) {
   .brand-logo {
-    transition: none;
+    height: 48px;
+  }
+
+  .role {
+    font-size: 9px;
+  }
+
+  main {
+    padding: 15px;
+  }
+
+  .stat,
+  .panel {
+    padding: 15px;
+  }
+}
+
+/* ==========================================
+   ACCESSIBILITY
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --muted: #d1dbe5;
+    --border: #71879a;
+  }
+
+  .panel,
+  .stat,
+  #adminTools .actions a,
+  #adminProducts .actions a {
+    border-width: 2px;
   }
 }
