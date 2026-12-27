@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Go Time Sprite Registry Studio. Inspect, animate, register, and export game sprite sheets.">
+
+  <title>Go Time | Sprite Registry Studio</title>
+
+  <link rel="icon" href="/assets/img/go-time-logo.png">
+  <link rel="stylesheet" href="./css/index.css">
+  <script type="module" src="./js/index.js"></script>
+</head>
+
+<body>
+
+<header class="topbar">
+  <a class="brand" href="/index.html">
+    <img src="/assets/img/go-time-logo.png" alt="Go Time logo">
+    <span>GO <b>TIME</b></span>
+  </a>
+
+  <div class="topbar-info">
+    <strong>SPRITE REGISTRY STUDIO</strong>
+    <small>Game Asset Development Tools</small>
+  </div>
+
+  <div class="topbar-actions">
+    <button id="saveProject" class="btn secondary" type="button">
+      Save Project
+    </button>
+    <button id="exportRegistry" class="btn primary" type="button">
+      Export Registry
+    </button>
+  </div>
+</header>
+
+<main class="workspace">
+
+  <section class="intro">
+    <span class="eyebrow">GO TIME DEVELOPMENT TOOLS</span>
+    <h1>Sprite Registry Studio</h1>
+    <p>
+      Upload sprite sheets, inspect individual frames,
+      build animation definitions, and export structured
+      JSON for your JavaScript games.
+    </p>
+  </section>
+
+  <div id="message" class="message" role="status" aria-live="polite" hidden></div>
+
+  <section class="studio-layout">
+
+    <!-- LEFT: ASSET LIBRARY -->
+    <aside class="panel library-panel">
+      <div class="panel-heading">
+        <h2>Asset Library</h2>
+        <span id="assetCount">0 assets</span>
+      </div>
+
+      <label class="upload-zone" for="spriteUpload">
+        <strong>+ Add Sprite Sheets</strong>
+        <span>PNG or WebP · Multiple files supported</span>
+      </label>
+      <input id="spriteUpload" type="file"
+        accept="image/png,image/webp" multiple hidden>
+
+      <label for="assetSearch">Search Assets</label>
+      <input id="assetSearch" type="search"
+        placeholder="Search by name or ID">
+
+      <label for="categoryFilter">Filter Category</label>
+      <select id="categoryFilter">
+        <option value="all">All Categories</option>
+        <option value="chainsaw">Chainsaws</option>
+        <option value="tree">Trees</option>
+        <option value="obstacle">Obstacles</option>
+        <option value="effect">Effects</option>
+        <option value="inventory">Inventory</option>
+        <option value="background">Backgrounds</option>
+        <option value="other">Other</option>
+      </select>
+
+      <div id="assetList" class="asset-list"></div>
+
+      <div class="library-actions">
+        <label for="importRegistry" class="btn secondary">
+          Import JSON
+        </label>
+        <input id="importRegistry" type="file"
+          accept=".json,application/json" hidden>
+
+        <button id="clearRegistry" class="btn danger" type="button">
+          Clear Registry
+        </button>
+      </div>
+    </aside>
+
+    <!-- CENTER: SPRITE INSPECTOR -->
+    <section class="panel inspector-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="eyebrow">VISUAL INSPECTOR</span>
+          <h2 id="selectedAssetTitle">No Asset Selected</h2>
+        </div>
+        <span id="imageDimensions" class="metadata">No image</span>
+      </div>
+
+      <div class="inspector-toolbar">
+        <button id="viewSheet" class="tool-btn active" type="button">
+          Full Sheet
+        </button>
+        <button id="viewFrame" class="tool-btn" type="button">
+          Frame Preview
+        </button>
+        <button id="toggleGrid" class="tool-btn active" type="button">
+          Grid On
+        </button>
+      </div>
+
+      <div class="canvas-container">
+        <canvas id="spriteCanvas" width="900" height="500"></canvas>
+      </div>
+
+      <div class="frame-info">
+        <span id="framePosition">Frame: 0</span>
+        <span id="frameCoordinates">X: 0 · Y: 0</span>
+      </div>
+
+      <div class="animation-controls">
+        <div>
+          <label for="animationSelect">Animation</label>
+          <select id="animationSelect"></select>
+        </div>
+
+        <div>
+          <label for="fpsInput">FPS</label>
+          <input id="fpsInput" type="number"
+            min="1" max="60" value="8">
+        </div>
+
+        <div class="playback-buttons">
+          <button id="previousFrame" type="button" class="btn secondary">◀</button>
+          <button id="playPause" type="button" class="btn primary">Play</button>
+          <button id="nextFrame" type="button" class="btn secondary">▶</button>
+        </div>
+      </div>
+
+      <div class="timeline">
+        <label for="frameSlider">
+          Frame <span id="frameNumber">1</span>
+        </label>
+        <input id="frameSlider" type="range" min="0" max="0" value="0">
+      </div>
+    </section>
+
+    <!-- RIGHT: ASSET CONFIGURATION -->
+    <aside class="panel settings-panel">
+      <div class="panel-heading">
+        <h2>Asset Configuration</h2>
+      </div>
+
+      <form id="assetForm">
+        <label for="assetId">Asset ID</label>
+        <input id="assetId" required placeholder="rtg-500">
+
+        <label for="assetName">Display Name</label>
+        <input id="assetName" required placeholder="RTG-500 Elite Logger">
+
+        <label for="assetCategory">Category</label>
+        <select id="assetCategory">
+          <option value="chainsaw">Chainsaw</option>
+          <option value="tree">Tree</option>
+          <option value="obstacle">Obstacle</option>
+          <option value="effect">Effect</option>
+          <option value="inventory">Inventory</option>
+          <option value="background">Background</option>
+          <option value="other">Other</option>
+        </select>
+
+        <label for="assetPath">Game Image Path</label>
+        <input id="assetPath" placeholder="/games/lumbercut/assets/...">
+
+        <div class="field-grid">
+          <div>
+            <label for="columns">Columns</label>
+            <input id="columns" type="number" min="1" max="100" value="10">
+          </div>
+          <div>
+            <label for="rows">Rows</label>
+            <input id="rows" type="number" min="1" max="100" value="5">
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div>
+            <label for="frameWidth">Frame Width</label>
+            <input id="frameWidth" type="number" min="1">
+          </div>
+          <div>
+            <label for="frameHeight">Frame Height</label>
+            <input id="frameHeight" type="number" min="1">
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div>
+            <label for="anchorX">Anchor X (0–1)</label>
+            <input id="anchorX" type="number" min="0" max="1"
+              step="0.01" value="0.5">
+          </div>
+          <div>
+            <label for="anchorY">Anchor Y (0–1)</label>
+            <input id="anchorY" type="number" min="0" max="1"
+              step="0.01" value="0.5">
+          </div>
+        </div>
+
+        <button class="btn primary full" type="submit">
+          Save Asset Configuration
+        </button>
+      </form>
+
+      <div class="divider"></div>
+
+      <div class="panel-heading">
+        <h2>Animations</h2>
+        <button id="addAnimation" class="btn small primary" type="button">
+          + Add
+        </button>
+      </div>
+
+      <div id="animationList" class="animation-list"></div>
+
+      <div class="divider"></div>
+
+      <h2>JSON Preview</h2>
+      <pre id="jsonPreview" class="json-preview">{}</pre>
+
+      <button id="exportAsset" class="btn secondary full" type="button">
+        Export Selected Asset JSON
+      </button>
+    </aside>
+
+  </section>
+
+  <section class="bottom-panel">
+    <h2>Built for Layered Game Development</h2>
+    <div class="feature-grid">
+      <article>
+        <h3>Sprite Inspection</h3>
+        <p>Review individual frames and verify grid alignment.</p>
+      </article>
+      <article>
+        <h3>Animation Mapping</h3>
+        <p>Define named animations, playback speed, and looping.</p>
+      </article>
+      <article>
+        <h3>JSON Registration</h3>
+        <p>Export reusable asset definitions for your game engine.</p>
+      </article>
+      <article>
+        <h3>Modular Expansion</h3>
+        <p>Add future JavaScript modules for atlases, anchors, and validation.</p>
+      </article>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <img src="/assets/img/logos/go-time-logo.png" alt="Go Time logo">
+  <p>Designed, Developed & Engineered by Go Time</p>
+  <small>Sprite Registry Studio</small>
+</footer>
+
+</body>
+</html>
