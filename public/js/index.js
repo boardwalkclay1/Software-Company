@@ -1,31 +1,51 @@
 "use strict";
 
+/*
+========================================================
+GO TIME SOFTWARE
+MAIN HOMEPAGE CONTROLLER
+
+File: public/js/index.js
+
+Imports:
+./nav.js
+
+HTML:
+public/index.html
+
+CSS:
+public/css/index.css
+
+Responsibilities:
+- Initialize fullscreen navigation
+- Build service cards
+- Build portfolio previews
+- Build product cards
+- Build sales and employment cards
+- Build footer navigation
+- Reveal sections on scroll
+- Update footer year
+
+Future:
+- Company-wide forms: /js/forms.js
+- Product-specific forms stay in product folders
+========================================================
+*/
+
 import { initGoTimeNav } from "./nav.js";
 
 /*
-====================================================
-GO TIME HOMEPAGE CONTROLLER
-Path: public/js/index.js
-
-Responsibilities:
-- Initialize reusable navigation
-- Render service cards
-- Render portfolio cards
-- Render featured products
-- Render opportunity cards
-- Render footer links
-- Section reveal effects
-
-Company-wide forms will use /js/forms.js later.
-Product-specific forms remain in product folders.
-====================================================
+========================================================
+SERVICE INFORMATION
+========================================================
 */
 
 const services = [
   {
     icon: "🌐",
     title: "Website Development",
-    description: "Custom websites, landing pages, business websites and interactive experiences.",
+    description:
+      "Custom websites, landing pages, business websites and interactive experiences.",
     details: [
       "Responsive layouts",
       "Custom branding and design",
@@ -35,14 +55,21 @@ const services = [
       "Deployment planning"
     ],
     links: [
-      { label: "Learn More", href: "/pages/sites.html" },
-      { label: "Request Website", href: "/pages/forms/website-request.html" }
+      {
+        label: "Learn More",
+        href: "/pages/sites.html"
+      },
+      {
+        label: "Request Website",
+        href: "/pages/forms/website-request.html"
+      }
     ]
   },
   {
     icon: "📱",
     title: "Custom Applications",
-    description: "Interactive software, business applications, dashboards and customer-facing systems.",
+    description:
+      "Interactive software, business applications, dashboards and customer-facing systems.",
     details: [
       "Progressive web applications",
       "Business dashboards",
@@ -52,14 +79,21 @@ const services = [
       "Custom software modules"
     ],
     links: [
-      { label: "Learn More", href: "/pages/apps.html" },
-      { label: "Request App", href: "/pages/forms/app-request.html" }
+      {
+        label: "Learn More",
+        href: "/pages/apps.html"
+      },
+      {
+        label: "Request App",
+        href: "/pages/forms/app-request.html"
+      }
     ]
   },
   {
     icon: "⚙️",
     title: "Business Automation",
-    description: "Reduce repetitive work through custom workflows, notifications and connected tools.",
+    description:
+      "Reduce repetitive work through custom workflows, notifications and connected tools.",
     details: [
       "Automated notifications",
       "Customer inquiry workflows",
@@ -69,13 +103,17 @@ const services = [
       "System-to-system automation"
     ],
     links: [
-      { label: "Request Automation", href: "/pages/forms/automation-request.html" }
+      {
+        label: "Request Automation",
+        href: "/pages/forms/automation-request.html"
+      }
     ]
   },
   {
     icon: "🔗",
     title: "Custom Integrations",
-    description: "Connect applications, databases, websites and supported third-party services.",
+    description:
+      "Connect applications, databases, websites and supported third-party services.",
     details: [
       "API connections",
       "Database integrations",
@@ -85,13 +123,17 @@ const services = [
       "Existing system upgrades"
     ],
     links: [
-      { label: "Request Integration", href: "/pages/forms/integration-request.html" }
+      {
+        label: "Request Integration",
+        href: "/pages/forms/integration-request.html"
+      }
     ]
   },
   {
     icon: "📡",
     title: "IoT & Connected Devices",
-    description: "Software-connected hardware, sensors, local interfaces and custom device projects.",
+    description:
+      "Software-connected hardware, sensors, local interfaces and custom device projects.",
     details: [
       "ESP-based projects",
       "Local Wi-Fi interfaces",
@@ -101,14 +143,21 @@ const services = [
       "Custom prototypes"
     ],
     links: [
-      { label: "Learn More", href: "/pages/iot.html" },
-      { label: "Discuss Project", href: "/pages/forms/integration-request.html" }
+      {
+        label: "Learn More",
+        href: "/pages/iot.html"
+      },
+      {
+        label: "Discuss Project",
+        href: "/pages/forms/integration-request.html"
+      }
     ]
   },
   {
     icon: "🛠️",
     title: "Electronic Repairs",
-    description: "Electronics troubleshooting, repair requests and hardware replacement services.",
+    description:
+      "Electronics troubleshooting, repair requests and hardware replacement services.",
     details: [
       "Phones and tablets",
       "Laptops",
@@ -118,40 +167,63 @@ const services = [
       "Custom electronics"
     ],
     links: [
-      { label: "Repair Information", href: "/pages/repair.html" },
-      { label: "Request Repair", href: "/pages/contact.html" }
+      {
+        label: "Repair Information",
+        href: "/pages/repair.html"
+      },
+      {
+        label: "Request Repair",
+        href: "/pages/contact.html"
+      }
     ]
   }
 ];
+
+/*
+========================================================
+PORTFOLIO INFORMATION
+========================================================
+*/
 
 const portfolio = [
   {
     label: "WEBSITE / INTERACTIVE PLATFORM",
     title: "Comic Universe",
-    description: "An interactive comic platform combining stories, characters, media and connected lore.",
+    description:
+      "An interactive comic platform combining stories, characters, media and connected lore.",
     url: "https://comic-lct.pages.dev/",
     type: "Live Website",
     more: "/pages/sites.html",
     moreLabel: "More Websites",
-    details: "Comic Universe explores an interconnected fictional world through comics, visual media, storytelling and interactive content."
+    details:
+      "Comic Universe explores an interconnected fictional world through comics, visual media, storytelling and interactive content."
   },
   {
     label: "APPLICATION / EDUCATIONAL EXPERIENCE",
     title: "The Guild",
-    description: "A themed educational application using ranks, progression and interactive learning.",
+    description:
+      "A themed educational application using ranks, progression and interactive learning.",
     url: "https://the-guild-855.pages.dev/",
     type: "Live App",
     more: "/pages/apps.html",
     moreLabel: "More Applications",
-    details: "The Guild teaches options trading concepts through a medieval-themed experience featuring ranks, lore, achievements and progression."
+    details:
+      "The Guild teaches options trading concepts through a medieval-themed experience featuring ranks, lore, achievements and progression."
   }
 ];
+
+/*
+========================================================
+GO TIME PRODUCT INFORMATION
+========================================================
+*/
 
 const products = [
   {
     icon: "🛍️",
     title: "Go Time Pocket Store",
-    description: "A portable digital storefront designed around local Wi-Fi access, allowing vendors to showcase products and interact with nearby customers.",
+    description:
+      "A portable digital storefront designed around local Wi-Fi access, allowing vendors to showcase products and interact with nearby customers.",
     details: [
       "Portable customer storefront",
       "Local Wi-Fi product catalog",
@@ -169,7 +241,8 @@ const products = [
   {
     icon: "▦",
     title: "Go Time QR Menu",
-    description: "A digital menu platform for restaurants, cafes, food trucks and vendors, with an interactive demonstration of both the customer and owner experience.",
+    description:
+      "A digital menu platform for restaurants, cafes, food trucks and vendors, with an interactive demonstration of both the customer and owner experience.",
     details: [
       "Mobile-friendly digital menus",
       "Menu and product management",
@@ -190,25 +263,34 @@ const products = [
   }
 ];
 
+/*
+========================================================
+OPPORTUNITIES
+========================================================
+*/
+
 const opportunities = [
   {
     icon: "🤝",
     title: "Sales Opportunities",
-    description: "Apply to help introduce Go Time services and products to potential customers.",
+    description:
+      "Apply to help introduce Go Time services and products to potential customers.",
     details: [
       "Customer introductions",
       "Product demonstrations",
       "Service referrals",
       "Sales application review"
     ],
-    note: "Compensation and eligibility details will be provided through the program.",
+    note:
+      "Compensation and eligibility details will be provided through the program.",
     label: "Apply for Sales",
     href: "/pages/forms/sales-application.html"
   },
   {
     icon: "💼",
     title: "Employment & Collaboration",
-    description: "Submit your experience and interests for consideration on Go Time projects.",
+    description:
+      "Submit your experience and interests for consideration on Go Time projects.",
     details: [
       "Software development",
       "Web design",
@@ -217,11 +299,18 @@ const opportunities = [
       "Hardware and electronics",
       "Project collaboration"
     ],
-    note: "Submitting an application does not guarantee an available position.",
+    note:
+      "Submitting an application does not guarantee an available position.",
     label: "Submit Application",
     href: "/pages/forms/employment-application.html"
   }
 ];
+
+/*
+========================================================
+FOOTER LINKS
+========================================================
+*/
 
 const footerGroups = [
   {
@@ -259,12 +348,21 @@ const footerGroups = [
   }
 ];
 
-/* DOM HELPERS */
+/*
+========================================================
+DOM HELPERS
+========================================================
+*/
 
 function element(tag, className = "", text = "") {
   const node = document.createElement(tag);
-  if (className) node.className = className;
+
+  if (className) {
+    node.className = className;
+  }
+
   node.textContent = text;
+
   return node;
 }
 
@@ -286,8 +384,17 @@ function makeList(items) {
 
 function makeDetails(summaryText, items, note = "") {
   const details = element("details", "service-dropdown");
-  const summary = element("summary", "", summaryText);
-  const content = element("div", "dropdown-content");
+
+  const summary = element(
+    "summary",
+    "",
+    summaryText
+  );
+
+  const content = element(
+    "div",
+    "dropdown-content"
+  );
 
   content.appendChild(makeList(items));
 
@@ -296,13 +403,19 @@ function makeDetails(summaryText, items, note = "") {
   }
 
   details.append(summary, content);
+
   return details;
 }
 
-/* SERVICES */
+/*
+========================================================
+RENDER SERVICES
+========================================================
+*/
 
 function renderServices() {
   const container = document.getElementById("serviceGrid");
+
   if (!container) return;
 
   const fragment = document.createDocumentFragment();
@@ -310,17 +423,34 @@ function renderServices() {
   services.forEach(service => {
     const card = element("article", "service-card");
 
-    card.appendChild(element("div", "service-icon", service.icon));
-    card.appendChild(element("h3", "", service.title));
-    card.appendChild(element("p", "", service.description));
     card.appendChild(
-      makeDetails("What's Included?", service.details)
+      element("div", "service-icon", service.icon)
     );
 
-    const actions = element("div", "service-actions");
+    card.appendChild(
+      element("h3", "", service.title)
+    );
+
+    card.appendChild(
+      element("p", "", service.description)
+    );
+
+    card.appendChild(
+      makeDetails(
+        "What's Included?",
+        service.details
+      )
+    );
+
+    const actions = element(
+      "div",
+      "service-actions"
+    );
 
     service.links.forEach(link => {
-      actions.appendChild(makeLink(link.label, link.href));
+      actions.appendChild(
+        makeLink(link.label, link.href)
+      );
     });
 
     card.appendChild(actions);
@@ -330,10 +460,15 @@ function renderServices() {
   container.replaceChildren(fragment);
 }
 
-/* PORTFOLIO */
+/*
+========================================================
+RENDER PORTFOLIO
+========================================================
+*/
 
 function renderPortfolio() {
   const container = document.getElementById("portfolioGrid");
+
   if (!container) return;
 
   const fragment = document.createDocumentFragment();
@@ -344,42 +479,67 @@ function renderPortfolio() {
     card.appendChild(
       element("div", "portfolio-label", project.label)
     );
+
     card.appendChild(
       element("h3", "stone-text", project.title)
     );
+
     card.appendChild(
       element("p", "stone-text", project.description)
     );
 
     const iframe = document.createElement("iframe");
+
     iframe.src = project.url;
     iframe.title = `${project.title} live preview`;
     iframe.loading = "lazy";
     iframe.referrerPolicy = "strict-origin-when-cross-origin";
+
     card.appendChild(iframe);
 
-    const actions = element("div", "portfolio-actions");
+    const actions = element(
+      "div",
+      "portfolio-actions"
+    );
 
     const external = makeLink(
       `Open ${project.type}`,
       project.url
     );
+
     external.target = "_blank";
     external.rel = "noopener noreferrer";
 
     actions.appendChild(external);
+
     actions.appendChild(
-      makeLink(project.moreLabel, project.more)
+      makeLink(
+        project.moreLabel,
+        project.more
+      )
     );
 
     card.appendChild(actions);
 
-    const details = element("details", "portfolio-details");
-    details.appendChild(
-      element("summary", "", "Project Description")
+    const details = element(
+      "details",
+      "portfolio-details"
     );
+
     details.appendChild(
-      element("p", "stone-text", project.details)
+      element(
+        "summary",
+        "",
+        "Project Description"
+      )
+    );
+
+    details.appendChild(
+      element(
+        "p",
+        "stone-text",
+        project.details
+      )
     );
 
     card.appendChild(details);
@@ -389,10 +549,15 @@ function renderPortfolio() {
   container.replaceChildren(fragment);
 }
 
-/* PRODUCTS */
+/*
+========================================================
+RENDER PRODUCTS
+========================================================
+*/
 
 function renderProducts() {
   const container = document.getElementById("productGrid");
+
   if (!container) return;
 
   const fragment = document.createDocumentFragment();
@@ -403,18 +568,36 @@ function renderProducts() {
     card.appendChild(
       element("div", "product-icon", product.icon)
     );
-    card.appendChild(element("h3", "", product.title));
-    card.appendChild(element("p", "", product.description));
-    card.appendChild(makeList(product.details));
 
     card.appendChild(
-      element("span", "product-status", product.status)
+      element("h3", "", product.title)
     );
 
-    const actions = element("div", "product-actions");
+    card.appendChild(
+      element("p", "", product.description)
+    );
+
+    card.appendChild(
+      makeList(product.details)
+    );
+
+    card.appendChild(
+      element(
+        "span",
+        "product-status",
+        product.status
+      )
+    );
+
+    const actions = element(
+      "div",
+      "product-actions"
+    );
 
     product.links.forEach(link => {
-      actions.appendChild(makeLink(link.label, link.href));
+      actions.appendChild(
+        makeLink(link.label, link.href)
+      );
     });
 
     card.appendChild(actions);
@@ -424,23 +607,49 @@ function renderProducts() {
   container.replaceChildren(fragment);
 }
 
-/* OPPORTUNITIES */
+/*
+========================================================
+RENDER OPPORTUNITIES
+========================================================
+*/
 
 function renderOpportunities() {
-  const container = document.getElementById("opportunityGrid");
+  const container = document.getElementById(
+    "opportunityGrid"
+  );
+
   if (!container) return;
 
   const fragment = document.createDocumentFragment();
 
   opportunities.forEach(opportunity => {
-    const card = element("article", "opportunity-card");
+    const card = element(
+      "article",
+      "opportunity-card"
+    );
 
     card.appendChild(
-      element("div", "service-icon", opportunity.icon)
+      element(
+        "div",
+        "service-icon",
+        opportunity.icon
+      )
     );
-    card.appendChild(element("h3", "", opportunity.title));
+
     card.appendChild(
-      element("p", "", opportunity.description)
+      element(
+        "h3",
+        "",
+        opportunity.title
+      )
+    );
+
+    card.appendChild(
+      element(
+        "p",
+        "",
+        opportunity.description
+      )
     );
 
     card.appendChild(
@@ -465,20 +674,35 @@ function renderOpportunities() {
   container.replaceChildren(fragment);
 }
 
-/* FOOTER */
+/*
+========================================================
+RENDER FOOTER
+========================================================
+*/
 
 function renderFooter() {
-  const container = document.getElementById("footerColumns");
+  const container = document.getElementById(
+    "footerColumns"
+  );
+
   if (!container) return;
 
   const fragment = document.createDocumentFragment();
 
   footerGroups.forEach(group => {
-    const column = element("div", "footer-column");
-    column.appendChild(element("h4", "", group.title));
+    const column = element(
+      "div",
+      "footer-column"
+    );
+
+    column.appendChild(
+      element("h4", "", group.title)
+    );
 
     group.links.forEach(([label, href]) => {
-      column.appendChild(makeLink(label, href, ""));
+      column.appendChild(
+        makeLink(label, href, "")
+      );
     });
 
     fragment.appendChild(column);
@@ -487,54 +711,81 @@ function renderFooter() {
   container.replaceChildren(fragment);
 }
 
-/* SECTION REVEAL */
+/*
+========================================================
+SECTION REVEAL
+========================================================
+*/
 
 function initializeReveals() {
   const sections = document.querySelectorAll(".section");
 
   if (!("IntersectionObserver" in window)) {
-    sections.forEach(section => section.classList.add("visible"));
+    sections.forEach(section => {
+      section.classList.add("visible");
+    });
+
     return;
   }
 
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("visible");
-        observer.unobserve(entry.target);
-      }
-    });
-  }, {
-    threshold: 0.08,
-    rootMargin: "0px 0px 50px 0px"
+  const observer = new IntersectionObserver(
+    entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    {
+      threshold: 0.08,
+      rootMargin: "0px 0px 50px 0px"
+    }
+  );
+
+  sections.forEach(section => {
+    observer.observe(section);
   });
 
-  sections.forEach(section => observer.observe(section));
   document.body.classList.add("reveal-ready");
 }
 
-/* INITIALIZATION */
+/*
+========================================================
+INITIALIZATION
+========================================================
+*/
 
 function initialize() {
+  // Reusable navigation
   initGoTimeNav();
 
+  // Homepage content
   renderServices();
   renderPortfolio();
   renderProducts();
   renderOpportunities();
   renderFooter();
+
+  // Effects
   initializeReveals();
 
+  // Footer year
   const year = document.getElementById("currentYear");
+
   if (year) {
-    year.textContent = String(new Date().getFullYear());
+    year.textContent = String(
+      new Date().getFullYear()
+    );
   }
 }
 
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initialize, {
-    once: true
-  });
+  document.addEventListener(
+    "DOMContentLoaded",
+    initialize,
+    { once: true }
+  );
 } else {
   initialize();
 }
