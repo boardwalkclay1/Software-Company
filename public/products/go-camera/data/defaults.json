@@ -1,0 +1,38 @@
+{
+  "camera": {
+    "facingMode": "environment",
+    "defaultMode": "photo",
+    "photoQuality": 0.92,
+    "timerSeconds": 0,
+    "audioEnabled": true,
+    "torchEnabled": false
+  },
+  "voice": {
+    "enabled": false,
+    "language": "en-US",
+    "showTranscript": true,
+    "announceCommands": false
+  },
+  "metadata": {
+    "saveDate": true,
+    "saveTime": true,
+    "saveLocation": false,
+    "category": "Uncategorized",
+    "tags": [],
+    "notes": ""
+  },
+  "gallery": {
+    "defaultFilter": "all",
+    "sortBy": "newest",
+    "showFileNames": false
+  },
+  "sharing": {
+    "removeLocationBeforeSharing": true,
+    "useNativeShare": true
+  },
+  "appearance": {
+    "theme": "dark",
+    "accentColor": "#ffba25",
+    "showQuickControls": true
+  }
+}
