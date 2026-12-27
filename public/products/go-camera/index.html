@@ -6,22 +6,22 @@
   <meta name="theme-color" content="#090d15">
   <meta name="description" content="Go Camera by Go Time Software">
   <title>Go Camera | Go Time Software</title>
-  ./css/index.css
+  <link rel="stylesheet" href="./css/index.css">
 </head>
 <body>
   <main class="app">
     <header class="topbar">
       <div class="brand">
-        <span class="brand-mark">◎</span>
+        <span class="brand-icon">◎</span>
         <div>
           <h1>GO CAMERA</h1>
           <small>GO TIME SOFTWARE</small>
         </div>
       </div>
-      <button id="settingsBtn" class="icon-btn" aria-label="Camera settings">⚙</button>
+      <button id="settingsBtn" class="icon-btn" aria-label="Settings">⚙</button>
     </header>
 
-    <section class="camera-stage" aria-label="Camera viewfinder">
+    <section id="cameraStage" class="camera-stage">
       <video id="cameraPreview" autoplay muted playsinline></video>
       <canvas id="photoCanvas" hidden></canvas>
 
@@ -36,17 +36,17 @@
         </div>
 
         <div class="quick-controls">
-          <button id="flashBtn" class="control-btn" aria-label="Toggle torch" title="Torch">⚡</button>
-          <button id="timerBtn" class="control-btn" aria-label="Capture timer" title="Timer">◷</button>
-          <button id="audioBtn" class="control-btn active" aria-label="Toggle recording audio" title="Audio">🎙</button>
-          <button id="voiceBtn" class="control-btn" aria-label="Voice commands" title="Voice commands">🎤</button>
-          <button id="switchCameraBtn" class="control-btn" aria-label="Switch camera" title="Switch camera">↻</button>
+          <button id="flashBtn" class="control-btn" aria-label="Torch">⚡</button>
+          <button id="timerBtn" class="control-btn" aria-label="Timer">◷</button>
+          <button id="audioBtn" class="control-btn" aria-label="Audio">🎙</button>
+          <button id="voiceBtn" class="control-btn" aria-label="Voice commands">🎤</button>
+          <button id="switchCameraBtn" class="control-btn" aria-label="Switch camera">↻</button>
         </div>
       </div>
     </section>
 
     <section class="capture-panel">
-      <div class="mode-selector" aria-label="Camera mode">
+      <div class="mode-selector">
         <button class="mode-btn active" data-mode="photo">PHOTO</button>
         <button class="mode-btn" data-mode="video">VIDEO</button>
       </div>
@@ -58,24 +58,28 @@
       </div>
 
       <div class="capture-controls">
-        <button id="galleryBtn" class="gallery-button" aria-label="Open gallery">▦</button>
-        <button id="captureBtn" class="capture-button" aria-label="Take photo">
-          <span></span>
-        </button>
+        <button id="galleryBtn" class="gallery-button" aria-label="Gallery">▦</button>
+        <button id="captureBtn" class="capture-button" aria-label="Capture"><span></span></button>
         <button id="startCameraBtn" class="secondary-button">Start Camera</button>
       </div>
 
       <p id="captureHint" aria-live="polite">Ready to capture</p>
+      <p id="voiceTranscript" class="voice-transcript" aria-live="polite"></p>
     </section>
 
     <section id="settingsPanel" class="settings-panel hidden">
-      <h2>Camera settings</h2>
+      <div class="section-header">
+        <h2>Camera Settings</h2>
+        <button id="closeSettingsBtn" class="text-button">Close</button>
+      </div>
+
       <label class="setting-line">
-        <span>Record microphone audio</span>
+        <span>Record audio</span>
         <input id="audioSetting" type="checkbox" checked>
       </label>
+
       <label class="setting-line">
-        <span>Capture delay</span>
+        <span>Capture timer</span>
         <select id="timerSetting">
           <option value="0">Off</option>
           <option value="3">3 seconds</option>
@@ -83,12 +87,57 @@
           <option value="10">10 seconds</option>
         </select>
       </label>
-      <p class="settings-note">Location, categories, gallery storage and custom voice commands will be added in later modules.</p>
+
+      <label class="setting-line">
+        <span>Record location</span>
+        <input id="locationSetting" type="checkbox">
+      </label>
+
+      <label class="setting-line">
+        <span>Category</span>
+        <select id="categorySetting"></select>
+      </label>
+
+      <div class="setting-actions">
+        <input id="newCategoryInput" type="text" maxlength="50" placeholder="New category">
+        <button id="addCategoryBtn" class="text-button">Add</button>
+      </div>
+
+      <h3>Voice Commands</h3>
+      <p class="settings-note">Edit phrases, enable or disable commands, and save your own defaults.</p>
+      <div id="commandEditor" class="command-editor"></div>
+
+      <div class="setting-actions">
+        <button id="saveCommandsBtn" class="text-button primary">Save Commands</button>
+        <button id="resetCommandsBtn" class="text-button">Restore Defaults</button>
+      </div>
+    </section>
+
+    <section id="galleryPanel" class="gallery-panel hidden">
+      <div class="section-header">
+        <h2>Go Gallery</h2>
+        <button id="closeGalleryBtn" class="text-button">Close</button>
+      </div>
+
+      <div class="gallery-toolbar">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="photo">Photos</button>
+        <button class="filter-btn" data-filter="video">Videos</button>
+        <button class="filter-btn" data-filter="favorites">Favorites</button>
+      </div>
+
+      <div class="setting-actions">
+        <input id="gallerySearch" type="search" placeholder="Search your media">
+        <button id="searchGalleryBtn" class="text-button">Search</button>
+      </div>
+
+      <p id="storageInfo" class="storage-info"></p>
+      <div id="galleryGrid" class="gallery-grid"></div>
     </section>
 
     <footer class="app-footer">GO TIME SOFTWARE · GO CAMERA</footer>
   </main>
 
-  ./js/index.jsscript>
+  <script type="module" src="./js/index.js"></script>
 </body>
 </html>
