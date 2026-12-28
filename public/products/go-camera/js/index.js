@@ -1,11 +1,9 @@
 /**
- * GO CAMERA
- * Main Application Controller
+ * GO CAMERA - MAIN CONTROLLER
  * Go Time Software
  *
- * Coordinates existing feature modules.
- * Camera, recording, gallery and storage logic
- * remain in their respective modules.
+ * Connects existing modules.
+ * Preserves established paths.
  */
 
 import { GoCamera } from "./modules/camera.js";
@@ -31,15 +29,18 @@ import { GoBurst } from "./modules/burst.js";
 import { GoMediaSearch } from "./modules/media-search.js";
 import { GoOrganizer } from "./modules/organizer.js";
 import { parseVoiceCommand } from "/products/go-camera/js/modules/voiceparcer.js";
+import { GoGhostIcon } from "./modules/ghost-icon.js";
 
 const $ = id => document.getElementById(id);
 
 const app = $("goCameraApp");
 const camera = new GoCamera($("cameraPreview"), $("photoCanvas"));
 const gallery = new GoGallery($("galleryGrid"));
+const ghost = new GoGhostIcon($("menuToggleBtn"));
 
 let settings = getSettings();
 let commands = getCommands();
+
 let mode = settings.camera.defaultMode || "photo";
 let timerSeconds = settings.camera.timerSeconds || 0;
 
@@ -57,6 +58,7 @@ function message(text) {
 function report(error) {
   console.error("[Go Camera]", error);
   message(error?.message || String(error));
+  ghost.error();
 }
 
 function savePreference(section, changes) {
@@ -73,6 +75,8 @@ function filename(type, blob) {
 }
 
 async function saveCapture(blob, type) {
+  ghost.saving();
+
   const metadata = await createMetadata(settings.metadata);
 
   const item = await goStorage.save(blob, {
@@ -81,6 +85,13 @@ async function saveCapture(blob, type) {
   });
 
   message(`${type === "photo" ? "Photo" : "Video"} saved`);
+
+  if (type === "photo") {
+    ghost.photoTaken();
+  } else {
+    ghost.recordingStopped();
+  }
+
   return item;
 }
 
@@ -124,6 +135,7 @@ function updateCapabilities(capabilities = {}) {
   slider.min = zoom?.min ?? 1;
   slider.max = zoom?.max ?? 1;
   slider.step = zoom?.step || 0.1;
+
   slider.value = zoom
     ? camera.getVideoTrack()?.getSettings().zoom ?? zoom.min
     : 1;
@@ -131,6 +143,8 @@ function updateCapabilities(capabilities = {}) {
   $("zoomValue").textContent =
     `${Number(slider.value).toFixed(1)}×`;
 }
+
+/* CAMERA */
 
 async function ensureCamera() {
   if (camera.stream) return;
@@ -222,6 +236,7 @@ async function adjustZoom(direction) {
     direction * Number(slider.step || 0.1);
 
   const result = await camera.setZoom(value);
+
   slider.value = result;
   $("zoomValue").textContent = `${result.toFixed(1)}×`;
 }
@@ -253,7 +268,9 @@ const recorder = new GoRecorder(camera, {
 });
 
 const burst = new GoBurst(camera, {
-  onPhoto: async blob => saveCapture(blob, "photo"),
+  onPhoto: async blob => {
+    await saveCapture(blob, "photo");
+  },
   onProgress: (current, total) => {
     message(`Photo ${current} of ${total}`);
   },
@@ -286,20 +303,22 @@ async function takePhoto(count = 1, intervalMs = 500) {
 
 async function startRecording(seconds = 0) {
   if (busy || burst.active || recorder.isRecording()) {
-    throw new Error("Camera is busy.");
+    throw new Error("Camera is *usy.");
   }
 
-  await ensureCamera();
+  await ensureCamera(*;
   setMode("video");
 
-  if (seconds > 0) {
-    await recorder.recordFor(seconds);
+  if (secon*s > 0) {
+    await recorder.record*or(seconds);
   } else {
-    await recorder.start();
+    await *ecorder.start();
   }
 
+  ghost.reco*dingStarted();
+
   message(
-    seconds ? `Recording for ${seconds} seconds` : "Recording video"
+    sec*nds ? `Recording for ${seconds} seconds` : "Recording video"
   );
 
   updateStatus();
@@ -307,6 +326,7 @@ async function startRecording(seconds = 0) {
 
 async function stopRecording() {
   if (!recorder.isRecording()) return;
+
   await recorder.stop();
   updateStatus();
 }
@@ -332,18 +352,18 @@ async function capture() {
 /* FULL-SCREEN INTERFACE */
 
 function setControls(open) {
-  app.classList.toggle("controls-open", open);
+  *pp.classList.toggle("controls-open*, open);
 
-  $("menuToggleBtn").setAttribute("aria-expanded", String(open));
-  $("menuToggleBtn").setAttribute(
+  $("menuToggleBtn").set*ttribute("aria-expanded", String(o*en));
+  $("menuToggleBtn").setAttr*bute(
     "aria-label",
-    open ? "Hide camera controls" : "Open camera controls"
+    open ?*"Hide camera controls" : "Open cam*ra controls"
   );
 }
 
-async function showGallery(open, filter = "all") {
-  $("galleryPanel").classList.toggle("hidden", !open);
-  $("cameraStage").classList.toggle("hidden", open);
+async functio* showGallery(open, filter = "all")*{
+  $("galleryPanel").classList.to*gle("hidden", !open);
+  $("cameraS*age").classList.toggle("hidden", open);
   $("menuToggleBtn").classList.toggle("hidden", open);
 
   if (open) {
@@ -367,14 +387,14 @@ function showSettings(open) {
 
 /* GALLERY */
 
-gallery.onSelect = id => {
+gallery.onSelect = id *> {
   selectedMediaId = id;
 };
 
-async function refreshGallery() {
-  await gallery.load();
+as*nc function refreshGallery() {
+  a*ait gallery.load();
 
-  const usage = await goStorage.getUsage();
+  const usage*= await goStorage.getUsage();
 
   $("storageInfo").textContent =
     `${usage.count} files · ${(usage.bytes / 1048576).toFixed(1)} MB`;
@@ -396,6 +416,8 @@ async function favoriteSelected(favorite) {
 
   await GoOrganizer.setFavorite(selectedMediaId, favorite);
   await refreshGallery();
+
+  message(favorite ? "Added to favorites" : "Removed from favorites");
 }
 
 async function deleteSelected() {
@@ -412,6 +434,7 @@ async function deleteSelected() {
     ?.querySelector("button")?.click();
 
   await refreshGallery();
+  message("Media deleted");
 }
 
 /* VOICE COMMANDS */
@@ -420,70 +443,95 @@ async function executeVoiceCommand(command) {
   if (commandBusy) return;
   commandBusy = true;
 
+  ghost.processing();
+
   try {
     switch (command.action) {
       case "openGallery":
         await showGallery(true, command.filter || "all");
         break;
+
       case "openCamera":
         await showGallery(false);
         showSettings(false);
         await ensureCamera();
         break;
+
       case "openSettings":
         showSettings(true);
         break;
+
       case "closeSettings":
         showSettings(false);
         break;
+
       case "showControls":
         setControls(true);
         break;
+
       case "hideControls":
         setControls(false);
         break;
+
       case "takePhoto":
         await takePhoto(1);
         break;
+
       case "takePhotos":
-        await takePhoto(command.count || 1, command.intervalMs ?? 500);
+        await takePhoto(
+          command.count || 1,
+          command.intervalMs ?? 500
+        );
         break;
+
       case "startRecording":
         await startRecording();
         break;
+
       case "stopRecording":
         await stopRecording();
         break;
+
       case "timedRecording":
         await startRecording(command.duration);
         break;
+
       case "setTorch":
         await setTorch(command.enabledValue);
         break;
+
       case "setAudio":
         await changeAudio(command.enabledValue);
         break;
+
       case "switchCamera":
         await switchCamera();
         break;
+
       case "zoomIn":
         await adjustZoom(1);
         break;
+
       case "zoomOut":
         await adjustZoom(-1);
         break;
+
       case "favoriteSelected":
         await favoriteSelected(true);
         break;
+
       case "unfavoriteSelected":
         await favoriteSelected(false);
         break;
+
       case "deleteSelected":
         await deleteSelected();
         break;
+
       case "stopListening":
         voice.stop();
         break;
+
       default:
         message(`Action not connected: ${command.action}`);
     }
@@ -491,22 +539,16 @@ async function executeVoiceCommand(command) {
     report(error);
   } finally {
     commandBusy = false;
+
+    if (camera.recording) {
+      ghost.recordingStarted();
+    } else if (voice.enabled) {
+      ghost.listening();
+    } else {
+      ghost.idle();
+    }
+
     updateStatus();
-  }
-}
-
-function setVoiceStatus(status) {
-  const logo = $("menuToggleBtn");
-
-  logo.classList.remove(
-    "listening",
-    "hearing",
-    "processing",
-    "error"
-  );
-
-  if (["listening", "hearing", "processing", "error"].includes(status)) {
-    logo.classList.add(status);
   }
 }
 
@@ -520,15 +562,21 @@ const voice = new GoVoice({
     $("voiceTranscript").textContent = `Heard: ${transcript}`;
   },
 
-  onStatus: setVoiceStatus,
+  onStatus: status => {
+    if (status === "listening") ghost.listening();
+    else if (status === "hearing") ghost.hearing();
+    else if (status === "processing") ghost.processing();
+    else if (status === "error") ghost.error();
+    else if (status === "stopped") ghost.idle();
+  },
 
   onSound: hearing => {
-    if (hearing) setVoiceStatus("hearing");
-    else if (voice.enabled) setVoiceStatus("listening");
+    if (hearing) ghost.hearing();
+    else if (voice.enabled) ghost.listening();
   },
 
   onError: error => {
-    setVoiceStatus("error");
+    ghost.error();
     message(`Voice: ${error}`);
   }
 });
@@ -685,18 +733,24 @@ $("voiceBtn").addEventListener("click", () => {
 });
 
 $("locationSetting").addEventListener("change", event => {
-  savePreference("metadata", { saveLocation: event.target.checked });
+  savePreference("metadata", {
+    saveLocation: event.target.checked
+  });
 });
 
 $("categorySetting").addEventListener("change", event => {
-  savePreference("metadata", { category: event.target.value });
+  savePreference("metadata", {
+    category: event.target.value
+  });
 });
 
 $("addCategoryBtn").addEventListener("click", () => {
   try {
     const name = $("newCategoryInput").value.trim();
+
     addCategory(name);
     savePreference("metadata", { category: name });
+
     $("newCategoryInput").value = "";
     renderCategories();
   } catch (error) {
@@ -713,7 +767,9 @@ $("saveCommandsBtn").addEventListener("click", () => {
       ...command,
       enabled: row.querySelector(".command-enabled").checked,
       phrases: row.querySelector(".command-phrases").value
-        .split(",").map(value => value.trim()).filter(Boolean)
+        .split(",")
+        .map(value => value.trim())
+        .filter(Boolean)
     };
   });
 
@@ -746,12 +802,12 @@ async function initialize() {
   });
 
   setControls(false);
+  ghost.idle();
 
   if (!voice.isSupported()) {
     $("voiceBtn").disabled = true;
   }
 
-  // Start camera immediately.
   try {
     $("cameraMessage").textContent = "Starting camera...";
     await ensureCamera();
@@ -762,7 +818,6 @@ async function initialize() {
     report(error);
   }
 
-  // Storage loads independently.
   try {
     await goStorage.open();
     await refreshGallery();
