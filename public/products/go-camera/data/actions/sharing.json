@@ -1,0 +1,87 @@
+{
+  "module": "sharing",
+  "version": 1,
+  "actions": {
+    "shareSelected": {
+      "handler": "shareSelected",
+      "requiresSelection": true,
+      "permissions": [
+        "share"
+      ],
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "shareLatestPhoto": {
+      "handler": "shareLatestPhoto",
+      "permissions": [
+        "share"
+      ],
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "shareSelectedGroup": {
+      "handler": "shareSelectedGroup",
+      "requiresSelection": true,
+      "permissions": [
+        "share"
+      ],
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "downloadSelected": {
+      "handler": "downloadSelected",
+      "requiresSelection": true,
+      "feedback": {
+        "complete": "saving",
+        "error": "error"
+      }
+    },
+    "shareWithoutLocation": {
+      "handler": "shareWithoutLocation",
+      "requiresSelection": true,
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "shareWithLocation": {
+      "handler": "shareWithLocation",
+      "requiresSelection": true,
+      "requiresConfirmation": true,
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "copySelected": {
+      "handler": "copySelected",
+      "requiresSelection": true,
+      "mediaType": "photo",
+      "permissions": [
+        "clipboard"
+      ],
+      "feedback": {
+        "complete": "saving",
+        "error": "error"
+      }
+    },
+    "cancelSharing": {
+      "handler": "cancelSharing",
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    }
+  }
+}
