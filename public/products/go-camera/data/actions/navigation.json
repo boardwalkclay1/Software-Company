@@ -1,0 +1,56 @@
+{
+  "module": "navigation",
+  "version": 1,
+  "actions": {
+    "openCamera": {
+      "handler": "openCamera",
+      "permissions": [
+        "camera"
+      ],
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "openGallery": {
+      "handler": "openGallery",
+      "defaults": {
+        "filter": "all"
+      },
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "openSettings": {
+      "handler": "openSettings",
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "closeSettings": {
+      "handler": "closeSettings",
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "showControls": {
+      "handler": "showControls",
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "hideControls": {
+      "handler": "hideControls",
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    }
+  }
+}
