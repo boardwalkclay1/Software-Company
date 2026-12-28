@@ -12,21 +12,27 @@
 
   <main class="app" id="goCameraApp">
 
-    <!-- FULL SCREEN CAMERA -->
-    <section id="cameraStage" class="camera-stage" aria-label="Live camera">
-
+    <!-- FULL-SCREEN LIVE CAMERA -->
+    <section
+      id="cameraStage"
+      class="camera-stage"
+      aria-label="Live camera"
+    >
       <video
         id="cameraPreview"
         autoplay
         muted
         playsinline
+        aria-label="Live camera preview"
       ></video>
 
       <canvas id="photoCanvas" hidden></canvas>
 
-      <div id="cameraMessage" class="camera-message">
-        Camera ready
-      </div>
+      <div
+        id="cameraMessage"
+        class="camera-message"
+        aria-live="polite"
+      ></div>
 
       <!-- CAMERA OVERLAY -->
       <div class="camera-overlay">
@@ -44,8 +50,8 @@
             id="flashBtn"
             class="control-btn"
             type="button"
-            aria-label="Toggle flash"
-            title="Flash"
+            aria-label="Toggle torch"
+            title="Torch"
           >⚡</button>
 
           <button
@@ -68,7 +74,7 @@
             id="voiceBtn"
             class="control-btn"
             type="button"
-            aria-label="Voice commands"
+            aria-label="Toggle voice commands"
             title="Voice commands"
           >🎤</button>
 
@@ -84,7 +90,7 @@
       </div>
     </section>
 
-    <!-- BOTTOM CENTER TRANSLUCENT MENU BUTTON -->
+    <!-- TRANSLUCENT GO TIME LOGO BUTTON -->
     <button
       id="menuToggleBtn"
       class="menu-toggle-btn"
@@ -94,11 +100,20 @@
       aria-expanded="false"
       title="Camera controls"
     >
-      <span class="menu-toggle-symbol" aria-hidden="true">◎</span>
+      <img
+        src="./assets/logo.png"
+        alt=""
+        class="menu-toggle-logo"
+        draggable="false"
+      >
     </button>
 
     <!-- CAMERA CONTROLS -->
-    <section id="capturePanel" class="capture-panel">
+    <section
+      id="capturePanel"
+      class="capture-panel"
+      aria-label="Camera controls"
+    >
 
       <div class="mode-selector" aria-label="Camera mode">
         <button class="mode-btn active" data-mode="photo" type="button">
@@ -277,24 +292,6 @@
 
   <!-- JSON BOOTSTRAP AND MAIN CONTROLLER -->
   <script type="module" src="./js/modules/bootstrap.js"></script>
-
-  <!-- BOTTOM MENU TOGGLE -->
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const app = document.getElementById("goCameraApp");
-      const button = document.getElementById("menuToggleBtn");
-
-      button.addEventListener("click", () => {
-        const open = app.classList.toggle("controls-open");
-
-        button.setAttribute("aria-expanded", String(open));
-        button.setAttribute(
-          "aria-label",
-          open ? "Hide camera controls" : "Open camera controls"
-        );
-      });
-    });
-  </script>
 
 </body>
 </html>
