@@ -1,0 +1,43 @@
+/* GO CAMERA - LOGO ANIMATIONS */
+
+.menu-toggle-btn {
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    background-color 0.25s ease;
+}
+
+.menu-toggle-btn.listening {
+  border-color: var(--logo-listening);
+  box-shadow: 0 0 15px var(--logo-listening);
+}
+
+.menu-toggle-btn.hearing {
+  border-color: var(--logo-hearing);
+  animation: goLogoPulse 0.8s ease-in-out infinite alternate;
+}
+
+.menu-toggle-btn.processing {
+  border-color: var(--logo-processing);
+  box-shadow: 0 0 18px var(--logo-processing);
+}
+
+.menu-toggle-btn.error {
+  border-color: var(--logo-error);
+  box-shadow: 0 0 18px var(--logo-error);
+}
+
+@keyframes goLogoPulse {
+  from {
+    box-shadow: 0 0 6px var(--logo-hearing);
+  }
+  to {
+    box-shadow: 0 0 24px var(--logo-hearing);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-toggle-btn.hearing {
+    animation: none;
+  }
+}
