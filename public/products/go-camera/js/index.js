@@ -30,7 +30,7 @@ import { GoRecorder } from "./modules/recorder.js";
 import { GoBurst } from "./modules/burst.js";
 import { GoMediaSearch } from "./modules/media-search.js";
 import { GoOrganizer } from "./modules/organizer.js";
-import { parseVoiceCommand } from "./modules/voice-parser.js";
+import { parseVoiceCommand } from "/products/go-camera/js/modules/voiceparcer.js";
 
 const $ = id => document.getElementById(id);
 
