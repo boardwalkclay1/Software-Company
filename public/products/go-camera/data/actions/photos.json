@@ -1,0 +1,31 @@
+{
+  "module": "photos",
+  "version": 1,
+  "actions": {
+    "takePhotos": {
+      "handler": "takePhotos",
+      "defaults": {
+        "count": 1,
+        "intervalMs": 500
+      },
+      "limits": {
+        "count": {
+          "min": 1,
+          "max": 10
+        },
+        "intervalMs": {
+          "min": 0,
+          "max": 60000
+        }
+      },
+      "feedback": {
+        "start": "photo-capture",
+        "complete": "saving",
+        "error": "error"
+      },
+      "permissions": [
+        "camera"
+      ]
+    }
+  }
+}
