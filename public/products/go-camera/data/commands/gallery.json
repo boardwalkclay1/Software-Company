@@ -1,0 +1,83 @@
+{
+  "module": "gallery",
+  "version": 1,
+  "commands": [
+    {
+      "id": "show-all",
+      "action": "openGallery",
+      "filter": "all",
+      "phrases": [
+        "show all media",
+        "open gallery",
+        "show everything"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "show-photos",
+      "action": "openGallery",
+      "filter": "photo",
+      "phrases": [
+        "show photos",
+        "show my pictures"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "show-favorites",
+      "action": "openGallery",
+      "filter": "favorites",
+      "phrases": [
+        "show favorites",
+        "show my favorites"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "next-item",
+      "action": "nextMedia",
+      "phrases": [
+        "next",
+        "next photo",
+        "next video",
+        "next item"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "previous-item",
+      "action": "previousMedia",
+      "phrases": [
+        "previous",
+        "previous photo",
+        "previous video",
+        "go back one"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "favorite-item",
+      "action": "favoriteSelected",
+      "phrases": [
+        "favorite this",
+        "add to favorites",
+        "star this"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "unfavorite-item",
+      "action": "unfavoriteSelected",
+      "phrases": [
+        "remove favorite",
+        "unfavorite this"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "delete-item",
+      "action": "deleteSelected",
+      "requiresConfirmation": true,
+      "phrases": [
+        "delete this",
+        "delete this
