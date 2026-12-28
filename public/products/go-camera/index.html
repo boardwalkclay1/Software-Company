@@ -3,74 +3,177 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#090d15">
+  <meta name="theme-color" content="#777777">
   <meta name="description" content="Go Camera by Go Time Software">
   <title>Go Camera | Go Time Software</title>
   <link rel="stylesheet" href="./css/index.css">
 </head>
 <body>
-  <main class="app">
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-icon">◎</span>
-        <div>
-          <h1>GO CAMERA</h1>
-          <small>GO TIME SOFTWARE</small>
-        </div>
-      </div>
-      <button id="settingsBtn" class="icon-btn" aria-label="Settings">⚙</button>
-    </header>
 
-    <section id="cameraStage" class="camera-stage">
-      <video id="cameraPreview" autoplay muted playsinline></video>
+  <main class="app" id="goCameraApp">
+
+    <!-- FULL SCREEN CAMERA -->
+    <section id="cameraStage" class="camera-stage" aria-label="Live camera">
+
+      <video
+        id="cameraPreview"
+        autoplay
+        muted
+        playsinline
+      ></video>
+
       <canvas id="photoCanvas" hidden></canvas>
 
       <div id="cameraMessage" class="camera-message">
-        Tap Start Camera to begin
+        Camera ready
       </div>
 
+      <!-- CAMERA OVERLAY -->
       <div class="camera-overlay">
+
         <div class="status-row">
           <span id="cameraStatus" class="status-pill">Camera off</span>
-          <span id="recordingTimer" class="recording-timer hidden">● 00:00</span>
+          <span id="recordingTimer" class="recording-timer hidden">
+            ● 00:00
+          </span>
         </div>
 
         <div class="quick-controls">
-          <button id="flashBtn" class="control-btn" aria-label="Torch">⚡</button>
-          <button id="timerBtn" class="control-btn" aria-label="Timer">◷</button>
-          <button id="audioBtn" class="control-btn" aria-label="Audio">🎙</button>
-          <button id="voiceBtn" class="control-btn" aria-label="Voice commands">🎤</button>
-          <button id="switchCameraBtn" class="control-btn" aria-label="Switch camera">↻</button>
+
+          <button
+            id="flashBtn"
+            class="control-btn"
+            type="button"
+            aria-label="Toggle flash"
+            title="Flash"
+          >⚡</button>
+
+          <button
+            id="timerBtn"
+            class="control-btn"
+            type="button"
+            aria-label="Capture timer"
+            title="Timer"
+          >◷</button>
+
+          <button
+            id="audioBtn"
+            class="control-btn"
+            type="button"
+            aria-label="Toggle audio"
+            title="Audio"
+          >🎙</button>
+
+          <button
+            id="voiceBtn"
+            class="control-btn"
+            type="button"
+            aria-label="Voice commands"
+            title="Voice commands"
+          >🎤</button>
+
+          <button
+            id="switchCameraBtn"
+            class="control-btn"
+            type="button"
+            aria-label="Switch camera"
+            title="Switch camera"
+          >↻</button>
+
         </div>
       </div>
     </section>
 
-    <section class="capture-panel">
-      <div class="mode-selector">
-        <button class="mode-btn active" data-mode="photo">PHOTO</button>
-        <button class="mode-btn" data-mode="video">VIDEO</button>
+    <!-- BOTTOM CENTER TRANSLUCENT MENU BUTTON -->
+    <button
+      id="menuToggleBtn"
+      class="menu-toggle-btn"
+      type="button"
+      aria-label="Open camera controls"
+      aria-controls="capturePanel"
+      aria-expanded="false"
+      title="Camera controls"
+    >
+      <span class="menu-toggle-symbol" aria-hidden="true">◎</span>
+    </button>
+
+    <!-- CAMERA CONTROLS -->
+    <section id="capturePanel" class="capture-panel">
+
+      <div class="mode-selector" aria-label="Camera mode">
+        <button class="mode-btn active" data-mode="photo" type="button">
+          PHOTO
+        </button>
+        <button class="mode-btn" data-mode="video" type="button">
+          VIDEO
+        </button>
       </div>
 
       <div class="zoom-row">
         <label for="zoomSlider">Zoom</label>
-        <input id="zoomSlider" type="range" min="1" max="1" step="0.1" value="1" disabled>
+        <input
+          id="zoomSlider"
+          type="range"
+          min="1"
+          max="1"
+          step="0.1"
+          value="1"
+          disabled
+        >
         <span id="zoomValue">1.0×</span>
       </div>
 
       <div class="capture-controls">
-        <button id="galleryBtn" class="gallery-button" aria-label="Gallery">▦</button>
-        <button id="captureBtn" class="capture-button" aria-label="Capture"><span></span></button>
-        <button id="startCameraBtn" class="secondary-button">Start Camera</button>
+
+        <button
+          id="galleryBtn"
+          class="gallery-button"
+          type="button"
+          aria-label="Open gallery"
+        >▦</button>
+
+        <button
+          id="captureBtn"
+          class="capture-button"
+          type="button"
+          aria-label="Take photo"
+        >
+          <span></span>
+        </button>
+
+        <button
+          id="startCameraBtn"
+          class="secondary-button"
+          type="button"
+        >
+          Start Camera
+        </button>
+
       </div>
 
       <p id="captureHint" aria-live="polite">Ready to capture</p>
       <p id="voiceTranscript" class="voice-transcript" aria-live="polite"></p>
+
+      <div class="setting-actions">
+        <button
+          id="settingsBtn"
+          class="text-button"
+          type="button"
+        >
+          Settings
+        </button>
+      </div>
+
     </section>
 
+    <!-- SETTINGS -->
     <section id="settingsPanel" class="settings-panel hidden">
+
       <div class="section-header">
         <h2>Camera Settings</h2>
-        <button id="closeSettingsBtn" class="text-button">Close</button>
+        <button id="closeSettingsBtn" class="text-button" type="button">
+          Close
+        </button>
       </div>
 
       <label class="setting-line">
@@ -99,45 +202,99 @@
       </label>
 
       <div class="setting-actions">
-        <input id="newCategoryInput" type="text" maxlength="50" placeholder="New category">
-        <button id="addCategoryBtn" class="text-button">Add</button>
+        <input
+          id="newCategoryInput"
+          type="text"
+          maxlength="50"
+          placeholder="New category"
+        >
+        <button id="addCategoryBtn" class="text-button" type="button">
+          Add
+        </button>
       </div>
 
       <h3>Voice Commands</h3>
-      <p class="settings-note">Edit phrases, enable or disable commands, and save your own defaults.</p>
+      <p class="settings-note">
+        Edit spoken phrases, enable or disable commands,
+        and save your own defaults.
+      </p>
+
       <div id="commandEditor" class="command-editor"></div>
 
       <div class="setting-actions">
-        <button id="saveCommandsBtn" class="text-button primary">Save Commands</button>
-        <button id="resetCommandsBtn" class="text-button">Restore Defaults</button>
+        <button id="saveCommandsBtn" class="text-button primary" type="button">
+          Save Commands
+        </button>
+        <button id="resetCommandsBtn" class="text-button" type="button">
+          Restore Defaults
+        </button>
       </div>
+
     </section>
 
+    <!-- GALLERY -->
     <section id="galleryPanel" class="gallery-panel hidden">
+
       <div class="section-header">
         <h2>Go Gallery</h2>
-        <button id="closeGalleryBtn" class="text-button">Close</button>
+        <button id="closeGalleryBtn" class="text-button" type="button">
+          Close
+        </button>
       </div>
 
       <div class="gallery-toolbar">
-        <button class="filter-btn active" data-filter="all">All</button>
-        <button class="filter-btn" data-filter="photo">Photos</button>
-        <button class="filter-btn" data-filter="video">Videos</button>
-        <button class="filter-btn" data-filter="favorites">Favorites</button>
+        <button class="filter-btn active" data-filter="all" type="button">
+          All
+        </button>
+        <button class="filter-btn" data-filter="photo" type="button">
+          Photos
+        </button>
+        <button class="filter-btn" data-filter="video" type="button">
+          Videos
+        </button>
+        <button class="filter-btn" data-filter="favorites" type="button">
+          Favorites
+        </button>
       </div>
 
       <div class="setting-actions">
-        <input id="gallerySearch" type="search" placeholder="Search your media">
-        <button id="searchGalleryBtn" class="text-button">Search</button>
+        <input
+          id="gallerySearch"
+          type="search"
+          placeholder="Search your media"
+        >
+        <button id="searchGalleryBtn" class="text-button" type="button">
+          Search
+        </button>
       </div>
 
       <p id="storageInfo" class="storage-info"></p>
       <div id="galleryGrid" class="gallery-grid"></div>
+
     </section>
 
-    <footer class="app-footer">GO TIME SOFTWARE · GO CAMERA</footer>
   </main>
 
+  <!-- JSON BOOTSTRAP AND MAIN CONTROLLER -->
   <script type="module" src="./js/modules/bootstrap.js"></script>
+
+  <!-- BOTTOM MENU TOGGLE -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const app = document.getElementById("goCameraApp");
+      const button = document.getElementById("menuToggleBtn");
+
+      button.addEventListener("click", () => {
+        const open = app.classList.toggle("controls-open");
+
+        button.setAttribute("aria-expanded", String(open));
+        button.setAttribute(
+          "aria-label",
+          open ? "Hide camera controls" : "Open camera controls"
+        );
+      });
+    });
+  </script>
+
 </body>
 </html>
