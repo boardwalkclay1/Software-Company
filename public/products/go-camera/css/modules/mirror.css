@@ -1,0 +1,18 @@
+/* GO CAMERA - CAMERA MIRRORING */
+
+#cameraPreview {
+  transform: none;
+  transform-origin: center;
+}
+
+#cameraPreview.mirrored {
+  transform: scaleX(-1);
+}
+
+/* The camera image is mirrored, not the controls. */
+
+.camera-overlay,
+.menu-toggle-btn,
+.capture-panel {
+  direction: ltr;
+}
