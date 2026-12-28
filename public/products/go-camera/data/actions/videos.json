@@ -1,0 +1,63 @@
+{
+  "module": "videos",
+  "version": 1,
+  "actions": {
+    "playSelectedVideo": {
+      "handler": "playSelectedVideo",
+      "requiresSelection": true,
+      "mediaType": "video",
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "pauseSelectedVideo": {
+      "handler": "pauseSelectedVideo",
+      "requiresSelection": true,
+      "mediaType": "video",
+      "feedback": {
+        "complete": "stopped-recording",
+        "error": "error"
+      }
+    },
+    "restartSelectedVideo": {
+      "handler": "restartSelectedVideo",
+      "requiresSelection": true,
+      "mediaType": "video",
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "seekVideo": {
+      "handler": "seekVideo",
+      "requiresSelection": true,
+      "mediaType": "video",
+      "defaults": {
+        "seconds": 10
+      },
+      "limits": {
+        "seconds": {
+          "min": -3600,
+          "max": 3600
+        }
+      },
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "openVideoEditor": {
+      "handler": "openVideoEditor",
+      "requiresSelection": true,
+      "mediaType": "video",
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    }
+  }
+}
