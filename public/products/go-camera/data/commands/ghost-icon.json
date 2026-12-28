@@ -1,0 +1,57 @@
+{
+  "module": "ghost-icon",
+  "version": 1,
+  "defaultState": "idle",
+  "states": {
+    "idle": {
+      "opacity": 0.16,
+      "animation": "none"
+    },
+    "listening": {
+      "color": "blue",
+      "animation": "soft-glow"
+    },
+    "hearing": {
+      "color": "blue",
+      "animation": "pulse"
+    },
+    "processing": {
+      "color": "green",
+      "animation": "glow"
+    },
+    "recording": {
+      "color": "blue",
+      "symbol": "play",
+      "animation": "glow"
+    },
+    "stopped-recording": {
+      "color": "red",
+      "symbol": "stop",
+      "durationMs": 850
+    },
+    "photo-capture": {
+      "color": "white",
+      "symbol": "camera",
+      "animation": "flash",
+      "durationMs": 500
+    },
+    "saving": {
+      "color": "white",
+      "animation": "soft-glow"
+    },
+    "error": {
+      "color": "red",
+      "durationMs": 1200
+    }
+  },
+  "events": {
+    "recordingStarted": "recording",
+    "recordingStopped": "stopped-recording",
+    "photoTaken": "photo-capture",
+    "voiceListening": "listening",
+    "voiceHearing": "hearing",
+    "commandProcessing": "processing",
+    "mediaSaving": "saving",
+    "operationFailed": "error"
+  }
+}
