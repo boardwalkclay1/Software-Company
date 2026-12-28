@@ -1,9 +1,9 @@
 /**
- * GO CAMERA - JSON VOICE PARSER
+ * GO CAMERA - ADVANCED JSON VOICE PARSER
  * Go Time Software
  *
- * Loads natural-language patterns from JSON.
- * Parses spoken numbers, photo intervals and durations.
+ * Interprets variable speech patterns from JSON.
+ * Fixed commands remain in data/commands/.
  */
 
 const DEFAULT_URL = "./data/voice-patterns.json";
@@ -14,6 +14,7 @@ let compiledPatterns = [];
 function normalize(text) {
   return String(text || "")
     .toLowerCase()
+    .replace(/[-–—]/g, " ")
     .replace(/[.,!?]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
@@ -23,47 +24,174 @@ function escapeRegex(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function convertNumber(value, numbers = {}) {
+function parseNumber(value) {
   const text = normalize(value);
+
+  if (!text) return null;
+
+  const direct = Number(text);
+
+  if (Number.isFinite(direct)) {
+    return direct;
+  }
+
+  const numbers = configuration?.numbers || {};
 
   if (Object.prototype.hasOwnProperty.call(numbers, text)) {
     return numbers[text];
   }
 
-  const numeric = Number(text);
+  const tokens = text.split(" ");
 
-  return Number.isFinite(numeric) ? numeric : null;
-}
+  // Spoken decimal: "three point five"
+  if (tokens.includes("point")) {
+    const index = tokens.indexOf("point");
+    const whole = parseNumber(tokens.slice(0, index).join(" "));
+    const decimals = tokens.slice(index + 1)
+      .map(token => numbers[token]);
 
-function compilePhrase(phrase) {
-  const parameterNames = [];
-
-  const parts = String(phrase).split(/(\{[a-zA-Z]+\})/g);
-
-  const expression = parts.map(part => {
-    const match = part.match(/^\{([a-zA-Z]+)\}$/);
-
-    if (match) {
-      parameterNames.push(match[1]);
-      return "([a-z0-9]+)";
+    if (
+      whole !== null &&
+      decimals.length &&
+      decimals.every(value =>
+        Number.isInteger(value) &&
+        value >= 0 &&
+        value <= 9
+      )
+    ) {
+      return Number(`${whole}.${decimals.join("")}`);
     }
 
-    return escapeRegex(normalize(part))
-      .replace(/\s+/g, "\\s+");
-  }).join("");
+    return null;
+  }
+
+  // Spoken fractions.
+  if (text === "half") return 0.5;
+  if (text === "quarter") return 0.25;
+
+  if (text.endsWith(" and a half")) {
+    const whole = parseNumber(
+      text.replace(/ and a half$/, "")
+    );
+
+    return whole === null ? null : whole + 0.5;
+  }
+
+  let total = 0;
+  let current = 0;
+  let found = false;
+
+  for (const token of tokens) {
+    if (token === "and") continue;
+
+    const number = numbers[token];
+
+    if (number === undefined) {
+      return null;
+    }
+
+    found = true;
+
+    if (number === 100) {
+      current = (current || 1) * 100;
+    } else {
+      current += number;
+    }
+  }
+
+  total += current;
+  return found ? total : null;
+}
+
+function compilePhrase(phrase, pattern) {
+  const names = [];
+  const parts = String(phrase)
+    .trim()
+    .split(/(\{[a-zA-Z]+\})/g);
+
+  let expression = "^";
+
+  for (const part of parts) {
+    const placeholder = part.match(/^\{([a-zA-Z]+)\}$/);
+
+    if (placeholder) {
+      const name = placeholder[1];
+      const definition = pattern.parameters?.[name] ||
+        configuration.parameters?.[name] || {};
+
+      names.push(name);
+
+      if (definition.type === "string") {
+        expression += "(.+?)";
+      } else {
+        expression += "([a-z0-9.\\s-]+?)";
+      }
+    } else {
+      expression += escapeRegex(normalize(part))
+        .replace(/\s+/g, "\\s+");
+    }
+  }
+
+  expression += "$";
 
   return {
-    regex: new RegExp(`^${expression}$`, "i"),
-    parameterNames
+    regex: new RegExp(expression, "i"),
+    names
   };
 }
 
+function validateValue(value, definition = {}) {
+  if (definition.type === "string") {
+    const text = String(value || "").trim();
+
+    if (!text) return null;
+
+    if (
+      definition.maxLength &&
+      text.length > definition.maxLength
+    ) {
+      return null;
+    }
+
+    return text;
+  }
+
+  const number = parseNumber(value);
+
+  if (number === null) return null;
+
+  if (
+    definition.type === "integer" &&
+    !Number.isInteger(number)
+  ) {
+    return null;
+  }
+
+  if (
+    definition.min !== undefined &&
+    number < definition.min
+  ) {
+    return null;
+  }
+
+  if (
+    definition.max !== undefined &&
+    number > definition.max
+  ) {
+    return null;
+  }
+
+  return number;
+}
+
 export async function loadVoicePatterns(url = DEFAULT_URL) {
-  const response = await fetch(url, { cache: "no-cache" });
+  const response = await fetch(url, {
+    cache: "no-cache"
+  });
 
   if (!response.ok) {
     throw new Error(
-      `Voice patterns could not be loaded: ${response.status}`
+      `Voice patterns unavailable: HTTP ${response.status}`
     );
   }
 
@@ -84,15 +212,17 @@ export async function loadVoicePatterns(url = DEFAULT_URL) {
     if (pattern.enabled === false) continue;
 
     for (const phrase of pattern.phrases || []) {
-      const compiled = compilePhrase(phrase);
-
       compiledPatterns.push({
         pattern,
-        ...compiled,
-        phrase
+        phrase,
+        ...compilePhrase(phrase, pattern)
       });
     }
   }
+
+  console.info(
+    `[Go Camera] ${compiledPatterns.length} natural voice patterns loaded`
+  );
 
   return configuration;
 }
@@ -102,9 +232,7 @@ export function getVoicePatterns() {
 }
 
 export function parseVoiceCommand(transcript) {
-  if (!configuration) {
-    return null;
-  }
+  if (!configuration) return null;
 
   const spoken = normalize(transcript);
 
@@ -136,39 +264,18 @@ export function parseVoiceCommand(transcript) {
 
     let valid = true;
 
-    entry.parameterNames.forEach((name, index) => {
-      const definition = pattern.parameters?.[name] || {};
-      const rawValue = match[index + 1];
-      const value = convertNumber(
-        rawValue,
-        configuration.numbers
+    entry.names.forEach((name, index) => {
+      const definition =
+        pattern.parameters?.[name] ||
+        configuration.parameters?.[name] ||
+        {};
+
+      const value = validateValue(
+        match[index + 1],
+        definition
       );
 
       if (value === null) {
-        valid = false;
-        return;
-      }
-
-      if (
-        definition.type === "integer" &&
-        !Number.isInteger(value)
-      ) {
-        valid = false;
-        return;
-      }
-
-      if (
-        definition.min !== undefined &&
-        value < definition.min
-      ) {
-        valid = false;
-        return;
-      }
-
-      if (
-        definition.max !== undefined &&
-        value > definition.max
-      ) {
         valid = false;
         return;
       }
@@ -178,7 +285,6 @@ export function parseVoiceCommand(transcript) {
 
     if (!valid) continue;
 
-    // Apply defaults for parameters not spoken.
     for (const [name, definition] of Object.entries(
       pattern.parameters || {}
     )) {
@@ -190,26 +296,45 @@ export function parseVoiceCommand(transcript) {
       }
     }
 
-    // Convert photo interval into milliseconds.
+    /* PHOTO INTERVAL */
+
     if (result.action === "takePhotos") {
-      result.count ??= configuration.defaults?.photoCount || 1;
+      result.count ??=
+        configuration.defaults?.photoCount ?? 1;
 
       result.interval ??=
-        configuration.defaults?.photoIntervalSeconds || 0.5;
+        configuration.defaults?.photoIntervalSeconds ?? 0.5;
 
-      result.intervalMs = Math.round(result.interval * 1000);
+      result.intervalMs = Math.round(
+        result.interval * 1000
+      );
     }
 
-    // Convert minutes into seconds.
+    /* RECORDING DURATION */
+
     if (result.action === "timedRecording") {
       if (entry.phrase.includes("minutes")) {
         result.duration *= 60;
       }
 
-      const maximum =
-        configuration.defaults?.maximumRecordingSeconds || 3600;
+      const max =
+        configuration.defaults?.maximumRecordingSeconds ?? 3600;
 
-      if (result.duration > maximum) continue;
+      if (result.duration > max || result.duration < 1) {
+        continue;
+      }
+    }
+
+    /* VIDEO SEEK DIRECTION */
+
+    if (result.action === "seekVideo") {
+      const backwards =
+        entry.phrase.startsWith("rewind") ||
+        entry.phrase.startsWith("go back");
+
+      result.seconds = backwards
+        ? -Math.abs(result.seek)
+        : Math.abs(result.seek);
     }
 
     return result;
