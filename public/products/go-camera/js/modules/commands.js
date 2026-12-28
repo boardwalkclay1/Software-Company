@@ -2,28 +2,23 @@
  * GO CAMERA - COMMAND REGISTRY
  * Go Time Software
  *
- * No hardcoded voice commands.
- * All command definitions come from JSON.
+ * JSON-driven command registration.
+ * No hardcoded spoken commands.
  */
 
+const BASE_PATH = "/products/go-camera/data/commands/";
+const MANIFEST_URL = `${BASE_PATH}manifest.json`;
 const STORAGE_KEY = "go-camera-commands";
-
-const COMMAND_FILES = [
-  "camera",
-  "recording",
-  "photos",
-  "videos",
-  "gallery",
-  "navigation"
-];
-
-const DATA_PATH = "/products/go-camera/data/commands/";
 
 let defaults = [];
 let commands = [];
 let loaded = false;
 
-/* NORMALIZATION */
+/* HELPERS */
+
+function clone(value) {
+  return JSON.parse(JSON.stringify(value));
+}
 
 function normalize(text) {
   return String(text || "")
@@ -33,19 +28,13 @@ function normalize(text) {
     .trim();
 }
 
-function clone(value) {
-  return JSON.parse(JSON.stringify(value));
-}
-
-/* VALIDATION */
-
 function validCommand(command) {
-  return (
+  return Boolean(
     command &&
     typeof command.id === "string" &&
-    command.id.trim() !== "" &&
+    command.id.trim() &&
     typeof command.action === "string" &&
-    command.action.trim() !== "" &&
+    command.action.trim() &&
     Array.isArray(command.phrases) &&
     command.phrases.every(
       phrase => typeof phrase === "string"
@@ -53,77 +42,104 @@ function validCommand(command) {
   );
 }
 
-/* LOAD INDIVIDUAL JSON */
-
-async function loadCommandFile(name) {
-  const response = await fetch(
-    `${DATA_PATH}${name}.json`,
-    { cache: "no-cache" }
-  );
+async function fetchJSON(url) {
+  const response = await fetch(url, {
+    cache: "no-cache"
+  });
 
   if (!response.ok) {
     throw new Error(
-      `Could not load ${name}.json: HTTP ${response.status}`
+      `Could not load ${url}: HTTP ${response.status}`
     );
   }
 
-  const data = await response.json();
+  return response.json();
+}
+
+/* MANIFEST */
+
+async function loadManifest() {
+  const manifest = await fetchJSON(MANIFEST_URL);
+
+  if (!manifest || !Array.isArray(manifest.modules)) {
+    throw new Error("Invalid command manifest.");
+  }
+
+  const files = manifest.modules
+    .filter(item =>
+      item &&
+      item.enabled !== false &&
+      typeof item.file === "string" &&
+      /^[a-z0-9-]+\.json$/i.test(item.file)
+    );
+
+  if (!files.length) {
+    throw new Error("Command manifest has no enabled files.");
+  }
+
+  return files;
+}
+
+/* LOAD COMMAND FILE */
+
+async function loadCommandFile(entry) {
+  const data = await fetchJSON(
+    `${BASE_PATH}${entry.file}`
+  );
 
   if (!data || !Array.isArray(data.commands)) {
     throw new Error(
-      `Invalid command file: ${name}.json`
+      `Invalid commands in ${entry.file}`
     );
   }
 
-  return data.commands
-    .filter(validCommand)
-    .map(command => ({
-      ...command,
-      module: name,
-      enabled: command.enabled !== false,
-      phrases: command.phrases
-        .map(phrase => phrase.trim())
-        .filter(Boolean)
-    }));
+  const valid = data.commands.filter(validCommand);
+
+  if (valid.length !== data.commands.length) {
+    console.warn(
+      `[Go Camera] Invalid commands skipped in ${entry.file}`
+    );
+  }
+
+  return valid.map(command => ({
+    ...command,
+    module: data.module || entry.id,
+    enabled: command.enabled !== false,
+    phrases: command.phrases
+      .map(phrase => phrase.trim())
+      .filter(Boolean)
+  }));
 }
 
-/* SAVED USER CUSTOMIZATIONS */
+/* SAVED CUSTOMIZATIONS */
 
 function readSaved() {
   try {
-    const value = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY);
 
-    if (!value) return [];
+    if (!raw) return [];
 
-    const saved = JSON.parse(value);
+    const saved = JSON.parse(raw);
 
     return Array.isArray(saved)
       ? saved.filter(validCommand)
       : [];
   } catch (error) {
-    console.warn(
-      "[Go Camera] Could not read saved commands:",
-      error
-    );
-
+    console.warn("[Go Camera] Saved commands unavailable:", error);
     return [];
   }
 }
 
-/* MERGE COMMANDS */
-
 function mergeCommands(base, saved) {
   const savedMap = new Map(
-    saved.map(command => [command.id, command])
+    saved.map(item => [item.id, item])
   );
 
   const merged = base.map(command => {
     const custom = savedMap.get(command.id);
 
-    if (!custom) return command;
+    if (!custom) return clone(command);
 
-    // Preserve the action and parameters from JSON.
-    // Only user-editable fields override defaults.
     return {
       ...command,
       phrases: [...custom.phrases],
@@ -131,60 +147,70 @@ function mergeCommands(base, saved) {
     };
   });
 
-  // Preserve user-added commands.
+  // Preserve user-created commands only.
   for (const custom of saved) {
-    if (!merged.some(item => item.id === custom.id)) {
-      merged.push(custom);
+    if (
+      custom.module === "custom" &&
+      !merged.some(item => item.id === custom.id)
+    ) {
+      merged.push(clone(custom));
     }
   }
 
   return merged;
 }
 
-/* REMOVE DUPLICATE COMMAND IDS AND PHRASES */
+/* DEDUPLICATION */
 
 function deduplicateCommands(items) {
-  const seenIds = new Set();
-  const seenPhrases = new Set();
+  const ids = new Set();
+  const phrases = new Map();
   const result = [];
 
   for (const command of items) {
-    if (seenIds.has(command.id)) {
+    if (ids.has(command.id)) {
       console.warn(
         `[Go Camera] Duplicate command ID: ${command.id}`
       );
       continue;
     }
 
-    seenIds.add(command.id);
+    ids.add(command.id);
 
-    const phrases = [];
+    const unique = [];
 
     for (const phrase of command.phrases) {
-      const normalized = normalize(phrase);
+      const key = normalize(phrase);
 
-      if (!normalized || seenPhrases.has(normalized)) {
+      if (!key) continue;
+
+      if (phrases.has(key)) {
+        console.warn(
+          `[Go Camera] Duplicate phrase "${phrase}" in ${command.id}; owned by ${phrases.get(key)}`
+        );
         continue;
       }
 
-      seenPhrases.add(normalized);
-      phrases.push(phrase);
+      phrases.set(key, command.id);
+      unique.push(phrase);
     }
 
     result.push({
       ...command,
-      phrases
+      phrases: unique
     });
   }
 
   return result;
 }
 
-/* INITIALIZE REGISTRY */
+/* INITIALIZE */
 
 export async function loadCommands() {
+  const manifest = await loadManifest();
+
   const results = await Promise.allSettled(
-    COMMAND_FILES.map(loadCommandFile)
+    manifest.map(loadCommandFile)
   );
 
   const combined = [];
@@ -194,14 +220,16 @@ export async function loadCommands() {
       combined.push(...result.value);
     } else {
       console.warn(
-        `[Go Camera] ${COMMAND_FILES[index]}.json failed:`,
+        `[Go Camera] Failed: ${manifest[index].file}`,
         result.reason
       );
     }
   });
 
   if (!combined.length) {
-    throw new Error("No command JSON files could be loaded.");
+    throw new Error(
+      "No voice commands could be loaded."
+    );
   }
 
   defaults = deduplicateCommands(combined);
@@ -213,7 +241,7 @@ export async function loadCommands() {
   loaded = true;
 
   console.info(
-    `[Go Camera] Registered ${commands.length} commands`
+    `[Go Camera] Loaded ${commands.length} commands from ${manifest.length} files`
   );
 
   return getCommands();
@@ -225,16 +253,32 @@ export function getCommands() {
   return clone(commands);
 }
 
+export function isRegistryLoaded() {
+  return loaded;
+}
+
 export function saveCommands(updated) {
-  if (!Array.isArray(updated) || !updated.every(validCommand)) {
+  if (
+    !Array.isArray(updated) ||
+    !updated.every(validCommand)
+  ) {
     throw new Error("Invalid command list.");
   }
 
   commands = deduplicateCommands(updated);
 
+  // Save user-editable overrides, not duplicated JSON definitions.
+  const overrides = commands.map(command => ({
+    id: command.id,
+    action: command.action,
+    module: command.module,
+    phrases: [...command.phrases],
+    enabled: command.enabled
+  }));
+
   localStorage.setItem(
     STORAGE_KEY,
-    JSON.stringify(commands)
+    JSON.stringify(overrides)
   );
 
   return getCommands();
@@ -242,17 +286,16 @@ export function saveCommands(updated) {
 
 export function resetCommands() {
   if (!loaded) {
-    throw new Error("Load commands before resetting.");
+    throw new Error("Load commands first.");
   }
 
   localStorage.removeItem(STORAGE_KEY);
-
   commands = clone(defaults);
 
   return getCommands();
 }
 
-/* EXACT PHRASE MATCHING */
+/* COMMAND MATCHING */
 
 export function matchCommand(transcript, list = commands) {
   const spoken = normalize(transcript);
@@ -262,26 +305,26 @@ export function matchCommand(transcript, list = commands) {
   for (const command of list) {
     if (command.enabled === false) continue;
 
-    const matched = command.phrases.some(phrase => {
-      // Parameter templates belong to voiceparcer.js.
-      if (phrase.includes("{")) return false;
+    for (const phrase of command.phrases) {
+      // Dynamic templates belong to voiceparcer.js.
+      if (phrase.includes("{")) continue;
 
-      return normalize(phrase) === spoken;
-    });
-
-    if (matched) return command;
+      if (normalize(phrase) === spoken) {
+        return clone(command);
+      }
+    }
   }
 
   return null;
 }
 
-/* EDIT USER COMMANDS */
+/* EDIT COMMANDS */
 
 export function updateCommand(id, changes = {}) {
   const updated = getCommands();
 
   const index = updated.findIndex(
-    command => command.id === id
+    item => item.id === id
   );
 
   if (index === -1) {
@@ -290,7 +333,7 @@ export function updateCommand(id, changes = {}) {
 
   if (Array.isArray(changes.phrases)) {
     updated[index].phrases = changes.phrases
-      .map(phrase => String(phrase).trim())
+      .map(value => String(value).trim())
       .filter(Boolean);
   }
 
@@ -300,9 +343,7 @@ export function updateCommand(id, changes = {}) {
 
   saveCommands(updated);
 
-  return getCommands().find(
-    command => command.id === id
-  );
+  return getCommands().find(item => item.id === id);
 }
 
 export function addCommand(command) {
@@ -316,9 +357,9 @@ export function addCommand(command) {
     throw new Error("Command ID already exists.");
   }
 
-  // New actions still require an existing action handler.
   updated.push({
     ...command,
+    module: "custom",
     enabled: command.enabled !== false
   });
 
@@ -326,11 +367,21 @@ export function addCommand(command) {
 }
 
 export function removeCommand(id) {
-  return saveCommands(
-    commands.filter(command => command.id !== id)
-  );
-}
+  const updated = getCommands();
 
-export function isRegistryLoaded() {
-  return loaded;
+  const command = updated.find(item => item.id === id);
+
+  if (!command) {
+    throw new Error("Command not found.");
+  }
+
+  if (command.module !== "custom") {
+    throw new Error(
+      "Built-in commands cannot be removed. Disable them instead."
+    );
+  }
+
+  return saveCommands(
+    updated.filter(item => item.id !== id)
+  );
 }
