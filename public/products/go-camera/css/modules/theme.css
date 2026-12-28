@@ -1,0 +1,57 @@
+/* GO CAMERA - THEME */
+
+:root {
+  --bg: #777777;
+  --panel: rgba(235, 235, 235, 0.90);
+  --panel-light: rgba(255, 255, 255, 0.30);
+
+  --text: #202020;
+  --muted: #606060;
+  --accent: #b8b8b8;
+  --danger: #d84c56;
+
+  --border: rgba(255, 255, 255, 0.35);
+
+  --font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-size: 14px;
+  --font-weight: 400;
+
+  --glass: rgba(245, 245, 245, 0.18);
+  --glass-border: rgba(255, 255, 255, 0.45);
+  --glass-blur: 16px;
+  --control-radius: 16px;
+
+  --logo-idle: rgba(255, 255, 255, 0.65);
+  --logo-listening: #74b8ff;
+  --logo-hearing: #a7d5ff;
+  --logo-processing: #48d7a0;
+  --logo-error: #ff737d;
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: var(--font-size);
+  font-weight: var(--font-weight);
+  color: var(--text);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.hidden {
+  display: none !important;
+}
