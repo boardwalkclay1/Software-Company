@@ -1,0 +1,42 @@
+/* GO CAMERA - RECORDING */
+
+.status-row {
+  position: absolute;
+  top: calc(16px + env(safe-area-inset-top));
+  left: 16px;
+  right: 16px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.status-pill,
+.recording-timer {
+  padding: 8px 12px;
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  background: var(--glass);
+  color: white;
+  font-size: 12px;
+
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+}
+
+.recording-timer {
+  color: #ff737d;
+  font-weight: 700;
+}
+
+.capture-button.video-mode span {
+  background: var(--danger);
+}
+
+.capture-button.recording span {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  background: var(--danger);
+}
