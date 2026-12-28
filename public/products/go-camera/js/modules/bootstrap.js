@@ -1,22 +1,22 @@
 /**
- * Go Camera - JSON Bootstrap
- * Loads configuration files before starting the application.
+ * GO CAMERA - JSON BOOTSTRAP
+ * Go Time Software
  *
- * Existing user preferences take priority.
- * Missing local settings are initialized from JSON.
+ * Loads configuration before the main application.
+ * Preserves user preferences and custom commands.
  */
+
+import { loadVoicePatterns } from "./voice-parser.js";
 
 const CONFIG_FILES = [
   {
     url: "./data/defaults.json",
     storageKey: "go-camera-settings",
     validate: data =>
-      data !== null &&
-      typeof data === "object" &&
-      !Array.isArray(data) &&
-      data.camera &&
-      data.voice &&
-      data.metadata
+      isObject(data) &&
+      isObject(data.camera) &&
+      isObject(data.voice) &&
+      isObject(data.metadata)
   },
   {
     url: "./data/commands.json",
@@ -24,9 +24,11 @@ const CONFIG_FILES = [
     validate: data =>
       Array.isArray(data) &&
       data.every(item =>
+        isObject(item) &&
         typeof item.id === "string" &&
         typeof item.action === "string" &&
-        Array.isArray(item.phrases)
+        Array.isArray(item.phrases) &&
+        item.phrases.every(phrase => typeof phrase === "string")
       )
   },
   {
@@ -38,70 +40,148 @@ const CONFIG_FILES = [
   }
 ];
 
-async function loadConfiguration(config) {
-  const response = await fetch(config.url, {
+function isObject(value) {
+  return value !== null &&
+    typeof value === "object" &&
+    !Array.isArray(value);
+}
+
+async function fetchJSON(url) {
+  const response = await fetch(url, {
     cache: "no-cache"
   });
 
   if (!response.ok) {
-    throw new Error(
-      `Unable to load ${config.url}: ${response.status}`
-    );
+    throw new Error(`${url}: HTTP ${response.status}`);
   }
 
-  const data = await response.json();
+  return response.json();
+}
 
-  if (!config.validate(data)) {
-    throw new Error(`Invalid configuration: ${config.url}`);
-  }
+async function loadConfiguration(config) {
+  try {
+    const data = await fetchJSON(config.url);
 
-  // Keep existing user customizations.
-  const existing = localStorage.getItem(config.storageKey);
+    if (!config.validate(data)) {
+      throw new Error(`Invalid JSON structure: ${config.url}`);
+    }
 
-  if (existing !== null) {
+    let existing = null;
+
     try {
-      const parsed = JSON.parse(existing);
+      const saved = localStorage.getItem(config.storageKey);
 
-      if (config.validate(parsed)) {
-        console.info(
-          `[Go Camera] Using saved ${config.storageKey}`
-        );
-        return;
+      if (saved !== null) {
+        existing = JSON.parse(saved);
       }
-    } catch {
+    } catch (error) {
       console.warn(
-        `[Go Camera] Invalid saved ${config.storageKey}`
+        `[Go Camera] Invalid saved configuration: ${config.storageKey}`,
+        error
       );
     }
+
+    // Preserve valid user customizations.
+    if (existing !== null && config.validate(existing)) {
+      console.info(
+        `[Go Camera] Preserved ${config.storageKey}`
+      );
+
+      return {
+        name: config.storageKey,
+        status: "preserved"
+      };
+    }
+
+    localStorage.setItem(
+      config.storageKey,
+      JSON.stringify(data)
+    );
+
+    console.info(
+      `[Go Camera] Initialized ${config.storageKey}`
+    );
+
+    return {
+      name: config.storageKey,
+      status: "initialized"
+    };
+
+  } catch (error) {
+    console.warn(
+      `[Go Camera] Configuration fallback: ${config.url}`,
+      error
+    );
+
+    return {
+      name: config.storageKey,
+      status: "fallback",
+      error: error.message
+    };
   }
+}
 
-  localStorage.setItem(
-    config.storageKey,
-    JSON.stringify(data)
-  );
+async function initializeVoicePatterns() {
+  try {
+    const patterns = await loadVoicePatterns(
+      "./data/voice-patterns.json"
+    );
 
-  console.info(
-    `[Go Camera] Initialized ${config.storageKey}`
-  );
+    if (
+      !patterns ||
+      !Array.isArray(patterns.patterns) ||
+      !patterns.numbers
+    ) {
+      throw new Error("Invalid voice patterns configuration.");
+    }
+
+    console.info(
+      `[Go Camera] Loaded ${patterns.patterns.length} voice patterns`
+    );
+
+    return true;
+
+  } catch (error) {
+    console.warn(
+      "[Go Camera] Voice patterns unavailable:",
+      error
+    );
+
+    return false;
+  }
 }
 
 async function startGoCamera() {
-  try {
-    await Promise.all(
-      CONFIG_FILES.map(loadConfiguration)
-    );
+  console.info("[Go Camera] Starting...");
 
-    console.info("[Go Camera] JSON configuration loaded");
-  } catch (error) {
+  // Initialize independent JSON configurations.
+  const results = await Promise.all(
+    CONFIG_FILES.map(loadConfiguration)
+  );
+
+  // Compile natural-language patterns before the app starts.
+  const voiceReady = await initializeVoicePatterns();
+
+  const failed = results.filter(
+    result => result.status === "fallback"
+  );
+
+  if (failed.length) {
     console.warn(
-      "[Go Camera] Configuration fallback:",
-      error.message
+      `[Go Camera] ${failed.length} configuration file(s) used fallback defaults.`
     );
   }
 
-  // Load the existing main controller only after
-  // configuration initialization finishes.
+  if (!voiceReady) {
+    console.warn(
+      "[Go Camera] Natural-language voice patterns are disabled."
+    );
+  }
+
+  // Start the existing main controller.
   await import("../index.js");
+
+  console.info("[Go Camera] Startup complete.");
 }
 
 startGoCamera().catch(error => {
@@ -112,4 +192,11 @@ startGoCamera().catch(error => {
   if (hint) {
     hint.textContent = "Go Camera could not start.";
   }
-})
+
+  const cameraMessage = document.getElementById("cameraMessage");
+
+  if (cameraMessage) {
+    cameraMessage.textContent =
+      "Unable to initialize Go Camera.";
+  }
+});
