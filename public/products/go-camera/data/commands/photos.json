@@ -1,0 +1,72 @@
+{
+  "module": "photos",
+  "version": 1,
+  "commands": [
+    {
+      "id": "take-photo",
+      "action": "takePhoto",
+      "count": 1,
+      "phrases": [
+        "take a photo",
+        "take a picture",
+        "snap a photo",
+        "capture picture"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "take-five",
+      "action": "takePhotos",
+      "count": 5,
+      "phrases": [
+        "take five pictures",
+        "take 5 photos",
+        "capture five photos"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "take-ten",
+      "action": "takePhotos",
+      "count": 10,
+      "phrases": [
+        "take ten pictures",
+        "take 10 photos"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "timed-photo",
+      "action": "takePhotos",
+      "phrases": [
+        "take {count} photos {interval} seconds apart",
+        "take {count} pictures every {interval} seconds"
+      ],
+      "parameters": {
+        "count": {
+          "type": "integer",
+          "min": 1,
+          "max": 10,
+          "default": 1
+        },
+        "interval": {
+          "type": "number",
+          "min": 0,
+          "max": 60,
+          "default": 0.5
+        }
+      },
+      "enabled": true
+    },
+    {
+      "id": "open-photo-editor",
+      "action": "openPhotoEditor",
+      "phrases": [
+        "edit photo",
+        "edit this picture",
+        "open photo editor"
+      ],
+      "enabled": true
+    }
+  ]
+}
