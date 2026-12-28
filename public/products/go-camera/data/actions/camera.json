@@ -1,0 +1,75 @@
+{
+  "module": "camera",
+  "version": 1,
+  "actions": {
+    "switchCamera": {
+      "handler": "switchCamera",
+      "permissions": ["camera"],
+      "blockedWhileRecording": true,
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "setTorch": {
+      "handler": "setTorch",
+      "permissions": ["camera"],
+      "defaults": {
+        "enabledValue": false
+      },
+      "requiresCapability": "torch",
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "setAudio": {
+      "handler": "setAudio",
+      "blockedWhileRecording": true,
+      "defaults": {
+        "enabledValue": true
+      },
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "zoomIn": {
+      "handler": "zoomIn",
+      "permissions": ["camera"],
+      "requiresCapability": "zoom",
+      "defaults": {
+        "step": 0.1
+      },
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "zoomOut": {
+      "handler": "zoomOut",
+      "permissions": ["camera"],
+      "requiresCapability": "zoom",
+      "defaults": {
+        "step": 0.1
+      },
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "toggleMirror": {
+      "handler": "toggleMirror",
+      "defaults": {
+        "enabledValue": false
+      },
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    }
+  }
+}
