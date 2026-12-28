@@ -6,7 +6,7 @@
  * Preserves user preferences and custom commands.
  */
 
-import { loadVoicePatterns } from "./voice-parser.js";
+import { loadVoicePatterns } from "./voiceparser.js";
 
 const CONFIG_FILES = [
   {
