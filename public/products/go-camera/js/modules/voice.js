@@ -1,24 +1,43 @@
 /**
- * Go Camera - Voice Recognition Engine
- * Handles speech recognition and dispatches matched commands.
+ * GO CAMERA - VOICE ENGINE
+ * Go Time Software
+ *
+ * Recognition only.
+ * Commands are supplied by commands.js and voiceparcer.js.
  */
 
 import { matchCommand } from "./commands.js";
+import { parseVoiceCommand } from "./voiceparcer.js";
+import { updateSettings } from "./settings.js";
 
 export class GoVoice {
   constructor(options = {}) {
     this.Recognition =
-      window.SpeechRecognition || window.webkitSpeechRecognition;
+      window.SpeechRecognition ||
+      window.webkitSpeechRecognition;
 
     this.recognition = null;
     this.enabled = false;
     this.listening = false;
+    this.starting = false;
+    this.destroyed = false;
+    this.processing = false;
+
     this.language = options.language || "en-US";
+    this.commands = options.commands || [];
+
     this.onCommand = options.onCommand || (() => {});
     this.onTranscript = options.onTranscript || (() => {});
     this.onStatus = options.onStatus || (() => {});
+    this.onSound = options.onSound || (() => {});
     this.onError = options.onError || (() => {});
-    this.commands = options.commands || [];
+
+    this.restartTimer = null;
+    this.restartDelay = 750;
+
+    this.lastCommand = "";
+    this.lastCommandTime = 0;
+    this.cooldown = 1200;
 
     if (this.Recognition) {
       this.initialize();
@@ -27,58 +46,209 @@ export class GoVoice {
 
   initialize() {
     this.recognition = new this.Recognition();
+
     this.recognition.lang = this.language;
     this.recognition.continuous = true;
     this.recognition.interimResults = false;
     this.recognition.maxAlternatives = 1;
 
     this.recognition.onstart = () => {
+      this.starting = false;
       this.listening = true;
+      this.restartDelay = 750;
       this.onStatus("listening");
     };
 
-    this.recognition.onend = () => {
-      this.listening = false;
-
-      if (this.enabled) {
-        // Restart may be blocked by browser permission or gesture rules.
-        try {
-          this.recognition.start();
-        } catch (error) {
-          this.onError(error);
-        }
-      } else {
-        this.onStatus("stopped");
-      }
+    this.recognition.onsoundstart = () => {
+      this.onSound(true);
+      this.onStatus("hearing");
     };
 
-    this.recognition.onerror = event => {
-      this.onError(event.error);
+    this.recognition.onsoundend = () => {
+      this.onSound(false);
 
-      if (
-        event.error === "not-allowed" ||
-        event.error === "service-not-allowed" ||
-        event.error === "audio-capture"
-      ) {
-        this.enabled = false;
+      if (this.enabled && !this.processing) {
+        this.onStatus("listening");
       }
     };
 
     this.recognition.onresult = event => {
-      for (let i = event.resultIndex; i < event.results.length; i++) {
+      for (
+        let i = event.resultIndex;
+        i < event.results.length;
+        i++
+      ) {
         const result = event.results[i];
+
         if (!result.isFinal) continue;
 
-        const transcript = result[0].transcript.trim();
+        const transcript = result[0]?.transcript?.trim();
+
+        if (!transcript) continue;
+
         this.onTranscript(transcript);
-
-        const command = matchCommand(transcript, this.commands);
-
-        if (command) {
-          this.onCommand(command, transcript);
-        }
+        this.processTranscript(transcript);
       }
     };
+
+    this.recognition.onerror = event => {
+      const error = event.error;
+
+      if (error === "no-speech" || error === "aborted") {
+        return;
+      }
+
+      this.onError(error);
+
+      if (
+        error === "not-allowed" ||
+        error === "service-not-allowed" ||
+        error === "audio-capture"
+      ) {
+        this.enabled = false;
+        this.clearRestart();
+        this.onStatus("error");
+        return;
+      }
+
+      if (error === "network") {
+        this.restartDelay = Math.min(
+          this.restartDelay * 2,
+          10000
+        );
+      }
+
+      this.onStatus("error");
+    };
+
+    this.recognition.onend = () => {
+      this.listening = false;
+      this.starting = false;
+      this.onSound(false);
+
+      if (this.enabled && !this.destroyed) {
+        this.scheduleRestart();
+      } else {
+        this.onStatus("stopped");
+      }
+    };
+  }
+
+  async processTranscript(transcript) {
+    if (!this.enabled || this.processing) return;
+
+    const spoken = transcript
+      .toLowerCase()
+      .replace(/[.,!?]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    const now = Date.now();
+
+    if (
+      spoken === this.lastCommand &&
+      now - this.lastCommandTime < this.cooldown
+    ) {
+      return;
+    }
+
+    // User-customized exact phrases take priority.
+    let command = matchCommand(transcript, this.commands);
+
+    // JSON natural-language patterns are the fallback.
+    if (!command) {
+      command = parseVoiceCommand(transcript);
+    }
+
+    if (!command) return;
+
+    this.lastCommand = spoken;
+    this.lastCommandTime = now;
+
+    if (command.action === "stopListening") {
+      this.stop();
+
+      try {
+        updateSettings("voice", { enabled: false });
+      } catch (error) {
+        this.onError(error);
+      }
+
+      return;
+    }
+
+    this.processing = true;
+    this.onStatus("processing");
+
+    try {
+      await this.onCommand(command, transcript);
+    } catch (error) {
+      this.onError(error);
+    } finally {
+      this.processing = false;
+
+      this.onStatus(
+        this.enabled ? "listening" : "stopped"
+      );
+    }
+  }
+
+  scheduleRestart() {
+    this.clearRestart();
+
+    if (!this.enabled || this.destroyed) return;
+
+    this.restartTimer = setTimeout(() => {
+      this.restartTimer = null;
+
+      if (
+        !this.enabled ||
+        this.destroyed ||
+        this.listening ||
+        this.starting
+      ) {
+        return;
+      }
+
+      try {
+        this.startRecognition();
+      } catch (error) {
+        this.onError(error);
+
+        this.restartDelay = Math.min(
+          this.restartDelay * 2,
+          10000
+        );
+
+        this.scheduleRestart();
+      }
+    }, this.restartDelay);
+  }
+
+  clearRestart() {
+    if (this.restartTimer !== null) {
+      clearTimeout(this.restartTimer);
+      this.restartTimer = null;
+    }
+  }
+
+  startRecognition() {
+    if (
+      !this.recognition ||
+      this.listening ||
+      this.starting
+    ) {
+      return;
+    }
+
+    this.starting = true;
+
+    try {
+      this.recognition.start();
+    } catch (error) {
+      this.starting = false;
+      throw error;
+    }
   }
 
   isSupported() {
@@ -86,16 +256,23 @@ export class GoVoice {
   }
 
   start() {
-    if (!this.recognition) {
-      throw new Error("Speech recognition is unavailable in this browser.");
+    if (!this.isSupported()) {
+      throw new Error(
+        "Speech recognition is unavailable in this browser."
+      );
+    }
+
+    if (this.destroyed) {
+      throw new Error("Voice engine is unavailable.");
     }
 
     if (this.enabled) return;
 
     this.enabled = true;
+    this.clearRestart();
 
     try {
-      this.recognition.start();
+      this.startRecognition();
     } catch (error) {
       this.enabled = false;
       throw error;
@@ -104,12 +281,20 @@ export class GoVoice {
 
   stop() {
     this.enabled = false;
+    this.clearRestart();
 
     if (this.recognition) {
-      this.recognition.stop();
+      try {
+        this.recognition.abort();
+      } catch (error) {
+        console.warn("[Go Camera] Voice stop:", error);
+      }
     }
 
     this.listening = false;
+    this.starting = false;
+
+    this.onSound(false);
     this.onStatus("stopped");
   }
 
@@ -124,25 +309,32 @@ export class GoVoice {
   }
 
   setCommands(commands) {
-    this.commands = Array.isArray(commands) ? commands : [];
+    this.commands = Array.isArray(commands)
+      ? commands
+      : [];
   }
 
   setLanguage(language) {
-    this.language = language;
+    this.language = String(language || "en-US");
 
     if (this.recognition) {
-      this.recognition.lang = language;
+      this.recognition.lang = this.language;
     }
   }
 
   destroy() {
+    this.destroyed = true;
     this.stop();
 
     if (this.recognition) {
-      this.recognition.onresult = null;
+      this.recognition.onstart = null;
       this.recognition.onend = null;
       this.recognition.onerror = null;
-      this.recognition.onstart = null;
+      this.recognition.onresult = null;
+      this.recognition.onsoundstart = null;
+      this.recognition.onsoundend = null;
     }
+
+    this.recognition = null;
   }
 }
