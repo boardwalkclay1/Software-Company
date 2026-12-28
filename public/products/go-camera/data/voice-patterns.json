@@ -1,7 +1,19 @@
 {
-  "version": 1,
+  "version": 2,
   "language": "en-US",
+  "description": "Advanced natural-language patterns and parameter extraction for Go Camera.",
+
+  "normalization": {
+    "lowercase": true,
+    "trimWhitespace": true,
+    "collapseWhitespace": true,
+    "removePunctuation": true,
+    "normalizeHyphens": true,
+    "removeFillers": false
+  },
+
   "numbers": {
+    "zero": 0,
     "a": 1,
     "an": 1,
     "one": 1,
@@ -14,36 +26,199 @@
     "eight": 8,
     "nine": 9,
     "ten": 10,
+    "eleven": 11,
+    "twelve": 12,
+    "thirteen": 13,
+    "fourteen": 14,
     "fifteen": 15,
+    "sixteen": 16,
+    "seventeen": 17,
+    "eighteen": 18,
+    "nineteen": 19,
     "twenty": 20,
     "thirty": 30,
     "forty": 40,
     "fifty": 50,
-    "sixty": 60
+    "sixty": 60,
+    "seventy": 70,
+    "eighty": 80,
+    "ninety": 90,
+    "hundred": 100,
+    "half": 0.5,
+    "quarter": 0.25
   },
+
+  "numberParsing": {
+    "allowDigits": true,
+    "allowDecimals": true,
+    "allowCompoundNumbers": true,
+    "allowHyphenatedNumbers": true,
+    "allowFractions": true,
+    "allowOrdinalNumbers": true,
+    "allowApproximateNumbers": false,
+    "examples": {
+      "twenty five": 25,
+      "twenty-five": 25,
+      "one hundred": 100,
+      "one and a half": 1.5,
+      "half": 0.5,
+      "three point five": 3.5,
+      "first": 1,
+      "second": 2,
+      "third": 3
+    }
+  },
+
+  "units": {
+    "milliseconds": {
+      "aliases": ["millisecond", "milliseconds", "ms"],
+      "multiplier": 1
+    },
+    "seconds": {
+      "aliases": ["second", "seconds", "sec", "secs"],
+      "multiplier": 1000
+    },
+    "minutes": {
+      "aliases": ["minute", "minutes", "min", "mins"],
+      "multiplier": 60000
+    },
+    "hours": {
+      "aliases": ["hour", "hours", "hr", "hrs"],
+      "multiplier": 3600000
+    }
+  },
+
+  "vocabulary": {
+    "photos": [
+      "photo",
+      "photos",
+      "picture",
+      "pictures",
+      "pic",
+      "pics",
+      "shot",
+      "shots",
+      "snapshot",
+      "snapshots"
+    ],
+    "videos": [
+      "video",
+      "videos",
+      "clip",
+      "clips",
+      "recording",
+      "recordings"
+    ],
+    "captureVerbs": [
+      "take",
+      "capture",
+      "shoot",
+      "snap",
+      "make"
+    ],
+    "recordVerbs": [
+      "record",
+      "film",
+      "shoot",
+      "capture"
+    ],
+    "intervalWords": [
+      "every",
+      "apart",
+      "between",
+      "interval",
+      "intervals"
+    ],
+    "durationWords": [
+      "for",
+      "during",
+      "lasting"
+    ],
+    "politeWords": [
+      "please",
+      "could you",
+      "can you",
+      "would you",
+      "go camera"
+    ]
+  },
+
   "defaults": {
     "photoCount": 1,
     "photoIntervalSeconds": 0.5,
     "maximumPhotos": 10,
     "maximumIntervalSeconds": 60,
-    "maximumRecordingSeconds": 3600
+    "maximumRecordingSeconds": 3600,
+    "minimumRecordingSeconds": 1,
+    "defaultRecordingSeconds": 10,
+    "defaultSeekSeconds": 10,
+    "defaultZoomStep": 0.1
   },
+
+  "parameters": {
+    "count": {
+      "type": "integer",
+      "min": 1,
+      "max": 10,
+      "default": 1,
+      "allowWords": true
+    },
+    "interval": {
+      "type": "number",
+      "min": 0,
+      "max": 60,
+      "default": 0.5,
+      "unit": "seconds",
+      "allowWords": true
+    },
+    "duration": {
+      "type": "number",
+      "min": 1,
+      "max": 3600,
+      "unit": "seconds",
+      "allowWords": true
+    },
+    "seek": {
+      "type": "number",
+      "min": -3600,
+      "max": 3600,
+      "default": 10,
+      "unit": "seconds"
+    },
+    "zoom": {
+      "type": "number",
+      "min": 1,
+      "max": 20,
+      "default": 1
+    },
+    "category": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "tag": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "note": {
+      "type": "string",
+      "maxLength": 500
+    }
+  },
+
   "patterns": [
     {
-      "id": "photo-burst",
+      "id": "natural-photo-burst",
       "action": "takePhotos",
       "phrases": [
         "take {count} photos",
         "take {count} pictures",
-        "take {count} shots",
-        "take {count} pics",
         "capture {count} photos",
-        "shoot {count} photos",
+        "shoot {count} pictures",
         "take {count} photos {interval} seconds apart",
         "take {count} pictures {interval} seconds apart",
         "take {count} photos every {interval} seconds",
         "take {count} pictures every {interval} seconds",
-        "capture {count} photos every {interval} seconds"
+        "capture {count} photos at {interval} second intervals"
       ],
       "parameters": {
         "count": {
@@ -63,52 +238,17 @@
       "enabled": true
     },
     {
-      "id": "single-photo",
-      "action": "takePhoto",
-      "phrases": [
-        "take a photo",
-        "take a picture",
-        "take photo",
-        "snap a photo",
-        "snap a picture",
-        "capture photo",
-        "take one photo",
-        "take one picture"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "start-recording",
-      "action": "startRecording",
-      "phrases": [
-        "record now",
-        "start recording",
-        "start video",
-        "record video",
-        "begin recording"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "stop-recording",
-      "action": "stopRecording",
-      "phrases": [
-        "stop recording",
-        "stop video",
-        "end recording",
-        "finish recording"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "timed-recording",
+      "id": "natural-timed-recording",
       "action": "timedRecording",
       "phrases": [
         "record for {duration} seconds",
-        "record video for {duration} seconds",
-        "start recording for {duration} seconds",
         "record for {duration} minutes",
-        "record video for {duration} minutes"
+        "record video for {duration} seconds",
+        "record video for {duration} minutes",
+        "film for {duration} seconds",
+        "film for {duration} minutes",
+        "start recording for {duration} seconds",
+        "start recording for {duration} minutes"
       ],
       "parameters": {
         "duration": {
@@ -121,255 +261,99 @@
       "enabled": true
     },
     {
-      "id": "open-gallery",
-      "action": "openGallery",
+      "id": "natural-video-seek",
+      "action": "seekVideo",
       "phrases": [
-        "open gallery",
-        "show gallery",
-        "go to gallery",
-        "open my gallery",
-        "show my photos",
-        "open photo library"
+        "skip forward {seek} seconds",
+        "go forward {seek} seconds",
+        "rewind {seek} seconds",
+        "go back {seek} seconds"
       ],
+      "parameters": {
+        "seek": {
+          "type": "number",
+          "min": -3600,
+          "max": 3600,
+          "unit": "seconds"
+        }
+      },
       "enabled": true
     },
     {
-      "id": "open-camera",
-      "action": "openCamera",
+      "id": "natural-category",
+      "action": "setCategory",
       "phrases": [
-        "open camera",
-        "back to camera",
-        "return to camera",
-        "go to camera",
-        "camera mode",
-        "show camera"
+        "put this in {category}",
+        "move this to {category}",
+        "categorize this as {category}",
+        "set category to {category}"
       ],
+      "parameters": {
+        "category": {
+          "type": "string",
+          "maxLength": 50
+        }
+      },
       "enabled": true
     },
     {
-      "id": "show-videos",
-      "action": "openGallery",
-      "filter": "video",
+      "id": "natural-add-tag",
+      "action": "addMediaTag",
       "phrases": [
-        "show my videos",
-        "open videos",
-        "show videos",
-        "open video gallery"
+        "tag this as {tag}",
+        "add tag {tag}",
+        "label this {tag}"
       ],
+      "parameters": {
+        "tag": {
+          "type": "string",
+          "maxLength": 50
+        }
+      },
       "enabled": true
     },
     {
-      "id": "show-favorites",
-      "action": "openGallery",
-      "filter": "favorites",
+      "id": "natural-remove-tag",
+      "action": "removeMediaTag",
       "phrases": [
-        "show favorites",
-        "open favorites",
-        "show my favorites"
+        "remove tag {tag}",
+        "delete tag {tag}"
       ],
+      "parameters": {
+        "tag": {
+          "type": "string",
+          "maxLength": 50
+        }
+      },
       "enabled": true
     },
     {
-      "id": "favorite-selected",
-      "action": "favoriteSelected",
+      "id": "natural-add-note",
+      "action": "addMediaNote",
       "phrases": [
-        "favorite this photo",
-        "favorite this picture",
-        "favorite this video",
-        "favorite this item",
-        "star this photo",
-        "star this video"
+        "add note {note}",
+        "note that {note}",
+        "write note {note}"
       ],
-      "enabled": true
-    },
-    {
-      "id": "unfavorite-selected",
-      "action": "unfavoriteSelected",
-      "phrases": [
-        "remove favorite",
-        "unfavorite this photo",
-        "unfavorite this video",
-        "unstar this item"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "delete-selected",
-      "action": "deleteSelected",
-      "requiresConfirmation": true,
-      "phrases": [
-        "delete this photo",
-        "delete this picture",
-        "delete this video",
-        "delete this item",
-        "remove this photo",
-        "remove this video"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "photo-editor",
-      "action": "openPhotoEditor",
-      "phrases": [
-        "edit this photo",
-        "edit this picture",
-        "open photo editor",
-        "edit current photo"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "video-editor",
-      "action": "openVideoEditor",
-      "phrases": [
-        "edit this video",
-        "open video editor",
-        "edit current video"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "torch-on",
-      "action": "setTorch",
-      "enabledValue": true,
-      "phrases": [
-        "flash on",
-        "turn flash on",
-        "torch on",
-        "turn torch on",
-        "turn light on"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "torch-off",
-      "action": "setTorch",
-      "enabledValue": false,
-      "phrases": [
-        "flash off",
-        "turn flash off",
-        "torch off",
-        "turn torch off",
-        "turn light off"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "audio-on",
-      "action": "setAudio",
-      "enabledValue": true,
-      "phrases": [
-        "audio on",
-        "turn audio on",
-        "microphone on",
-        "turn microphone on",
-        "record audio"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "audio-off",
-      "action": "setAudio",
-      "enabledValue": false,
-      "phrases": [
-        "audio off",
-        "turn audio off",
-        "microphone off",
-        "mute recording"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "switch-camera",
-      "action": "switchCamera",
-      "phrases": [
-        "switch camera",
-        "flip camera",
-        "change camera",
-        "switch to front camera",
-        "switch to rear camera"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "zoom-in",
-      "action": "zoomIn",
-      "phrases": [
-        "zoom in",
-        "zoom closer",
-        "increase zoom"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "zoom-out",
-      "action": "zoomOut",
-      "phrases": [
-        "zoom out",
-        "zoom back",
-        "decrease zoom"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "mirror-camera",
-      "action": "toggleMirror",
-      "phrases": [
-        "mirror camera",
-        "mirror selfie",
-        "flip horizontally",
-        "turn mirror on",
-        "turn mirror off"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "open-settings",
-      "action": "openSettings",
-      "phrases": [
-        "open settings",
-        "show settings"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "close-settings",
-      "action": "closeSettings",
-      "phrases": [
-        "close settings",
-        "hide settings"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "show-controls",
-      "action": "showControls",
-      "phrases": [
-        "show controls",
-        "open controls",
-        "show camera controls"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "hide-controls",
-      "action": "hideControls",
-      "phrases": [
-        "hide controls",
-        "close controls",
-        "hide camera controls"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "stop-listening",
-      "action": "stopListening",
-      "phrases": [
-        "stop listening",
-        "voice off",
-        "disable voice commands"
-      ],
+      "parameters": {
+        "note": {
+          "type": "string",
+          "maxLength": 500
+        }
+      },
       "enabled": true
     }
-  ]
+  ],
+
+  "safety": {
+    "requireConfirmationFor": [
+      "deleteSelected",
+      "removeMediaLocation",
+      "shareWithLocation"
+    ],
+    "rejectOutOfRangeNumbers": true,
+    "rejectUnknownUnits": true,
+    "rejectEmptyParameters": true,
+    "rejectUnrecognizedActions": true
+  }
 }
