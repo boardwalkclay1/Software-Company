@@ -1,0 +1,48 @@
+{
+  "name": "Go Camera Action Registry",
+  "version": 1,
+  "description": "Registers JSON action configurations for Go Camera.",
+  "basePath": "/products/go-camera/data/actions/",
+  "modules": [
+    {
+      "id": "camera",
+      "file": "camera.json",
+      "enabled": true
+    },
+    {
+      "id": "recording",
+      "file": "recording.json",
+      "enabled": true
+    },
+    {
+      "id": "photos",
+      "file": "photos.json",
+      "enabled": true
+    },
+    {
+      "id": "videos",
+      "file": "videos.json",
+      "enabled": true
+    },
+    {
+      "id": "gallery",
+      "file": "gallery.json",
+      "enabled": true
+    },
+    {
+      "id": "navigation",
+      "file": "navigation.json",
+      "enabled": true
+    },
+    {
+      "id": "sharing",
+      "file": "sharing.json",
+      "enabled": true
+    },
+    {
+      "id": "metadata",
+      "file": "metadata.json",
+      "enabled": true
+    }
+  ]
+}
