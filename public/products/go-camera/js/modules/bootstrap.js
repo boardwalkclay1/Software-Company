@@ -6,7 +6,7 @@
  * Preserves user preferences and custom commands.
  */
 
-import { loadVoicePatterns } from "./voiceparser.js";
+import { loadVoicePatterns } from "/products/go-camera/js/modules/voiceparcer.js";
 
 const CONFIG_FILES = [
   {
