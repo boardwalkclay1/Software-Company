@@ -1,0 +1,73 @@
+{
+  "module": "gallery",
+  "version": 1,
+  "actions": {
+    "openGallery": {
+      "handler": "openGallery",
+      "defaults": {
+        "filter": "all"
+      },
+      "allowedFilters": [
+        "all",
+        "photo",
+        "video",
+        "favorites"
+      ],
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "nextMedia": {
+      "handler": "nextMedia",
+      "requiresGallery": true,
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "previousMedia": {
+      "handler": "previousMedia",
+      "requiresGallery": true,
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "favoriteSelected": {
+      "handler": "favoriteSelected",
+      "requiresSelection": true,
+      "feedback": {
+        "complete": "saving",
+        "error": "error"
+      }
+    },
+    "unfavoriteSelected": {
+      "handler": "unfavoriteSelected",
+      "requiresSelection": true,
+      "feedback": {
+        "complete": "saving",
+        "error": "error"
+      }
+    },
+    "deleteSelected": {
+      "handler": "deleteSelected",
+      "requiresSelection": true,
+      "requiresConfirmation": true,
+      "feedback": {
+        "start": "processing",
+        "complete": "saving",
+        "error": "error"
+      }
+    },
+    "showMediaDetails": {
+      "handler": "showMediaDetails",
+      "requiresSelection": true,
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    }
+  }
+}
