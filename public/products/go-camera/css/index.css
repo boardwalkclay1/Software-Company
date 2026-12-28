@@ -1,4 +1,7 @@
 /* GO CAMERA - MAIN CSS */
+/* Go Time Software */
+
+@import url("/products/go-camera/css/modules/controller.css");
 
 :root {
   --logo-size: 46px;
@@ -34,12 +37,7 @@ body {
 
 #photoCanvas,
 .topbar,
-.app-footer,
-.camera-message,
-.camera-overlay,
-.capture-panel,
-.settings-panel,
-.gallery-panel {
+.app-footer {
   display: none;
 }
 
