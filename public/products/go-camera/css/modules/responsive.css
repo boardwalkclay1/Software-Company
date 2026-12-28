@@ -1,0 +1,40 @@
+/* GO CAMERA - RESPONSIVE LAYOUT */
+
+@media (max-width: 360px) {
+  .capture-panel {
+    left: 8px;
+    right: 8px;
+    padding: 12px;
+  }
+
+  .capture-button {
+    width: 68px;
+    height: 68px;
+  }
+
+  .capture-button span {
+    width: 50px;
+    height: 50px;
+  }
+
+  .secondary-button {
+    width: 85px;
+  }
+
+  .quick-controls {
+    gap: 6px;
+  }
+
+  .control-btn {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+  }
+}
+
+@media (max-height: 600px) {
+  .capture-panel {
+    max-height: 65dvh;
+    overflow-y: auto;
+  }
+}
