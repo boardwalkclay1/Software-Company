@@ -1,0 +1,74 @@
+{
+  "module": "videos",
+  "version": 1,
+  "commands": [
+    {
+      "id": "show-videos",
+      "action": "openGallery",
+      "filter": "video",
+      "phrases": [
+        "show videos",
+        "open my videos",
+        "show video gallery"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "play-video",
+      "action": "playSelectedVideo",
+      "phrases": [
+        "play video",
+        "play this video",
+        "start playback"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "pause-video",
+      "action": "pauseSelectedVideo",
+      "phrases": [
+        "pause video",
+        "pause playback"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "restart-video",
+      "action": "restartSelectedVideo",
+      "phrases": [
+        "restart video",
+        "play from beginning"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "forward-video",
+      "action": "seekVideo",
+      "seconds": 10,
+      "phrases": [
+        "skip forward ten seconds",
+        "forward ten seconds"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "back-video",
+      "action": "seekVideo",
+      "seconds": -10,
+      "phrases": [
+        "go back ten seconds",
+        "rewind ten seconds"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "edit-video",
+      "action": "openVideoEditor",
+      "phrases": [
+        "edit this video",
+        "open video editor"
+      ],
+      "enabled": true
+    }
+  ]
+}
