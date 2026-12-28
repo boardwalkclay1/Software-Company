@@ -1,0 +1,91 @@
+{
+  "module": "camera",
+  "version": 1,
+  "commands": [
+    {
+      "id": "switch-camera",
+      "action": "switchCamera",
+      "phrases": [
+        "switch camera",
+        "flip camera",
+        "change camera",
+        "switch to front camera",
+        "switch to back camera"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "mirror-camera",
+      "action": "toggleMirror",
+      "phrases": [
+        "mirror camera",
+        "flip horizontally",
+        "mirror selfie",
+        "toggle mirror"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "zoom-in",
+      "action": "zoomIn",
+      "phrases": [
+        "zoom in",
+        "zoom closer",
+        "increase zoom"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "zoom-out",
+      "action": "zoomOut",
+      "phrases": [
+        "zoom out",
+        "zoom back",
+        "decrease zoom"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "flash-on",
+      "action": "setTorch",
+      "enabledValue": true,
+      "phrases": [
+        "flash on",
+        "turn flash on",
+        "turn on the light"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "flash-off",
+      "action": "setTorch",
+      "enabledValue": false,
+      "phrases": [
+        "flash off",
+        "turn flash off",
+        "turn off the light"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "show-controls",
+      "action": "showControls",
+      "phrases": [
+        "show controls",
+        "open controls",
+        "show camera controls"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "hide-controls",
+      "action": "hideControls",
+      "phrases": [
+        "hide controls",
+        "close controls",
+        "clear screen"
+      ],
+      "enabled": true
+    }
+  ]
+}
