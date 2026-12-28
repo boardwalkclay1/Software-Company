@@ -1,0 +1,85 @@
+/* GO CAMERA - SETTINGS */
+
+.settings-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  overflow-y: auto;
+
+  padding: calc(25px + env(safe-area-inset-top)) 18px
+           calc(25px + env(safe-area-inset-bottom));
+
+  background: var(--panel);
+  color: var(--text);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+.settings-panel h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.settings-panel h3 {
+  margin-top: 24px;
+  font-size: 15px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.setting-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 18px 0;
+  font-size: 14px;
+}
+
+.setting-line input {
+  accent-color: var(--accent);
+}
+
+.setting-line select,
+.setting-actions input {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid rgba(100, 100, 100, 0.20);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--text);
+}
+
+.setting-line select {
+  max-width: 60%;
+}
+
+.setting-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.setting-actions input {
+  flex: 1;
+}
+
+.text-button.primary {
+  background: var(--accent);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.settings-note,
+.storage-info {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
