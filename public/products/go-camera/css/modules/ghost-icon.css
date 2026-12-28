@@ -1,0 +1,239 @@
+/* GO CAMERA - GHOST ICON */
+
+/* =========================================
+   ICON SIZE AND POSITION
+========================================= */
+
+:root {
+  --ghost-size: 230px;
+  --ghost-bottom: 12px;
+  --ghost-opacity: 0.16;
+
+  /* STATUS COLORS */
+  --ghost-blue: #45a8ff;
+  --ghost-red: #ff465c;
+  --ghost-green: #48d7a0;
+  --ghost-white: #ffffff;
+
+  /*
+   * CUSTOM ICON IMAGES
+   *
+   * Replace "none" with:
+   * url("../../assets/your-image.png")
+   *
+   * Paths are relative to this CSS file.
+   */
+
+  --ghost-idle-image: none;
+  --ghost-record-image: none;
+  --ghost-stop-image: none;
+  --ghost-photo-image: none;
+  --ghost-listening-image: none;
+  --ghost-processing-image: none;
+  --ghost-saving-image: none;
+  --ghost-error-image: none;
+}
+
+/* =========================================
+   MAIN GHOST LOGO
+========================================= */
+
+.menu-toggle-btn {
+  position: fixed;
+  z-index: 100;
+  left: 50%;
+  bottom: calc(var(--ghost-bottom) + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+
+  width: var(--ghost-size);
+  height: var(--ghost-size);
+  padding: 0;
+
+  display: grid;
+  place-items: center;
+
+  border: none;
+  border-radius: 0;
+  outline-offset: 4px;
+  background: transparent;
+  box-shadow: none;
+
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.menu-toggle-btn:focus-visible {
+  outline: 2px solid var(--ghost-white);
+}
+
+.menu-toggle-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: var(--ghost-opacity);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* =========================================
+   OPTIONAL CUSTOM ICON LAYER
+========================================= */
+
+.menu-toggle-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background-image: var(--ghost-idle-image);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+
+  opacity: 0;
+  pointer-events: none;
+}
+
+.menu-toggle-btn.has-custom-icon::after {
+  opacity: 1;
+}
+
+.menu-toggle-btn.has-custom-icon .menu-toggle-logo {
+  opacity: 0;
+}
+
+/* =========================================
+   RECORDING - BLUE PLAY ICON
+========================================= */
+
+.menu-toggle-btn.recording {
+  filter: drop-shadow(0 0 16px var(--ghost-blue));
+}
+
+.menu-toggle-btn.recording::after {
+  background-image: var(--ghost-record-image);
+}
+
+/* =========================================
+   STOPPED - RED STOP ICON
+========================================= */
+
+.menu-toggle-btn.stopped-recording {
+  filter: drop-shadow(0 0 16px var(--ghost-red));
+}
+
+.menu-toggle-btn.stopped-recording::after {
+  background-image: var(--ghost-stop-image);
+}
+
+/* =========================================
+   PHOTO - CAMERA FLASH
+========================================= */
+
+.menu-toggle-btn.photo-capture {
+  animation: ghostFlash 0.45s ease-out;
+}
+
+.menu-toggle-btn.photo-capture::after {
+  background-image: var(--ghost-photo-image);
+}
+
+@keyframes ghostFlash {
+  0% {
+    filter: brightness(1);
+  }
+
+  45% {
+    filter: brightness(5)
+      drop-shadow(0 0 22px var(--ghost-white));
+  }
+
+  100% {
+    filter: brightness(1);
+  }
+}
+
+/* =========================================
+   LISTENING
+========================================= */
+
+.menu-toggle-btn.listening {
+  filter: drop-shadow(0 0 10px var(--ghost-blue));
+}
+
+.menu-toggle-btn.listening::after {
+  background-image: var(--ghost-listening-image);
+}
+
+/* =========================================
+   HEARING SOUND
+========================================= */
+
+.menu-toggle-btn.hearing {
+  animation: ghostPulse 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes ghostPulse {
+  from {
+    filter: drop-shadow(0 0 5px var(--ghost-blue));
+  }
+
+  to {
+    filter: drop-shadow(0 0 20px var(--ghost-blue));
+  }
+}
+
+/* =========================================
+   PROCESSING
+========================================= */
+
+.menu-toggle-btn.processing {
+  filter: drop-shadow(0 0 18px var(--ghost-green));
+}
+
+.menu-toggle-btn.processing::after {
+  background-image: var(--ghost-processing-image);
+}
+
+/* =========================================
+   SAVING
+========================================= */
+
+.menu-toggle-btn.saving {
+  filter: drop-shadow(0 0 14px var(--ghost-white));
+}
+
+.menu-toggle-btn.saving::after {
+  background-image: var(--ghost-saving-image);
+}
+
+/* =========================================
+   ERROR
+========================================= */
+
+.menu-toggle-btn.error {
+  filter: drop-shadow(0 0 18px var(--ghost-red));
+}
+
+.menu-toggle-btn.error::after {
+  background-image: var(--ghost-error-image);
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 480px) {
+  :root {
+    --ghost-size: 190px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-toggle-btn {
+    animation: none !important;
+    transition: none !important;
+  }
+}
