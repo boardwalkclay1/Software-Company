@@ -1,937 +1,112 @@
-/* =====================================================
-   GO CAMERA
-   GO TIME SOFTWARE
-   Full-Screen Camera Interface
-===================================================== */
+/* GO CAMERA - MAIN CSS */
 
 :root {
-  color-scheme: light;
-
-  /* User-customizable theme */
-  --bg: #777777;
-  --panel: rgba(235, 235, 235, 0.90);
-  --panel-light: rgba(255, 255, 255, 0.30);
-
-  --text: #202020;
-  --muted: #606060;
-  --accent: #b8b8b8;
-  --danger: #d84c56;
-
-  --border: rgba(255, 255, 255, 0.35);
-
-  /* Typography */
-  --font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-size: 14px;
-  --font-weight: 400;
-
-  /* Glass controls */
-  --glass: rgba(245, 245, 245, 0.18);
-  --glass-border: rgba(255, 255, 255, 0.45);
-  --glass-blur: 16px;
-  --control-radius: 16px;
-
-  /* Logo status colors */
-  --logo-idle: rgba(255, 255, 255, 0.65);
-  --logo-listening: #74b8ff;
-  --logo-hearing: #a7d5ff;
-  --logo-processing: #48d7a0;
-  --logo-error: #ff737d;
-
-  /* Safe positioning */
-  --bottom-space: calc(18px + env(safe-area-inset-bottom));
+  --logo-size: 46px;
+  --logo-bottom: 18px;
+  --logo-glass: rgba(255, 255, 255, 0.15);
+  --logo-border: rgba(255, 255, 255, 0.4);
 }
 
-/* =====================================================
-   GLOBAL RESET
-===================================================== */
-
-*,
-*::before,
-*::after {
+* {
   box-sizing: border-box;
 }
 
 html,
 body {
+  margin: 0;
   width: 100%;
   height: 100%;
-  margin: 0;
-  padding: 0;
   overflow: hidden;
 }
 
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-family);
-  font-size: var(--font-size);
-  font-weight: var(--font-weight);
+.app,
+.camera-stage,
+#cameraPreview {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
 }
 
-button,
-input,
-select,
-textarea {
-  font: inherit;
+#cameraPreview {
+  object-fit: cover;
 }
 
-button {
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
+#photoCanvas,
+.topbar,
+.app-footer,
+.camera-message,
+.camera-overlay,
+.capture-panel,
+.settings-panel,
+.gallery-panel {
+  display: none;
 }
 
 .hidden {
   display: none !important;
 }
 
-/* =====================================================
-   FULL-SCREEN APP
-===================================================== */
-
-.app {
-  position: fixed;
-  inset: 0;
-
-  width: 100%;
-  height: 100%;
-  height: 100dvh;
-
-  max-width: none;
-  margin: 0;
-  padding: 0;
-
-  overflow: hidden;
-  background: transparent;
-}
-
-/* Remove previous layout elements */
-
-.topbar,
-.app-footer {
-  display: none !important;
-}
-
-/* =====================================================
-   CAMERA VIEWFINDER
-===================================================== */
-
-.camera-stage {
-  position: absolute;
-  inset: 0;
-
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-
-  overflow: hidden;
-  background: transparent;
-
-  z-index: 1;
-}
-
-#cameraPreview {
-  position: absolute;
-  inset: 0;
-
-  display: block;
-  width: 100%;
-  height: 100%;
-
-  object-fit: cover;
-  background: transparent;
-}
-
-#photoCanvas {
-  display: none;
-}
-
-/* Front-camera mirroring can be toggled by JS */
-
-#cameraPreview.mirrored {
-  transform: scaleX(-1);
-}
-
-/* Camera messages */
-
-.camera-message {
-  position: absolute;
-  inset: 0;
-
-  display: grid;
-  place-items: center;
-
-  padding: 24px;
-
-  text-align: center;
-  color: white;
-  font-size: 14px;
-
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
-  pointer-events: none;
-}
-
-/* =====================================================
-   CAMERA OVERLAY
-===================================================== */
-
-.camera-overlay {
-  position: absolute;
-  inset: 0;
-
-  z-index: 5;
-  pointer-events: none;
-}
-
-/* =====================================================
-   BOTTOM CENTER GO TIME LOGO
-===================================================== */
+/* TRANSLUCENT GO TIME LOGO */
 
 .menu-toggle-btn {
   position: fixed;
-
+  z-index: 100;
   left: 50%;
-  bottom: var(--bottom-space);
-
+  bottom: calc(var(--logo-bottom) + env(safe-area-inset-bottom));
   transform: translateX(-50%);
 
-  z-index: 30;
-
-  width: 48px;
-  height: 48px;
+  width: var(--logo-size);
+  height: var(--logo-size);
+  padding: 5px;
 
   display: grid;
   place-items: center;
 
-  padding: 0;
-
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--logo-border);
   border-radius: 50%;
+  background: var(--logo-glass);
 
-  background: var(--glass);
-  color: white;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 
-  font-size: 25px;
-
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-
-  box-shadow: 0 0 8px rgba(255, 255, 255, 0.15);
-
-  transition:
-    background-color 0.25s ease,
-    border-color 0.25s ease,
-    box-shadow 0.25s ease,
-    color 0.25s ease;
+  cursor: pointer;
 }
 
-.menu-toggle-btn:active {
-  transform: translateX(-50%) scale(0.94);
-}
-
-.menu-toggle-symbol {
-  display: grid;
-  place-items: center;
-
+.menu-toggle-logo {
   width: 100%;
   height: 100%;
-
-  line-height: 1;
+  object-fit: contain;
+  opacity: 0.8;
   pointer-events: none;
 }
 
-/* =====================================================
-   LOGO VOICE STATES
-===================================================== */
-
-/* Idle */
-
-.menu-toggle-btn:not(.listening):not(.hearing):not(.processing):not(.error) {
-  border-color: var(--logo-idle);
-
-  box-shadow:
-    0 0 8px rgba(255, 255, 255, 0.18);
-}
-
-/* Listening */
+/* VOICE STATUS GLOW */
 
 .menu-toggle-btn.listening {
-  border-color: var(--logo-listening);
-  color: var(--logo-listening);
-
-  box-shadow:
-    0 0 12px rgba(116, 184, 255, 0.65),
-    0 0 26px rgba(116, 184, 255, 0.30);
+  box-shadow: 0 0 15px #74b8ff;
 }
-
-/* Hearing sound */
 
 .menu-toggle-btn.hearing {
-  border-color: var(--logo-hearing);
-  color: var(--logo-hearing);
-
-  animation: goLogoPulse 0.8s ease-in-out infinite alternate;
+  animation: logoPulse 0.8s infinite alternate;
 }
-
-/* Processing a command */
 
 .menu-toggle-btn.processing {
-  border-color: var(--logo-processing);
-  color: var(--logo-processing);
-
-  box-shadow:
-    0 0 14px rgba(72, 215, 160, 0.80),
-    0 0 30px rgba(72, 215, 160, 0.35);
+  box-shadow: 0 0 18px #48d7a0;
 }
-
-/* Voice error */
 
 .menu-toggle-btn.error {
-  border-color: var(--logo-error);
-  color: var(--logo-error);
-
-  box-shadow:
-    0 0 18px rgba(255, 115, 125, 0.70);
+  box-shadow: 0 0 18px #ff737d;
 }
 
-@keyframes goLogoPulse {
-  from {
-    box-shadow:
-      0 0 8px rgba(116, 184, 255, 0.40);
-  }
-
+@keyframes logoPulse {
   to {
-    box-shadow:
-      0 0 20px rgba(116, 184, 255, 0.90),
-      0 0 36px rgba(116, 184, 255, 0.45);
+    box-shadow: 0 0 24px #a7d5ff;
   }
 }
-
-/* =====================================================
-   QUICK CAMERA CONTROLS
-===================================================== */
-
-.quick-controls {
-  position: absolute;
-
-  left: 50%;
-  bottom: calc(82px + env(safe-area-inset-bottom));
-
-  transform: translateX(-50%);
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  gap: 10px;
-
-  width: max-content;
-  max-width: calc(100% - 24px);
-
-  pointer-events: auto;
-}
-
-/* Hide quick controls until logo is pressed */
-
-.app:not(.controls-open) .quick-controls {
-  display: none;
-}
-
-.control-btn {
-  width: 44px;
-  height: 44px;
-
-  flex: 0 0 44px;
-
-  display: grid;
-  place-items: center;
-
-  border: 1px solid var(--glass-border);
-  border-radius: 50%;
-
-  background: var(--glass);
-  color: white;
-
-  font-size: 19px;
-
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-
-  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.10);
-}
-
-.control-btn.active {
-  border-color: var(--accent);
-
-  box-shadow:
-    0 0 14px var(--accent);
-}
-
-/* =====================================================
-   CAMERA STATUS
-===================================================== */
-
-.status-row {
-  position: absolute;
-
-  top: calc(16px + env(safe-area-inset-top));
-  left: 16px;
-  right: 16px;
-
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-
-  gap: 8px;
-
-  pointer-events: none;
-}
-
-.app:not(.controls-open) .status-row {
-  display: none;
-}
-
-.status-pill,
-.recording-timer {
-  padding: 8px 12px;
-
-  border: 1px solid var(--glass-border);
-  border-radius: 20px;
-
-  background: var(--glass);
-  color: white;
-
-  font-size: 12px;
-
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-}
-
-.recording-timer {
-  color: #ff737d;
-  font-weight: 700;
-}
-
-/* =====================================================
-   CAPTURE PANEL
-===================================================== */
-
-.capture-panel {
-  position: absolute;
-
-  left: 12px;
-  right: 12px;
-
-  bottom: calc(142px + env(safe-area-inset-bottom));
-
-  z-index: 6;
-
-  padding: 15px;
-
-  border: 1px solid var(--glass-border);
-  border-radius: 22px;
-
-  background: var(--glass);
-  color: white;
-
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-}
-
-/* Hide capture panel by default */
-
-.app:not(.controls-open) .capture-panel {
-  display: none;
-}
-
-/* =====================================================
-   CAMERA MODES
-===================================================== */
-
-.mode-selector {
-  display: flex;
-  justify-content: center;
-  gap: 25px;
-}
-
-.mode-btn {
-  padding: 10px;
-
-  border: 0;
-  border-bottom: 2px solid transparent;
-
-  background: transparent;
-  color: rgba(255, 255, 255, 0.65);
-
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
-}
-
-.mode-btn.active {
-  color: white;
-  border-bottom-color: white;
-}
-
-/* =====================================================
-   ZOOM
-===================================================== */
-
-.zoom-row {
-  display: flex;
-  align-items: center;
-
-  gap: 12px;
-  margin: 12px 0;
-
-  font-size: 12px;
-}
-
-.zoom-row input {
-  flex: 1;
-  min-width: 0;
-  accent-color: var(--accent);
-}
-
-/* =====================================================
-   CAPTURE BUTTONS
-===================================================== */
-
-.capture-controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-
-  gap: 12px;
-}
-
-.gallery-button,
-.icon-btn,
-.text-button,
-.secondary-button {
-  border: 1px solid var(--glass-border);
-  border-radius: var(--control-radius);
-
-  background: var(--panel-light);
-  color: var(--text);
-
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-}
-
-.gallery-button {
-  width: 56px;
-  height: 56px;
-  font-size: 25px;
-}
-
-.capture-button {
-  width: 78px;
-  height: 78px;
-
-  display: grid;
-  place-items: center;
-
-  border: 4px solid white;
-  border-radius: 50%;
-
-  background: transparent;
-}
-
-.capture-button span {
-  width: 58px;
-  height: 58px;
-
-  border-radius: 50%;
-  background: white;
-
-  transition: 0.2s;
-}
-
-.capture-button.video-mode span {
-  background: var(--danger);
-}
-
-.capture-button.recording span {
-  width: 30px;
-  height: 30px;
-
-  border-radius: 7px;
-  background: var(--danger);
-}
-
-.secondary-button {
-  width: 95px;
-  min-height: 48px;
-
-  padding: 8px;
-
-  font-size: 12px;
-  font-weight: 700;
-}
-
-/* =====================================================
-   CAPTURE MESSAGES
-===================================================== */
-
-#captureHint,
-.voice-transcript {
-  margin: 8px 0 0;
-
-  text-align: center;
-  color: white;
-
-  font-size: 12px;
-}
-
-.voice-transcript {
-  color: #e8e8e8;
-}
-
-/* =====================================================
-   SETTINGS AND GALLERY PANELS
-===================================================== */
-
-.settings-panel,
-.gallery-panel {
-  position: absolute;
-  inset: 0;
-
-  z-index: 20;
-
-  overflow-y: auto;
-
-  padding:
-    calc(25px + env(safe-area-inset-top))
-    18px
-    calc(25px + env(safe-area-inset-bottom));
-
-  background: var(--panel);
-  color: var(--text);
-
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-}
-
-.settings-panel h2,
-.gallery-panel h2 {
-  margin: 0;
-  font-size: 19px;
-}
-
-.settings-panel h3 {
-  margin-top: 24px;
-  font-size: 15px;
-}
-
-.section-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-
-  gap: 12px;
-  margin-bottom: 20px;
-}
-
-/* =====================================================
-   SETTINGS
-===================================================== */
-
-.setting-line {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-
-  gap: 12px;
-  margin: 18px 0;
-
-  font-size: 14px;
-}
-
-.setting-line input {
-  accent-color: var(--accent);
-}
-
-.setting-line select,
-.setting-actions input,
-.command-row input[type="text"] {
-  min-width: 0;
-
-  padding: 10px;
-
-  border: 1px solid rgba(100, 100, 100, 0.20);
-  border-radius: 10px;
-
-  background: rgba(255, 255, 255, 0.55);
-  color: var(--text);
-}
-
-.setting-line select {
-  max-width: 60%;
-}
-
-.setting-actions {
-  display: flex;
-  flex-wrap: wrap;
-
-  gap: 8px;
-  margin: 12px 0;
-}
-
-.setting-actions input {
-  flex: 1;
-}
-
-.text-button {
-  padding: 10px 14px;
-}
-
-.text-button.primary {
-  background: var(--accent);
-  color: #202020;
-  font-weight: 700;
-}
-
-.settings-note,
-.storage-info {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-/* =====================================================
-   VOICE COMMAND EDITOR
-===================================================== */
-
-.command-editor {
-  display: grid;
-  gap: 10px;
-}
-
-.command-row {
-  padding: 12px;
-
-  border: 1px solid rgba(100, 100, 100, 0.18);
-  border-radius: 14px;
-
-  background: rgba(255, 255, 255, 0.35);
-}
-
-.command-row label {
-  display: flex;
-  align-items: center;
-
-  gap: 10px;
-  margin-bottom: 8px;
-}
-
-.command-row input[type="text"] {
-  width: 100%;
-}
-
-/* =====================================================
-   GALLERY
-===================================================== */
-
-.gallery-toolbar {
-  display: flex;
-  gap: 7px;
-
-  overflow-x: auto;
-  margin: 15px 0;
-}
-
-.filter-btn {
-  flex-shrink: 0;
-
-  padding: 9px 12px;
-
-  border: 1px solid var(--border);
-  border-radius: 20px;
-
-  background: rgba(255, 255, 255, 0.25);
-  color: var(--text);
-}
-
-.filter-btn.active {
-  background: rgba(255, 255, 255, 0.85);
-  color: #202020;
-}
-
-.gallery-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.gallery-item {
-  position: relative;
-  aspect-ratio: 1;
-
-  overflow: hidden;
-
-  padding: 0;
-
-  border: 1px solid var(--border);
-  border-radius: 12px;
-
-  background: rgba(180, 180, 180, 0.30);
-}
-
-.gallery-preview {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.gallery-label {
-  position: absolute;
-  bottom: 5px;
-  left: 5px;
-
-  padding: 4px 6px;
-
-  border-radius: 6px;
-
-  background: rgba(245, 245, 245, 0.70);
-  color: #202020;
-
-  font-size: 10px;
-}
-
-.gallery-empty {
-  grid-column: 1 / -1;
-
-  padding: 30px 0;
-
-  text-align: center;
-  color: var(--muted);
-}
-
-/* =====================================================
-   MEDIA VIEWER
-===================================================== */
-
-.go-media-viewer {
-  position: fixed;
-  inset: 0;
-
-  z-index: 100;
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-
-  gap: 12px;
-
-  padding:
-    max(20px, env(safe-area-inset-top))
-    20px
-    20px;
-
-  overflow-y: auto;
-
-  background: rgba(235, 235, 235, 0.96);
-  color: var(--text);
-
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-}
-
-.go-media-viewer button,
-.go-media-viewer input,
-.go-media-viewer textarea,
-.go-media-viewer select {
-  padding: 10px;
-
-  border: 1px solid rgba(100, 100, 100, 0.25);
-  border-radius: 10px;
-
-  background: rgba(255, 255, 255, 0.65);
-  color: var(--text);
-}
-
-.go-media-full {
-  max-width: 100%;
-  max-height: 55dvh;
-  object-fit: contain;
-}
-
-.go-media-details {
-  width: 100%;
-  max-width: 500px;
-  overflow-wrap: anywhere;
-}
-
-.go-media-details p {
-  color: var(--muted);
-}
-
-.go-media-details input,
-.go-media-details textarea {
-  width: 100%;
-  margin: 5px 0;
-}
-
-.viewer-actions {
-  display: flex;
-  flex-wrap: wrap;
-
-  gap: 8px;
-  margin: 12px 0;
-}
-
-/* =====================================================
-   SMALL PHONES
-===================================================== */
-
-@media (max-width: 360px) {
-  .capture-panel {
-    left: 8px;
-    right: 8px;
-    padding: 12px;
-  }
-
-  .capture-button {
-    width: 68px;
-    height: 68px;
-  }
-
-  .capture-button span {
-    width: 50px;
-    height: 50px;
-  }
-
-  .secondary-button {
-    width: 85px;
-  }
-
-  .quick-controls {
-    gap: 6px;
-  }
-
-  .control-btn {
-    width: 40px;
-    height: 40px;
-    flex-basis: 40px;
-  }
-}
-
-/* =====================================================
-   ACCESSIBILITY
-===================================================== */
 
 @media (prefers-reduced-motion: reduce) {
   .menu-toggle-btn.hearing {
     animation: none;
-
-    box-shadow:
-      0 0 16px rgba(116, 184, 255, 0.70);
   }
 }
