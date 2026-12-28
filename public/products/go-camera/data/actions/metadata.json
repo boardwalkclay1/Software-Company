@@ -1,0 +1,72 @@
+{
+  "module": "metadata",
+  "version": 1,
+  "actions": {
+    "setLocationRecording": {
+      "handler": "setLocationRecording",
+      "defaults": {
+        "enabledValue": false
+      },
+      "permissions": [
+        "location"
+      ],
+      "feedback": {
+        "complete": "saving",
+        "error": "error"
+      }
+    },
+    "showCaptureTime": {
+      "handler": "showCaptureTime",
+      "requiresSelection": true,
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "showCaptureLocation": {
+      "handler": "showCaptureLocation",
+      "requiresSelection": true,
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "setCategory": {
+      "handler": "setCategory",
+      "requiresSelection": true,
+      "defaults": {
+        "category": "Uncategorized"
+      },
+      "feedback": {
+        "complete": "saving",
+        "error": "error"
+      }
+    },
+    "addMediaTag": {
+      "handler": "addMediaTag",
+      "requiresSelection": true,
+      "feedback": {
+        "complete": "saving",
+        "error": "error"
+      }
+    },
+    "removeMediaTag": {
+      "handler": "removeMediaTag",
+      "requiresSelection": true,
+      "feedback": {
+        "complete": "saving",
+        "error": "error"
+      }
+    },
+    "removeMediaLocation": {
+      "handler": "removeMediaLocation",
+      "requiresSelection": true,
+      "requiresConfirmation": true,
+      "feedback": {
+        "complete": "saving",
+        "error": "error"
+      }
+    }
+  }
+}
+``
