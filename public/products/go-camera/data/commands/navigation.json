@@ -1,0 +1,91 @@
+{
+  "module": "navigation",
+  "version": 1,
+  "commands": [
+    {
+      "id": "open-camera",
+      "action": "openCamera",
+      "phrases": [
+        "open camera",
+        "back to camera",
+        "return to camera",
+        "camera mode"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "open-gallery",
+      "action": "openGallery",
+      "phrases": [
+        "open gallery",
+        "show gallery",
+        "show my pictures",
+        "show my photos"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "next-photo",
+      "action": "nextMedia",
+      "phrases": [
+        "next photo",
+        "next picture",
+        "next image",
+        "next"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "previous-photo",
+      "action": "previousMedia",
+      "phrases": [
+        "previous photo",
+        "previous picture",
+        "go back one picture",
+        "previous"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "play-video",
+      "action": "playSelectedVideo",
+      "phrases": [
+        "play video",
+        "play this video",
+        "start playback"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "pause-video",
+      "action": "pauseSelectedVideo",
+      "phrases": [
+        "pause video",
+        "pause playback"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "favorite-media",
+      "action": "favoriteSelected",
+      "phrases": [
+        "favorite this",
+        "favorite this picture",
+        "favorite this video",
+        "add to favorites"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "delete-media",
+      "action": "deleteSelected",
+      "requiresConfirmation": true,
+      "phrases": [
+        "delete this",
+        "delete this photo",
+        "delete this video"
+      ],
+      "enabled": true
+    }
+  ]
+}
