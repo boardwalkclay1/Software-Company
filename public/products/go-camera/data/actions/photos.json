@@ -2,10 +2,26 @@
   "module": "photos",
   "version": 1,
   "actions": {
-    "takePhotos": {
-      "handler": "takePhotos",
+    "takePhoto": {
+      "handler": "takePhoto",
+      "permissions": ["camera"],
+      "blockedWhileRecording": true,
       "defaults": {
         "count": 1,
+        "intervalMs": 0
+      },
+      "feedback": {
+        "start": "photo-capture",
+        "complete": "saving",
+        "error": "error"
+      }
+    },
+    "takePhotos": {
+      "handler": "takePhotos",
+      "permissions": ["camera"],
+      "blockedWhileRecording": true,
+      "defaults": {
+        "count": 5,
         "intervalMs": 500
       },
       "limits": {
@@ -22,10 +38,17 @@
         "start": "photo-capture",
         "complete": "saving",
         "error": "error"
-      },
-      "permissions": [
-        "camera"
-      ]
+      }
+    },
+    "openPhotoEditor": {
+      "handler": "openPhotoEditor",
+      "requiresSelection": true,
+      "mediaType": "photo",
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
     }
   }
 }
