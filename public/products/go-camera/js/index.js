@@ -3,8 +3,15 @@
  * Go Time Software
  *
  * bootstrap.js loads JSON before importing this file.
- * Splash controls camera entry and permissions.
- * Does not automatically record video or voice notes.
+ *
+ * App launch:
+ * - Show optional branded splash.
+ * - Immediately request camera and microphone access.
+ * - Open live camera automatically.
+ * - Start voice commands when supported.
+ *
+ * No second tap or Tap to Open button.
+ * No automatic video or voice-note recording.
  */
 
 import { GoCamera } from "./modules/camera.js";
@@ -19,24 +26,25 @@ import { createMetadata } from "./modules/metadata.js";
 import { GoMediaSearch } from "./modules/media-search.js";
 import { GoOrganizer } from "./modules/organizer.js";
 import { getCategories, addCategory } from "./modules/categories.js";
+
 import {
   getSettings,
   updateSettings,
   renderSettingsHelp
 } from "./modules/settings.js";
+
 import {
   getCommands,
   saveCommands,
   resetCommands
 } from "./modules/commands.js";
+
 import {
   initializeActions,
   dispatchAction
 } from "/products/go-camera/js/modules/actions/dispatcher.js";
 
-/* NEW SPLASH MODULE */
 import {
-  GoSplash,
   isSplashEnabled,
   setSplashEnabled
 } from "./modules/splash.js";
@@ -51,10 +59,16 @@ const ghost = new GoGhostIcon($("menuToggleBtn"));
 let settings = getSettings();
 let commands = getCommands();
 let mode = settings.camera.defaultMode || "photo";
+
 let cameraStarting = null;
+let voiceStarted = false;
+
+/* MESSAGES */
 
 const message = text => {
-  if ($("captureHint")) $("captureHint").textContent = text;
+  if ($("captureHint")) {
+    $("captureHint").textContent = text;
+  }
 };
 
 const report = error => {
@@ -63,17 +77,43 @@ const report = error => {
   ghost.error();
 };
 
+/* SPLASH */
+
+function showSplash() {
+  if (!isSplashEnabled()) {
+    hideSplash();
+    return;
+  }
+
+  $("goSplash")?.classList.remove("hidden");
+  $("goSplash")?.setAttribute("aria-hidden", "false");
+
+  $("splashOpenBtn")?.classList.add("hidden");
+  $("splashLoader")?.classList.remove("hidden");
+
+  if ($("splashMessage")) {
+    $("splashMessage").textContent = "Opening Go Camera...";
+  }
+}
+
+function hideSplash() {
+  $("goSplash")?.classList.add("hidden");
+  $("goSplash")?.setAttribute("aria-hidden", "true");
+}
+
+function splashMessage(text) {
+  if ($("splashMessage")) {
+    $("splashMessage").textContent = text;
+  }
+}
+
+/* CAMERA STATUS */
+
 const updateStatus = () => {
   const recording = Boolean(camera.recording);
 
-  if ($("cameraStatus")) {
-    $("cameraStatus").textContent = recording
-      ? "● Recording"
-      : camera.stream ? "Camera ready" : "Camera off";
-  }
-
   $("captureBtn")?.classList.toggle("recording", recording);
-  $("voiceBtn")?.classList.toggle("active", voice.enabled);
+  $("voiceBtn")?.classList.toggle("active", Boolean(voice.enabled));
   $("recordingTimer")?.classList.toggle("hidden", !recording);
 
   if ($("startCameraBtn")) {
@@ -85,7 +125,7 @@ const updateStatus = () => {
 /* CAMERA */
 
 async function ensureCamera() {
-  if (camera.stream) return;
+  if (camera.stream) return camera.stream;
   if (cameraStarting) return cameraStarting;
 
   cameraStarting = camera.start();
@@ -97,10 +137,35 @@ async function ensureCamera() {
   }
 }
 
+async function requestCameraAndMicrophone() {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    throw new Error(
+      "Camera and microphone access requires a supported browser and HTTPS."
+    );
+  }
+
+  splashMessage("Requesting camera and microphone permissions...");
+
+  // Request both permissions in one browser media request.
+  const permissionStream = await navigator.mediaDevices.getUserMedia({
+    video: true,
+    audio: true
+  });
+
+  // Release temporary permission-request tracks.
+  // The existing GoCamera engine owns the actual preview stream.
+  permissionStream.getTracks().forEach(track => track.stop());
+
+  splashMessage("Starting live camera...");
+
+  return ensureCamera();
+}
+
 function setMode(next) {
   if (camera.recording) return;
 
   mode = next;
+
   settings = updateSettings("camera", {
     defaultMode: next
   });
@@ -145,6 +210,7 @@ async function showGallery(open, filter = "all") {
   if (open) {
     setControls(false);
     $("settingsPanel")?.classList.add("hidden");
+
     await refreshGallery();
     gallery.setFilter(filter);
   } else {
@@ -154,7 +220,10 @@ async function showGallery(open, filter = "all") {
 
 function showSettings(open) {
   $("settingsPanel")?.classList.toggle("hidden", !open);
-  if (open) setControls(false);
+
+  if (open) {
+    setControls(false);
+  }
 }
 
 /* MEDIA STORAGE */
@@ -239,8 +308,7 @@ const voice = new GoVoice({
 
   onTranscript: transcript => {
     if ($("voiceTranscript")) {
-      $("voiceTranscript").textContent =
-        `Heard: ${transcript}`;
+      $("voiceTranscript").textContent = `Heard: ${transcript}`;
     }
   },
 
@@ -256,6 +324,39 @@ const voice = new GoVoice({
 });
 
 context.voice = voice;
+
+/* VOICE STARTUP */
+
+function startVoiceCommands() {
+  if (!voice.isSupported()) {
+    if ($("voiceBtn")) {
+      $("voiceBtn").disabled = true;
+    }
+
+    message("Camera ready. Voice commands unavailable.");
+    return;
+  }
+
+  if (voiceStarted) return;
+
+  try {
+    voice.start();
+    voiceStarted = true;
+
+    settings = updateSettings("voice", {
+      enabled: true
+    });
+
+    message("Go Camera ready. Voice commands listening.");
+  } catch (error) {
+    console.warn(
+      "[Go Camera] Voice startup unavailable:",
+      error
+    );
+
+    message("Camera ready. Tap Voice to enable commands.");
+  }
+}
 
 /* UI CONNECTIONS */
 
@@ -311,6 +412,8 @@ $("voiceBtn")?.addEventListener("click", () => {
     const enabled = voice.toggle();
 
     settings = updateSettings("voice", { enabled });
+    voiceStarted = enabled;
+
     updateStatus();
   } catch (error) {
     report(error);
@@ -319,6 +422,7 @@ $("voiceBtn")?.addEventListener("click", () => {
 
 $("startVoiceNoteBtn")?.addEventListener("click", () => {
   voice.stop();
+  voiceStarted = false;
   voiceNotes.start().catch(report);
 });
 
@@ -354,6 +458,7 @@ $("zoomSlider")?.addEventListener("change", event => {
 
 $("splashSetting")?.addEventListener("change", event => {
   setSplashEnabled(event.target.checked);
+
   message(
     event.target.checked
       ? "Splash screen enabled"
@@ -414,18 +519,15 @@ $("resetCommandsBtn")?.addEventListener("click", () => {
   message("Commands reset");
 });
 
-/* SPLASH + STARTUP */
-
-const splash = new GoSplash({
-  onEnter: async () => {
-    await ensureCamera();
-    updateStatus();
-  }
-});
+/* STARTUP */
 
 async function initialize() {
   camera.audioEnabled = false;
 
+  // Show branded splash immediately if enabled.
+  showSplash();
+
+  // Initialize storage and gallery.
   await goStorage.open();
   await refreshGallery();
 
@@ -449,41 +551,13 @@ async function initialize() {
   setControls(false);
   ghost.idle();
 
-  // Splash now controls the first camera permission request.
+  // Automatically request both camera and microphone permissions.
   try {
-    await splash.start();
+    await requestCameraAndMicrophone();
+
+    hideSplash();
+    updateStatus();
+
+    startVoiceCommands();
   } catch (error) {
-    report(error);
-    message("Camera access needed. Tap Start Camera.");
-  }
-
-  // Start voice commands after the camera entry flow.
-  if (camera.stream && voice.isSupported()) {
-    try {
-      voice.start();
-
-      settings = updateSettings("voice", {
-        enabled: true
-      });
-
-      message("Go Camera ready. Voice commands listening.");
-    } catch (error) {
-      console.warn(
-        "[Go Camera] Automatic voice listening unavailable:",
-        error
-      );
-
-      message("Tap Voice to enable voice commands.");
-    }
-  } else if (!voice.isSupported()) {
-    if ($("voiceBtn")) {
-      $("voiceBtn").disabled = true;
-    }
-
-    message("Camera ready. Voice commands unavailable.");
-  }
-
-  updateStatus();
-}
-
-initialize().catch(report);
+    console.error("[Go Camera
