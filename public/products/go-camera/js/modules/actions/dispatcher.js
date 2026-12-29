@@ -5,7 +5,18 @@
  * Registers feature action modules.
  * Routes JSON command actions to handlers.
  *
- * Settings, zoom and shared Gallery confirmation.
+ * Supports:
+ * - Camera actions
+ * - Recording actions
+ * - Photo actions
+ * - Video actions
+ * - Gallery actions
+ * - Navigation actions
+ * - Sharing actions
+ * - Metadata actions
+ * - Settings and zoom actions
+ * - Shared Gallery deletion confirmation
+ *
  * No hardcoded spoken phrases.
  */
 
@@ -19,9 +30,13 @@ import { createSharingActions } from "./sharing-actions.js";
 import { createMetadataActions } from "./metadata-actions.js";
 import { createSettingsActions } from "./settings-actions.js";
 
+/* ACTION REGISTRY */
+
 const handlers = new Map();
 const actionGroups = new Map();
 const runningActions = new Set();
+
+/* PROTECTED ACTION GROUPS */
 
 const SHARED_CONFIRM_ACTIONS = new Set([
   "confirmPendingAction",
@@ -47,30 +62,55 @@ const SETTINGS_ACTIONS = new Set([
 
 let initialized = false;
 let actionContext = null;
+let pendingDeleteListener = null;
 
-/* SHARED CONFIRMATION */
+/* GALLERY CONFIRMATION */
 
 function hasGalleryPendingDeletion() {
-  return Boolean(
-    actionContext?.gallery?.pendingDelete?.length
-  );
+  const pending = actionContext?.gallery?.pendingDelete;
+
+  if (Array.isArray(pending)) {
+    return pending.length > 0;
+  }
+
+  return Boolean(pending);
 }
 
-function syncVoiceConfirmation() {
-  const pending = hasGalleryPendingDeletion();
+function setVoiceConfirmationPending(pending) {
   const voice = actionContext?.voice;
 
   if (
     voice &&
     typeof voice.setConfirmationPending === "function"
   ) {
-    voice.setConfirmationPending(pending);
+    voice.setConfirmationPending(Boolean(pending));
   }
+}
+
+function syncVoiceConfirmation() {
+  const pending = hasGalleryPendingDeletion();
+
+  setVoiceConfirmationPending(pending);
+
+  return pending;
 }
 
 /* REGISTER ACTIONS */
 
-export function registerActions(actions = {}, moduleName = "custom") {
+export function registerActions(
+  actions = {},
+  moduleName = "custom"
+) {
+  if (
+    !actions ||
+    typeof actions !== "object" ||
+    Array.isArray(actions)
+  ) {
+    throw new Error(
+      `Invalid action module: ${moduleName}`
+    );
+  }
+
   for (const [name, handler] of Object.entries(actions)) {
     if (typeof handler !== "function") {
       throw new Error(
@@ -78,25 +118,50 @@ export function registerActions(actions = {}, moduleName = "custom") {
       );
     }
 
+    const existingGroup = actionGroups.get(name);
+
+    /*
+     * Gallery owns shared deletion confirmation.
+     * Other modules cannot replace its handlers.
+     */
+
     if (
       SHARED_CONFIRM_ACTIONS.has(name) &&
-      handlers.has(name) &&
-      actionGroups.get(name) === "gallery"
+      existingGroup === "gallery" &&
+      moduleName !== "gallery"
     ) {
       continue;
     }
 
+    /*
+     * Settings owns menu, settings, and zoom actions.
+     * Other modules cannot replace these once registered.
+     */
+
     if (
       SETTINGS_ACTIONS.has(name) &&
-      handlers.has(name) &&
-      actionGroups.get(name) === "settings"
+      existingGroup === "settings" &&
+      moduleName !== "settings"
+    ) {
+      continue;
+    }
+
+    /*
+     * Settings receives priority when it registers
+     * one of its designated actions.
+     */
+
+    if (
+      SETTINGS_ACTIONS.has(name) &&
+      moduleName !== "settings" &&
+      existingGroup === "settings"
     ) {
       continue;
     }
 
     if (handlers.has(name)) {
       console.info(
-        `[Go Camera] Action ${name} reassigned from ${actionGroups.get(name)} to ${moduleName}`
+        `[Go Camera] Action ${name} reassigned from ${existingGroup} to ${moduleName}`
       );
     }
 
@@ -105,9 +170,28 @@ export function registerActions(actions = {}, moduleName = "custom") {
   }
 }
 
+/* CLEAN UP PREVIOUS CONTEXT */
+
+function cleanupActionContext() {
+  if (
+    actionContext?.gallery &&
+    actionContext.gallery.onPendingDeleteChange ===
+      pendingDeleteListener
+  ) {
+    actionContext.gallery.onPendingDeleteChange = null;
+  }
+
+  setVoiceConfirmationPending(false);
+
+  pendingDeleteListener = null;
+  actionContext = null;
+}
+
 /* INITIALIZE FEATURE MODULES */
 
 export function initializeActions(context = {}) {
+  cleanupActionContext();
+
   handlers.clear();
   actionGroups.clear();
   runningActions.clear();
@@ -115,46 +199,73 @@ export function initializeActions(context = {}) {
   initialized = false;
   actionContext = context;
 
-  const modules = [
-    ["camera", createCameraActions(context)],
-    ["recording", createRecordingActions(context)],
-    ["photos", createPhotoActions(context)],
-    ["videos", createVideoActions(context)],
-    ["gallery", createGalleryActions(context)],
-    ["navigation", createNavigationActions(context)],
-    ["sharing", createSharingActions(context)],
-    ["metadata", createMetadataActions(context)],
-    ["settings", createSettingsActions(context)]
-  ];
+  try {
+    const modules = [
+      ["camera", createCameraActions(context)],
+      ["recording", createRecordingActions(context)],
+      ["photos", createPhotoActions(context)],
+      ["videos", createVideoActions(context)],
+      ["gallery", createGalleryActions(context)],
+      ["navigation", createNavigationActions(context)],
+      ["sharing", createSharingActions(context)],
+      ["metadata", createMetadataActions(context)],
+      ["settings", createSettingsActions(context)]
+    ];
 
-  for (const [moduleName, actions] of modules) {
-    if (!actions || typeof actions !== "object") {
-      throw new Error(
-        `Invalid action module: ${moduleName}`
-      );
+    for (const [moduleName, actions] of modules) {
+      if (
+        !actions ||
+        typeof actions !== "object" ||
+        Array.isArray(actions)
+      ) {
+        throw new Error(
+          `Invalid action module: ${moduleName}`
+        );
+      }
+
+      registerActions(actions, moduleName);
     }
 
-    registerActions(actions, moduleName);
+    /*
+     * Connect Gallery pending deletion state
+     * to voice confirmation mode.
+     */
+
+    if (context.gallery) {
+      pendingDeleteListener = pending => {
+        setVoiceConfirmationPending(Boolean(pending));
+      };
+
+      context.gallery.onPendingDeleteChange =
+        pendingDeleteListener;
+    }
+
+    initialized = true;
+
+    syncVoiceConfirmation();
+
+    console.info(
+      `[Go Camera] ${handlers.size} actions registered`
+    );
+
+    return getRegisteredActions();
+
+  } catch (error) {
+    handlers.clear();
+    actionGroups.clear();
+    runningActions.clear();
+
+    initialized = false;
+
+    cleanupActionContext();
+
+    console.error(
+      "[Go Camera] Action initialization failed:",
+      error
+    );
+
+    throw error;
   }
-
-  if (context.gallery) {
-    context.gallery.onPendingDeleteChange = pending => {
-      if (
-        context.voice &&
-        typeof context.voice.setConfirmationPending === "function"
-      ) {
-        context.voice.setConfirmationPending(Boolean(pending));
-      }
-    };
-  }
-
-  initialized = true;
-
-  console.info(
-    `[Go Camera] ${handlers.size} actions registered`
-  );
-
-  return getRegisteredActions();
 }
 
 /* VALIDATE ACTION */
@@ -168,6 +279,7 @@ function validateAction(command) {
 
   if (
     !command ||
+    typeof command !== "object" ||
     typeof command.action !== "string" ||
     !command.action.trim()
   ) {
@@ -189,11 +301,19 @@ function validateAction(command) {
 
 /* EXECUTE JSON ACTION */
 
-export async function dispatchAction(command, context = {}) {
+export async function dispatchAction(
+  command,
+  context = {}
+) {
   const action = validateAction(command);
   const handler = handlers.get(action);
 
   syncVoiceConfirmation();
+
+  /*
+   * Confirmation commands only execute when
+   * Gallery has a pending deletion.
+   */
 
   if (
     SHARED_CONFIRM_ACTIONS.has(action) &&
@@ -206,6 +326,10 @@ export async function dispatchAction(command, context = {}) {
     return false;
   }
 
+  /*
+   * Prevent duplicate execution of the same action.
+   */
+
   if (runningActions.has(action)) {
     console.warn(
       `[Go Camera] Action already running: ${action}`
@@ -217,7 +341,10 @@ export async function dispatchAction(command, context = {}) {
   runningActions.add(action);
 
   try {
-    return await handler(command, context);
+    const result = await handler(command, context);
+
+    return result;
+
   } catch (error) {
     console.error(
       `[Go Camera] Action failed: ${action}`,
@@ -225,6 +352,7 @@ export async function dispatchAction(command, context = {}) {
     );
 
     throw error;
+
   } finally {
     runningActions.delete(action);
     syncVoiceConfirmation();
@@ -256,22 +384,12 @@ export function getRunningActions() {
 /* RESET ACTION REGISTRY */
 
 export function resetActions() {
+  cleanupActionContext();
+
   handlers.clear();
   actionGroups.clear();
   runningActions.clear();
 
-  if (actionContext?.gallery) {
-    actionContext.gallery.onPendingDeleteChange = null;
-  }
-
-  if (
-    actionContext?.voice &&
-    typeof actionContext.voice.setConfirmationPending === "function"
-  ) {
-    actionContext.voice.setConfirmationPending(false);
-  }
-
-  actionContext = null;
   initialized = false;
 
   console.info(
