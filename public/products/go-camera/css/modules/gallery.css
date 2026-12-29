@@ -2,32 +2,57 @@
    GO CAMERA - GALLERY PRO
    Go Time Software
 
-   Media gallery, bulk selection,
-   sharing, downloads and viewer.
+   Full-screen black gallery
+   Bubble controls
+   Yellow selection glow
+   Red deletion feedback
 ========================================= */
 
 :root {
-  --gallery-bg: #10131b;
-  --gallery-panel: #1b202b;
-  --gallery-panel-hover: #252c39;
-  --gallery-border: #353d4c;
-  --gallery-accent: #ffba25;
-  --gallery-text: #f6f7fb;
-  --gallery-muted: #aeb7c7;
-  --gallery-danger: #ff6575;
+  --gallery-bg: #000000;
+  --gallery-panel: #151515;
+  --gallery-panel-hover: #242424;
+  --gallery-border: #393939;
+  --gallery-accent: #ffcc00;
+  --gallery-text: #ffffff;
+  --gallery-muted: #aaaaaa;
+  --gallery-danger: #ff3344;
   --gallery-radius: 16px;
 }
 
-/* GALLERY PANEL */
+/* FULL-SCREEN GALLERY PANEL */
 
-.gallery-panel {
-  background: var(--gallery-bg);
-  color: var(--gallery-text);
+#galleryPanel.gallery-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+
+  display: block;
+  width: 100%;
+  height: 100dvh;
+  min-height: 100dvh;
+
+  padding:
+    max(18px, env(safe-area-inset-top))
+    16px
+    max(24px, env(safe-area-inset-bottom));
+
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
+
+  background: var(--gallery-bg);
+  color: var(--gallery-text);
+
   scrollbar-width: thin;
-  scrollbar-color: #485063 transparent;
+  scrollbar-color: #555 transparent;
 }
+
+#galleryPanel.gallery-panel.hidden {
+  display: none !important;
+}
+
+/* GALLERY HEADER */
 
 .gallery-panel .section-header {
   display: flex;
@@ -79,6 +104,7 @@
 
 .go-gallery-tab {
   flex: 0 0 auto;
+  min-height: 40px;
   padding: 10px 17px;
 
   border: 1px solid var(--gallery-border);
@@ -124,19 +150,19 @@
   padding: 13px;
   margin: 10px 0 15px;
 
-  background: var(--gallery-panel);
+  background: #101010;
   border: 1px solid var(--gallery-border);
-  border-radius: var(--gallery-radius);
+  border-radius: 20px;
 }
 
 .go-gallery-action {
   min-height: 40px;
-  padding: 9px 14px;
+  padding: 9px 15px;
 
-  border: 1px solid #454e60;
-  border-radius: 11px;
+  border: 1px solid #454545;
+  border-radius: 999px;
 
-  background: #293140;
+  background: #202020;
   color: var(--gallery-text);
 
   font: inherit;
@@ -153,7 +179,7 @@
 }
 
 .go-gallery-action:hover:not(:disabled) {
-  background: #353e50;
+  background: #303030;
   border-color: var(--gallery-accent);
 }
 
@@ -164,7 +190,7 @@
 .go-gallery-action.active {
   background: var(--gallery-accent);
   border-color: var(--gallery-accent);
-  color: #111;
+  color: #111111;
 }
 
 .go-gallery-action:disabled {
@@ -173,13 +199,13 @@
 }
 
 .go-gallery-action.go-delete-btn {
-  border-color: #90414b;
-  color: #ffb4bc;
+  border-color: var(--gallery-danger);
+  color: #ff8b95;
 }
 
 .go-gallery-action.go-delete-btn:hover:not(:disabled) {
-  background: #48232d;
-  border-color: var(--gallery-danger);
+  background: #3b1018;
+  border-color: #ff5566;
 }
 
 .go-gallery-selection-status {
@@ -208,7 +234,6 @@
 
 .gallery-item {
   position: relative;
-
   display: flex;
   flex-direction: column;
 
@@ -244,7 +269,7 @@
   outline-offset: 3px;
 }
 
-/* SELECTED MEDIA */
+/* SELECTED MEDIA - YELLOW GLOW */
 
 .gallery-item.selection-mode {
   cursor: pointer;
@@ -252,16 +277,16 @@
 
 .gallery-item.selected {
   border-color: var(--gallery-accent);
-  background: #332d1e;
+  background: #211c08;
 
   box-shadow:
-    0 0 0 1px var(--gallery-accent),
-    0 0 18px rgba(255, 186, 37, 0.22);
+    0 0 0 2px var(--gallery-accent),
+    0 0 22px rgba(255, 204, 0, 0.55);
 }
 
 .gallery-item.selected .gallery-preview,
 .gallery-item.selected .gallery-audio-preview {
-  filter: brightness(0.8);
+  filter: brightness(0.85);
 }
 
 .gallery-select-indicator {
@@ -278,7 +303,7 @@
   border: 2px solid var(--gallery-accent);
   border-radius: 50%;
 
-  background: rgba(10, 12, 17, 0.85);
+  background: rgba(0, 0, 0, 0.85);
   color: var(--gallery-accent);
 
   font-size: 19px;
@@ -290,6 +315,25 @@
 .gallery-item.selected .gallery-select-indicator {
   background: var(--gallery-accent);
   color: #111;
+}
+
+/* DELETION STATE - RED GLOW */
+
+.gallery-item.deleting,
+.gallery-item.pending-delete {
+  border-color: var(--gallery-danger) !important;
+  background: #29070c !important;
+
+  box-shadow:
+    0 0 0 2px var(--gallery-danger),
+    0 0 25px rgba(255, 51, 68, 0.75) !important;
+}
+
+.gallery-item.deleting .gallery-preview,
+.gallery-item.pending-delete .gallery-preview,
+.gallery-item.deleting .gallery-audio-preview,
+.gallery-item.pending-delete .gallery-audio-preview {
+  filter: brightness(0.55) saturate(0.7);
 }
 
 /* FAVORITES INDICATOR */
@@ -306,7 +350,7 @@
   height: 28px;
 
   border-radius: 50%;
-  background: rgba(10, 12, 17, 0.85);
+  background: rgba(0, 0, 0, 0.85);
   color: var(--gallery-accent);
 
   font-size: 18px;
@@ -321,8 +365,7 @@
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
-
-  background: #0d1016;
+  background: #090909;
 }
 
 .gallery-preview {
@@ -339,8 +382,7 @@
   gap: 12px;
 
   padding: 16px;
-  background:
-    linear-gradient(145deg, #33264c, #142b3c);
+  background: linear-gradient(145deg, #302045, #101f30);
 }
 
 .gallery-audio-icon {
@@ -355,8 +397,7 @@
   color: #111;
 
   font-size: 30px;
-
-  box-shadow: 0 0 25px rgba(255, 186, 37, 0.18);
+  box-shadow: 0 0 25px rgba(255, 204, 0, 0.2);
 }
 
 .gallery-audio-name {
@@ -402,10 +443,10 @@
   grid-column: 1 / -1;
 
   padding: 50px 22px;
-  border: 1px dashed #4b5363;
+  border: 1px dashed #333333;
   border-radius: var(--gallery-radius);
 
-  background: #171c26;
+  background: #080808;
   text-align: center;
   color: var(--gallery-muted);
 }
@@ -436,19 +477,19 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 
-  background: rgba(8, 10, 15, 0.98);
+  background: rgba(0, 0, 0, 0.98);
   color: var(--gallery-text);
 }
 
 .go-viewer-close {
   align-self: flex-end;
 
-  padding: 10px 16px;
-  border: 1px solid #4b5363;
-  border-radius: 11px;
+  padding: 10px 18px;
+  border: 1px solid #454545;
+  border-radius: 999px;
 
-  background: #242b38;
-  color: #fff;
+  background: #202020;
+  color: #ffffff;
 
   font: inherit;
   cursor: pointer;
@@ -505,18 +546,17 @@ audio.go-media-full {
 
 .go-media-actions button {
   min-height: 43px;
-  padding: 11px 15px;
+  padding: 11px 18px;
 
-  border: 1px solid #495366;
-  border-radius: 11px;
+  border: 1px solid #454545;
+  border-radius: 999px;
 
-  background: #2a3241;
-  color: #fff;
+  background: #202020;
+  color: #ffffff;
 
   font: inherit;
   font-size: 12px;
   font-weight: 700;
-
   cursor: pointer;
 }
 
@@ -525,8 +565,8 @@ audio.go-media-full {
 }
 
 .go-media-actions .go-delete-btn {
-  border-color: #98424d;
-  color: #ffb4bc;
+  border-color: var(--gallery-danger);
+  color: #ff8b95;
 }
 
 /* KEYBOARD ACCESSIBILITY */
@@ -542,36 +582,11 @@ audio.go-media-full {
 /* RESPONSIVE LAYOUT */
 
 @media (max-width: 600px) {
-  .gallery-panel {
-    padding: 14px;
+  #galleryPanel.gallery-panel {
+    padding:
+      max(14px, env(safe-area-inset-top))
+      12px
+      max(20px, env(safe-area-inset-bottom));
   }
 
   #galleryGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  .go-gallery-navigation {
-    gap: 7px;
-  }
-
-  .go-gallery-tab {
-    padding: 9px 13px;
-    font-size: 12px;
-  }
-
-  .go-gallery-bulk-toolbar {
-    gap: 7px;
-    padding: 10px;
-  }
-
-  .go-gallery-action {
-    flex: 1 1 auto;
-    padding: 10px;
-    font-size: 12px;
-  }
-
-  .go-gallery-selection-status {
-    width: 100%;
-    margin-left: 0;
-    text-align: center
