@@ -2,8 +2,11 @@
  * GO CAMERA - VOICE NOTES
  * Go Time Software
  *
- * Audio-only notes stored in the media gallery.
+ * Audio-only recording.
  * Separate from voice command recognition.
+ *
+ * Permission does not start recording.
+ * Recording requires an explicit start() call.
  */
 
 import { goStorage } from "./storage.js";
@@ -13,8 +16,13 @@ export class GoVoiceNotes {
     this.recorder = null;
     this.stream = null;
     this.chunks = [];
+
     this.recording = false;
     this.starting = false;
+    this.stopping = false;
+    this.destroyed = false;
+
+    this.permissionGranted = false;
 
     this.onStart = options.onStart || (() => {});
     this.onStop = options.onStop || (() => {});
@@ -33,6 +41,46 @@ export class GoVoiceNotes {
     return this.recording;
   }
 
+  /**
+   * Request microphone permission only.
+   * Does not create or start a recording.
+   */
+  async requestPermission() {
+    if (!this.isSupported()) {
+      throw new Error(
+        "Voice notes are not supported in this browser."
+      );
+    }
+
+    if (this.destroyed) {
+      throw new Error("Voice Notes is unavailable.");
+    }
+
+    let stream = null;
+
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: true,
+        video: false
+      });
+
+      this.permissionGranted = true;
+
+      return true;
+    } catch (error) {
+      this.permissionGranted = false;
+      this.onError(error);
+      throw error;
+    } finally {
+      // Permission is granted, but microphone capture stops.
+      stream?.getTracks().forEach(track => track.stop());
+    }
+  }
+
+  /**
+   * Explicit recording trigger.
+   * Only called from a Record Voice Note action.
+   */
   async start() {
     if (!this.isSupported()) {
       throw new Error(
@@ -40,17 +88,26 @@ export class GoVoiceNotes {
       );
     }
 
-    if (this.recording || this.starting) {
+    if (this.destroyed) {
+      throw new Error("Voice Notes is unavailable.");
+    }
+
+    if (this.recording || this.starting || this.stopping) {
       throw new Error("A voice note is already active.");
     }
 
     this.starting = true;
 
     try {
+      // Microphone access occurs only when start is requested.
       this.stream = await navigator.mediaDevices.getUserMedia({
         audio: true,
         video: false
       });
+
+      if (this.destroyed) {
+        throw new Error("Voice Notes was closed.");
+      }
 
       const preferredTypes = [
         "audio/webm;codecs=opus",
@@ -75,8 +132,13 @@ export class GoVoiceNotes {
       };
 
       this.recorder.start();
+
       this.recording = true;
+      this.permissionGranted = true;
+
       this.onStart();
+
+      return true;
     } catch (error) {
       this.cleanup();
       this.onError(error);
@@ -86,10 +148,17 @@ export class GoVoiceNotes {
     }
   }
 
+  /**
+   * Stop and save the current voice note.
+   */
   async stop(name = "") {
     if (!this.recorder || !this.recording) {
       return null;
     }
+
+    if (this.stopping) return null;
+
+    this.stopping = true;
 
     const recorder = this.recorder;
 
@@ -121,9 +190,11 @@ export class GoVoiceNotes {
 
           const extension = mimeType.includes("mp4")
             ? "m4a"
-            : mimeType.includes("ogg") ? "ogg" : "webm";
+            : mimeType.includes("ogg")
+              ? "ogg"
+              : "webm";
 
-          const fileName = name.trim() ||
+          const fileName = String(name).trim() ||
             `go-camera-voice-note-${stamp}.${extension}`;
 
           const saved = await goStorage.save(blob, {
@@ -136,6 +207,7 @@ export class GoVoiceNotes {
           });
 
           this.cleanup();
+
           this.onStop();
           this.onSaved(saved);
 
@@ -152,23 +224,15 @@ export class GoVoiceNotes {
         this.recording = false;
       } catch (error) {
         this.cleanup();
+        this.onError(error);
         reject(error);
       }
     });
   }
 
-  cleanup() {
-    if (this.stream) {
-      this.stream.getTracks().forEach(track => track.stop());
-    }
-
-    this.stream = null;
-    this.recorder = null;
-    this.chunks = [];
-    this.recording = false;
-    this.starting = false;
-  }
-
+  /**
+   * Manual toggle only.
+   */
   async toggle() {
     if (this.recording) {
       return this.stop();
@@ -178,10 +242,41 @@ export class GoVoiceNotes {
     return null;
   }
 
+  /**
+   * Stop microphone tracks and reset recorder state.
+   */
+  cleanup() {
+    if (this.stream) {
+      this.stream.getTracks().forEach(track => track.stop());
+    }
+
+    this.stream = null;
+    this.recorder = null;
+    this.chunks = [];
+
+    this.recording = false;
+    this.starting = false;
+    this.stopping = false;
+  }
+
+  /**
+   * Shut down without saving an unfinished note.
+   */
   destroy() {
+    this.destroyed = true;
+
     if (this.recorder?.state === "recording") {
       this.recorder.onstop = null;
-      this.recorder.stop();
+      this.recorder.onerror = null;
+
+      try {
+        this.recorder.stop();
+      } catch (error) {
+        console.warn(
+          "[Go Camera] Voice Notes shutdown:",
+          error
+        );
+      }
     }
 
     this.cleanup();
