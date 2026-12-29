@@ -4,19 +4,6 @@
  *
  * Single camera actions module.
  * No additional action imports.
- *
- * Handles:
- * - Camera power and switching
- * - Mirror and torch
- * - Audio settings
- * - Camera modes
- * - Percentage and magnification zoom
- * - Cinematic zoom
- * - Focus, exposure and white balance
- * - Quality presets
- * - Portrait settings
- * - Grid and level
- * - Camera status and reset
  */
 
 export function createCameraActions(context) {
@@ -60,11 +47,15 @@ export function createCameraActions(context) {
   ]);
 
   function notify(text) {
-    if (typeof message === "function") message(text);
+    if (typeof message === "function") {
+      message(text);
+    }
   }
 
   function refresh() {
-    if (typeof updateStatus === "function") updateStatus();
+    if (typeof updateStatus === "function") {
+      updateStatus();
+    }
   }
 
   function requireStopped() {
@@ -91,7 +82,7 @@ export function createCameraActions(context) {
       : {};
   }
 
-  function settings(track) {
+  function trackSettings(track) {
     return typeof track.getSettings === "function"
       ? track.getSettings()
       : {};
@@ -109,7 +100,7 @@ export function createCameraActions(context) {
       advanced: [{ [property\]: value }]
     });
 
-    return settings(track)[property];
+    return trackSettings(track)[property];
   }
 
   function zoomRange(track) {
@@ -134,19 +125,25 @@ export function createCameraActions(context) {
     const slider = $("zoomSlider");
     const label = $("zoomValue");
 
-    if (slider) slider.value = String(value);
-    if (label) label.textContent = `${Number(value).toFixed(1)}×`;
+    if (slider) {
+      slider.value = String(value);
+    }
+
+    if (label) {
+      label.textContent = `${Number(value).toFixed(1)}×`;
+    }
   }
 
   async function setZoomValue(value) {
     const track = await requireCamera();
     const range = zoomRange(track);
+    const numeric = Number(value);
 
-    const target = clamp(Number(value), range.min, range.max);
-
-    if (!Number.isFinite(target)) {
+    if (!Number.isFinite(numeric)) {
       throw new Error("Invalid zoom value.");
     }
+
+    const target = clamp(numeric, range.min, range.max);
 
     await camera.setZoom(target);
     syncZoom(target);
@@ -156,7 +153,7 @@ export function createCameraActions(context) {
 
   function currentZoom(track) {
     const range = zoomRange(track);
-    return Number(settings(track).zoom ?? range.min);
+    return Number(trackSettings(track).zoom ?? range.min);
   }
 
   async function zoomBy(direction, step = 0.1) {
@@ -164,18 +161,20 @@ export function createCameraActions(context) {
     const range = zoomRange(track);
 
     const value = currentZoom(track) + direction * Number(step);
+
     return setZoomValue(clamp(value, range.min, range.max));
   }
 
   async function setZoomPercentValue(percent) {
     const track = await requireCamera();
     const range = zoomRange(track);
+    const numeric = Number(percent);
 
-    const percentage = clamp(Number(percent), 0, 100);
-
-    if (!Number.isFinite(percentage)) {
+    if (!Number.isFinite(numeric)) {
       throw new Error("Invalid zoom percentage.");
     }
+
+    const percentage = clamp(numeric, 0, 100);
 
     const target =
       range.min + (range.max - range.min) * percentage / 100;
@@ -186,15 +185,22 @@ export function createCameraActions(context) {
   async function adjustZoomPercentValue(direction, percent) {
     const track = await requireCamera();
     const range = zoomRange(track);
+    const numeric = Number(percent);
+
+    if (!Number.isFinite(numeric)) {
+      throw new Error("Invalid zoom percentage.");
+    }
 
     const current = currentZoom(track);
-    const amount = (range.max - range.min) *
-      clamp(Number(percent), 0, 100) / 100;
+    const amount =
+      (range.max - range.min) * clamp(numeric, 0, 100) / 100;
 
     return setZoomValue(
       current + (direction === "out" ? -amount : amount)
     );
   }
+
+  /* CINEMATIC ZOOM */
 
   function stopZoomMotion() {
     state.zoomToken++;
@@ -205,16 +211,13 @@ export function createCameraActions(context) {
     }
   }
 
-  async function animateZoom(from, to, durationSeconds) {
-    stopZoomMotion();
-
-    const token = state.zoomToken;
+  async function animateZoom(from, to, durationSeconds, token) {
     const duration = Math.max(0.1, Number(durationSeconds)) * 1000;
     const started = performance.now();
 
     return new Promise((resolve, reject) => {
       async function frame() {
-        if (token !== state.zoomToken) {
+        if (token !== state.zoomToken || !camera.recording) {
           resolve(false);
           return;
         }
@@ -232,6 +235,11 @@ export function createCameraActions(context) {
           await setZoomValue(value);
         } catch (error) {
           reject(error);
+          return;
+        }
+
+        if (token !== state.zoomToken || !camera.recording) {
+          resolve(false);
           return;
         }
 
@@ -255,34 +263,45 @@ export function createCameraActions(context) {
     }
 
     const range = zoomRange(track);
-    const current = currentZoom(track);
+
+    stopZoomMotion();
+    const token = state.zoomToken;
 
     if (direction === "in") {
-      return animateZoom(current, range.max, duration);
+      return animateZoom(
+        currentZoom(track),
+        range.max,
+        duration,
+        token
+      );
     }
 
     if (direction === "out") {
-      return animateZoom(current, range.min, duration);
+      return animateZoom(
+        currentZoom(track),
+        range.min,
+        duration,
+        token
+      );
     }
 
     if (direction === "pulse") {
-      stopZoomMotion();
-      const token = state.zoomToken;
-
       while (token === state.zoomToken && camera.recording) {
         const from = currentZoom(track);
-        const target = Math.abs(from - range.max) <
-          Math.abs(from - range.min)
-          ? range.min
-          : range.max;
+
+        const target =
+          Math.abs(from - range.max) < Math.abs(from - range.min)
+            ? range.min
+            : range.max;
 
         const completed = await animateZoom(
           from,
           target,
-          duration
+          duration,
+          token
         );
 
-        if (!completed || !camera.recording) break;
+        if (!completed) break;
       }
 
       return;
@@ -291,18 +310,20 @@ export function createCameraActions(context) {
     throw new Error("Unknown cinematic zoom direction.");
   }
 
+  /* CAMERA CONTROLS */
+
   async function setFacingValue(facing) {
     requireStopped();
-
     await ensureCamera();
 
-    if (typeof camera.setFacing === "function") {
-      const result = await camera.setFacing(facing);
-      refresh();
-      return result;
+    if (typeof camera.setFacing !== "function") {
+      throw new Error("Direct camera selection is not supported yet.");
     }
 
-    throw new Error("Direct camera selection is not supported yet.");
+    const result = await camera.setFacing(facing);
+
+    refresh();
+    return result;
   }
 
   function setMirrorValue(enabled) {
@@ -310,14 +331,13 @@ export function createCameraActions(context) {
       throw new Error("Camera preview unavailable.");
     }
 
-    camera.video.classList.toggle("mirrored", Boolean(enabled));
-    notify(enabled ? "Mirror on" : "Mirror off");
+    const active = Boolean(enabled);
 
-    return Boolean(enabled);
-  }
+    camera.video.classList.toggle("mirrored", active);
 
-  async function setFocusModeValue(mode) {
-    return applyCameraConstraint("focusMode", mode);
+    notify(active ? "Mirror on" : "Mirror off");
+
+    return active;
   }
 
   async function adjustNumericConstraint(property, direction, step) {
@@ -329,21 +349,25 @@ export function createCameraActions(context) {
     }
 
     const current = Number(
-      settings(track)[property] ?? range.min
+      trackSettings(track)[property] ?? range.min
     );
 
     const delta = Number(step) || range.step || 0.1;
 
     const target = clamp(
-      current + (direction === "down" || direction === "near"
-        ? -delta
-        : delta),
+      current + (
+        direction === "down" || direction === "near"
+          ? -delta
+          : delta
+      ),
       range.min,
       range.max
     );
 
     return applyCameraConstraint(property, target);
   }
+
+  /* COMPOSITION OVERLAYS */
 
   function ensureOverlay(className) {
     const stage = $("cameraStage");
@@ -398,6 +422,8 @@ export function createCameraActions(context) {
     return state.level;
   }
 
+  /* ACTION HANDLERS */
+
   return {
     async startCamera() {
       await ensureCamera();
@@ -416,8 +442,8 @@ export function createCameraActions(context) {
 
     async switchCamera() {
       requireStopped();
-
       await ensureCamera();
+
       const result = await camera.switchCamera();
 
       refresh();
@@ -425,11 +451,11 @@ export function createCameraActions(context) {
       return result;
     },
 
-    async setFacing(command) {
+    async setFacing(command = {}) {
       return setFacingValue(command.facing || "environment");
     },
 
-    async setTorch(command) {
+    async setTorch(command = {}) {
       await ensureCamera();
       await camera.setTorch(Boolean(command.enabledValue));
 
@@ -437,7 +463,7 @@ export function createCameraActions(context) {
       notify(command.enabledValue ? "Flash on" : "Flash off");
     },
 
-    async setAudio(command) {
+    async setAudio(command = {}) {
       requireStopped();
 
       const result = await camera.setAudio(
@@ -455,7 +481,7 @@ export function createCameraActions(context) {
       return setMirrorValue(!mirrored);
     },
 
-    async setMirror(command) {
+    async setMirror(command = {}) {
       return setMirrorValue(command.enabledValue);
     },
 
@@ -467,22 +493,22 @@ export function createCameraActions(context) {
       return zoomBy(-1, command.step ?? 0.1);
     },
 
-    async setZoom(command) {
+    async setZoom(command = {}) {
       return setZoomValue(command.level);
     },
 
-    async setZoomPercent(command) {
+    async setZoomPercent(command = {}) {
       return setZoomPercentValue(command.percent);
     },
 
-    async adjustZoomPercent(command) {
+    async adjustZoomPercent(command = {}) {
       return adjustZoomPercentValue(
         command.direction || "in",
         command.percent ?? 10
       );
     },
 
-    async setZoomLimit(command) {
+    async setZoomLimit(command = {}) {
       const track = await requireCamera();
       const range = zoomRange(track);
 
@@ -499,8 +525,8 @@ export function createCameraActions(context) {
     },
 
     async startCinematicZoom(command = {}) {
-      const duration = command.durationSeconds ??
-        state.zoomDuration;
+      const duration =
+        command.durationSeconds ?? state.zoomDuration;
 
       return cinematicZoom(
         command.direction || "in",
@@ -513,7 +539,7 @@ export function createCameraActions(context) {
       notify("Zoom stopped");
     },
 
-    async setZoomDuration(command) {
+    async setZoomDuration(command = {}) {
       const seconds = clamp(Number(command.seconds), 2, 60);
 
       if (!Number.isFinite(seconds)) {
@@ -524,27 +550,26 @@ export function createCameraActions(context) {
       notify(`Zoom duration ${seconds} seconds`);
     },
 
-    async setCameraMode(command) {
+    async setCameraMode(command = {}) {
       const next = command.mode || "standard";
 
       if (!supportedModes.has(next)) {
         throw new Error("Unknown camera mode.");
       }
 
-      if (camera.recording) {
-        throw new Error("Stop recording before changing modes.");
-      }
+      requireStopped();
 
-      // Modes that require advanced processing remain
-      // configuration-only until their engines are implemented.
       state.mode = next;
-
       notify(`${next} mode selected`);
+
       return next;
     },
 
-    async setFocusMode(command) {
-      return setFocusModeValue(command.mode || "auto");
+    async setFocusMode(command = {}) {
+      return applyCameraConstraint(
+        "focusMode",
+        command.mode || "auto"
+      );
     },
 
     async adjustFocus(command = {}) {
@@ -555,7 +580,7 @@ export function createCameraActions(context) {
       );
     },
 
-    async setExposureMode(command) {
+    async setExposureMode(command = {}) {
       return applyCameraConstraint(
         "exposureMode",
         command.mode || "auto"
@@ -570,14 +595,14 @@ export function createCameraActions(context) {
       );
     },
 
-    async setWhiteBalance(command) {
+    async setWhiteBalance(command = {}) {
       return applyCameraConstraint(
         "whiteBalanceMode",
         command.mode || "auto"
       );
     },
 
-    async setPhotoQuality(command) {
+    async setPhotoQuality(command = {}) {
       const quality = command.quality || "high";
 
       if (!["standard", "high", "maximum"].includes(quality)) {
@@ -590,7 +615,7 @@ export function createCameraActions(context) {
       return quality;
     },
 
-    async setFaceDetection(command) {
+    async setFaceDetection(command = {}) {
       state.faceDetection = Boolean(command.enabledValue);
 
       notify(
@@ -602,7 +627,7 @@ export function createCameraActions(context) {
       return state.faceDetection;
     },
 
-    async setPortraitBlur(command) {
+    async setPortraitBlur(command = {}) {
       state.portraitBlur = Boolean(command.enabledValue);
 
       notify(
@@ -614,11 +639,11 @@ export function createCameraActions(context) {
       return state.portraitBlur;
     },
 
-    async setGrid(command) {
+    async setGrid(command = {}) {
       return setGridValue(command.enabledValue);
     },
 
-    async setLevel(command) {
+    async setLevel(command = {}) {
       return setLevelValue(command.enabledValue);
     },
 
@@ -651,11 +676,12 @@ export function createCameraActions(context) {
 
     async resetCamera() {
       requireStopped();
-
       stopZoomMotion();
 
       try {
-        await this.resetZoom();
+        const track = await requireCamera();
+        const range = zoomRange(track);
+        await setZoomValue(clamp(1, range.min, range.max));
       } catch (error) {
         console.warn("[Go Camera] Zoom reset unavailable:", error);
       }
