@@ -85,9 +85,21 @@ export function createRecordingActions(context) {
       throw new Error("Already recording.");
     }
 
+    /*
+     * Switch to video mode before starting.
+     * The existing setMode() in index.js
+     * updates the camera mode and UI.
+     */
+
     setMode("video");
 
     await ensureCamera();
+
+    /*
+     * Video recording requires a live microphone.
+     * The preview itself remains muted.
+     */
+
     validateMicrophone();
   }
 
