@@ -470,17 +470,25 @@ $("audioBtn")?.addEventListener("click", () => {
   }, context).catch(report);
 });
 
+/* ZOOM CONTROL */
+
 $("zoomSlider")?.addEventListener("change", event => {
-  camera.setZoom(Number(event.target.value)).catch(report);
+  dispatchAction({
+    action: "setZoomLevel",
+    level: Number(event.target.value)
+  }, context).catch(report);
 });
 
 /* SETTINGS CONNECTIONS */
 
 $("splashSetting")?.addEventListener("change", event => {
   setSplashEnabled(event.target.checked);
-  message(event.target.checked
-    ? "Splash screen enabled"
-    : "Splash screen disabled");
+
+  message(
+    event.target.checked
+      ? "Splash screen enabled"
+      : "Splash screen disabled"
+  );
 });
 
 $("timerSetting")?.addEventListener("change", event => {
