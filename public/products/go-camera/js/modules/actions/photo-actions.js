@@ -2,11 +2,17 @@
  * GO CAMERA - PHOTO ACTIONS
  * Go Time Software
  *
- * Uses existing GoBurst and GoCamera modules.
- * Supports JSON command parameters.
+ * Uses existing GoCamera and GoBurst modules.
+ *
+ * Supports:
+ * - Single photo capture
+ * - Burst photography
+ * - Timed photo sequences
+ * - Photo/video mode switching
+ * - Photos during video recording
  *
  * No hardcoded spoken phrases.
- * No new modules.
+ * No additional modules.
  */
 
 export function createPhotoActions(context) {
@@ -17,7 +23,11 @@ export function createPhotoActions(context) {
     ghost,
     message,
     setMode,
-    updateStatus
+    updateStatus,
+    getSettings,
+    createMetadata,
+    goStorage,
+    refreshGallery
   } = context;
 
   const MAX_PHOTOS = 10;
@@ -26,7 +36,11 @@ export function createPhotoActions(context) {
   /* HELPERS */
 
   function readNumber(value, fallback) {
-    if (value === undefined || value === null || value === "") {
+    if (
+      value === undefined ||
+      value === null ||
+      value === ""
+    ) {
       return fallback;
     }
 
@@ -40,11 +54,6 @@ export function createPhotoActions(context) {
   }
 
   function readInterval(command = {}) {
-    /*
-     * Existing commands can use intervalMs.
-     * New JSON commands use interval in seconds.
-     */
-
     if (
       command.intervalMs !== undefined &&
       command.intervalMs !== null
@@ -53,12 +62,15 @@ export function createPhotoActions(context) {
     }
 
     const seconds = readNumber(command.interval, 0.5);
-
     return seconds * 1000;
   }
 
   function validateCapture(count, intervalMs) {
-    if (!Number.isInteger(count) || count < 1 || count > MAX_PHOTOS) {
+    if (
+      !Number.isInteger(count) ||
+      count < 1 ||
+      count > MAX_PHOTOS
+    ) {
       throw new Error("Choose 1 to 10 photos.");
     }
 
@@ -67,11 +79,60 @@ export function createPhotoActions(context) {
       intervalMs < 0 ||
       intervalMs > MAX_INTERVAL_MS
     ) {
-      throw new Error("Photo interval must be between 0 and 60 seconds.");
+      throw new Error(
+        "Photo interval must be between 0 and 60 seconds."
+      );
     }
   }
 
-  /* CAPTURE */
+  /* SAVE SINGLE PHOTO */
+
+  async function savePhoto(blob) {
+    if (!(blob instanceof Blob) || !blob.size) {
+      throw new Error("Photo capture produced no image.");
+    }
+
+    await goStorage.open();
+
+    const settings = getSettings();
+    const metadata = await createMetadata(settings.metadata);
+
+    const stamp = new Date()
+      .toISOString()
+      .replace(/[:.]/g, "-");
+
+    await goStorage.save(blob, {
+      ...metadata,
+      type: "photo",
+      name: `go-camera-photo-${stamp}.jpg`
+    });
+
+    /*
+     * Refresh Gallery after saving.
+     * The existing Gallery handles rendering.
+     */
+
+    if (typeof refreshGallery === "function") {
+      await refreshGallery();
+    }
+  }
+
+  /* SINGLE PHOTO */
+
+  async function captureSinglePhoto() {
+    await ensureCamera();
+
+    const blob = await camera.takePhoto();
+
+    await savePhoto(blob);
+
+    ghost.photoTaken();
+    message("Photo captured and saved");
+
+    return blob;
+  }
+
+  /* MULTIPLE PHOTOS */
 
   async function capturePhotos(count, intervalMs) {
     validateCapture(count, intervalMs);
@@ -80,15 +141,9 @@ export function createPhotoActions(context) {
       throw new Error("Photo capture is already running.");
     }
 
-    /*
-     * Preserve the existing GoBurst behavior.
-     * Recording compatibility depends on whether
-     * GoBurst and GoCamera support shared capture.
-     */
-
     if (camera.recording) {
       throw new Error(
-        "Photo capture during video recording is not available."
+        "Burst photography is unavailable during video recording."
       );
     }
 
@@ -103,14 +158,19 @@ export function createPhotoActions(context) {
         ? "Photo captured"
         : `${count} photos captured`
     );
+
+    return true;
   }
 
-  /* PHOTO MODE */
+  /* MODE SWITCHING */
 
   function switchMode(command = {}) {
     const nextMode = command.mode;
 
-    if (nextMode !== "photo" && nextMode !== "video") {
+    if (
+      nextMode !== "photo" &&
+      nextMode !== "video"
+    ) {
       throw new Error("Invalid camera mode.");
     }
 
@@ -136,14 +196,18 @@ export function createPhotoActions(context) {
 
   return {
     async takePhoto() {
-      await capturePhotos(1, 0);
+      return captureSinglePhoto();
     },
 
     async takePhotos(command = {}) {
       const count = readNumber(command.count, 1);
       const intervalMs = readInterval(command);
 
-      await capturePhotos(count, intervalMs);
+      if (count === 1) {
+        return captureSinglePhoto();
+      }
+
+      return capturePhotos(count, intervalMs);
     },
 
     async setMode(command = {}) {
