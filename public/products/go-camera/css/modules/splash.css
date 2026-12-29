@@ -3,6 +3,7 @@
    Go Time Software
 
    3 columns x 4 rows sprite animation
+   Smaller, taller sprite display
    Electric blue glow
    Automatic startup
    No buttons or second tap
@@ -51,9 +52,9 @@
 #goSplash .go-camera-splash-sprite {
   display: block;
 
-  width: min(86vw, 360px);
+  width: min(72vw, 290px);
   height: auto;
-  aspect-ratio: 2 / 1;
+  aspect-ratio: 3 / 2;
 
   flex: 0 0 auto;
 
@@ -74,11 +75,6 @@
 }
 
 /* LEGACY LOGO */
-
-/*
- * Hide the original static logo while the
- * animated sprite is present.
- */
 
 #goSplash:has(.go-camera-splash-sprite) .go-splash-logo {
   display: none;
@@ -211,7 +207,8 @@
   }
 
   #goSplash .go-camera-splash-sprite {
-    width: min(92vw, 340px);
+    width: min(78vw, 280px);
+    aspect-ratio: 3 / 2;
     margin-bottom: 16px;
   }
 
@@ -228,7 +225,8 @@
 
 @media (orientation: landscape) and (max-height: 500px) {
   #goSplash .go-camera-splash-sprite {
-    width: min(52vw, 300px);
+    width: min(45vw, 240px);
+    aspect-ratio: 3 / 2;
     margin-bottom: 8px;
   }
 
