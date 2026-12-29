@@ -4,6 +4,9 @@
  *
  * Camera/gallery navigation, media browsing,
  * playback, selections, favorites and deletion.
+ *
+ * Uses existing Gallery and Storage modules.
+ * No additional imports.
  */
 
 export function createNavigationActions(context) {
@@ -21,19 +24,30 @@ export function createNavigationActions(context) {
 
   let currentMediaId = null;
 
+  /* TRACK OPENED MEDIA */
+
+  gallery.onSelect = id => {
+    currentMediaId = id;
+  };
+
+  /* UTILITIES */
+
   function mediaTypeOf(item) {
     return item?.type || "";
   }
 
   function byNewest(a, b) {
-    return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+    return new Date(b.createdAt || 0) -
+      new Date(a.createdAt || 0);
   }
 
   async function getMedia(type = "all") {
     const items = await storage.getAll();
 
     return items
-      .filter(item => type === "all" || mediaTypeOf(item) === type)
+      .filter(item =>
+        type === "all" || mediaTypeOf(item) === type
+      )
       .sort(byNewest);
   }
 
@@ -43,9 +57,13 @@ export function createNavigationActions(context) {
       return;
     }
 
-    await showGallery(true);
-    await gallery.openItem(item.id);
+    // Open Gallery only when no viewer is active.
+    // Preserve the current Gallery filter.
+    if (!gallery.viewer && !gallery.comparison?.viewer) {
+      await showGallery(true, gallery.filter || "all");
+    }
 
+    await gallery.openItem(item.id);
     currentMediaId = item.id;
   }
 
@@ -82,7 +100,9 @@ export function createNavigationActions(context) {
       return;
     }
 
-    const index = items.findIndex(item => item.id === currentMediaId);
+    const index = items.findIndex(
+      item => item.id === currentMediaId
+    );
 
     const nextIndex = index < 0
       ? 0
@@ -90,6 +110,8 @@ export function createNavigationActions(context) {
 
     await openItem(items[nextIndex]);
   }
+
+  /* ACTION HANDLERS */
 
   return {
     async openCamera() {
@@ -129,7 +151,10 @@ export function createNavigationActions(context) {
     },
 
     async openLatestMedia(command = {}) {
-      const items = await getMedia(command.mediaType || "all");
+      const items = await getMedia(
+        command.mediaType || "all"
+      );
+
       await openItem(items[0]);
     },
 
@@ -140,11 +165,17 @@ export function createNavigationActions(context) {
     },
 
     async nextMedia(command = {}) {
-      await moveMedia(1, command.mediaType || "photo");
+      await moveMedia(
+        1,
+        command.mediaType || "photo"
+      );
     },
 
     async previousMedia(command = {}) {
-      await moveMedia(-1, command.mediaType || "photo");
+      await moveMedia(
+        -1,
+        command.mediaType || "photo"
+      );
     },
 
     async playSelectedVideo() {
@@ -167,8 +198,11 @@ export function createNavigationActions(context) {
       video.pause();
     },
 
+    /* MULTI-MEDIA COMPARISON */
+
     async showMediaComparison(command = {}) {
       const type = command.mediaType || "photo";
+
       const maxPhotos = 4;
       const maxVideos = 2;
 
@@ -177,15 +211,27 @@ export function createNavigationActions(context) {
         Math.min(Number(command.count) || 4, 4)
       );
 
-      const items = await getMedia(type === "mixed" ? "all" : type);
+      const items = await getMedia(
+        type === "mixed" ? "all" : type
+      );
 
       const selected = [];
       let photos = 0;
       let videos = 0;
 
       for (const item of items) {
-        if (item.type === "photo" && photos >= maxPhotos) continue;
-        if (item.type === "video" && videos >= maxVideos) continue;
+        // Comparison supports photos and videos only.
+        if (item.type !== "photo" && item.type !== "video") {
+          continue;
+        }
+
+        if (item.type === "photo" && photos >= maxPhotos) {
+          continue;
+        }
+
+        if (item.type === "video" && videos >= maxVideos) {
+          continue;
+        }
 
         if (item.type === "photo") photos++;
         if (item.type === "video") videos++;
@@ -200,15 +246,22 @@ export function createNavigationActions(context) {
         return;
       }
 
-      await showGallery(true, type === "mixed" ? "all" : type);
+      await showGallery(
+        true,
+        type === "mixed" ? "all" : type
+      );
 
       if (typeof gallery.showComparison !== "function") {
-        message("Multi-media comparison viewer is not installed yet.");
+        message("Multi-media comparison viewer is unavailable.");
         return;
       }
 
-      await gallery.showComparison(selected.map(item => item.id));
+      await gallery.showComparison(
+        selected.map(item => item.id)
+      );
     },
+
+    /* SELECTION */
 
     async selectVisibleMedia(command = {}) {
       const type = command.mediaType || "all";
@@ -218,11 +271,16 @@ export function createNavigationActions(context) {
       }
 
       const visible = gallery.getFilteredItems()
-        .filter(item => type === "all" || item.type === type);
+        .filter(item =>
+          type === "all" || item.type === type
+        );
 
-      visible.forEach(item => gallery.selected.add(item.id));
+      visible.forEach(item => {
+        gallery.selected.add(item.id);
+      });
 
       gallery.render();
+
       message(`${visible.length} visible items selected`);
     },
 
@@ -255,6 +313,8 @@ export function createNavigationActions(context) {
       message("Selection cleared");
     },
 
+    /* FAVORITES */
+
     async favoriteSelected() {
       const item = await getCurrentItem();
 
@@ -271,15 +331,23 @@ export function createNavigationActions(context) {
 
     async favoriteRecentMedia(command = {}) {
       const type = command.mediaType || "video";
-      const count = Math.max(1, Number(command.count) || 5);
+
+      const count = Math.max(
+        1,
+        Number(command.count) || 5
+      );
 
       const items = (await getMedia(type)).slice(0, count);
 
       for (const item of items) {
-        await updateFavorite(item, command.enabledValue !== false);
+        await updateFavorite(
+          item,
+          command.enabledValue !== false
+        );
       }
 
       await refresh();
+
       message(`${items.length} items updated`);
     },
 
@@ -287,27 +355,43 @@ export function createNavigationActions(context) {
       const items = getSelected();
 
       for (const item of items) {
-        await updateFavorite(item, command.enabledValue !== false);
+        await updateFavorite(
+          item,
+          command.enabledValue !== false
+        );
       }
 
       await refresh();
+
       message(`${items.length} favorites updated`);
     },
 
+    /* RECENT MEDIA */
+
     async showRecentMedia(command = {}) {
       const type = command.mediaType || "photo";
-      const count = Math.max(1, Number(command.count) || 10);
+
+      const count = Math.max(
+        1,
+        Number(command.count) || 10
+      );
 
       const items = (await getMedia(type)).slice(0, count);
 
       await showGallery(true, type);
 
       if (typeof gallery.showRecent === "function") {
-        await gallery.showRecent(items.map(item => item.id));
+        await gallery.showRecent(
+          items.map(item => item.id)
+        );
       } else {
-        message(`${items.length} recent items available in gallery`);
+        message(
+          `${items.length} recent items available in gallery`
+        );
       }
     },
+
+    /* DELETE */
 
     async deleteSelected() {
       const selected = getSelected();
@@ -324,7 +408,11 @@ export function createNavigationActions(context) {
         return;
       }
 
-      if (!window.confirm("Permanently delete this media?")) return;
+      if (!window.confirm(
+        "Permanently delete this media?"
+      )) {
+        return;
+      }
 
       await storage.delete(item.id);
 
@@ -332,12 +420,17 @@ export function createNavigationActions(context) {
       currentMediaId = null;
 
       await refresh();
+
       message("Media deleted");
     },
 
     async deleteRecentMedia(command = {}) {
       const type = command.mediaType || "photo";
-      const count = Math.max(1, Number(command.count) || 5);
+
+      const count = Math.max(
+        1,
+        Number(command.count) || 5
+      );
 
       const items = (await getMedia(type)).slice(0, count);
 
@@ -364,6 +457,7 @@ export function createNavigationActions(context) {
       currentMediaId = null;
 
       await refresh();
+
       message(`${deleted} items deleted`);
     }
   };
