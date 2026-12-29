@@ -2,12 +2,11 @@
  * GO CAMERA - NAVIGATION ACTIONS
  * Go Time Software
  *
- * Camera/gallery navigation, media browsing,
- * playback, selections, favorites and deletion.
+ * Camera and gallery navigation.
+ * Media browsing, playback, comparisons.
+ * Selection, favorites, and deletion.
  *
- * Voice-controlled deletion confirmation.
- *
- * Uses existing Gallery and Storage modules.
+ * Voice Yes/No deletion confirmation.
  * No additional imports.
  */
 
@@ -30,13 +29,13 @@ export function createNavigationActions(context) {
 
   const CONFIRMATION_TIMEOUT = 20000;
 
-  /* TRACK OPENED MEDIA */
+  /* MEDIA TRACKING */
 
   gallery.onSelect = id => {
     currentMediaId = id;
   };
 
-  /* UTILITIES */
+  /* HELPERS */
 
   function mediaTypeOf(item) {
     return item?.type || "";
@@ -60,7 +59,7 @@ export function createNavigationActions(context) {
   async function openItem(item) {
     if (!item) {
       message("No matching media found.");
-      return;
+      return null;
     }
 
     if (!gallery.viewer && !gallery.comparison?.viewer) {
@@ -69,6 +68,8 @@ export function createNavigationActions(context) {
 
     await gallery.openItem(item.id);
     currentMediaId = item.id;
+
+    return item;
   }
 
   async function getCurrentItem() {
@@ -101,7 +102,7 @@ export function createNavigationActions(context) {
 
     if (!items.length) {
       message("No matching media found.");
-      return;
+      return null;
     }
 
     const index = items.findIndex(
@@ -112,13 +113,13 @@ export function createNavigationActions(context) {
       ? 0
       : (index + direction + items.length) % items.length;
 
-    await openItem(items[nextIndex]);
+    return openItem(items[nextIndex]);
   }
 
-  /* VOICE CONFIRMATION */
+  /* DELETION CONFIRMATION */
 
   function clearConfirmation() {
-    if (confirmationTimer) {
+    if (confirmationTimer !== null) {
       clearTimeout(confirmationTimer);
       confirmationTimer = null;
     }
@@ -185,7 +186,11 @@ export function createNavigationActions(context) {
 
     for (const id of ids) {
       await storage.delete(id);
-      gallery.selected?.delete(id);
+
+      if (gallery.selected) {
+        gallery.selected.delete(id);
+      }
+
       deleted++;
     }
 
@@ -211,6 +216,7 @@ export function createNavigationActions(context) {
 
     clearConfirmation();
     message("Deletion canceled. Your files were kept.");
+
     return true;
   }
 
@@ -258,24 +264,25 @@ export function createNavigationActions(context) {
         command.mediaType || "all"
       );
 
-      await openItem(items[0]);
+      return openItem(items[0]);
     },
 
     async closeMediaViewer() {
       gallery.closeViewer();
       currentMediaId = null;
+
       message("Preview closed");
     },
 
     async nextMedia(command = {}) {
-      await moveMedia(
+      return moveMedia(
         1,
         command.mediaType || "photo"
       );
     },
 
     async previousMedia(command = {}) {
-      await moveMedia(
+      return moveMedia(
         -1,
         command.mediaType || "photo"
       );
@@ -301,7 +308,7 @@ export function createNavigationActions(context) {
       video.pause();
     },
 
-    /* MULTI-MEDIA COMPARISON */
+    /* MEDIA COMPARISON */
 
     async showMediaComparison(command = {}) {
       const type = command.mediaType || "photo";
@@ -363,7 +370,7 @@ export function createNavigationActions(context) {
       );
     },
 
-    /* SELECTION */
+    /* MEDIA SELECTION */
 
     async selectVisibleMedia(command = {}) {
       const type = command.mediaType || "all";
@@ -493,7 +500,7 @@ export function createNavigationActions(context) {
       }
     },
 
-    /* DELETE */
+    /* DELETE ACTIONS */
 
     async deleteSelected() {
       const selected = getSelected();
@@ -530,4 +537,14 @@ export function createNavigationActions(context) {
       return requestDeletion(items);
     },
 
-    /* VOICE YES / NO
+    /* VOICE YES / NO */
+
+    async confirmPendingAction() {
+      return confirmDeletion();
+    },
+
+    async cancelPendingAction() {
+      return cancelDeletion();
+    }
+  };
+}
