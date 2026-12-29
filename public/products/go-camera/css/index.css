@@ -1,14 +1,15 @@
-/* GO CAMERA - MAIN CSS */
-/* Go Time Software */
+/* =========================================
+   GO CAMERA - MAIN CSS
+   Go Time Software
+
+   Global layout only.
+   Ghost icon styling lives in:
+   css/modules/ghost-icon.css
+========================================= */
 
 @import url("/products/go-camera/css/modules/controller.css");
 
-:root {
-  --logo-size: 46px;
-  --logo-bottom: 18px;
-  --logo-glass: rgba(255, 255, 255, 0.15);
-  --logo-border: rgba(255, 255, 255, 0.4);
-}
+/* GLOBAL RESET */
 
 * {
   box-sizing: border-box;
@@ -20,20 +21,50 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
+
+  background: #080a0f;
+  color: #ffffff;
 }
 
-.app,
-.camera-stage,
-#cameraPreview {
+/* MAIN APPLICATION */
+
+.app {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100dvh;
+
+  background: #080a0f;
+  overflow: hidden;
 }
 
-#cameraPreview {
-  object-fit: cover;
+/* CAMERA STAGE */
+
+.camera-stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+
+  background: #080a0f;
+  overflow: hidden;
 }
+
+/* LIVE CAMERA PREVIEW */
+
+#cameraPreview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+
+  display: block;
+  object-fit: cover;
+
+  background: #080a0f;
+}
+
+/* HIDDEN ELEMENTS */
 
 #photoCanvas,
 .topbar,
@@ -45,66 +76,21 @@ body {
   display: none !important;
 }
 
-/* TRANSLUCENT GO TIME LOGO */
+/* ACCESSIBILITY */
 
-.menu-toggle-btn {
-  position: fixed;
-  z-index: 100;
-  left: 50%;
-  bottom: calc(var(--logo-bottom) + env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-
-  width: var(--logo-size);
-  height: var(--logo-size);
-  padding: 5px;
-
-  display: grid;
-  place-items: center;
-
-  border: 1px solid var(--logo-border);
-  border-radius: 50%;
-  background: var(--logo-glass);
-
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-
-  cursor: pointer;
+button,
+input,
+select,
+textarea {
+  font: inherit;
 }
 
-.menu-toggle-logo {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  opacity: 0.8;
-  pointer-events: none;
-}
-
-/* VOICE STATUS GLOW */
-
-.menu-toggle-btn.listening {
-  box-shadow: 0 0 15px #74b8ff;
-}
-
-.menu-toggle-btn.hearing {
-  animation: logoPulse 0.8s infinite alternate;
-}
-
-.menu-toggle-btn.processing {
-  box-shadow: 0 0 18px #48d7a0;
-}
-
-.menu-toggle-btn.error {
-  box-shadow: 0 0 18px #ff737d;
-}
-
-@keyframes logoPulse {
-  to {
-    box-shadow: 0 0 24px #a7d5ff;
-  }
-}
+/* REDUCED MOTION */
 
 @media (prefers-reduced-motion: reduce) {
-  .menu-toggle-btn.hearing {
-    animation: none;
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
   }
 }
