@@ -62,6 +62,7 @@ let mode = settings.camera.defaultMode || "photo";
 
 let cameraStarting = null;
 let voiceStarted = false;
+let storageReady = false;
 
 /* MESSAGES */
 
@@ -87,12 +88,9 @@ function showSplash() {
 
   $("goSplash")?.classList.remove("hidden");
   $("goSplash")?.setAttribute("aria-hidden", "false");
-
   $("splashLoader")?.classList.remove("hidden");
 
-  if ($("splashMessage")) {
-    $("splashMessage").textContent = "Opening Go Camera...";
-  }
+  splashMessage("Opening Go Camera...");
 }
 
 function hideSplash() {
@@ -188,6 +186,11 @@ function setControls(open) {
 /* GALLERY */
 
 async function refreshGallery() {
+  if (!storageReady) {
+    await goStorage.open();
+    storageReady = true;
+  }
+
   await gallery.load();
 
   const usage = await goStorage.getUsage();
@@ -225,6 +228,11 @@ function showSettings(open) {
 /* MEDIA STORAGE */
 
 async function saveCapture(blob, type) {
+  if (!storageReady) {
+    await goStorage.open();
+    storageReady = true;
+  }
+
   const metadata = await createMetadata(settings.metadata);
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
 
@@ -522,9 +530,7 @@ async function initialize() {
 
   showSplash();
 
-  await goStorage.open();
-  await refreshGallery();
-
+  // Set up settings without blocking camera permissions.
   if ($("settingsPanel")) {
     renderSettingsHelp($("settingsPanel"));
   }
@@ -545,6 +551,7 @@ async function initialize() {
   setControls(false);
   ghost.idle();
 
+  // Request permissions immediately.
   try {
     await requestCameraAndMicrophone();
 
@@ -563,14 +570,14 @@ async function initialize() {
 
     report(error);
   }
+
+  // Load storage and gallery independently after camera startup.
+  try {
+    await refreshGallery();
+  } catch (error) {
+    console.error("[Go Camera] Gallery initialization failed:", error);
+    message("Camera ready. Gallery unavailable.");
+  }
 }
 
-initialize().catch(error => {
-  console.error("[Go Camera] Initialization failed:", error);
-
-  splashMessage(
-    error?.message || "Go Camera could not finish loading."
-  );
-
-  report(error);
-});
+initialize
