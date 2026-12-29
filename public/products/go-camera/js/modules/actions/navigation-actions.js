@@ -161,11 +161,6 @@ export function createNavigationActions(context) {
 
     message(question);
 
-    /*
-     * No browser confirmation dialog.
-     * The voice listener remains available.
-     */
-
     confirmationTimer = setTimeout(() => {
       if (pendingDeletion) {
         clearConfirmation();
@@ -525,4 +520,14 @@ export function createNavigationActions(context) {
         Number(command.count) || 5
       );
 
-      const items
+      const items = (await getMedia(type)).slice(0, count);
+
+      if (!items.length) {
+        message("No matching media to delete.");
+        return false;
+      }
+
+      return requestDeletion(items);
+    },
+
+    /* VOICE YES / NO
