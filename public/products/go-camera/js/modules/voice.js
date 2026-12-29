@@ -2,8 +2,9 @@
  * GO CAMERA - VOICE ENGINE
  * Go Time Software
  *
- * Recognition only.
- * Commands are supplied by commands.js and voiceparcer.js.
+ * Speech recognition only.
+ * Never starts audio or video recording directly.
+ * Commands come from commands.js and voiceparcer.js.
  */
 
 import { matchCommand } from "./commands.js";
@@ -24,7 +25,9 @@ export class GoVoice {
     this.processing = false;
 
     this.language = options.language || "en-US";
-    this.commands = options.commands || [];
+    this.commands = Array.isArray(options.commands)
+      ? options.commands
+      : [];
 
     this.onCommand = options.onCommand || (() => {});
     this.onTranscript = options.onTranscript || (() => {});
@@ -34,6 +37,7 @@ export class GoVoice {
 
     this.restartTimer = null;
     this.restartDelay = 750;
+    this.maxRestartDelay = 10000;
 
     this.lastCommand = "";
     this.lastCommandTime = 0;
@@ -60,6 +64,8 @@ export class GoVoice {
     };
 
     this.recognition.onsoundstart = () => {
+      if (!this.enabled) return;
+
       this.onSound(true);
       this.onStatus("hearing");
     };
@@ -73,6 +79,8 @@ export class GoVoice {
     };
 
     this.recognition.onresult = event => {
+      if (!this.enabled || this.destroyed) return;
+
       for (
         let i = event.resultIndex;
         i < event.results.length;
@@ -87,7 +95,10 @@ export class GoVoice {
         if (!transcript) continue;
 
         this.onTranscript(transcript);
-        this.processTranscript(transcript);
+
+        this.processTranscript(transcript).catch(error => {
+          this.onError(error);
+        });
       }
     };
 
@@ -114,7 +125,7 @@ export class GoVoice {
       if (error === "network") {
         this.restartDelay = Math.min(
           this.restartDelay * 2,
-          10000
+          this.maxRestartDelay
         );
       }
 
@@ -134,14 +145,21 @@ export class GoVoice {
     };
   }
 
-  async processTranscript(transcript) {
-    if (!this.enabled || this.processing) return;
-
-    const spoken = transcript
+  normalizeTranscript(transcript) {
+    return String(transcript || "")
       .toLowerCase()
       .replace(/[.,!?]/g, "")
       .replace(/\s+/g, " ")
       .trim();
+  }
+
+  async processTranscript(transcript) {
+    if (!this.enabled || this.processing || this.destroyed) {
+      return;
+    }
+
+    const spoken = this.normalizeTranscript(transcript);
+    if (!spoken) return;
 
     const now = Date.now();
 
@@ -152,10 +170,10 @@ export class GoVoice {
       return;
     }
 
-    // User-customized exact phrases take priority.
+    // Customized exact commands take priority.
     let command = matchCommand(transcript, this.commands);
 
-    // JSON natural-language patterns are the fallback.
+    // Dynamic phrases are interpreted by voiceparcer.js.
     if (!command) {
       command = parseVoiceCommand(transcript);
     }
@@ -187,9 +205,11 @@ export class GoVoice {
     } finally {
       this.processing = false;
 
-      this.onStatus(
-        this.enabled ? "listening" : "stopped"
-      );
+      if (!this.destroyed) {
+        this.onStatus(
+          this.enabled ? "listening" : "stopped"
+        );
+      }
     }
   }
 
@@ -217,7 +237,7 @@ export class GoVoice {
 
         this.restartDelay = Math.min(
           this.restartDelay * 2,
-          10000
+          this.maxRestartDelay
         );
 
         this.scheduleRestart();
@@ -235,6 +255,8 @@ export class GoVoice {
   startRecognition() {
     if (
       !this.recognition ||
+      !this.enabled ||
+      this.destroyed ||
       this.listening ||
       this.starting
     ) {
@@ -330,11 +352,3 @@ export class GoVoice {
       this.recognition.onstart = null;
       this.recognition.onend = null;
       this.recognition.onerror = null;
-      this.recognition.onresult = null;
-      this.recognition.onsoundstart = null;
-      this.recognition.onsoundend = null;
-    }
-
-    this.recognition = null;
-  }
-}
