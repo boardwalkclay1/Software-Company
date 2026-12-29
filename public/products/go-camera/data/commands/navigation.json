@@ -1,6 +1,6 @@
 {
   "module": "navigation",
-  "version": 1,
+  "version": 2,
   "commands": [
     {
       "id": "open-camera",
@@ -9,7 +9,10 @@
         "open camera",
         "back to camera",
         "return to camera",
-        "camera mode"
+        "camera mode",
+        "switch from photo to camera",
+        "switch from video to camera",
+        "show live camera"
       ],
       "enabled": true
     },
@@ -20,13 +23,92 @@
         "open gallery",
         "show gallery",
         "show my pictures",
-        "show my photos"
+        "show my photos",
+        "show my media"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "open-photos",
+      "action": "openGallery",
+      "filter": "photo",
+      "phrases": [
+        "open photos",
+        "show photos",
+        "show all photos"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "open-videos",
+      "action": "openGallery",
+      "filter": "video",
+      "phrases": [
+        "open videos",
+        "show videos",
+        "show all videos"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "open-favorites",
+      "action": "openGallery",
+      "filter": "favorites",
+      "phrases": [
+        "open favorites",
+        "show favorites",
+        "show my favorite media"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "show-last-photo",
+      "action": "openLatestMedia",
+      "mediaType": "photo",
+      "phrases": [
+        "show last photo",
+        "open last photo",
+        "show my latest picture"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "show-last-video",
+      "action": "openLatestMedia",
+      "mediaType": "video",
+      "phrases": [
+        "show last video",
+        "open last video",
+        "play my latest video"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "show-last-capture",
+      "action": "openLatestMedia",
+      "mediaType": "all",
+      "phrases": [
+        "show last capture",
+        "show latest media",
+        "open last recording or photo"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "close-preview",
+      "action": "closeMediaViewer",
+      "phrases": [
+        "close preview",
+        "close photo",
+        "close video",
+        "exit preview"
       ],
       "enabled": true
     },
     {
       "id": "next-photo",
       "action": "nextMedia",
+      "mediaType": "photo",
       "phrases": [
         "next photo",
         "next picture",
@@ -38,11 +120,32 @@
     {
       "id": "previous-photo",
       "action": "previousMedia",
+      "mediaType": "photo",
       "phrases": [
         "previous photo",
         "previous picture",
         "go back one picture",
         "previous"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "next-video",
+      "action": "nextMedia",
+      "mediaType": "video",
+      "phrases": [
+        "next video",
+        "play next video"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "previous-video",
+      "action": "previousMedia",
+      "mediaType": "video",
+      "phrases": [
+        "previous video",
+        "play previous video"
       ],
       "enabled": true
     },
@@ -66,13 +169,147 @@
       "enabled": true
     },
     {
+      "id": "show-four-photos",
+      "action": "showMediaComparison",
+      "mediaType": "photo",
+      "count": 4,
+      "phrases": [
+        "show four photos",
+        "compare four photos",
+        "show four pictures at once"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "show-two-videos",
+      "action": "showMediaComparison",
+      "mediaType": "video",
+      "count": 2,
+      "phrases": [
+        "show two videos",
+        "compare two videos",
+        "show two videos at once"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "show-mixed-media",
+      "action": "showMediaComparison",
+      "mediaType": "mixed",
+      "count": 4,
+      "maxVideos": 2,
+      "phrases": [
+        "compare photos and videos",
+        "show mixed media",
+        "show photos and videos together"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "select-all-photos",
+      "action": "selectVisibleMedia",
+      "mediaType": "photo",
+      "phrases": [
+        "select all photos on screen",
+        "select visible photos",
+        "select these pictures"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "select-all-videos",
+      "action": "selectVisibleMedia",
+      "mediaType": "video",
+      "phrases": [
+        "select all videos on screen",
+        "select visible videos"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "select-all-visible",
+      "action": "selectVisibleMedia",
+      "mediaType": "all",
+      "phrases": [
+        "select everything on screen",
+        "select all visible media",
+        "select all on screen"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "select-first-photo",
+      "action": "selectMediaPosition",
+      "mediaType": "photo",
+      "position": 1,
+      "phrases": [
+        "select first photo",
+        "select the first picture"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "clear-selection",
+      "action": "clearMediaSelection",
+      "phrases": [
+        "clear selection",
+        "deselect everything",
+        "cancel selection"
+      ],
+      "enabled": true
+    },
+    {
       "id": "favorite-media",
       "action": "favoriteSelected",
       "phrases": [
         "favorite this",
         "favorite this picture",
+        "favorite this photo",
         "favorite this video",
         "add to favorites"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "favorite-last-five-videos",
+      "action": "favoriteRecentMedia",
+      "mediaType": "video",
+      "count": 5,
+      "phrases": [
+        "favorite the last five videos",
+        "favorite my last five videos",
+        "save last five videos to favorites"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "favorite-selected",
+      "action": "favoriteSelectedMedia",
+      "enabledValue": true,
+      "phrases": [
+        "favorite all selected",
+        "add selected to favorites"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "unfavorite-selected",
+      "action": "favoriteSelectedMedia",
+      "enabledValue": false,
+      "phrases": [
+        "remove selected from favorites",
+        "unfavorite selected"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "show-last-ten-photos",
+      "action": "showRecentMedia",
+      "mediaType": "photo",
+      "count": 10,
+      "phrases": [
+        "show last ten photos",
+        "show my ten newest pictures"
       ],
       "enabled": true
     },
@@ -83,7 +320,20 @@
       "phrases": [
         "delete this",
         "delete this photo",
-        "delete this video"
+        "delete this video",
+        "delete selected"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "delete-last-five-photos",
+      "action": "deleteRecentMedia",
+      "mediaType": "photo",
+      "count": 5,
+      "requiresConfirmation": true,
+      "phrases": [
+        "delete last five photos",
+        "delete my five newest pictures"
       ],
       "enabled": true
     }
