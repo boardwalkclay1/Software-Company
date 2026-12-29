@@ -1,0 +1,143 @@
+{
+  "module": "settings",
+  "version": 1,
+  "description": "Go Camera voice-controlled menu, settings, preferences, and hardware zoom action rules.",
+  "settings": {
+    "defaultZoomStep": 0.5,
+    "maxPhotoTimerSeconds": 60,
+    "persistPreferences": true,
+    "hardwareZoomOnly": true,
+    "allowMenuDuringRecording": true,
+    "allowSettingsDuringRecording": true
+  },
+  "actions": {
+    "openControlsMenu": {
+      "handler": "openControlsMenu",
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "closeControlsMenu": {
+      "handler": "closeControlsMenu",
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "toggleControlsMenu": {
+      "handler": "toggleControlsMenu",
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "openSettings": {
+      "handler": "openSettings",
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "closeSettings": {
+      "handler": "closeSettings",
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "scrollSettings": {
+      "handler": "scrollSettings",
+      "defaults": {
+        "direction": "down",
+        "distance": 300
+      },
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "navigateSettingsSection": {
+      "handler": "navigateSettingsSection",
+      "allowedSections": [
+        "camera",
+        "voice",
+        "metadata"
+      ],
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "setPhotoTimer": {
+      "handler": "setPhotoTimer",
+      "limits": {
+        "seconds": {
+          "min": 0,
+          "max": 60
+        }
+      },
+      "feedback": {
+        "complete": "saving",
+        "error": "error"
+      }
+    },
+    "setLocationSaving": {
+      "handler": "setLocationSaving",
+      "feedback": {
+        "complete": "saving",
+        "error": "error"
+      }
+    },
+    "setSplashScreen": {
+      "handler": "setSplashScreen",
+      "feedback": {
+        "complete": "saving",
+        "error": "error"
+      }
+    },
+    "adjustZoom": {
+      "handler": "adjustZoom",
+      "defaults": {
+        "direction": "in",
+        "step": 0.5
+      },
+      "requiresCamera": true,
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "setZoomLevel": {
+      "handler": "setZoomLevel",
+      "requiresCamera": true,
+      "limits": {
+        "level": {
+          "min": 1,
+          "max": 20
+        }
+      },
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "resetZoom": {
+      "handler": "resetZoom",
+      "requiresCamera": true,
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "showZoomControl": {
+      "handler": "showZoomControl",
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    }
+  }
+}
