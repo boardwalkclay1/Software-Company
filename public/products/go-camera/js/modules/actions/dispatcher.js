@@ -19,13 +19,10 @@ import { createSharingActions } from "./sharing-actions.js";
 import { createMetadataActions } from "./metadata-actions.js";
 
 const handlers = new Map();
+const actionGroups = new Map();
 const runningActions = new Set();
 
 let initialized = false;
-
-/* ACTION GROUPS */
-
-const actionGroups = new Map();
 
 /* REGISTER ACTIONS */
 
@@ -57,10 +54,8 @@ export function initializeActions(context = {}) {
 
   /*
    * Registration order matters.
-   *
-   * Navigation is registered after video and gallery
-   * so shared actions such as openCamera use the
-   * navigation handler.
+   * Navigation follows video and gallery,
+   * so shared actions use navigation handlers.
    */
 
   const modules = [
@@ -76,9 +71,7 @@ export function initializeActions(context = {}) {
 
   for (const [moduleName, actions] of modules) {
     if (!actions || typeof actions !== "object") {
-      throw new Error(
-        `Invalid action module: ${moduleName}`
-      );
+      throw new Error(`Invalid action module: ${moduleName}`);
     }
 
     registerActions(actions, moduleName);
@@ -97,9 +90,7 @@ export function initializeActions(context = {}) {
 
 function validateAction(command) {
   if (!initialized) {
-    throw new Error(
-      "Go Camera actions are not initialized."
-    );
+    throw new Error("Go Camera actions are not initialized.");
   }
 
   if (
@@ -107,20 +98,83 @@ function validateAction(command) {
     typeof command.action !== "string" ||
     !command.action.trim()
   ) {
-    throw new Error(
-      "Voice command has no valid action."
-    );
+    throw new Error("Voice command has no valid action.");
   }
 
   const action = command.action.trim();
 
   if (!handlers.has(action)) {
-    throw new Error(
-      `Action not registered: ${action}`
-    );
+    throw new Error(`Action not registered: ${action}`);
   }
 
   return action;
 }
 
-/* EXECUTE JSON ACTION
+/* EXECUTE JSON ACTION */
+
+export async function dispatchAction(command, context = {}) {
+  const action = validateAction(command);
+  const handler = handlers.get(action);
+
+  /*
+   * Prevent duplicate execution of the same action,
+   * without blocking unrelated actions.
+   */
+
+  if (runningActions.has(action)) {
+    console.warn(
+      `[Go Camera] Action already running: ${action}`
+    );
+
+    return null;
+  }
+
+  runningActions.add(action);
+
+  try {
+    return await handler(command, context);
+  } catch (error) {
+    console.error(
+      `[Go Camera] Action failed: ${action}`,
+      error
+    );
+
+    throw error;
+  } finally {
+    runningActions.delete(action);
+  }
+}
+
+/* REGISTRY INFORMATION */
+
+export function hasAction(name) {
+  return handlers.has(name);
+}
+
+export function getRegisteredActions() {
+  return [...handlers.keys()];
+}
+
+export function isActionRunning() {
+  return runningActions.size > 0;
+}
+
+export function getActionModule(name) {
+  return actionGroups.get(name) || null;
+}
+
+export function getRunningActions() {
+  return [...runningActions];
+}
+
+/* RESET ACTION REGISTRY */
+
+export function resetActions() {
+  handlers.clear();
+  actionGroups.clear();
+  runningActions.clear();
+
+  initialized = false;
+
+  console.info("[Go Camera] Action registry reset");
+}
