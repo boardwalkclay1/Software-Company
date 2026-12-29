@@ -1,11 +1,68 @@
 {
   "module": "camera",
-  "version": 1,
+  "version": 2,
   "actions": {
+    "startCamera": {
+      "handler": "startCamera",
+      "permissions": ["camera"],
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "stopCamera": {
+      "handler": "stopCamera",
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
     "switchCamera": {
       "handler": "switchCamera",
       "permissions": ["camera"],
       "blockedWhileRecording": true,
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "setFacing": {
+      "handler": "setFacing",
+      "permissions": ["camera"],
+      "blockedWhileRecording": true,
+      "defaults": {
+        "facing": "environment"
+      },
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "setCameraMode": {
+      "handler": "setCameraMode",
+      "permissions": ["camera"],
+      "defaults": {
+        "mode": "standard"
+      },
+      "supportedModes": [
+        "standard",
+        "live-cinema",
+        "pro",
+        "portrait",
+        "night",
+        "sports",
+        "macro",
+        "landscape",
+        "monochrome",
+        "document",
+        "timelapse",
+        "slow-motion",
+        "hdr",
+        "custom"
+      ],
       "feedback": {
         "start": "processing",
         "complete": "idle",
@@ -61,12 +118,271 @@
         "error": "error"
       }
     },
+    "setZoomPercent": {
+      "handler": "setZoomPercent",
+      "permissions": ["camera"],
+      "requiresCapability": "zoom",
+      "defaults": {
+        "percent": 0
+      },
+      "range": {
+        "min": 0,
+        "max": 100,
+        "step": 1
+      },
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "adjustZoomPercent": {
+      "handler": "adjustZoomPercent",
+      "permissions": ["camera"],
+      "requiresCapability": "zoom",
+      "defaults": {
+        "percent": 10,
+        "direction": "in"
+      },
+      "range": {
+        "min": 0,
+        "max": 100,
+        "step": 1
+      },
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "setZoom": {
+      "handler": "setZoom",
+      "permissions": ["camera"],
+      "requiresCapability": "zoom",
+      "defaults": {
+        "level": 1
+      },
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "setZoomLimit": {
+      "handler": "setZoomLimit",
+      "permissions": ["camera"],
+      "requiresCapability": "zoom",
+      "defaults": {
+        "limit": "min"
+      },
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "resetZoom": {
+      "handler": "resetZoom",
+      "permissions": ["camera"],
+      "requiresCapability": "zoom",
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "startCinematicZoom": {
+      "handler": "startCinematicZoom",
+      "permissions": ["camera"],
+      "requiresCapability": "zoom",
+      "requiresRecording": true,
+      "defaults": {
+        "direction": "in",
+        "durationSeconds": 10,
+        "repeat": false
+      },
+      "supportedDirections": ["in", "out", "pulse"],
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "setZoomDuration": {
+      "handler": "setZoomDuration",
+      "defaults": {
+        "seconds": 10
+      },
+      "range": {
+        "min": 2,
+        "max": 60,
+        "step": 1
+      },
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "stopCinematicZoom": {
+      "handler": "stopCinematicZoom",
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
     "toggleMirror": {
       "handler": "toggleMirror",
       "defaults": {
         "enabledValue": false
       },
       "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "setMirror": {
+      "handler": "setMirror",
+      "defaults": {
+        "enabledValue": false
+      },
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "setFocusMode": {
+      "handler": "setFocusMode",
+      "permissions": ["camera"],
+      "requiresCapability": "focusMode",
+      "defaults": {
+        "mode": "auto"
+      },
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "adjustFocus": {
+      "handler": "adjustFocus",
+      "permissions": ["camera"],
+      "requiresCapability": "focusDistance",
+      "defaults": {
+        "direction": "near",
+        "step": 0.1
+      },
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "setExposureMode": {
+      "handler": "setExposureMode",
+      "permissions": ["camera"],
+      "requiresCapability": "exposureMode",
+      "defaults": {
+        "mode": "auto"
+      },
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "adjustExposure": {
+      "handler": "adjustExposure",
+      "permissions": ["camera"],
+      "requiresCapability": "exposureCompensation",
+      "defaults": {
+        "direction": "up",
+        "step": 0.1
+      },
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "setWhiteBalance": {
+      "handler": "setWhiteBalance",
+      "permissions": ["camera"],
+      "requiresCapability": "whiteBalanceMode",
+      "defaults": {
+        "mode": "auto"
+      },
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "setPhotoQuality": {
+      "handler": "setPhotoQuality",
+      "defaults": {
+        "quality": "high"
+      },
+      "supportedQualities": ["standard", "high", "maximum"],
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "setFaceDetection": {
+      "handler": "setFaceDetection",
+      "defaults": {
+        "enabledValue": false
+      },
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "setPortraitBlur": {
+      "handler": "setPortraitBlur",
+      "defaults": {
+        "enabledValue": false
+      },
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "setGrid": {
+      "handler": "setGrid",
+      "defaults": {
+        "enabledValue": false
+      },
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "setLevel": {
+      "handler": "setLevel",
+      "defaults": {
+        "enabledValue": false
+      },
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "showControls": {
+      "handler": "showControls",
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "hideControls": {
+      "handler": "hideControls",
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "getCameraStatus": {
+      "handler": "getCameraStatus",
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "resetCamera": {
+      "handler": "resetCamera",
+      "feedback": {
+        "start": "processing",
         "complete": "idle",
         "error": "error"
       }
