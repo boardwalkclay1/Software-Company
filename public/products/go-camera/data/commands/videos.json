@@ -1,18 +1,46 @@
 {
   "module": "videos",
-  "version": 1,
+  "version": 4,
   "commands": [
     {
       "id": "show-videos",
       "action": "openGallery",
       "filter": "video",
       "phrases": [
-        "show videos",
         "show my videos",
-        "open videos",
         "open my videos",
         "show video gallery",
-        "open video gallery"
+        "open video gallery",
+        "take me to my videos",
+        "let me see my recordings",
+        "show all my recordings",
+        "where are my videos",
+        "bring up my videos",
+        "go to video library",
+        "show recorded clips",
+        "open my recorded clips",
+        "let me look at my videos",
+        "pull up my videos",
+        "show the videos I recorded"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "return-camera-from-video",
+      "action": "openCamera",
+      "phrases": [
+        "go back to the live camera",
+        "leave video playback and return to camera",
+        "take me back to shooting",
+        "exit videos and show camera",
+        "close videos and return to camera",
+        "I'm done watching videos",
+        "let me film again",
+        "return to camera preview",
+        "leave the video gallery",
+        "back to filming",
+        "show the live camera again",
+        "take me out of videos"
       ],
       "enabled": true
     },
@@ -25,7 +53,15 @@
         "play selected video",
         "start playback",
         "resume video",
-        "resume playback"
+        "resume playback",
+        "play the clip",
+        "start the video",
+        "continue playing",
+        "keep playing",
+        "let the video play",
+        "play my recording",
+        "watch this clip",
+        "unpause the video"
       ],
       "enabled": true
     },
@@ -36,7 +72,14 @@
         "pause video",
         "pause this video",
         "pause playback",
-        "hold video"
+        "hold video",
+        "pause the clip",
+        "hold the playback",
+        "freeze playback",
+        "pause my recording",
+        "stop playback for now",
+        "hold it right there",
+        "pause right here"
       ],
       "enabled": true
     },
@@ -48,7 +91,13 @@
         "restart this video",
         "play from beginning",
         "start video over",
-        "replay video"
+        "replay video",
+        "play it from the start",
+        "go to the beginning of the video",
+        "start the clip again",
+        "watch it again from the beginning",
+        "rewind to the start",
+        "play that again from the top"
       ],
       "enabled": true
     },
@@ -61,7 +110,13 @@
         "skip forward 10 seconds",
         "forward ten seconds",
         "forward 10 seconds",
-        "jump ahead ten seconds"
+        "jump ahead ten seconds",
+        "move forward ten seconds",
+        "go ahead ten seconds",
+        "fast forward ten seconds",
+        "skip ahead 10 seconds",
+        "jump forward ten seconds",
+        "advance the video ten seconds"
       ],
       "enabled": true
     },
@@ -74,7 +129,13 @@
         "go back 10 seconds",
         "rewind ten seconds",
         "rewind 10 seconds",
-        "skip back ten seconds"
+        "skip back ten seconds",
+        "move back ten seconds",
+        "jump back 10 seconds",
+        "rewind the clip ten seconds",
+        "go backwards ten seconds",
+        "back up the video ten seconds",
+        "skip backward ten seconds"
       ],
       "enabled": true
     },
@@ -85,7 +146,130 @@
         "edit this video",
         "edit selected video",
         "open video editor",
-        "edit current video"
+        "edit current video",
+        "let me edit this clip",
+        "take me to video editing",
+        "open editing tools for this video",
+        "I want to edit this recording",
+        "modify this video",
+        "make changes to this clip",
+        "bring up video editor",
+        "start editing this video"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "play-last-video-mini",
+      "action": "openMiniVideo",
+      "mediaType": "video",
+      "position": "bottom-right",
+      "source": "latest",
+      "allowWhileRecording": true,
+      "phrases": [
+        "play my last video in the corner",
+        "show my last video in a small window",
+        "play last video while recording",
+        "show latest video over camera",
+        "open mini video player",
+        "play my latest recording in the corner",
+        "put my last video at the bottom right",
+        "show the last clip while filming",
+        "play the last clip in picture in picture",
+        "let me watch my last video while recording"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "play-two-videos",
+      "action": "openDualVideo",
+      "mediaType": "video",
+      "count": 2,
+      "layout": "side-by-side",
+      "source": "latest-two",
+      "allowWhileRecording": true,
+      "muted": true,
+      "phrases": [
+        "play two videos at once",
+        "show two videos side by side",
+        "play my last two videos",
+        "compare my last two recordings",
+        "open two video players",
+        "show two clips together",
+        "put two videos on the screen",
+        "play two videos while recording",
+        "show two small videos over the camera",
+        "compare two videos while filming",
+        "play the last two clips together",
+        "open dual video mode"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "close-mini-video",
+      "action": "closeMiniVideo",
+      "phrases": [
+        "close mini video",
+        "hide small video",
+        "close video overlay",
+        "remove video from corner",
+        "close picture in picture",
+        "hide the last video"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "close-dual-video",
+      "action": "closeDualVideo",
+      "phrases": [
+        "close both videos",
+        "hide both video players",
+        "exit dual video mode",
+        "remove the two videos",
+        "close side by side videos"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "pause-mini-video",
+      "action": "pauseMiniVideo",
+      "phrases": [
+        "pause mini video",
+        "pause corner video",
+        "pause the small video",
+        "hold the video overlay"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "resume-mini-video",
+      "action": "resumeMiniVideo",
+      "phrases": [
+        "resume mini video",
+        "play corner video",
+        "continue small video",
+        "resume video overlay"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "pause-both-videos",
+      "action": "pauseDualVideo",
+      "phrases": [
+        "pause both videos",
+        "pause the two clips",
+        "stop both video players",
+        "hold both videos"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "resume-both-videos",
+      "action": "resumeDualVideo",
+      "phrases": [
+        "play both videos",
+        "resume both videos",
+        "continue both clips",
+        "start both video players"
       ],
       "enabled": true
     }
