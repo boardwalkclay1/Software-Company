@@ -1,0 +1,48 @@
+{
+  "name": "Go Camera Voice Command Registry",
+  "version": 1,
+  "description": "Registers JSON voice command configurations for Go Camera.",
+  "basePath": "/products/go-camera/data/commands/",
+  "modules": [
+    {
+      "id": "camera",
+      "file": "camera.json",
+      "enabled": true
+    },
+    {
+      "id": "gallery",
+      "file": "gallery.json",
+      "enabled": true
+    },
+    {
+      "id": "ghost-icon",
+      "file": "ghost-icon.json",
+      "enabled": true
+    },
+    {
+      "id": "navigation",
+      "file": "navigation.json",
+      "enabled": true
+    },
+    {
+      "id": "photos",
+      "file": "photos.json",
+      "enabled": true
+    },
+    {
+      "id": "recording",
+      "file": "recording.json",
+      "enabled": true
+    },
+    {
+      "id": "videos",
+      "file": "videos.json",
+      "enabled": true
+    },
+    {
+      "id": "voice-notes",
+      "file": "voice-notes.json",
+      "enabled": true
+    }
+  ]
+}
