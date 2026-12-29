@@ -2,33 +2,38 @@
  * GO CAMERA - MEDIA GALLERY
  * Go Time Software
  *
- * Photos, videos, voice notes and favorites.
- * Bulk selection, deletion, sharing and downloads.
- * Comparison and recent-media browsing.
+ * Main Gallery interface.
+ * Uses Storage, Organizer and Comparison modules.
  *
- * Full-screen media viewer with video sound.
- * In-app deletion confirmation.
- *
- * CSS: css/modules/gallery.css
+ * Photos, videos, audio, favorites, selection,
+ * full-screen playback, downloads, sharing
+ * and voice-compatible deletion confirmation.
  */
 
 import { goStorage } from "./storage.js";
+import { GoOrganizer } from "./organizer.js";
 import { GoGalleryComparison } from "./gallery-comparison.js";
 
 export class GoGallery {
   constructor(container) {
     this.container = container;
     this.items = [];
-    this.urls = [];
+    this.urls = new Map();
     this.filter = "all";
-
-    this.onSelect = null;
-    this.viewer = null;
-    this.viewerURL = null;
 
     this.selected = new Set();
     this.selectionMode = false;
     this.busy = false;
+
+    this.viewer = null;
+    this.viewerURL = null;
+    this.onSelect = null;
+    this.onPendingDeleteChange = null;
+
+    this.pendingDelete = null;
+    this.confirmationElement = null;
+    this.confirmationTimer = null;
+    this.confirmationTimeout = 20000;
 
     this.comparison = new GoGalleryComparison(goStorage);
     this.recentIds = null;
@@ -37,21 +42,11 @@ export class GoGallery {
     this.toolbar = null;
     this.status = null;
 
-    this.pendingDelete = null;
-    this.confirmationElement = null;
-    this.confirmationTimer = null;
-    this.confirmationTimeout = 20000;
-
     this.createNavigation();
     this.createToolbar();
   }
 
   /* UTILITIES */
-
-  clearURLs() {
-    this.urls.forEach(url => URL.revokeObjectURL(url));
-    this.urls = [];
-  }
 
   report(error) {
     console.error("[Go Camera Gallery]", error);
@@ -59,9 +54,7 @@ export class GoGallery {
   }
 
   setStatus(text) {
-    if (this.status) {
-      this.status.textContent = text;
-    }
+    if (this.status) this.status.textContent = text;
   }
 
   createButton(text, className, callback) {
@@ -71,6 +64,36 @@ export class GoGallery {
     button.textContent = text;
     button.addEventListener("click", callback);
     return button;
+  }
+
+  getURL(item) {
+    if (!this.urls.has(item.id)) {
+      this.urls.set(
+        item.id,
+        URL.createObjectURL(item.blob)
+      );
+    }
+
+    return this.urls.get(item.id);
+  }
+
+  cleanupURLs() {
+    const valid = new Set(this.items.map(item => item.id));
+
+    for (const [id, url] of this.urls) {
+      if (!valid.has(id)) {
+        URL.revokeObjectURL(url);
+        this.urls.delete(id);
+      }
+    }
+  }
+
+  clearURLs() {
+    for (const url of this.urls.values()) {
+      URL.revokeObjectURL(url);
+    }
+
+    this.urls.clear();
   }
 
   getFilteredItems() {
@@ -105,50 +128,47 @@ export class GoGallery {
     if (!this.container?.parentElement) return;
 
     const parent = this.container.parentElement;
-    let navigation = parent.querySelector(".go-gallery-navigation");
+    let nav = parent.querySelector(".go-gallery-navigation");
 
-    if (!navigation) {
-      navigation = document.createElement("nav");
-      navigation.className = "go-gallery-navigation";
-      navigation.setAttribute("aria-label", "Gallery categories");
-      parent.insertBefore(navigation, this.container);
+    if (!nav) {
+      nav = document.createElement("nav");
+      nav.className = "go-gallery-navigation";
+      nav.setAttribute("aria-label", "Gallery categories");
+      parent.insertBefore(nav, this.container);
     }
 
-    navigation.replaceChildren();
+    nav.replaceChildren();
 
-    const filters = [
+    for (const [filter, label] of [
       ["all", "All"],
       ["photo", "Photos"],
       ["video", "Videos"],
       ["audio", "Voice Notes"],
       ["favorites", "Favorites"]
-    ];
-
-    filters.forEach(([value, label]) => {
+    ]) {
       const button = this.createButton(
         label,
         "go-gallery-tab",
-        () => this.setFilter(value)
+        () => this.setFilter(filter)
       );
 
-      button.dataset.filter = value;
-      navigation.append(button);
-    });
+      button.dataset.filter = filter;
+      nav.append(button);
+    }
 
-    this.navigation = navigation;
+    this.navigation = nav;
   }
 
   updateNavigation() {
     this.navigation?.querySelectorAll(".go-gallery-tab")
       .forEach(button => {
         const active = button.dataset.filter === this.filter;
-
         button.classList.toggle("active", active);
         button.setAttribute("aria-pressed", String(active));
       });
   }
 
-  /* BULK TOOLBAR */
+  /* TOOLBAR */
 
   createToolbar() {
     if (!this.container?.parentElement) return;
@@ -165,38 +185,32 @@ export class GoGallery {
     toolbar.replaceChildren();
 
     this.selectButton = this.createButton(
-      "Select",
-      "go-gallery-action",
+      "Select", "go-gallery-action",
       () => this.toggleSelectionMode()
     );
 
     this.selectAllButton = this.createButton(
-      "Select All",
-      "go-gallery-action",
+      "Select All", "go-gallery-action",
       () => this.selectAll()
     );
 
     this.clearButton = this.createButton(
-      "Clear",
-      "go-gallery-action",
+      "Clear", "go-gallery-action",
       () => this.clearSelection()
     );
 
     this.shareButton = this.createButton(
-      "Share",
-      "go-gallery-action",
+      "Share", "go-gallery-action",
       () => this.shareSelected().catch(error => this.report(error))
     );
 
     this.downloadButton = this.createButton(
-      "Download",
-      "go-gallery-action",
+      "Download", "go-gallery-action",
       () => this.downloadSelected().catch(error => this.report(error))
     );
 
     this.deleteButton = this.createButton(
-      "Delete",
-      "go-gallery-action go-delete-btn",
+      "Delete", "go-gallery-action go-delete-btn",
       () => this.deleteSelected().catch(error => this.report(error))
     );
 
@@ -228,21 +242,23 @@ export class GoGallery {
       this.selectionMode ? "Done" : "Select";
 
     this.selectButton.classList.toggle(
-      "active",
-      this.selectionMode
+      "active", this.selectionMode
     );
 
-    this.selectAllButton.hidden = !this.selectionMode;
-    this.clearButton.hidden = !this.selectionMode;
-    this.shareButton.hidden = !this.selectionMode;
-    this.downloadButton.hidden = !this.selectionMode;
-    this.deleteButton.hidden = !this.selectionMode;
+    for (const button of [
+      this.selectAllButton,
+      this.clearButton,
+      this.shareButton,
+      this.downloadButton,
+      this.deleteButton
+    ]) {
+      button.hidden = !this.selectionMode;
+      button.disabled = this.busy;
+    }
 
-    this.shareButton.disabled = count === 0 || this.busy;
-    this.downloadButton.disabled = count === 0 || this.busy;
-    this.deleteButton.disabled = count === 0 || this.busy;
-    this.selectAllButton.disabled = this.busy;
-    this.clearButton.disabled = this.busy;
+    this.shareButton.disabled ||= count === 0;
+    this.downloadButton.disabled ||= count === 0;
+    this.deleteButton.disabled ||= count === 0;
     this.selectButton.disabled = this.busy;
 
     this.status.textContent = this.selectionMode
@@ -252,13 +268,9 @@ export class GoGallery {
 
   toggleSelectionMode() {
     if (this.busy) return;
-
     this.selectionMode = !this.selectionMode;
 
-    if (!this.selectionMode) {
-      this.selected.clear();
-    }
-
+    if (!this.selectionMode) this.selected.clear();
     this.render();
   }
 
@@ -286,25 +298,24 @@ export class GoGallery {
 
   clearSelection() {
     if (this.busy) return;
-
     this.selected.clear();
     this.render();
   }
 
-  /* LOAD AND FILTER */
+  /* LOAD */
 
   async load() {
     this.items = await goStorage.getAll();
 
-    const validIds = new Set(this.items.map(item => item.id));
+    const valid = new Set(this.items.map(item => item.id));
 
     for (const id of this.selected) {
-      if (!validIds.has(id)) {
-        this.selected.delete(id);
-      }
+      if (!valid.has(id)) this.selected.delete(id);
     }
 
+    this.cleanupURLs();
     this.render();
+
     return this.items;
   }
 
@@ -313,8 +324,6 @@ export class GoGallery {
     this.recentIds = null;
     this.render();
   }
-
-  /* COMPARISON AND RECENT MEDIA */
 
   async showComparison(ids) {
     this.closeViewer();
@@ -331,22 +340,13 @@ export class GoGallery {
     this.render();
   }
 
-  /* MEDIA PREVIEWS */
+  /* RENDER */
 
-  createPreview(item, url) {
+  createPreview(item) {
     if (item.type === "audio") {
       const preview = document.createElement("div");
       preview.className = "gallery-audio-preview";
-
-      const icon = document.createElement("span");
-      icon.className = "gallery-audio-icon";
-      icon.textContent = "♫";
-
-      const name = document.createElement("span");
-      name.className = "gallery-audio-name";
-      name.textContent = item.name || "Voice Note";
-
-      preview.append(icon, name);
+      preview.textContent = `♫ ${item.name || "Voice Note"}`;
       return preview;
     }
 
@@ -354,14 +354,11 @@ export class GoGallery {
       item.type === "video" ? "video" : "img"
     );
 
-    preview.src = url;
+    preview.src = this.getURL(item);
     preview.className = "gallery-preview";
 
     if (item.type === "video") {
-      // Gallery thumbnails stay silent.
-      // Full-screen playback uses a separate video element.
       preview.muted = true;
-      preview.defaultMuted = true;
       preview.preload = "metadata";
       preview.playsInline = true;
     } else {
@@ -375,9 +372,7 @@ export class GoGallery {
   render() {
     if (!this.container) return;
 
-    this.clearURLs();
     this.container.replaceChildren();
-
     this.updateNavigation();
     this.updateToolbar();
 
@@ -386,16 +381,7 @@ export class GoGallery {
     if (!items.length) {
       const empty = document.createElement("div");
       empty.className = "gallery-empty";
-
-      const title = document.createElement("strong");
-      title.textContent = "Nothing here yet";
-
-      const description = document.createElement("p");
-      description.textContent = this.filter === "audio"
-        ? "Your saved voice notes will appear here."
-        : "Captured media will appear here.";
-
-      empty.append(title, description);
+      empty.textContent = "Nothing here yet";
       this.container.append(empty);
       return;
     }
@@ -403,50 +389,31 @@ export class GoGallery {
     for (const item of items) {
       if (!(item.blob instanceof Blob)) continue;
 
-      const card = document.createElement("button");
-      card.type = "button";
-      card.className = "gallery-item";
-      card.dataset.type = item.type;
+      const card = this.createButton(
+        "", "gallery-item",
+        () => {
+          if (this.selectionMode) {
+            this.toggleSelected(item.id);
+          } else {
+            this.openItem(item.id).catch(error => this.report(error));
+          }
+        }
+      );
+
       card.dataset.mediaId = String(item.id);
+      card.dataset.type = item.type;
+      card.classList.toggle("selected", this.selected.has(item.id));
 
-      const isSelected = this.selected.has(item.id);
-
-      card.classList.toggle("selected", isSelected);
-      card.classList.toggle("selection-mode", this.selectionMode);
-
-      if (this.selectionMode) {
-        card.setAttribute("aria-pressed", String(isSelected));
-        card.setAttribute(
-          "aria-label",
-          `${isSelected ? "Deselect" : "Select"} ${item.name || "media"}`
-        );
-      }
-
-      const url = URL.createObjectURL(item.blob);
-      this.urls.push(url);
-
-      const preview = this.createPreview(item, url);
-
+      const preview = this.createPreview(item);
       const label = document.createElement("span");
       label.className = "gallery-label";
+      label.textContent = item.type === "video"
+        ? "▶ Video"
+        : item.type === "audio"
+          ? "♫ Voice Note"
+          : "Photo";
 
-      label.textContent =
-        item.type === "video" ? "▶ Video" :
-        item.type === "audio" ? "♫ Voice Note" :
-        "Photo";
-
-      const name = document.createElement("span");
-      name.className = "gallery-item-name";
-      name.textContent = item.name || "Untitled";
-
-      card.append(preview, label, name);
-
-      if (this.selectionMode) {
-        const indicator = document.createElement("span");
-        indicator.className = "gallery-select-indicator";
-        indicator.textContent = isSelected ? "✓" : "○";
-        card.append(indicator);
-      }
+      card.append(preview, label);
 
       if (item.favorite) {
         const star = document.createElement("span");
@@ -455,129 +422,71 @@ export class GoGallery {
         card.append(star);
       }
 
-      card.addEventListener("click", () => {
-        if (this.selectionMode) {
-          this.toggleSelected(item.id);
-        } else {
-          this.openItem(item.id).catch(error => this.report(error));
-        }
-      });
-
       this.container.append(card);
     }
   }
 
-  /* IN-APP DELETION CONFIRMATION */
+  /* DELETE CONFIRMATION */
+
+  notifyPending() {
+    this.onPendingDeleteChange?.(
+      Boolean(this.pendingDelete?.length)
+    );
+  }
 
   clearDeletePrompt() {
-    if (this.confirmationTimer !== null) {
-      clearTimeout(this.confirmationTimer);
-      this.confirmationTimer = null;
-    }
+    clearTimeout(this.confirmationTimer);
+    this.confirmationTimer = null;
 
     this.confirmationElement?.remove();
     this.confirmationElement = null;
     this.pendingDelete = null;
 
-    document.querySelectorAll(".pending-delete").forEach(element => {
-      element.classList.remove("pending-delete");
-    });
+    this.notifyPending();
   }
 
   requestDelete(ids) {
     if (this.busy) return false;
 
-    const uniqueIds = [...new Set(ids)].filter(id =>
+    const valid = [...new Set(ids)].filter(id =>
       this.items.some(item => item.id === id)
     );
 
-    if (!uniqueIds.length) {
-      this.setStatus("No media selected for deletion.");
-      return false;
-    }
+    if (!valid.length) return false;
 
     this.clearDeletePrompt();
-
-    this.pendingDelete = uniqueIds;
-
-    document.querySelectorAll("[data-media-id]").forEach(element => {
-      if (uniqueIds.some(id => String(id) === element.dataset.mediaId)) {
-        element.classList.add("pending-delete");
-      }
-    });
+    this.pendingDelete = valid;
+    this.notifyPending();
 
     const overlay = document.createElement("div");
     overlay.className = "go-delete-confirmation";
-    overlay.setAttribute("role", "dialog");
-    overlay.setAttribute("aria-modal", "true");
-    overlay.setAttribute("aria-label", "Confirm deletion");
-
-    Object.assign(overlay.style, {
-      position: "fixed",
-      inset: "0",
-      zIndex: "10000",
-      background: "rgba(0,0,0,0.88)",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      padding: "20px"
-    });
 
     const panel = document.createElement("div");
-
-    Object.assign(panel.style, {
-      width: "100%",
-      maxWidth: "420px",
-      padding: "25px",
-      borderRadius: "22px",
-      background: "#111722",
-      border: "1px solid #ffcc00",
-      color: "#ffffff",
-      textAlign: "center"
-    });
+    panel.className = "go-delete-panel";
 
     const question = document.createElement("p");
-    question.textContent = uniqueIds.length === 1
+    question.textContent = valid.length === 1
       ? "Permanently delete this file?"
-      : `Permanently delete ${uniqueIds.length} files?`;
-
-    const instructions = document.createElement("p");
-    instructions.textContent = "Say Yes or No, or use the buttons.";
-    instructions.style.color = "#ffcc00";
-
-    const buttons = document.createElement("div");
-
-    Object.assign(buttons.style, {
-      display: "flex",
-      justifyContent: "center",
-      gap: "12px",
-      marginTop: "20px"
-    });
+      : `Permanently delete ${valid.length} files?`;
 
     const yes = this.createButton(
-      "Yes, Delete",
-      "go-delete-btn",
+      "Yes, Delete", "go-delete-btn",
       () => this.confirmPendingDelete().catch(error => this.report(error))
     );
 
     const no = this.createButton(
-      "No, Keep",
-      "go-gallery-action",
+      "No, Keep", "go-gallery-action",
       () => this.cancelPendingDelete()
     );
 
-    buttons.append(yes, no);
-    panel.append(question, instructions, buttons);
+    panel.append(question, yes, no);
     overlay.append(panel);
     document.body.append(overlay);
 
     this.confirmationElement = overlay;
 
     this.confirmationTimer = setTimeout(() => {
-      if (this.pendingDelete) {
-        this.cancelPendingDelete();
-        this.setStatus("Deletion confirmation timed out.");
-      }
+      this.cancelPendingDelete();
     }, this.confirmationTimeout);
 
     no.focus();
@@ -589,38 +498,17 @@ export class GoGallery {
 
     const ids = [...this.pendingDelete];
     this.clearDeletePrompt();
-
     this.busy = true;
-    this.updateToolbar();
-
-    let deleted = 0;
-    const failures = [];
 
     try {
-      for (const id of ids) {
-        try {
-          await goStorage.delete(id);
-          this.selected.delete(id);
-          deleted++;
-        } catch (error) {
-          failures.push(id);
-          console.error("[Go Camera] Delete failed:", error);
-        }
-      }
+      await GoOrganizer.deleteMany(ids);
 
-      if (deleted) {
-        this.closeViewer();
-      }
-
+      ids.forEach(id => this.selected.delete(id));
+      this.closeViewer();
       await this.load();
 
-      this.setStatus(
-        failures.length
-          ? `${deleted} deleted; ${failures.length} failed`
-          : `${deleted} item(s) deleted`
-      );
-
-      return failures.length === 0;
+      this.setStatus(`${ids.length} file(s) deleted`);
+      return true;
     } finally {
       this.busy = false;
       this.updateToolbar();
@@ -629,28 +517,20 @@ export class GoGallery {
 
   cancelPendingDelete() {
     if (!this.pendingDelete) return false;
-
     this.clearDeletePrompt();
-    this.setStatus("Deletion canceled. Files kept.");
+    this.setStatus("Deletion canceled");
     return true;
   }
 
   async deleteSelected() {
-    if (this.busy) return false;
-
-    const items = this.getSelectedItems();
-    if (!items.length) return false;
-
-    return this.requestDelete(items.map(item => item.id));
+    return this.requestDelete(
+      this.getSelectedItems().map(item => item.id)
+    );
   }
 
   /* DOWNLOAD */
 
   downloadItem(item) {
-    if (!(item.blob instanceof Blob)) {
-      throw new Error("Invalid media file.");
-    }
-
     const url = URL.createObjectURL(item.blob);
     const link = document.createElement("a");
 
@@ -665,82 +545,46 @@ export class GoGallery {
   }
 
   async downloadSelected() {
-    if (this.busy) return;
-
-    const items = this.getSelectedItems();
-    if (!items.length) return;
-
-    for (const item of items) {
+    for (const item of this.getSelectedItems()) {
       this.downloadItem(item);
     }
-
-    this.setStatus(`Requested ${items.length} download(s)`);
   }
 
-  /* NATIVE SHARING */
+  /* SHARE */
 
   async shareSelected() {
-    if (this.busy) return;
-
     const items = this.getSelectedItems();
     if (!items.length) return;
 
-    if (
-      !navigator.share ||
-      !navigator.canShare ||
-      typeof File === "undefined"
-    ) {
-      this.setStatus(
-        "Sharing is unavailable. Use Download instead."
-      );
+    if (!navigator.share || !navigator.canShare) {
+      this.setStatus("Sharing unavailable. Use Download.");
       return;
     }
 
-    const files = items.map(item => {
-      const name = item.name || `go-camera-${item.id}`;
-
-      return new File([item.blob], name, {
-        type: item.blob.type || "application/octet-stream"
-      });
-    });
+    const files = items.map(item =>
+      new File(
+        [item.blob],
+        item.name || "go-camera-media",
+        { type: item.blob.type }
+      )
+    );
 
     if (!navigator.canShare({ files })) {
-      this.setStatus(
-        "This device cannot share these files together. Try fewer items or use Download."
-      );
+      this.setStatus("Device cannot share these files.");
       return;
     }
 
-    this.busy = true;
-    this.updateToolbar();
-
-    try {
-      await navigator.share({
-        files,
-        title: "Go Camera Media"
-      });
-
-      this.setStatus("Share sheet completed");
-    } catch (error) {
-      if (error.name !== "AbortError") {
-        this.report(error);
-      }
-    } finally {
-      this.busy = false;
-      this.updateToolbar();
-    }
+    await navigator.share({
+      files,
+      title: "Go Camera Media"
+    });
   }
 
-  /* FULL-SCREEN MEDIA VIEWER */
+  /* FULL-SCREEN VIEWER */
 
   async openItem(id) {
-    this.comparison.close();
-
     const item = await goStorage.get(id);
-
-    if (!item || !(item.blob instanceof Blob)) {
-      return;
-    }
+    if (!item) return;
 
     this.closeViewer();
 
@@ -749,224 +593,92 @@ export class GoGallery {
 
     const viewer = document.createElement("div");
     viewer.className = "go-media-viewer";
-    viewer.setAttribute("role", "dialog");
-    viewer.setAttribute("aria-modal", "true");
-    viewer.setAttribute("aria-label", "Media viewer");
-
-    // Fill the screen independently of Gallery CSS.
-    Object.assign(viewer.style, {
-      position: "fixed",
-      inset: "0",
-      width: "100%",
-      height: "100dvh",
-      zIndex: "9000",
-      background: "#000000",
-      display: "flex",
-      flexDirection: "column",
-      alignItems: "center",
-      overflowY: "auto",
-      overscrollBehavior: "contain"
-    });
 
     const close = this.createButton(
-      "✕ Close",
-      "go-viewer-close",
+      "✕ Close", "go-viewer-close",
       () => this.closeViewer()
     );
 
-    Object.assign(close.style, {
-      position: "absolute",
-      top: "max(16px, env(safe-area-inset-top))",
-      right: "16px",
-      zIndex: "2",
-      borderRadius: "999px",
-      padding: "11px 16px",
-      border: "1px solid #ffcc00",
-      background: "#111722",
-      color: "#ffffff",
-      cursor: "pointer"
-    });
-
     const media = document.createElement(
-      item.type === "video" ? "video" :
-      item.type === "audio" ? "audio" : "img"
+      item.type === "video"
+        ? "video"
+        : item.type === "audio"
+          ? "audio"
+          : "img"
     );
 
     media.src = url;
     media.className = "go-media-full";
 
-    if (item.type === "video") {
+    if (item.type === "video" || item.type === "audio") {
       media.controls = true;
       media.muted = false;
-      media.defaultMuted = false;
-      media.volume = 1;
-      media.playsInline = true;
-      media.preload = "auto";
-
-      Object.assign(media.style, {
-        width: "100%",
-        maxWidth: "100%",
-        height: "100%",
-        maxHeight: "100dvh",
-        objectFit: "contain",
-        background: "#000000"
-      });
-
-      media.addEventListener("volumechange", () => {
-        if (media.muted) {
-          this.setStatus("Video is muted.");
-        }
-      });
-    } else if (item.type === "audio") {
-      media.controls = true;
-      media.muted = false;
-      media.volume = 1;
       media.preload = "metadata";
-
-      Object.assign(media.style, {
-        width: "min(90%, 600px)",
-        margin: "auto"
-      });
-    } else {
-      media.alt = item.name || "Photo";
-
-      Object.assign(media.style, {
-        width: "100%",
-        height: "100%",
-        maxHeight: "100dvh",
-        objectFit: "contain"
-      });
     }
 
-    const details = document.createElement("div");
-    details.className = "go-media-details";
-
-    const title = document.createElement("h3");
-    title.textContent = item.name || "Untitled";
-
-    const category = document.createElement("p");
-    category.textContent =
-      `Category: ${item.category || "Uncategorized"}`;
-
-    const date = document.createElement("p");
-    date.textContent = item.createdAt
-      ? new Date(item.createdAt).toLocaleString()
-      : "";
+    if (item.type === "video") {
+      media.playsInline = true;
+      media.volume = 1;
+    }
 
     const actions = document.createElement("div");
     actions.className = "go-media-actions";
 
     const favorite = this.createButton(
-      item.favorite ? "★ Remove Favorite" : "☆ Add Favorite",
+      item.favorite ? "★ Unfavorite" : "☆ Favorite",
       "go-gallery-action",
       async () => {
-        try {
-          const updated = await goStorage.update(item.id, {
-            favorite: !item.favorite
-          });
-
-          item.favorite = updated.favorite;
-          favorite.textContent = item.favorite
-            ? "★ Remove Favorite"
-            : "☆ Add Favorite";
-
-          await this.load();
-        } catch (error) {
-          this.report(error);
-        }
+        const updated = await GoOrganizer.toggleFavorite(item.id);
+        item.favorite = updated.favorite;
+        favorite.textContent = item.favorite
+          ? "★ Unfavorite"
+          : "☆ Favorite";
+        await this.load();
       }
     );
 
     const download = this.createButton(
-      "Download",
-      "go-gallery-action",
+      "Download", "go-gallery-action",
       () => this.downloadItem(item)
     );
 
-    const share = this.createButton(
-      "Share",
-      "go-gallery-action",
-      async () => {
-        const previous = new Set(this.selected);
-
-        this.selected.clear();
-        this.selected.add(item.id);
-
-        try {
-          await this.shareSelected();
-        } finally {
-          this.selected = previous;
-          this.updateToolbar();
-        }
-      }
-    );
-
     const remove = this.createButton(
-      "Delete",
-      "go-delete-btn",
+      "Delete", "go-delete-btn",
       () => this.requestDelete([item.id])
     );
 
-    viewer.addEventListener("click", event => {
-      if (event.target === viewer) {
-        this.closeViewer();
-      }
-    });
-
-    actions.append(favorite, download, share, remove);
-    details.append(title, category, date, actions);
-
-    // Video occupies the main screen.
-    // Details remain available below the video.
-    viewer.append(close, media, details);
-
+    actions.append(favorite, download, remove);
+    viewer.append(close, media, actions);
     document.body.append(viewer);
-    this.viewer = viewer;
 
-    if (typeof this.onSelect === "function") {
-      this.onSelect(item.id);
-    }
+    this.viewer = viewer;
+    this.onSelect?.(item.id);
 
     if (item.type === "video") {
-      // Playback is requested after the user taps the Gallery item.
-      // Browsers may still require pressing Play.
-      media.play().catch(() => {
-        this.setStatus("Tap Play to watch the video.");
-      });
+      media.play().catch(() => {});
     }
 
     close.focus();
   }
 
-  /* CLOSE VIEWER */
-
   closeViewer() {
-    if (this.viewer) {
-      this.viewer.querySelectorAll("audio, video")
-        .forEach(media => {
-          media.pause();
-        });
+    this.viewer?.querySelectorAll("audio, video")
+      .forEach(media => media.pause());
 
-      this.viewer.remove();
-      this.viewer = null;
-    }
+    this.viewer?.remove();
+    this.viewer = null;
 
     if (this.viewerURL) {
       URL.revokeObjectURL(this.viewerURL);
       this.viewerURL = null;
     }
-
-    this.comparison.close();
   }
-
-  /* CLEANUP */
 
   destroy() {
     this.clearDeletePrompt();
     this.closeViewer();
     this.clearURLs();
     this.selected.clear();
-
     this.comparison.close();
     this.navigation?.remove();
     this.toolbar?.remove();
