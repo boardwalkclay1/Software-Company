@@ -2,16 +2,10 @@
  * GO CAMERA - RECORDING ACTIONS
  * Go Time Software
  *
- * Uses the existing GoRecorder and GoCamera modules.
+ * Uses existing GoRecorder and GoCamera modules.
  *
- * Supports:
- * - Start recording
- * - Stop recording
- * - Timed recording
- * - Seconds and minutes
- * - Microphone validation
- * - Recording status
- * - Elapsed recording time
+ * Start, stop, timed recording, microphone checks,
+ * recording status and elapsed-time reporting.
  *
  * No hardcoded spoken phrases.
  * No additional imports.
@@ -49,12 +43,6 @@ export function createRecordingActions(context) {
   }
 
   function getDuration(command = {}) {
-    /*
-     * Commands may provide:
-     * - duration in seconds
-     * - minutes, converted to seconds
-     */
-
     if (
       command.minutes !== undefined &&
       command.minutes !== null
@@ -96,11 +84,6 @@ export function createRecordingActions(context) {
     if (recorder.isRecording()) {
       throw new Error("Already recording.");
     }
-
-    /*
-     * Switch to video mode before starting.
-     * The existing camera stream is preserved.
-     */
 
     setMode("video");
 
@@ -172,6 +155,7 @@ export function createRecordingActions(context) {
 
       if (!recorder.isRecording()) {
         message("No recording is active");
+
         return {
           recording: false,
           seconds: 0
@@ -182,4 +166,14 @@ export function createRecordingActions(context) {
       const remainder = seconds % 60;
 
       message(
-        `Recording time
+        `Recording time ${minutes} minutes ${remainder} seconds`
+      );
+
+      return {
+        recording: true,
+        seconds,
+        minutes
+      };
+    }
+  };
+}
