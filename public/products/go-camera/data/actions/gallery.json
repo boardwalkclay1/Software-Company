@@ -1,6 +1,26 @@
 {
   "module": "gallery",
-  "version": 1,
+  "version": 3,
+  "description": "Go Camera Gallery actions for browsing, selection, full-screen media, favorites, sharing, downloads, and voice-confirmed deletion.",
+  "settings": {
+    "defaultFilter": "all",
+    "allowedFilters": [
+      "all",
+      "photo",
+      "video",
+      "audio",
+      "favorites"
+    ],
+    "fullScreenViewer": true,
+    "videoPlaybackControls": true,
+    "videoPlaybackMuted": false,
+    "videoPlaybackVolume": 1,
+    "selectionHighlight": "yellow",
+    "pendingDeletionHighlight": "red",
+    "requireDeleteConfirmation": true,
+    "voiceConfirmationEnabled": true,
+    "confirmationTimeoutSeconds": 20
+  },
   "actions": {
     "openGallery": {
       "handler": "openGallery",
@@ -11,6 +31,7 @@
         "all",
         "photo",
         "video",
+        "audio",
         "favorites"
       ],
       "feedback": {
@@ -22,6 +43,9 @@
     "nextMedia": {
       "handler": "nextMedia",
       "requiresGallery": true,
+      "defaults": {
+        "mediaType": "all"
+      },
       "feedback": {
         "complete": "idle",
         "error": "error"
@@ -29,6 +53,73 @@
     },
     "previousMedia": {
       "handler": "previousMedia",
+      "requiresGallery": true,
+      "defaults": {
+        "mediaType": "all"
+      },
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "openSelectedMedia": {
+      "handler": "openSelectedMedia",
+      "requiresSelection": true,
+      "defaults": {
+        "viewMode": "fullscreen"
+      },
+      "viewer": {
+        "fullScreen": true,
+        "videoControls": true,
+        "muted": false,
+        "volume": 1,
+        "allowClose": true
+      },
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "closeMediaViewer": {
+      "handler": "closeMediaViewer",
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "selectMediaPosition": {
+      "handler": "selectMediaPosition",
+      "requiresGallery": true,
+      "defaults": {
+        "mediaType": "all",
+        "position": 1
+      },
+      "parameters": {
+        "position": {
+          "type": "integer",
+          "min": 1,
+          "max": 1000
+        }
+      },
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "selectVisibleMedia": {
+      "handler": "selectVisibleMedia",
+      "requiresGallery": true,
+      "defaults": {
+        "mediaType": "all"
+      },
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "clearMediaSelection": {
+      "handler": "clearMediaSelection",
       "requiresGallery": true,
       "feedback": {
         "complete": "idle",
@@ -38,6 +129,9 @@
     "favoriteSelected": {
       "handler": "favoriteSelected",
       "requiresSelection": true,
+      "defaults": {
+        "enabledValue": true
+      },
       "feedback": {
         "complete": "saving",
         "error": "error"
@@ -46,8 +140,41 @@
     "unfavoriteSelected": {
       "handler": "unfavoriteSelected",
       "requiresSelection": true,
+      "defaults": {
+        "enabledValue": false
+      },
       "feedback": {
         "complete": "saving",
+        "error": "error"
+      }
+    },
+    "favoriteSelectedMedia": {
+      "handler": "favoriteSelectedMedia",
+      "requiresSelection": true,
+      "defaults": {
+        "enabledValue": true
+      },
+      "feedback": {
+        "start": "processing",
+        "complete": "saving",
+        "error": "error"
+      }
+    },
+    "downloadSelectedMedia": {
+      "handler": "downloadSelectedMedia",
+      "requiresSelection": true,
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "shareSelectedMedia": {
+      "handler": "shareSelectedMedia",
+      "requiresSelection": true,
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
         "error": "error"
       }
     },
@@ -55,9 +182,59 @@
       "handler": "deleteSelected",
       "requiresSelection": true,
       "requiresConfirmation": true,
+      "confirmation": {
+        "mode": "voice",
+        "fallback": "touch",
+        "prompt": "Do you want to permanently delete this file? Say yes or no.",
+        "confirmAction": "confirmPendingAction",
+        "cancelAction": "cancelPendingAction",
+        "timeoutSeconds": 20,
+        "pendingHighlight": "red",
+        "cancelRestoresSelection": true
+      },
       "feedback": {
         "start": "processing",
         "complete": "saving",
+        "error": "error"
+      }
+    },
+    "deleteSelectedPhotos": {
+      "handler": "deleteSelectedPhotos",
+      "requiresSelection": true,
+      "requiresConfirmation": true,
+      "defaults": {
+        "mediaType": "photo"
+      },
+      "confirmation": {
+        "mode": "voice",
+        "fallback": "touch",
+        "prompt": "Do you want to permanently delete these selected photos? Say yes or no.",
+        "confirmAction": "confirmPendingAction",
+        "cancelAction": "cancelPendingAction",
+        "timeoutSeconds": 20,
+        "pendingHighlight": "red",
+        "cancelRestoresSelection": true
+      },
+      "feedback": {
+        "start": "processing",
+        "complete": "saving",
+        "error": "error"
+      }
+    },
+    "confirmPendingAction": {
+      "handler": "confirmPendingAction",
+      "requiresPendingAction": true,
+      "feedback": {
+        "start": "processing",
+        "complete": "saving",
+        "error": "error"
+      }
+    },
+    "cancelPendingAction": {
+      "handler": "cancelPendingAction",
+      "requiresPendingAction": true,
+      "feedback": {
+        "complete": "idle",
         "error": "error"
       }
     },
