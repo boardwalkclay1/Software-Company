@@ -1,25 +1,42 @@
-/* GO CAMERA - CAMERA CONTROLS */
+/* =========================================
+   GO CAMERA - CAMERA CONTROLS
+   Go Time Software
+
+   Camera controls only.
+   Ghost icon styling is separate.
+========================================= */
+
+/* CAMERA OVERLAY */
 
 .camera-overlay {
   position: absolute;
   inset: 0;
-  z-index: 5;
+  z-index: 10;
   pointer-events: none;
 }
+
+/* QUICK CONTROLS */
 
 .quick-controls {
   position: absolute;
   left: 50%;
-  bottom: calc(82px + env(safe-area-inset-bottom));
+  bottom: calc(140px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
 
+  display: none;
   align-items: center;
   justify-content: center;
   gap: 10px;
 
   width: max-content;
   max-width: calc(100% - 24px);
+
+  z-index: 45;
   pointer-events: auto;
+}
+
+.app.controls-open .quick-controls {
+  display: flex;
 }
 
 .control-btn {
@@ -30,14 +47,19 @@
   display: grid;
   place-items: center;
 
+  padding: 0;
   border: 1px solid var(--glass-border);
   border-radius: 50%;
+
   background: var(--glass);
   color: white;
   font-size: 19px;
 
   backdrop-filter: blur(var(--glass-blur));
   -webkit-backdrop-filter: blur(var(--glass-blur));
+
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
 .control-btn.active {
@@ -45,12 +67,21 @@
   box-shadow: 0 0 12px var(--accent);
 }
 
+.control-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* MAIN CAPTURE PANEL */
+
 .capture-panel {
-  position: absolute;
+  position: fixed;
   left: 12px;
   right: 12px;
-  bottom: calc(142px + env(safe-area-inset-bottom));
-  z-index: 6;
+  bottom: calc(205px + env(safe-area-inset-bottom));
+
+  display: none;
+  z-index: 50;
 
   padding: 15px;
   border: 1px solid var(--glass-border);
@@ -61,7 +92,17 @@
 
   backdrop-filter: blur(var(--glass-blur));
   -webkit-backdrop-filter: blur(var(--glass-blur));
+
+  pointer-events: auto;
+  max-height: calc(100dvh - 230px);
+  overflow-y: auto;
 }
+
+.app.controls-open .capture-panel {
+  display: block;
+}
+
+/* CAMERA MODE */
 
 .mode-selector {
   display: flex;
@@ -73,17 +114,23 @@
   padding: 10px;
   border: 0;
   border-bottom: 2px solid transparent;
+
   background: transparent;
   color: rgba(255, 255, 255, 0.65);
+
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 1.5px;
+
+  cursor: pointer;
 }
 
 .mode-btn.active {
   color: white;
   border-bottom-color: white;
 }
+
+/* ZOOM */
 
 .zoom-row {
   display: flex;
@@ -99,6 +146,8 @@
   accent-color: var(--accent);
 }
 
+/* CAPTURE BUTTONS */
+
 .capture-controls {
   display: flex;
   align-items: center;
@@ -113,7 +162,10 @@
   border-radius: var(--control-radius);
   background: var(--panel-light);
   color: var(--text);
+
   padding: 10px;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
 .gallery-button {
@@ -125,12 +177,17 @@
 .capture-button {
   width: 78px;
   height: 78px;
+
+  display: grid;
+  place-items: center;
+
+  padding: 0;
   border: 4px solid white;
   border-radius: 50%;
   background: transparent;
 
-  display: grid;
-  place-items: center;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
 .capture-button span {
@@ -140,6 +197,13 @@
   background: white;
 }
 
+.capture-button.recording span {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: #ff465c;
+}
+
 .secondary-button {
   width: 95px;
   min-height: 48px;
@@ -147,9 +211,47 @@
   font-weight: 700;
 }
 
+/* FEEDBACK */
+
 #captureHint {
   margin: 8px 0;
   text-align: center;
   color: white;
   font-size: 12px;
+}
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+  .quick-controls {
+    gap: 7px;
+  }
+
+  .control-btn {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+    font-size: 17px;
+  }
+
+  .capture-panel {
+    left: 8px;
+    right: 8px;
+    padding: 12px;
+  }
+
+  .capture-button {
+    width: 68px;
+    height: 68px;
+  }
+
+  .capture-button span {
+    width: 50px;
+    height: 50px;
+  }
+
+  .gallery-button {
+    width: 48px;
+    height: 48px;
+  }
 }
