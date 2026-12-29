@@ -43,6 +43,25 @@
   letter-spacing: -0.4px;
 }
 
+/* GALLERY HEADER LOGO */
+
+.gallery-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.gallery-header-logo {
+  display: block;
+  width: 36px;
+  height: 36px;
+  max-width: 36px;
+  max-height: 36px;
+  object-fit: contain;
+  flex: 0 0 36px;
+}
+
 /* CATEGORY NAVIGATION */
 
 .go-gallery-navigation {
@@ -555,55 +574,4 @@ audio.go-media-full {
   .go-gallery-selection-status {
     width: 100%;
     margin-left: 0;
-    text-align: center;
-  }
-
-  .gallery-audio-icon {
-    width: 52px;
-    height: 52px;
-    font-size: 25px;
-  }
-
-  .go-media-viewer {
-    padding: 12px;
-  }
-
-  .go-media-full {
-    max-height: 50dvh;
-  }
-
-  .go-media-details {
-    padding: 15px;
-  }
-
-  .go-media-actions button {
-    flex: 1 1 42%;
-  }
-}
-
-/* SMALL PHONES */
-
-@media (max-width: 360px) {
-  #galleryGrid {
-    gap: 8px;
-  }
-
-  .gallery-label {
-    padding: 8px 9px 2px;
-  }
-
-  .gallery-item-name {
-    padding: 0 9px 10px;
-    font-size: 12px;
-  }
-}
-
-/* REDUCED MOTION */
-
-@media (prefers-reduced-motion: reduce) {
-  .gallery-item,
-  .go-gallery-tab,
-  .go-gallery-action {
-    transition: none !important;
-  }
-}
+    text-align: center
