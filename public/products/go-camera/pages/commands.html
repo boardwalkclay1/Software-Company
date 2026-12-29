@@ -1,0 +1,360 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050505">
+  <title>Go Camera | Voice Commands</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #050505;
+      --panel: #141414;
+      --border: #303030;
+      --yellow: #ffcc00;
+      --text: #f5f5f5;
+      --muted: #b5b5b5;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.5;
+    }
+
+    header {
+      padding: 30px 18px 22px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      color: var(--yellow);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 10px 0;
+      font-size: clamp(26px, 6vw, 40px);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin: 0 auto;
+      max-width: 600px;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: auto;
+      padding: 20px 16px 60px;
+    }
+
+    .search {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #555;
+      border-radius: 12px;
+      background: #101010;
+      color: white;
+      font-size: 16px;
+      margin-bottom: 15px;
+    }
+
+    .search:focus {
+      outline: 2px solid var(--yellow);
+      outline-offset: 2px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+    }
+
+    .filter {
+      flex-shrink: 0;
+      background: #202020;
+      color: white;
+      border: 1px solid #404040;
+      border-radius: 30px;
+      padding: 9px 15px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .filter.active {
+      background: var(--yellow);
+      color: black;
+      border-color: var(--yellow);
+      font-weight: bold;
+    }
+
+    .category {
+      margin-bottom: 25px;
+    }
+
+    .category h2 {
+      color: var(--yellow);
+      font-size: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      text-transform: capitalize;
+    }
+
+    .command-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .command-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .command-title {
+      font-weight: bold;
+      margin-bottom: 10px;
+      text-transform: capitalize;
+    }
+
+    .phrase {
+      display: block;
+      background: #080808;
+      border-left: 3px solid var(--yellow);
+      border-radius: 5px;
+      padding: 9px 11px;
+      margin: 6px 0;
+      font-size: 14px;
+    }
+
+    .details {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 10px;
+    }
+
+    .status {
+      color: var(--muted);
+      text-align: center;
+      padding: 30px;
+    }
+
+    .empty {
+      color: var(--muted);
+      padding: 20px 0;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 22px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Go Time Software</div>
+    <h1>Go Camera Voice Commands</h1>
+    <p class="subtitle">
+      Browse every enabled voice command by feature.
+      Search by spoken phrase, action, or category.
+    </p>
+  </header>
+
+  <main>
+    <input
+      id="commandSearch"
+      class="search"
+      type="search"
+      placeholder="Search commands..."
+      aria-label="Search voice commands"
+    >
+
+    <nav id="categoryFilters" class="filters" aria-label="Command categories"></nav>
+
+    <p id="commandStatus" class="status" role="status" aria-live="polite">
+      Loading voice commands...
+    </p>
+
+    <div id="commandDirectory"></div>
+  </main>
+
+  <footer>
+    Go Camera &copy; Go Time Software
+  </footer>
+
+  <script type="module">
+    import {
+      loadCommands,
+      getCommands
+    } from "./js/modules/commands.js";
+
+    const searchInput = document.getElementById("commandSearch");
+    const filterBar = document.getElementById("categoryFilters");
+    const directory = document.getElementById("commandDirectory");
+    const status = document.getElementById("commandStatus");
+
+    let commands = [];
+    let activeCategory = "all";
+
+    function titleCase(value) {
+      return String(value || "")
+        .replace(/([a-z])([A-Z])/g, "$1 $2")
+        .replace(/[-_]/g, " ")
+        .replace(/\b\w/g, letter => letter.toUpperCase());
+    }
+
+    function createElement(tag, className, text) {
+      const element = document.createElement(tag);
+
+      if (className) element.className = className;
+      if (text !== undefined) element.textContent = text;
+
+      return element;
+    }
+
+    function categories() {
+      return [...new Set(
+        commands.map(command => command.module || "other")
+      )].sort();
+    }
+
+    function renderFilters() {
+      filterBar.replaceChildren();
+
+      for (const category of ["all", ...categories()]) {
+        const button = createElement(
+          "button",
+          `filter${activeCategory === category ? " active" : ""}`,
+          category === "all" ? "All Commands" : titleCase(category)
+        );
+
+        button.type = "button";
+        button.setAttribute(
+          "aria-pressed",
+          String(activeCategory === category)
+        );
+
+        button.addEventListener("click", () => {
+          activeCategory = category;
+          renderFilters();
+          renderDirectory();
+        });
+
+        filterBar.appendChild(button);
+      }
+    }
+
+    function renderDirectory() {
+      directory.replaceChildren();
+
+      const query = searchInput.value.toLowerCase().trim();
+
+      const filtered = commands.filter(command => {
+        if (command.enabled === false) return false;
+
+        const category = command.module || "other";
+
+        if (activeCategory !== "all" && category !== activeCategory) {
+          return false;
+        }
+
+        const searchable = [
+          category,
+          command.id,
+          command.action,
+          ...(command.phrases || [])
+        ].join(" ").toLowerCase();
+
+        return searchable.includes(query);
+      });
+
+      status.textContent = `${filtered.length} commands found`;
+
+      if (!filtered.length) {
+        directory.appendChild(
+          createElement("p", "empty", "No matching commands.")
+        );
+        return;
+      }
+
+      const grouped = new Map();
+
+      for (const command of filtered) {
+        const category = command.module || "other";
+
+        if (!grouped.has(category)) grouped.set(category, []);
+        grouped.get(category).push(command);
+      }
+
+      for (const [category, items] of grouped) {
+        const section = createElement("section", "category");
+        const heading = createElement("h2", "", titleCase(category));
+        const grid = createElement("div", "command-grid");
+
+        section.appendChild(heading);
+
+        for (const command of items) {
+          const card = createElement("article", "command-card");
+
+          card.appendChild(
+            createElement("div", "command-title", titleCase(command.id))
+          );
+
+          for (const phrase of command.phrases || []) {
+            card.appendChild(
+              createElement("span", "phrase", `"${phrase}"`)
+            );
+          }
+
+          card.appendChild(
+            createElement(
+              "div",
+              "details",
+              `Action: ${command.action}`
+            )
+          );
+
+          grid.appendChild(card);
+        }
+
+        section.appendChild(grid);
+        directory.appendChild(section);
+      }
+    }
+
+    async function initialize() {
+      try {
+        await loadCommands();
+        commands = getCommands();
+
+        renderFilters();
+        renderDirectory();
+      } catch (error) {
+        console.error("[Go Camera] Command directory failed:", error);
+        status.textContent = "Could not load the command registry.";
+      }
+    }
+
+    searchInput.addEventListener("input", renderDirectory);
+
+    initialize();
+  </script>
+</body>
+</html>
