@@ -11,175 +11,8 @@
   <!-- MAIN CAMERA STYLES -->
   <link rel="stylesheet" href="./css/index.css">
 
-  <!-- FALLBACK STYLES -->
-  <style>
-    html,
-    body {
-      margin: 0;
-      width: 100%;
-      min-height: 100%;
-      background: #080a0f;
-      color: #fff;
-      font-family: system-ui, sans-serif;
-    }
-
-    .app {
-      position: relative;
-      min-height: 100dvh;
-      background: #080a0f;
-      overflow: hidden;
-    }
-
-    .camera-stage {
-      position: relative;
-      width: 100%;
-      height: 100dvh;
-      background: #080a0f;
-    }
-
-    #cameraPreview {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      background: #080a0f;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .menu-toggle-btn {
-      position: fixed;
-      left: 50%;
-      bottom: max(24px, env(safe-area-inset-bottom));
-      transform: translateX(-50%);
-      z-index: 30;
-      width: 76px;
-      height: 76px;
-      padding: 8px;
-      border: 0;
-      border-radius: 50%;
-      background: transparent;
-      cursor: pointer;
-    }
-
-    .menu-toggle-logo {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      opacity: 0.42;
-    }
-
-    .camera-overlay {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-    }
-
-    .status-row,
-    .quick-controls {
-      pointer-events: auto;
-    }
-
-    .capture-panel,
-    .settings-panel,
-    .gallery-panel {
-      position: fixed;
-      z-index: 40;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      max-height: 88dvh;
-      overflow-y: auto;
-      background: #171b25;
-      color: #fff;
-      border-radius: 22px 22px 0 0;
-      padding: 22px;
-    }
-
-    .capture-panel {
-      display: none;
-    }
-
-    .app.controls-open .capture-panel {
-      display: block;
-    }
-
-    .settings-panel,
-    .gallery-panel {
-      top: 0;
-      bottom: 0;
-      max-height: none;
-      border-radius: 0;
-    }
-
-    button,
-    input,
-    select {
-      font: inherit;
-    }
-
-    button {
-      cursor: pointer;
-    }
-
-    .section-header,
-    .setting-actions,
-    .gallery-toolbar,
-    .capture-controls,
-    .mode-selector {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .section-header {
-      justify-content: space-between;
-    }
-
-    .setting-line {
-      display: flex;
-      justify-content: space-between;
-      gap: 15px;
-      margin: 18px 0;
-    }
-
-    .text-button,
-    .secondary-button,
-    .filter-btn,
-    .mode-btn,
-    .voice-note-btn {
-      padding: 11px 15px;
-      border: 1px solid #454b59;
-      border-radius: 12px;
-      background: #282e3a;
-      color: #fff;
-    }
-
-    .text-button.primary,
-    .voice-note-btn.primary {
-      background: #ffba25;
-      color: #111;
-      border-color: #ffba25;
-      font-weight: 700;
-    }
-
-    .voice-note-controls {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin: 18px 0;
-    }
-
-    .gallery-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 12px;
-    }
-  </style>
+  <!-- GHOST ICON MODULE -->
+  <link rel="stylesheet" href="./css/modules/ghost-icon.css">
 </head>
 
 <body>
@@ -208,6 +41,7 @@
         aria-live="polite"
       ></div>
 
+      <!-- CAMERA OVERLAY -->
       <div class="camera-overlay">
 
         <div class="status-row">
@@ -295,11 +129,19 @@
     >
 
       <div class="mode-selector">
-        <button class="mode-btn active" data-mode="photo" type="button">
+        <button
+          class="mode-btn active"
+          data-mode="photo"
+          type="button"
+        >
           PHOTO
         </button>
 
-        <button class="mode-btn" data-mode="video" type="button">
+        <button
+          class="mode-btn"
+          data-mode="video"
+          type="button"
+        >
           VIDEO
         </button>
       </div>
@@ -345,6 +187,7 @@
         >
           Start Camera
         </button>
+
       </div>
 
       <p id="captureHint" aria-live="polite">
@@ -370,7 +213,10 @@
     </section>
 
     <!-- SETTINGS -->
-    <section id="settingsPanel" class="settings-panel hidden">
+    <section
+      id="settingsPanel"
+      class="settings-panel hidden"
+    >
 
       <div class="section-header">
         <h2>Camera Settings</h2>
@@ -434,7 +280,10 @@
         and save your own defaults.
       </p>
 
-      <div id="commandEditor" class="command-editor"></div>
+      <div
+        id="commandEditor"
+        class="command-editor"
+      ></div>
 
       <div class="setting-actions">
         <button
@@ -454,12 +303,15 @@
         </button>
       </div>
 
-      <!-- HELP AND LEGAL LINKS ADDED BY settings.js -->
+      <!-- Help & Legal links are added by settings.js -->
 
     </section>
 
     <!-- GALLERY -->
-    <section id="galleryPanel" class="gallery-panel hidden">
+    <section
+      id="galleryPanel"
+      class="gallery-panel hidden"
+    >
 
       <div class="section-header">
         <h2>Go Gallery</h2>
@@ -474,29 +326,52 @@
       </div>
 
       <div class="gallery-toolbar">
-        <button class="filter-btn active" data-filter="all" type="button">
+
+        <button
+          class="filter-btn active"
+          data-filter="all"
+          type="button"
+        >
           All
         </button>
 
-        <button class="filter-btn" data-filter="photo" type="button">
+        <button
+          class="filter-btn"
+          data-filter="photo"
+          type="button"
+        >
           Photos
         </button>
 
-        <button class="filter-btn" data-filter="video" type="button">
+        <button
+          class="filter-btn"
+          data-filter="video"
+          type="button"
+        >
           Videos
         </button>
 
-        <button class="filter-btn" data-filter="audio" type="button">
+        <button
+          class="filter-btn"
+          data-filter="audio"
+          type="button"
+        >
           Voice Notes
         </button>
 
-        <button class="filter-btn" data-filter="favorites" type="button">
+        <button
+          class="filter-btn"
+          data-filter="favorites"
+          type="button"
+        >
           Favorites
         </button>
+
       </div>
 
-      <!-- VOICE NOTE RECORDING -->
+      <!-- VOICE NOTE CONTROLS -->
       <div class="voice-note-controls">
+
         <button
           id="startVoiceNoteBtn"
           class="voice-note-btn primary"
@@ -512,6 +387,7 @@
         >
           Stop &amp; Save
         </button>
+
       </div>
 
       <div class="setting-actions">
@@ -520,3 +396,35 @@
           type="search"
           placeholder="Search your media"
         >
+
+        <button
+          id="searchGalleryBtn"
+          class="text-button"
+          type="button"
+        >
+          Search
+        </button>
+      </div>
+
+      <p
+        id="storageInfo"
+        class="storage-info"
+      ></p>
+
+      <div
+        id="galleryGrid"
+        class="gallery-grid"
+      ></div>
+
+    </section>
+
+  </main>
+
+  <!-- JSON BOOTSTRAP -->
+  <script
+    type="module"
+    src="./js/modules/bootstrap.js"
+  ></script>
+
+</body>
+</html>
