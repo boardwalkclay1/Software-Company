@@ -1,12 +1,10 @@
 {
   "module": "navigation",
-  "version": 1,
+  "version": 2,
   "actions": {
     "openCamera": {
       "handler": "openCamera",
-      "permissions": [
-        "camera"
-      ],
+      "permissions": ["camera"],
       "feedback": {
         "start": "processing",
         "complete": "idle",
@@ -48,6 +46,172 @@
     "hideControls": {
       "handler": "hideControls",
       "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "openLatestMedia": {
+      "handler": "openLatestMedia",
+      "defaults": {
+        "mediaType": "all"
+      },
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "closeMediaViewer": {
+      "handler": "closeMediaViewer",
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "nextMedia": {
+      "handler": "nextMedia",
+      "defaults": {
+        "mediaType": "photo"
+      },
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "previousMedia": {
+      "handler": "previousMedia",
+      "defaults": {
+        "mediaType": "photo"
+      },
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "playSelectedVideo": {
+      "handler": "playSelectedVideo",
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "pauseSelectedVideo": {
+      "handler": "pauseSelectedVideo",
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "showMediaComparison": {
+      "handler": "showMediaComparison",
+      "defaults": {
+        "mediaType": "photo",
+        "count": 4,
+        "maxVideos": 2
+      },
+      "limits": {
+        "maxPhotos": 4,
+        "maxVideos": 2,
+        "maxTotal": 4
+      },
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "selectVisibleMedia": {
+      "handler": "selectVisibleMedia",
+      "defaults": {
+        "mediaType": "all"
+      },
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "selectMediaPosition": {
+      "handler": "selectMediaPosition",
+      "defaults": {
+        "mediaType": "photo",
+        "position": 1
+      },
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "clearMediaSelection": {
+      "handler": "clearMediaSelection",
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "favoriteSelected": {
+      "handler": "favoriteSelected",
+      "defaults": {
+        "enabledValue": true
+      },
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "favoriteRecentMedia": {
+      "handler": "favoriteRecentMedia",
+      "defaults": {
+        "mediaType": "video",
+        "count": 5,
+        "enabledValue": true
+      },
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "favoriteSelectedMedia": {
+      "handler": "favoriteSelectedMedia",
+      "defaults": {
+        "enabledValue": true
+      },
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "showRecentMedia": {
+      "handler": "showRecentMedia",
+      "defaults": {
+        "mediaType": "photo",
+        "count": 10
+      },
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "deleteSelected": {
+      "handler": "deleteSelected",
+      "requiresConfirmation": true,
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "deleteRecentMedia": {
+      "handler": "deleteRecentMedia",
+      "requiresConfirmation": true,
+      "defaults": {
+        "mediaType": "photo",
+        "count": 5
+      },
+      "feedback": {
+        "start": "processing",
         "complete": "idle",
         "error": "error"
       }
