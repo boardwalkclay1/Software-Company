@@ -1,0 +1,37 @@
+{
+  "module": "voice-notes",
+  "version": 1,
+  "actions": {
+    "startVoiceNote": {
+      "handler": "startVoiceNote",
+      "permissions": ["microphone"],
+      "blockedWhileRecording": true,
+      "requiresCapability": "audioRecording",
+      "feedback": {
+        "start": "processing",
+        "complete": "audio-recording",
+        "error": "error"
+      }
+    },
+    "stopVoiceNote": {
+      "handler": "stopVoiceNote",
+      "requiresVoiceNoteRecording": true,
+      "feedback": {
+        "start": "processing",
+        "complete": "saving",
+        "error": "error"
+      }
+    },
+    "openVoiceNotes": {
+      "handler": "openVoiceNotes",
+      "defaults": {
+        "filter": "audio"
+      },
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    }
+  }
+}
