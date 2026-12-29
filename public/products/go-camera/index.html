@@ -3,16 +3,193 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#777777">
+  <meta name="theme-color" content="#0b0f17">
   <meta name="description" content="Go Camera by Go Time Software">
+
   <title>Go Camera | Go Time Software</title>
+
+  <!-- MAIN CAMERA STYLES -->
   <link rel="stylesheet" href="./css/index.css">
+
+  <!-- GALLERY STYLES -->
+  <link rel="stylesheet" href="./css/gallery.css">
+
+  <!-- FALLBACK STYLES -->
+  <style>
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      min-height: 100%;
+      background: #080a0f;
+      color: #fff;
+      font-family: system-ui, sans-serif;
+    }
+
+    .app {
+      position: relative;
+      min-height: 100dvh;
+      background: #080a0f;
+      overflow: hidden;
+    }
+
+    .camera-stage {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      background: #080a0f;
+    }
+
+    #cameraPreview {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #080a0f;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .menu-toggle-btn {
+      position: fixed;
+      left: 50%;
+      bottom: max(24px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 30;
+      width: 76px;
+      height: 76px;
+      padding: 8px;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .menu-toggle-logo {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 0.42;
+    }
+
+    .camera-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .status-row,
+    .quick-controls {
+      pointer-events: auto;
+    }
+
+    .capture-panel,
+    .settings-panel,
+    .gallery-panel {
+      position: fixed;
+      z-index: 40;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: #171b25;
+      color: #fff;
+      border-radius: 22px 22px 0 0;
+      padding: 22px;
+    }
+
+    .capture-panel {
+      display: none;
+    }
+
+    .app.controls-open .capture-panel {
+      display: block;
+    }
+
+    .settings-panel,
+    .gallery-panel {
+      top: 0;
+      bottom: 0;
+      max-height: none;
+      border-radius: 0;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .section-header,
+    .setting-actions,
+    .gallery-toolbar,
+    .capture-controls,
+    .mode-selector {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .section-header {
+      justify-content: space-between;
+    }
+
+    .setting-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      margin: 18px 0;
+    }
+
+    .text-button,
+    .secondary-button,
+    .filter-btn,
+    .mode-btn,
+    .voice-note-btn {
+      padding: 11px 15px;
+      border: 1px solid #454b59;
+      border-radius: 12px;
+      background: #282e3a;
+      color: #fff;
+    }
+
+    .text-button.primary,
+    .voice-note-btn.primary {
+      background: #ffba25;
+      color: #111;
+      border-color: #ffba25;
+      font-weight: 700;
+    }
+
+    .voice-note-controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 18px 0;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+    }
+  </style>
 </head>
+
 <body>
 
   <main class="app" id="goCameraApp">
 
-    <!-- FULL-SCREEN LIVE CAMERA -->
+    <!-- FULL-SCREEN CAMERA -->
     <section
       id="cameraStage"
       class="camera-stage"
@@ -34,12 +211,17 @@
         aria-live="polite"
       ></div>
 
-      <!-- CAMERA OVERLAY -->
       <div class="camera-overlay">
 
         <div class="status-row">
-          <span id="cameraStatus" class="status-pill">Camera off</span>
-          <span id="recordingTimer" class="recording-timer hidden">
+          <span id="cameraStatus" class="status-pill">
+            Camera off
+          </span>
+
+          <span
+            id="recordingTimer"
+            class="recording-timer hidden"
+          >
             ● 00:00
           </span>
         </div>
@@ -66,8 +248,8 @@
             id="audioBtn"
             class="control-btn"
             type="button"
-            aria-label="Toggle audio"
-            title="Audio"
+            aria-label="Toggle video audio"
+            title="Video audio"
           >🎙</button>
 
           <button
@@ -90,7 +272,7 @@
       </div>
     </section>
 
-    <!-- TRANSLUCENT GO TIME LOGO BUTTON -->
+    <!-- GHOST LOGO -->
     <button
       id="menuToggleBtn"
       class="menu-toggle-btn"
@@ -115,10 +297,11 @@
       aria-label="Camera controls"
     >
 
-      <div class="mode-selector" aria-label="Camera mode">
+      <div class="mode-selector">
         <button class="mode-btn active" data-mode="photo" type="button">
           PHOTO
         </button>
+
         <button class="mode-btn" data-mode="video" type="button">
           VIDEO
         </button>
@@ -126,6 +309,7 @@
 
       <div class="zoom-row">
         <label for="zoomSlider">Zoom</label>
+
         <input
           id="zoomSlider"
           type="range"
@@ -135,6 +319,7 @@
           value="1"
           disabled
         >
+
         <span id="zoomValue">1.0×</span>
       </div>
 
@@ -163,11 +348,17 @@
         >
           Start Camera
         </button>
-
       </div>
 
-      <p id="captureHint" aria-live="polite">Ready to capture</p>
-      <p id="voiceTranscript" class="voice-transcript" aria-live="polite"></p>
+      <p id="captureHint" aria-live="polite">
+        Ready to capture
+      </p>
+
+      <p
+        id="voiceTranscript"
+        class="voice-transcript"
+        aria-live="polite"
+      ></p>
 
       <div class="setting-actions">
         <button
@@ -186,18 +377,24 @@
 
       <div class="section-header">
         <h2>Camera Settings</h2>
-        <button id="closeSettingsBtn" class="text-button" type="button">
+
+        <button
+          id="closeSettingsBtn"
+          class="text-button"
+          type="button"
+        >
           Close
         </button>
       </div>
 
       <label class="setting-line">
-        <span>Record audio</span>
-        <input id="audioSetting" type="checkbox" checked>
+        <span>Record video audio</span>
+        <input id="audioSetting" type="checkbox">
       </label>
 
       <label class="setting-line">
         <span>Capture timer</span>
+
         <select id="timerSetting">
           <option value="0">Off</option>
           <option value="3">3 seconds</option>
@@ -223,12 +420,18 @@
           maxlength="50"
           placeholder="New category"
         >
-        <button id="addCategoryBtn" class="text-button" type="button">
+
+        <button
+          id="addCategoryBtn"
+          class="text-button"
+          type="button"
+        >
           Add
         </button>
       </div>
 
       <h3>Voice Commands</h3>
+
       <p class="settings-note">
         Edit spoken phrases, enable or disable commands,
         and save your own defaults.
@@ -237,13 +440,24 @@
       <div id="commandEditor" class="command-editor"></div>
 
       <div class="setting-actions">
-        <button id="saveCommandsBtn" class="text-button primary" type="button">
+        <button
+          id="saveCommandsBtn"
+          class="text-button primary"
+          type="button"
+        >
           Save Commands
         </button>
-        <button id="resetCommandsBtn" class="text-button" type="button">
+
+        <button
+          id="resetCommandsBtn"
+          class="text-button"
+          type="button"
+        >
           Restore Defaults
         </button>
       </div>
+
+      <!-- HELP AND LEGAL LINKS ADDED BY settings.js -->
 
     </section>
 
@@ -252,7 +466,12 @@
 
       <div class="section-header">
         <h2>Go Gallery</h2>
-        <button id="closeGalleryBtn" class="text-button" type="button">
+
+        <button
+          id="closeGalleryBtn"
+          class="text-button"
+          type="button"
+        >
           Close
         </button>
       </div>
@@ -261,14 +480,40 @@
         <button class="filter-btn active" data-filter="all" type="button">
           All
         </button>
+
         <button class="filter-btn" data-filter="photo" type="button">
           Photos
         </button>
+
         <button class="filter-btn" data-filter="video" type="button">
           Videos
         </button>
+
+        <button class="filter-btn" data-filter="audio" type="button">
+          Voice Notes
+        </button>
+
         <button class="filter-btn" data-filter="favorites" type="button">
           Favorites
+        </button>
+      </div>
+
+      <!-- VOICE NOTE RECORDING -->
+      <div class="voice-note-controls">
+        <button
+          id="startVoiceNoteBtn"
+          class="voice-note-btn primary"
+          type="button"
+        >
+          Record Voice Note
+        </button>
+
+        <button
+          id="stopVoiceNoteBtn"
+          class="voice-note-btn"
+          type="button"
+        >
+          Stop &amp; Save
         </button>
       </div>
 
@@ -278,20 +523,3 @@
           type="search"
           placeholder="Search your media"
         >
-        <button id="searchGalleryBtn" class="text-button" type="button">
-          Search
-        </button>
-      </div>
-
-      <p id="storageInfo" class="storage-info"></p>
-      <div id="galleryGrid" class="gallery-grid"></div>
-
-    </section>
-
-  </main>
-
-  <!-- JSON BOOTSTRAP AND MAIN CONTROLLER -->
-  <script type="module" src="./js/modules/bootstrap.js"></script>
-
-</body>
-</html>
