@@ -4,13 +4,13 @@
  *
  * bootstrap.js loads JSON before importing this file.
  *
- * App launch:
- * - Show optional branded splash.
- * - Immediately request camera and microphone access.
- * - Open live camera automatically.
- * - Start voice commands when supported.
+ * Automatic startup:
+ * - Optional branded splash
+ * - Camera and microphone permission request
+ * - Live camera preview
+ * - Voice commands when supported
  *
- * No second tap or Tap to Open button.
+ * No second tap.
  * No automatic video or voice-note recording.
  */
 
@@ -88,7 +88,6 @@ function showSplash() {
   $("goSplash")?.classList.remove("hidden");
   $("goSplash")?.setAttribute("aria-hidden", "false");
 
-  $("splashOpenBtn")?.classList.add("hidden");
   $("splashLoader")?.classList.remove("hidden");
 
   if ($("splashMessage")) {
@@ -146,14 +145,11 @@ async function requestCameraAndMicrophone() {
 
   splashMessage("Requesting camera and microphone permissions...");
 
-  // Request both permissions in one browser media request.
   const permissionStream = await navigator.mediaDevices.getUserMedia({
     video: true,
     audio: true
   });
 
-  // Release temporary permission-request tracks.
-  // The existing GoCamera engine owns the actual preview stream.
   permissionStream.getTracks().forEach(track => track.stop());
 
   splashMessage("Starting live camera...");
@@ -524,10 +520,8 @@ $("resetCommandsBtn")?.addEventListener("click", () => {
 async function initialize() {
   camera.audioEnabled = false;
 
-  // Show branded splash immediately if enabled.
   showSplash();
 
-  // Initialize storage and gallery.
   await goStorage.open();
   await refreshGallery();
 
@@ -551,7 +545,6 @@ async function initialize() {
   setControls(false);
   ghost.idle();
 
-  // Automatically request both camera and microphone permissions.
   try {
     await requestCameraAndMicrophone();
 
@@ -560,4 +553,24 @@ async function initialize() {
 
     startVoiceCommands();
   } catch (error) {
-    console.error("[Go Camera
+    console.error("[Go Camera] Permission/startup failed:", error);
+
+    splashMessage(
+      error?.name === "NotAllowedError"
+        ? "Camera or microphone permission denied. Enable access in browser settings."
+        : error?.message || "Unable to start camera."
+    );
+
+    report(error);
+  }
+}
+
+initialize().catch(error => {
+  console.error("[Go Camera] Initialization failed:", error);
+
+  splashMessage(
+    error?.message || "Go Camera could not finish loading."
+  );
+
+  report(error);
+});
