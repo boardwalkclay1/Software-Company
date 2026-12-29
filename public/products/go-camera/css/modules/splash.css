@@ -2,11 +2,11 @@
    GO CAMERA - SPLASH SCREEN
    Go Time Software
 
-   3 columns x 4 rows sprite animation
-   Smaller, taller sprite display
+   4 columns x 4 rows / 16 frames
+   Compact, taller sprite display
    Electric blue glow
    Automatic startup
-   No buttons or second tap
+   Permission retry only when needed
 ========================================= */
 
 /* SPLASH CONTAINER */
@@ -47,7 +47,7 @@
   pointer-events: none !important;
 }
 
-/* SPRITE LOGO */
+/* ANIMATED SPRITE */
 
 #goSplash .go-camera-splash-sprite {
   display: block;
@@ -60,9 +60,9 @@
 
   margin: 0 auto 20px;
 
-  background-image: url("/products/go-camera/img/go-camera-sprite.png");
+  background-image: url("/products/go-camera/img/go-time-background-removed (8).png");
   background-repeat: no-repeat;
-  background-size: 300% 400%;
+  background-size: 400% 400%;
   background-position: 0% 0%;
 
   filter: drop-shadow(
@@ -74,10 +74,17 @@
   image-rendering: auto;
 }
 
-/* LEGACY LOGO */
+/* HIDE EXTRA TITLE AND BRAND TEXT */
+
+#goSplash .go-splash-title,
+#goSplash .go-splash-brand {
+  display: none !important;
+}
+
+/* HIDE ORIGINAL STATIC LOGO */
 
 #goSplash:has(.go-camera-splash-sprite) .go-splash-logo {
-  display: none;
+  display: none !important;
 }
 
 /* FALLBACK STATIC LOGO */
@@ -92,29 +99,6 @@
   filter: drop-shadow(
     0 0 14px rgba(0, 170, 255, 0.45)
   );
-}
-
-/* TITLE */
-
-.go-splash-title {
-  margin: 12px 0 6px;
-
-  font-size: clamp(24px, 7vw, 36px);
-  font-weight: 800;
-  letter-spacing: 0.14em;
-
-  color: #ffffff;
-}
-
-/* BRAND */
-
-.go-splash-brand {
-  margin: 0 0 25px;
-
-  font-size: 11px;
-  letter-spacing: 0.22em;
-
-  color: #9ca3af;
 }
 
 /* LOADING BAR */
@@ -157,15 +141,64 @@
 /* LOADING MESSAGE */
 
 .go-splash-message {
-  max-width: 320px;
+  width: 100%;
+  max-width: 340px;
   min-height: 36px;
 
-  margin-top: 18px;
+  margin: 18px auto 0;
 
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 1.6;
 
   color: #aeb7c6;
+}
+
+/* PERMISSION RETRY BUTTON */
+
+#goSplash .go-splash-permission-retry {
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 46px;
+  margin: 16px auto 0;
+  padding: 12px 22px;
+
+  border: 1px solid #00aeff;
+  border-radius: 999px;
+
+  background: #14243b;
+  color: #ffffff;
+
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+
+  cursor: pointer;
+
+  box-shadow: 0 0 16px rgba(0, 174, 255, 0.25);
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+#goSplash .go-splash-permission-retry:hover {
+  background: #203b5e;
+  border-color: #ffcc00;
+  box-shadow: 0 0 18px rgba(255, 204, 0, 0.2);
+}
+
+#goSplash .go-splash-permission-retry:focus-visible {
+  outline: 2px solid #ffcc00;
+  outline-offset: 3px;
+}
+
+#goSplash .go-splash-permission-retry:disabled {
+  opacity: 0.5;
+  cursor: wait;
 }
 
 /* SPRITE GLOW */
@@ -212,12 +245,15 @@
     margin-bottom: 16px;
   }
 
-  .go-splash-title {
-    font-size: clamp(22px, 7vw, 30px);
+  .go-splash-message {
+    max-width: 300px;
+    font-size: 12px;
   }
 
-  .go-splash-brand {
-    margin-bottom: 20px;
+  #goSplash .go-splash-permission-retry {
+    max-width: 100%;
+    padding: 12px 18px;
+    font-size: 13px;
   }
 }
 
@@ -230,28 +266,24 @@
     margin-bottom: 8px;
   }
 
-  .go-splash-title {
-    font-size: 22px;
-    margin-top: 4px;
-  }
-
-  .go-splash-brand {
-    margin-bottom: 12px;
-  }
-
   .go-splash-message {
     margin-top: 10px;
+  }
+
+  #goSplash .go-splash-permission-retry {
+    margin-top: 8px;
   }
 }
 
 /* REDUCED MOTION */
 
 @media (prefers-reduced-motion: reduce) {
-  #goSplash .go-camera-splash-sprite {
+  #goSplash .go-camera-splash-sprite,
+  .go-splash-loader::after {
     animation: none !important;
   }
 
-  .go-splash-loader::after {
-    animation: none !important;
+  #goSplash .go-splash-permission-retry {
+    transition: none !important;
   }
 }
