@@ -122,15 +122,6 @@ export function createNavigationActions(context) {
 
     const ids = [...new Set(items.map(item => item.id))];
 
-    /*
-     * Gallery owns:
-     * - Pending deletion IDs
-     * - Confirmation UI
-     * - Red highlights
-     * - Timeout
-     * - Actual deletion
-     */
-
     return gallery.requestDelete(ids);
   }
 
@@ -436,31 +427,4 @@ export function createNavigationActions(context) {
     },
 
     async deleteRecentMedia(command = {}) {
-      const type = command.mediaType || "photo";
-
-      const count = Math.max(
-        1,
-        Number(command.count) || 5
-      );
-
-      const items = (await getMedia(type)).slice(0, count);
-
-      if (!items.length) {
-        message("No matching media to delete.");
-        return false;
-      }
-
-      return requestDeletion(items);
-    },
-
-    /* SHARED VOICE YES / NO */
-
-    async confirmPendingAction() {
-      return gallery.confirmPendingDelete();
-    },
-
-    async cancelPendingAction() {
-      return gallery.cancelPendingDelete();
-    }
-  };
-}
+      const type = command.media
