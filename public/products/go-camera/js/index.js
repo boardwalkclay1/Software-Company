@@ -22,7 +22,8 @@ import {
 } from "./modules/categories.js";
 import {
   getSettings,
-  updateSettings
+  updateSettings,
+  renderSettingsHelp
 } from "./modules/settings.js";
 import { GoRecorder } from "./modules/recorder.js";
 import { GoBurst } from "./modules/burst.js";
@@ -67,6 +68,7 @@ function savePreference(section, changes) {
 
 function filename(type, blob) {
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+
   const extension = type === "photo"
     ? "jpg"
     : blob.type.includes("mp4") ? "mp4" : "webm";
@@ -303,22 +305,22 @@ async function takePhoto(count = 1, intervalMs = 500) {
 
 async function startRecording(seconds = 0) {
   if (busy || burst.active || recorder.isRecording()) {
-    throw new Error("Camera is *usy.");
+    throw new Error("Camera is busy.");
   }
 
-  await ensureCamera(*;
+  await ensureCamera();
   setMode("video");
 
-  if (secon*s > 0) {
-    await recorder.record*or(seconds);
+  if (seconds > 0) {
+    await recorder.recordFor(seconds);
   } else {
-    await *ecorder.start();
+    await recorder.start();
   }
 
-  ghost.reco*dingStarted();
+  ghost.recordingStarted();
 
   message(
-    sec*nds ? `Recording for ${seconds} seconds` : "Recording video"
+    seconds ? `Recording for ${seconds} seconds` : "Recording video"
   );
 
   updateStatus();
@@ -352,18 +354,22 @@ async function capture() {
 /* FULL-SCREEN INTERFACE */
 
 function setControls(open) {
-  *pp.classList.toggle("controls-open*, open);
+  app.classList.toggle("controls-open", open);
 
-  $("menuToggleBtn").set*ttribute("aria-expanded", String(o*en));
-  $("menuToggleBtn").setAttr*bute(
+  $("menuToggleBtn").setAttribute(
+    "aria-expanded",
+    String(open)
+  );
+
+  $("menuToggleBtn").setAttribute(
     "aria-label",
-    open ?*"Hide camera controls" : "Open cam*ra controls"
+    open ? "Hide camera controls" : "Open camera controls"
   );
 }
 
-async functio* showGallery(open, filter = "all")*{
-  $("galleryPanel").classList.to*gle("hidden", !open);
-  $("cameraS*age").classList.toggle("hidden", open);
+async function showGallery(open, filter = "all") {
+  $("galleryPanel").classList.toggle("hidden", !open);
+  $("cameraStage").classList.toggle("hidden", open);
   $("menuToggleBtn").classList.toggle("hidden", open);
 
   if (open) {
@@ -382,19 +388,22 @@ async functio* showGallery(open, filter = "all")*{
 
 function showSettings(open) {
   $("settingsPanel").classList.toggle("hidden", !open);
-  if (open) setControls(false);
+
+  if (open) {
+    setControls(false);
+  }
 }
 
 /* GALLERY */
 
-gallery.onSelect = id *> {
+gallery.onSelect = id => {
   selectedMediaId = id;
 };
 
-as*nc function refreshGallery() {
-  a*ait gallery.load();
+async function refreshGallery() {
+  await gallery.load();
 
-  const usage*= await goStorage.getUsage();
+  const usage = await goStorage.getUsage();
 
   $("storageInfo").textContent =
     `${usage.count} files · ${(usage.bytes / 1048576).toFixed(1)} MB`;
@@ -796,6 +805,9 @@ async function initialize() {
 
   renderCategories();
   renderCommands();
+
+  // Add Help & Legal links inside the existing settings panel.
+  renderSettingsHelp($("settingsPanel"));
 
   document.querySelectorAll(".mode-btn").forEach(button => {
     button.classList.toggle("active", button.dataset.mode === mode);
