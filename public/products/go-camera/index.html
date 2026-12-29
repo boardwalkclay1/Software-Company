@@ -24,9 +24,55 @@
 
   <!-- MAIN CSS CONTROLLER -->
   <link rel="stylesheet" href="./css/index.css">
+
+  <!-- SPLASH SCREEN CSS -->
+  <link rel="stylesheet" href="./css/modules/splash.css">
 </head>
 
 <body>
+
+  <!-- GO CAMERA SPLASH SCREEN -->
+  <section
+    id="goSplash"
+    class="go-splash"
+    aria-label="Go Camera welcome screen"
+  >
+    <img
+      class="go-splash-logo"
+      src="./img/go-time-background-removed%20(1).png"
+      alt="Go Time Software"
+      draggable="false"
+    >
+
+    <h1 class="go-splash-title">GO CAMERA</h1>
+
+    <p class="go-splash-brand">
+      BY GO TIME SOFTWARE
+    </p>
+
+    <button
+      id="splashOpenBtn"
+      class="go-splash-button"
+      type="button"
+    >
+      Tap to Open
+    </button>
+
+    <div
+      id="splashLoader"
+      class="go-splash-loader hidden"
+      aria-hidden="true"
+    ></div>
+
+    <p
+      id="splashMessage"
+      class="go-splash-message"
+      role="status"
+      aria-live="polite"
+    >
+      Tap to open your camera
+    </p>
+  </section>
 
   <main class="app" id="goCameraApp">
 
@@ -238,6 +284,16 @@
           Close
         </button>
       </div>
+
+      <!-- SPLASH SCREEN SETTING -->
+      <label class="setting-line">
+        <span>Show splash screen</span>
+        <input
+          id="splashSetting"
+          type="checkbox"
+          checked
+        >
+      </label>
 
       <label class="setting-line">
         <span>Record video audio</span>
