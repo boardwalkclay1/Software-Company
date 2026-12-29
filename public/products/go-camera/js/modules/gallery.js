@@ -1,11 +1,11 @@
-{`/**
+/**
  * GO CAMERA - MEDIA GALLERY
  * Go Time Software
  *
  * Photos, videos, voice notes and favorites.
  * Bulk selection, deletion, sharing and downloads.
  *
- * CSS is loaded by css/modules/controller.css.
+ * CSS: css/modules/gallery.css
  */
 
 import { goStorage } from "./storage.js";
@@ -78,14 +78,12 @@ export class GoGallery {
     if (!this.container?.parentElement) return;
 
     const parent = this.container.parentElement;
-
     let navigation = parent.querySelector(".go-gallery-navigation");
 
     if (!navigation) {
       navigation = document.createElement("nav");
       navigation.className = "go-gallery-navigation";
       navigation.setAttribute("aria-label", "Gallery categories");
-
       parent.insertBefore(navigation, this.container);
     }
 
@@ -117,7 +115,6 @@ export class GoGallery {
     this.navigation?.querySelectorAll(".go-gallery-tab")
       .forEach(button => {
         const active = button.dataset.filter === this.filter;
-
         button.classList.toggle("active", active);
         button.setAttribute("aria-pressed", String(active));
       });
@@ -129,13 +126,11 @@ export class GoGallery {
     if (!this.container?.parentElement) return;
 
     const parent = this.container.parentElement;
-
     let toolbar = parent.querySelector(".go-gallery-bulk-toolbar");
 
     if (!toolbar) {
       toolbar = document.createElement("div");
       toolbar.className = "go-gallery-bulk-toolbar";
-
       parent.insertBefore(toolbar, this.container);
     }
 
@@ -201,18 +196,11 @@ export class GoGallery {
 
     const count = this.selected.size;
 
-    this.selectButton.textContent = this.selectionMode
-      ? "Done"
-      : "Select";
-
-    this.selectButton.classList.toggle(
-      "active",
-      this.selectionMode
-    );
+    this.selectButton.textContent = this.selectionMode ? "Done" : "Select";
+    this.selectButton.classList.toggle("active", this.selectionMode);
 
     this.selectAllButton.hidden = !this.selectionMode;
     this.clearButton.hidden = !this.selectionMode;
-
     this.shareButton.hidden = !this.selectionMode;
     this.downloadButton.hidden = !this.selectionMode;
     this.deleteButton.hidden = !this.selectionMode;
@@ -220,14 +208,13 @@ export class GoGallery {
     this.shareButton.disabled = count === 0 || this.busy;
     this.downloadButton.disabled = count === 0 || this.busy;
     this.deleteButton.disabled = count === 0 || this.busy;
-
     this.selectAllButton.disabled = this.busy;
     this.clearButton.disabled = this.busy;
     this.selectButton.disabled = this.busy;
 
     this.status.textContent = this.selectionMode
-      ? \`\${count} selected\`
-      : \`\${this.getFilteredItems().length} items\`;
+      ? `${count} selected`
+      : `${this.getFilteredItems().length} items`;
   }
 
   toggleSelectionMode() {
@@ -279,7 +266,9 @@ export class GoGallery {
     const validIds = new Set(this.items.map(item => item.id));
 
     for (const id of this.selected) {
-      if (!validIds.has(id)) this.selected.delete(id);
+      if (!validIds.has(id)) {
+        this.selected.delete(id);
+      }
     }
 
     this.render();
@@ -374,7 +363,7 @@ export class GoGallery {
         card.setAttribute("aria-pressed", String(isSelected));
         card.setAttribute(
           "aria-label",
-          \`\${isSelected ? "Deselect" : "Select"} \${item.name || "media"}\`
+          `${isSelected ? "Deselect" : "Select"} ${item.name || "media"}`
         );
       }
 
@@ -431,11 +420,11 @@ export class GoGallery {
     const items = this.getSelectedItems();
     if (!items.length) return;
 
-    const confirmed = window.confirm(
-      \`Permanently delete \${items.length} selected item(s)? This cannot be undone.\`
-    );
-
-    if (!confirmed) return;
+    if (!window.confirm(
+      `Permanently delete ${items.length} selected item(s)? This cannot be undone.`
+    )) {
+      return;
+    }
 
     this.busy = true;
     this.updateToolbar();
@@ -459,8 +448,8 @@ export class GoGallery {
 
       this.setStatus(
         failures.length
-          ? \`\${deleted} deleted; \${failures.length} failed\`
-          : \`\${deleted} item(s) deleted\`
+          ? `${deleted} deleted; ${failures.length} failed`
+          : `${deleted} item(s) deleted`
       );
     } finally {
       this.busy = false;
@@ -480,11 +469,11 @@ export class GoGallery {
 
     link.href = url;
     link.download = item.name || "go-camera-media";
+
     document.body.append(link);
     link.click();
     link.remove();
 
-    // Release after the browser has had time to use the URL.
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
 
@@ -498,9 +487,7 @@ export class GoGallery {
       this.downloadItem(item);
     }
 
-    this.setStatus(
-      \`Requested \${items.length} download(s)\`
-    );
+    this.setStatus(`Requested ${items.length} download(s)`);
   }
 
   /* NATIVE SHARING */
@@ -523,7 +510,7 @@ export class GoGallery {
     }
 
     const files = items.map(item => {
-      const name = item.name || \`go-camera-\${item.id}\`;
+      const name = item.name || `go-camera-${item.id}`;
 
       return new File([item.blob], name, {
         type: item.blob.type || "application/octet-stream"
@@ -593,8 +580,13 @@ export class GoGallery {
       media.preload = "metadata";
     }
 
-    if (item.type === "video") media.playsInline = true;
-    if (item.type === "photo") media.alt = item.name || "Photo";
+    if (item.type === "video") {
+      media.playsInline = true;
+    }
+
+    if (item.type === "photo") {
+      media.alt = item.name || "Photo";
+    }
 
     const details = document.createElement("div");
     details.className = "go-media-details";
@@ -604,7 +596,7 @@ export class GoGallery {
 
     const category = document.createElement("p");
     category.textContent =
-      \`Category: \${item.category || "Uncategorized"}\`;
+      `Category: ${item.category || "Uncategorized"}`;
 
     const date = document.createElement("p");
     date.textContent = item.createdAt
@@ -679,7 +671,9 @@ export class GoGallery {
     );
 
     viewer.addEventListener("click", event => {
-      if (event.target === viewer) this.closeViewer();
+      if (event.target === viewer) {
+        this.closeViewer();
+      }
     });
 
     actions.append(favorite, download, share, remove);
@@ -721,4 +715,3 @@ export class GoGallery {
     this.container?.replaceChildren();
   }
 }
-`}
