@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Go Camera Architecture | Go Time Admin</title>
+
+  <style>
+    :root {
+      --bg: #0d1018;
+      --panel: #181d2a;
+      --panel2: #202737;
+      --border: #343e50;
+      --text: #f4f6fc;
+      --muted: #aab6c9;
+      --accent: #ffba25;
+      --green: #56d9a0;
+      --blue: #72b8ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, sans-serif;
+      line-height: 1.6;
+    }
+
+    header {
+      padding: 35px 22px;
+      background: linear-gradient(135deg, #202b42, #111722);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .wrap {
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    h1, h2, h3 { line-height: 1.25; }
+
+    h1 { margin: 0 0 8px; }
+    h2 { margin-top: 35px; }
+
+    .subtitle { color: var(--muted); }
+
+    main { padding: 20px 22px 60px; }
+
+    .notice {
+      padding: 18px;
+      background: #29251a;
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      margin: 25px 0;
+    }
+
+    .flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    .flow span {
+      padding: 12px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .flow b { color: var(--accent); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .card h3 {
+      color: var(--accent);
+      margin-top: 0;
+    }
+
+    code {
+      color: var(--blue);
+      overflow-wrap: anywhere;
+    }
+
+    ul { padding-left: 20px; }
+    li { margin-bottom: 8px; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 650px;
+      background: var(--panel);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 13px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th { background: var(--panel2); }
+
+    .status {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .checklist label {
+      display: block;
+      margin: 10px 0;
+      padding: 12px;
+      background: var(--panel2);
+      border-radius: 8px;
+    }
+
+    input[type="checkbox"] {
+      accent-color: var(--accent);
+      margin-right: 10px;
+    }
+
+    footer {
+      padding: 25px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Go Camera Architecture</h1>
+      <p class="subtitle">
+        Go Time Software | Developer Reference & Integration Checklist
+      </p>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <div class="notice">
+      <strong>Important:</strong>
+      JSON manifests register configuration files.
+      JavaScript loaders must read them, dispatchers must resolve
+      actions, and feature modules must implement those actions.
+      A manifest alone does not activate a feature.
+    </div>
+
+    <h2>How a voice command works</h2>
+
+    <div class="flow">
+      <span>User speaks</span><b>→</b>
+      <span>voice.js</span><b>→</b>
+      <span>commands.js / voiceparcer.js</span><b>→</b>
+      <span>dispatcher.js</span><b>→</b>
+      <span>Feature handler</span>
+    </div>
+
+    <h2>Core system files</h2>
+
+    <div class="grid">
+
+      <article class="card">
+        <h3>Startup</h3>
+        <p><code>js/modules/bootstrap.js</code></p>
+        <p>Loads configuration and initializes the application.</p>
+        <p><code>js/index.js</code></p>
+        <p>Connects interface controls and modules.</p>
+      </article>
+
+      <article class="card">
+        <h3>Voice Recognition</h3>
+        <p><code>js/modules/voice.js</code></p>
+        <p>Listens for spoken instructions and sends recognized commands onward.</p>
+      </article>
+
+      <article class="card">
+        <h3>Command Registry</h3>
+        <p><code>js/modules/commands.js</code></p>
+        <p>Loads command JSON, handles customization, and matches fixed phrases.</p>
+      </article>
+
+      <article class="card">
+        <h3>Natural Language</h3>
+        <p><code>js/modules/voiceparcer.js</code></p>
+        <p>Extracts numbers, durations, intervals, and other dynamic parameters.</p>
+      </article>
+
+      <article class="card">
+        <h3>Action Dispatcher</h3>
+        <p><code>js/modules/actions/dispatcher.js</code></p>
+        <p>Intended to load action configuration, validate requests, and invoke registered handlers.</p>
+      </article>
+
+      <article class="card">
+        <h3>Settings</h3>
+        <p><code>js/modules/settings.js</code></p>
+        <p>Manages saved preferences and Help & Legal links.</p>
+      </article>
+
+    </div>
+
+    <h2>Command JSON vs Action JSON</h2>
+
+    <div class="grid">
+
+      <article class="card">
+        <h3>Commands</h3>
+        <p><code>data/commands/manifest.json</code></p>
+        <p>Lists the JSON files containing spoken phrases.</p>
+        <p><strong>Example:</strong> "Take five photos"</p>
+        <p>Produces an action such as <code>takePhotos</code>.</p>
+      </article>
+
+      <article class="card">
+        <h3>Actions</h3>
+        <p><code>data/actions/manifest.json</code></p>
+        <p>Lists action configuration files.</p>
+        <p><strong>Example:</strong> <code>takePhotos</code></p>
+        <p>Specifies handler name, defaults, limits, and requirements.</p>
+      </article>
+
+    </div>
+
+    <h2>Feature-to-file reference</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>Command JSON</th>
+            <th>Action JSON</th>
+            <th>JavaScript implementation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Camera controls</td>
+            <td>camera.json</td>
+            <td>camera.json</td>
+            <td>camera.js, camera-actions.js</td>
+          </tr>
+          <tr>
+            <td>Photos</td>
+            <td>photos.json</td>
+            <td>photos.json</td>
+            <td>burst.js, photo-actions.js</td>
+          </tr>
+          <tr>
+            <td>Video recording</td>
+            <td>recording.json</td>
+            <td>recording.json</td>
+            <td>recorder.js, recording-actions.js</td>
+          </tr>
+          <tr>
+            <td>Video operations</td>
+            <td>videos.json</td>
+            <td>videos.json</td>
+            <td>video-actions.js</td>
+          </tr>
+          <tr>
+            <td>Gallery</td>
+            <td>gallery.json</td>
+            <td>gallery.json</td>
+            <td>gallery.js, gallery-actions.js</td>
+          </tr>
+          <tr>
+            <td>Navigation</td>
+            <td>navigation.json</td>
+            <td>navigation.json</td>
+            <td>navigation-actions.js</td>
+          </tr>
+          <tr>
+            <td>Voice Notes</td>
+            <td>voice-notes.json</td>
+            <td>voice-notes.json</td>
+            <td>voice-notes.js, dispatcher integration</td>
+          </tr>
+          <tr>
+            <td>Ghost logo</td>
+            <td>ghost-icon.json</td>
+            <td>Depends on supported action configuration</td>
+            <td>ghost-icon.js</td>
+          </tr>
+          <tr>
+            <td>Sharing</td>
+            <td>Not listed in current command manifest</td>
+            <td>sharing.json</td>
+            <td>sharing.js, sharing-actions.js</td>
+          </tr>
+          <tr>
+            <td>Metadata</td>
+            <td>Not listed in current command manifest</td>
+            <td>metadata.json</td>
+            <td>metadata.js, metadata-actions.js</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Other supporting modules</h2>
+
+    <div class="grid">
+      <article class="card">
+        <h3>Storage</h3>
+        <p><code>storage.js</code></p>
+        <p>Stores photos, videos, and voice notes in IndexedDB.</p>
+      </article>
+
+      <article class="card">
+        <h3>Organization</h3>
+        <p><code>organizer.js</code> and <code>categories.js</code></p>
+        <p>Favorites, categories, and media organization.</p>
+      </article>
+
+      <article class="card">
+        <h3>Search</h3>
+        <p><code>media-search.js</code></p>
+        <p>Searches saved media information.</p>
+      </article>
+
+      <article class="card">
+        <h3>Gallery styling</h3>
+        <p><code>css/gallery.css</code></p>
+        <p>Gallery navigation, cards, audio notes, and viewer styling.</p>
+      </article>
+    </div>
+
+    <h2>Integration checklist</h2>
+    <p class="subtitle">
+      Check these off after verifying each item in the running application.
+    </p>
+
+    <div class="checklist" id="checklist">
+      <label><input type="checkbox"> Command manifest loads successfully</label>
+      <label><input type="checkbox"> Every enabled command JSON loads</label>
+      <label><input type="checkbox"> Action manifest loads successfully</label>
+      <label><input type="checkbox"> Every enabled action JSON loads</label>
+      <label><input type="checkbox"> Voice patterns load successfully</label>
+      <label><input type="checkbox"> Dispatcher registers every required handler</label>
+      <label><input type="checkbox"> Camera starts without recording automatically</label>
+      <label><input type="checkbox"> Photo and video commands execute</label>
+      <label><input type="checkbox"> Voice Notes record, save, and play</label>
+      <label><input type="checkbox"> Gallery filters and favorites work</label>
+      <label><input type="checkbox"> Settings and Help & Legal pages open</label>
+    </div>
+
+    <h2>Adding a new command</h2>
+
+    <ol>
+      <li>Create or edit the appropriate <code>data/commands/*.json</code> file.</li>
+      <li>If it is a new command file, register it in the command manifest.</li>
+      <li>Ensure the corresponding action exists in <code>data/actions/</code>.</li>
+      <li>Ensure the JavaScript handler is registered and implemented.</li>
+      <li>Test the command, permissions, feedback, and result.</li>
+    </ol>
+
+    <div class="notice">
+      <strong>Current architecture note:</strong>
+      The last shared <code>js/index.js</code> still contains a
+      hardcoded voice-action switch. The dispatcher must be connected
+      before JSON action configuration becomes the authoritative
+      execution system.
+    </div>
+
+  </main>
+
+  <footer>
+    Go Time Software · Go Camera Developer Reference
+  </footer>
+
+  <script>
+    const CHECKLIST_KEY = "go-camera-admin-checklist";
+    const boxes = [...document.querySelectorAll(
+      '#checklist input[type="checkbox"]'
+    )];
+
+    try {
+      const saved = JSON.parse(
+        localStorage.getItem(CHECKLIST_KEY) || "[]"
+      );
+
+      boxes.forEach((box, index) => {
+        box.checked = saved[index] === true;
+      });
+    } catch (error) {
+      console.warn("Checklist preferences unavailable:", error);
+    }
+
+    boxes.forEach(box => {
+      box.addEventListener("change", () => {
+        try {
+          localStorage.setItem(
+            CHECKLIST_KEY,
+            JSON.stringify(boxes.map(item => item.checked))
+          );
+        } catch (error) {
+          console.warn("Could not save checklist:", error);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
