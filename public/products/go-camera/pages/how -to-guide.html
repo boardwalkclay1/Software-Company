@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050505">
+  <title>Go Camera | How-To Guide</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #050505;
+      --panel: #141414;
+      --border: #303030;
+      --yellow: #ffcc00;
+      --text: #f5f5f5;
+      --muted: #b5b5b5;
+      --red: #ff4545;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+    }
+
+    header {
+      padding: 30px 20px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      background: #0d0d0d;
+    }
+
+    .brand {
+      color: var(--yellow);
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 10px 0;
+      font-size: clamp(28px, 6vw, 42px);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    main {
+      max-width: 850px;
+      margin: 0 auto;
+      padding: 25px 16px 70px;
+    }
+
+    section {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      margin: 0 0 15px;
+      font-size: 21px;
+      color: var(--yellow);
+    }
+
+    h3 {
+      margin: 20px 0 8px;
+      font-size: 16px;
+    }
+
+    p {
+      margin: 8px 0 14px;
+    }
+
+    ul, ol {
+      padding-left: 23px;
+    }
+
+    li {
+      margin-bottom: 9px;
+    }
+
+    .command {
+      display: block;
+      background: #080808;
+      border-left: 3px solid var(--yellow);
+      border-radius: 6px;
+      padding: 11px 13px;
+      margin: 8px 0;
+      font-weight: bold;
+    }
+
+    .note {
+      background: #211c09;
+      border: 1px solid #5a4b16;
+      border-radius: 10px;
+      padding: 13px;
+      margin-top: 15px;
+      color: #f7e7a3;
+    }
+
+    .danger {
+      background: #280e0e;
+      border: 1px solid #743030;
+      border-radius: 10px;
+      padding: 13px;
+      margin-top: 15px;
+    }
+
+    .danger strong {
+      color: #ff7777;
+    }
+
+    .steps {
+      counter-reset: guide;
+      list-style: none;
+      padding: 0;
+    }
+
+    .steps li {
+      counter-increment: guide;
+      padding: 10px 0 10px 42px;
+      position: relative;
+    }
+
+    .steps li::before {
+      content: counter(guide);
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 28px;
+      height: 28px;
+      background: var(--yellow);
+      color: #000;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 28px;
+      font-weight: bold;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #555;
+      border-radius: 10px;
+      background: #090909;
+      color: white;
+      font-size: 16px;
+      margin-bottom: 18px;
+    }
+
+    .search-box:focus {
+      outline: 2px solid var(--yellow);
+      outline-offset: 2px;
+    }
+
+    .guide-hidden {
+      display: none;
+    }
+
+    .confirmation-demo {
+      border: 1px solid var(--border);
+      padding: 18px;
+      border-radius: 12px;
+      text-align: center;
+      background: #090909;
+    }
+
+    .demo-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 15px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .yes-btn {
+      background: var(--red);
+      color: white;
+    }
+
+    .no-btn {
+      background: var(--yellow);
+      color: black;
+    }
+
+    .demo-result {
+      margin-top: 15px;
+      min-height: 24px;
+      color: var(--yellow);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      padding: 25px 15px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    @media (max-width: 480px) {
+      section {
+        padding: 17px;
+      }
+
+      h2 {
+        font-size: 19px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="brand">Go Time Software</div>
+    <h1>Go Camera</h1>
+    <p class="subtitle">
+      Your guide to hands-free photography, video recording,
+      voice commands, Gallery management, and media organization.
+    </p>
+  </header>
+
+  <main>
+
+    <input
+      id="guideSearch"
+      class="search-box"
+      type="search"
+      placeholder="Search the how-to guide..."
+      aria-label="Search guide"
+    >
+
+    <section data-guide>
+      <h2>1. Getting Started</h2>
+
+      <ol class="steps">
+        <li>Launch Go Camera.</li>
+        <li>Allow camera and microphone permissions when prompted.</li>
+        <li>Wait for the splash screen to finish.</li>
+        <li>The live camera preview opens.</li>
+        <li>Use voice commands or available camera controls.</li>
+      </ol>
+
+      <div class="note">
+        Go Camera does not automatically start recording
+        video or voice notes when the app opens.
+      </div>
+    </section>
+
+    <section data-guide>
+      <h2>2. Understanding the Ghost Icon</h2>
+
+      <p>
+        The Go Time ghost icon is the visual voice activity indicator.
+      </p>
+
+      <ul>
+        <li><strong>Idle:</strong> Waiting for voice activity.</li>
+        <li><strong>Listening:</strong> Voice recognition is active.</li>
+        <li><strong>Hearing:</strong> Speech is being detected.</li>
+        <li><strong>Processing:</strong> A command is being handled.</li>
+        <li><strong>Error:</strong> A command or feature encountered a problem.</li>
+      </ul>
+    </section>
+
+    <section data-guide>
+      <h2>3. Taking Photos</h2>
+
+      <p>Speak naturally using supported commands.</p>
+
+      <span class="command">"Take a photo"</span>
+      <span class="command">"Take a picture"</span>
+      <span class="command">"Snap a photo"</span>
+      <span class="command">"Take five pictures"</span>
+      <span class="command">"Take ten photos"</span>
+      <span class="command">"Take 3 photos"</span>
+
+      <h3>Timed Photography</h3>
+
+      <span class="command">
+        "Take 4 photos 2 seconds apart"
+      </span>
+
+      <span class="command">
+        "Take 5 pictures every 3 seconds"
+      </span>
+
+      <p>
+        Photo bursts support up to 10 pictures, with configurable
+        time intervals between captures.
+      </p>
+    </section>
+
+    <section data-guide>
+      <h2>4. Switching Camera Modes</h2>
+
+      <span class="command">"Photo mode"</span>
+      <span class="command">"Switch to photo mode"</span>
+      <span class="command">"Video mode"</span>
+      <span class="command">"Switch to video mode"</span>
+
+      <p>
+        You can switch between photo and video modes
+        without leaving the camera preview.
+      </p>
+
+      <div class="note">
+        Stop an active video recording before changing modes.
+      </div>
+    </section>
+
+    <section data-guide>
+      <h2>5. Recording Videos</h2>
+
+      <ol class="steps">
+        <li>Switch to video mode.</li>
+        <li>Start recording with the capture control or a supported voice command.</li>
+        <li>Stop recording when finished.</li>
+        <li>The saved video becomes available in your Gallery.</li>
+      </ol>
+
+      <h3>Video Playback Commands</h3>
+
+      <span class="command">"Show last video"</span>
+      <span class="command">"Play video"</span>
+      <span class="command">"Pause video"</span>
+      <span class="command">"Next video"</span>
+      <span class="command">"Previous video"</span>
+    </section>
+
+    <section data-guide>
+      <h2>6. Opening the Gallery</h2>
+
+      <span class="command">"Open gallery"</span>
+      <span class="command">"Show all photos"</span>
+      <span class="command">"Show all videos"</span>
+      <span class="command">"Open favorites"</span>
+      <span class="command">"Show last photo"</span>
+      <span class="command">"Show last video"</span>
+
+      <p>
+        The Gallery provides access to your saved photos,
+        videos, and other supported media.
+      </p>
+    </section>
+
+    <section data-guide>
+      <h2>7. Selecting Photos</h2>
+
+      <span class="command">"Select photo 1"</span>
+      <span class="command">"Select photo 3"</span>
+      <span class="command">"Select all photos"</span>
+      <span class="command">"Deselect photo 1"</span>
+      <span class="command">"Clear selection"</span>
+
+      <p>
+        Selected media uses a yellow highlight.
+        You can select multiple photos before deleting them.
+      </p>
+    </section>
+
+    <section data-guide>
+      <h2>8. Deleting Photos and Videos</h2>
+
+      <p>
+        Deletion is designed as a two-step voice confirmation
+        process to prevent accidental removal.
+      </p>
+
+      <ol class="steps">
+        <li>Select a photo, video, or group of files.</li>
+        <li>Say "Delete selected" or another supported delete command.</li>
+        <li>Go Camera asks whether to permanently delete the files.</li>
+        <li>Say "Yes" to confirm or "No" to cancel.</li>
+      </ol>
+
+      <h3>Voice Confirmation Commands</h3>
+
+      <span class="command">"Yes"</span>
+      <span class="command">"Confirm delete"</span>
+      <span class="command">"No"</span>
+      <span class="command">"Cancel delete"</span>
+      <span class="command">"Keep this file"</span>
+
+      <div class="danger">
+        <strong>Important:</strong>
+        Permanent deletion removes the selected files from
+        Go Camera storage. Make sure you want to remove them
+        before confirming.
+      </div>
+
+      <h3>Confirmation Example</h3>
+
+      <div class="confirmation-demo">
+        <p id="demoQuestion">
+          Do you want to permanently delete this file?
+        </p>
+
+        <div class="demo-buttons">
+          <button
+            class="yes-btn"
+            type="button"
+            id="demoYes"
+          >
+            Yes, Delete
+          </button>
+
+          <button
+            class="no-btn"
+            type="button"
+            id="demoNo"
+          >
+            No, Keep File
+          </button>
+        </div>
+
+        <p
+          id="demoResult"
+          class="demo-result"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </div>
+
+      <div class="note">
+        This example is only a demonstration.
+        It does not delete any actual files.
+        The real Gallery must use the voice confirmation
+        handlers instead of a browser OK popup.
+      </div>
+    </section>
+
+    <section data-guide>
+      <h2>9. Comparing Photos and Videos</h2>
+
+      <span class="command">"Show four photos"</span>
+      <span class="command">"Compare four photos"</span>
+      <span class="command">"Show two videos"</span>
+      <span class="command">"Compare two videos"</span>
+      <span class="command">"Show mixed media"</span>
+
+      <p>
+        Comparison commands are designed to display up to
+        four media items together, with a maximum of two videos.
+        Availability depends on the comparison viewer.
+      </p>
+    </section>
+
+    <section data-guide>
+      <h2>10. Favorites</h2>
+
+      <span class="command">"Favorite this photo"</span>
+      <span class="command">"Favorite this video"</span>
+      <span class="command">"Add selected to favorites"</span>
+      <span class="command">"Remove selected from favorites"</span>
+      <span class="command">"Open favorites"</span>
+
+      <p>
+        Favorites help organize media you want to find quickly.
+      </p>
+    </section>
+
+    <section data-guide>
+      <h2>11. Photo Editing</h2>
+
+      <span class="command">"Edit photo"</span>
+      <span class="command">"Edit this picture"</span>
+      <span class="command">"Open photo editor"</span>
+
+      <p>
+        Select or open a photo before requesting editing.
+        The editor must be connected to the corresponding
+        action handler for these commands to work.
+      </p>
+    </section>
+
+    <section data-guide>
+      <h2>12. Voice Notes</h2>
+
+      <ol class="steps">
+        <li>Open the voice-note controls.</li>
+        <li>Start a voice note.</li>
+        <li>Speak your note.</li>
+        <li>Stop recording to finish.</li>
+        <li>Find the saved note in supported Gallery storage.</li>
+      </ol>
+
+      <div class="note">
+        Voice-note recording does not start automatically.
+        Voice commands may pause while a voice note is being recorded.
+      </div>
+    </section>
+
+    <section data-guide>
+      <h2>13. Returning to the Camera</h2>
+
+      <span class="command">"Back to camera"</span>
+      <span class="command">"Return to camera"</span>
+      <span class="command">"Open camera"</span>
+      <span class="command">"Show live camera"</span>
+
+      <p>
+        These commands close the Gallery view and return
+        to the live camera preview.
+      </p>
+    </section>
+
+    <section data-guide>
+      <h2>14. Troubleshooting</h2>
+
+      <h3>Camera does not open</h3>
+      <ul>
+        <li>Check browser camera permissions.</li>
+        <li>Make sure the page is using HTTPS or an allowed local development origin.</li>
+        <li>Close other applications using the camera if necessary.</li>
+      </ul>
+
+      <h3>Voice commands do not respond</h3>
+      <ul>
+        <li>Check microphone permissions.</li>
+        <li>Confirm voice recognition is enabled.</li>
+        <li>Try a shorter command from this guide.</li>
+        <li>Check whether your browser supports the voice recognition feature.</li>
+      </ul>
+
+      <h3>Deletion still shows an OK popup</h3>
+      <p>
+        An existing JavaScript handler may still call
+        <code>window.confirm()</code>. The Gallery and
+        navigation deletion handlers must both use the
+        pending voice-confirmation system.
+      </p>
+
+      <h3>Some voice commands are recognized but do nothing</h3>
+      <p>
+        Check that the command action name matches a registered
+        handler and that its required feature is implemented.
+      </p>
+    </section>
+
+  </main>
+
+  <footer>
+    Go Camera &copy; Go Time Software
+    <p>Hands-Free Capture &bull; Voice Navigation &bull; Media Management</p>
+  </footer>
+
+  <script>
+    "use strict";
+
+    const searchInput = document.getElementById("guideSearch");
+    const sections = document.querySelectorAll("[data-guide]");
+
+    searchInput.addEventListener("input", () => {
+      const query = searchInput.value.toLowerCase().trim();
+
+      sections.forEach(section => {
+        const content = section.textContent.toLowerCase();
+
+        section.classList.toggle(
+          "guide-hidden",
+          Boolean(query) && !content.includes(query)
+        );
+      });
+    });
+
+    const demoResult = document.getElementById("demoResult");
+
+    document.getElementById("demoYes").addEventListener("click", () => {
+      demoResult.textContent =
+        "Demo: Deletion confirmed. No real files were removed.";
+    });
+
+    document.getElementById("demoNo").addEventListener("click", () => {
+      demoResult.textContent =
+        "Demo: Deletion canceled. The file was kept.";
+    });
+  </script>
+
+</body>
+</html>
