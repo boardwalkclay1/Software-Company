@@ -1,123 +1,155 @@
 /**
  * GO CAMERA - METADATA ACTIONS
  * Go Time Software
+ *
+ * Updates categories, tags, notes and location
+ * for selected photos, videos and voice notes.
+ *
+ * Located directly in js/modules/.
  */
 
-import { goStorage } from "../storage.js";
-import { GoOrganizer } from "../organizer.js";
-import { addCategory, getCategories } from "../categories.js";
-
 export function createMetadataActions(context) {
-  const {
-    getSelectedMediaId,
-    savePreference,
-    refreshGallery,
-    message
-  } = context;
+  const { goStorage, message } = context;
 
-  async function selectedItem() {
-    const id = getSelectedMediaId();
+  function getSelectedId() {
+    const id = context.selectedMediaId;
 
-    if (!id) throw new Error("Select media first.");
+    if (!id) {
+      throw new Error(
+        "Select a photo, video, or voice note first."
+      );
+    }
 
-    const item = await goStorage.get(id);
+    return id;
+  }
 
-    if (!item) throw new Error("Media not found.");
+  async function getSelectedItem() {
+    const item = await goStorage.get(getSelectedId());
+
+    if (!item) {
+      throw new Error("Selected media was not found.");
+    }
 
     return item;
   }
 
+  async function updateSelected(changes) {
+    const item = await getSelectedItem();
+    return goStorage.update(item.id, changes);
+  }
+
+  async function refresh() {
+    if (typeof context.refreshGallery === "function") {
+      await context.refreshGallery();
+    }
+  }
+
   return {
-    async setLocationRecording(command) {
-      const enabled = Boolean(command.enabledValue);
-
-      savePreference("metadata", {
-        saveLocation: enabled
-      });
-
-      const toggle = document.getElementById("locationSetting");
-
-      if (toggle) toggle.checked = enabled;
-
-      message(enabled
-        ? "Location tagging enabled"
-        : "Location tagging disabled"
-      );
-    },
-
-    async showCaptureTime() {
-      const item = await selectedItem();
-
-      const time = new Date(item.createdAt).toLocaleString();
-
-      message(`Captured: ${time}`);
-      return time;
-    },
-
-    async showCaptureLocation() {
-      const item = await selectedItem();
-
-      if (!item.location) {
-        message("No location recorded");
-        return null;
-      }
-
-      const { latitude, longitude } = item.location;
-
-      message(`Location: ${latitude}, ${longitude}`);
-      return item.location;
-    },
-
     async setCategory(command) {
-      const item = await selectedItem();
-      const category = String(command.category || "").trim();
+      const category = String(
+        command.category || ""
+      ).trim();
 
       if (!category) {
-        throw new Error("No category specified.");
+        throw new Error("Category is required.");
       }
 
-      if (!getCategories().includes(category)) {
-        addCategory(category);
-      }
+      const updated = await updateSelected({ category });
 
-      await GoOrganizer.setCategory(item.id, category);
-      await refreshGallery();
+      await refresh();
+      message(`Category changed to ${category}`);
 
-      message(`Category: ${category}`);
+      return updated;
     },
 
     async addMediaTag(command) {
-      const item = await selectedItem();
       const tag = String(command.tag || "").trim();
 
-      if (!tag) throw new Error("No tag specified.");
+      if (!tag) {
+        throw new Error("Tag is required.");
+      }
 
-      await GoOrganizer.addTag(item.id, tag);
-      await refreshGallery();
+      const item = await getSelectedItem();
+      const tags = Array.isArray(item.tags)
+        ? [...item.tags]
+        : [];
 
+      if (!tags.some(existing =>
+        existing.toLowerCase() === tag.toLowerCase()
+      )) {
+        tags.push(tag);
+      }
+
+      const updated = await goStorage.update(
+        item.id,
+        { tags }
+      );
+
+      await refresh();
       message(`Tag added: ${tag}`);
+
+      return updated;
     },
 
     async removeMediaTag(command) {
-      const item = await selectedItem();
       const tag = String(command.tag || "").trim();
 
-      if (!tag) throw new Error("No tag specified.");
+      if (!tag) {
+        throw new Error("Tag is required.");
+      }
 
-      await GoOrganizer.removeTag(item.id, tag);
-      await refreshGallery();
+      const item = await getSelectedItem();
 
+      const tags = (item.tags || []).filter(
+        existing =>
+          existing.toLowerCase() !== tag.toLowerCase()
+      );
+
+      const updated = await goStorage.update(
+        item.id,
+        { tags }
+      );
+
+      await refresh();
       message(`Tag removed: ${tag}`);
+
+      return updated;
+    },
+
+    async addMediaNote(command) {
+      const note = String(command.note || "").trim();
+
+      if (!note) {
+        throw new Error("Note text is required.");
+      }
+
+      const item = await getSelectedItem();
+      const existing = String(item.notes || "").trim();
+
+      const notes = existing
+        ? `${existing}\n${note}`
+        : note;
+
+      const updated = await goStorage.update(
+        item.id,
+        { notes }
+      );
+
+      await refresh();
+      message("Note added to media");
+
+      return updated;
     },
 
     async removeMediaLocation() {
-      const item = await selectedItem();
-
-      await goStorage.update(item.id, {
+      const updated = await updateSelected({
         location: null
       });
 
-      message("Saved location removed");
+      await refresh();
+      message("Location removed");
+
+      return updated;
     }
   };
 }
