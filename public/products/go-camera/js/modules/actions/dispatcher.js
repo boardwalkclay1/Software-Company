@@ -23,18 +23,20 @@ const handlers = new Map();
 const actionGroups = new Map();
 const runningActions = new Set();
 
-let initialized = false;
-let actionContext = null;
-
-/* SHARED CONFIRMATION ACTIONS */
-
 const SHARED_CONFIRM_ACTIONS = new Set([
   "confirmPendingAction",
   "cancelPendingAction"
 ]);
 
+let initialized = false;
+let actionContext = null;
+
+/* SHARED CONFIRMATION */
+
 function hasGalleryPendingDeletion() {
-  return Boolean(actionContext?.gallery?.pendingDelete?.length);
+  return Boolean(
+    actionContext?.gallery?.pendingDelete?.length
+  );
 }
 
 function syncVoiceConfirmation() {
@@ -57,8 +59,8 @@ export function registerActions(actions = {}, moduleName = "custom") {
     }
 
     /*
-     * Gallery owns shared Yes/No confirmation.
-     * Navigation must not replace those handlers.
+     * Gallery owns the shared confirmation handlers.
+     * Navigation must not overwrite them.
      */
 
     if (
@@ -103,7 +105,9 @@ export function initializeActions(context = {}) {
 
   for (const [moduleName, actions] of modules) {
     if (!actions || typeof actions !== "object") {
-      throw new Error(`Invalid action module: ${moduleName}`);
+      throw new Error(
+        `Invalid action module: ${moduleName}`
+      );
     }
 
     registerActions(actions, moduleName);
@@ -122,7 +126,9 @@ export function initializeActions(context = {}) {
 
 function validateAction(command) {
   if (!initialized) {
-    throw new Error("Go Camera actions are not initialized.");
+    throw new Error(
+      "Go Camera actions are not initialized."
+    );
   }
 
   if (
@@ -130,13 +136,17 @@ function validateAction(command) {
     typeof command.action !== "string" ||
     !command.action.trim()
   ) {
-    throw new Error("Voice command has no valid action.");
+    throw new Error(
+      "Voice command has no valid action."
+    );
   }
 
   const action = command.action.trim();
 
   if (!handlers.has(action)) {
-    throw new Error(`Action not registered: ${action}`);
+    throw new Error(
+      `Action not registered: ${action}`
+    );
   }
 
   return action;
@@ -149,7 +159,8 @@ export async function dispatchAction(command, context = {}) {
   const handler = handlers.get(action);
 
   /*
-   * Check the real Gallery pending-deletion state.
+   * Synchronize voice confirmation with
+   * the current Gallery pending deletion.
    */
 
   syncVoiceConfirmation();
@@ -165,7 +176,8 @@ export async function dispatchAction(command, context = {}) {
   }
 
   /*
-   * Prevent duplicate execution of the same action.
+   * Prevent duplicate execution of the same action
+   * without blocking unrelated actions.
    */
 
   if (runningActions.has(action)) {
@@ -179,8 +191,7 @@ export async function dispatchAction(command, context = {}) {
   runningActions.add(action);
 
   try {
-    const result = await handler(command, context);
-    return result;
+    return await handler(command, context);
   } catch (error) {
     console.error(
       `[Go Camera] Action failed: ${action}`,
@@ -190,4 +201,50 @@ export async function dispatchAction(command, context = {}) {
     throw error;
   } finally {
     runningActions.delete(action);
-    syncVoiceConfirmation
+    syncVoiceConfirmation();
+  }
+}
+
+/* REGISTRY INFORMATION */
+
+export function hasAction(name) {
+  return handlers.has(name);
+}
+
+export function getRegisteredActions() {
+  return [...handlers.keys()];
+}
+
+export function isActionRunning() {
+  return runningActions.size > 0;
+}
+
+export function getActionModule(name) {
+  return actionGroups.get(name) || null;
+}
+
+export function getRunningActions() {
+  return [...runningActions];
+}
+
+/* RESET ACTION REGISTRY */
+
+export function resetActions() {
+  handlers.clear();
+  actionGroups.clear();
+  runningActions.clear();
+
+  if (
+    actionContext?.voice &&
+    typeof actionContext.voice.setConfirmationPending === "function"
+  ) {
+    actionContext.voice.setConfirmationPending(false);
+  }
+
+  actionContext = null;
+  initialized = false;
+
+  console.info(
+    "[Go Camera] Action registry reset"
+  );
+}
