@@ -1,43 +1,107 @@
-/* GO CAMERA - LOGO ANIMATIONS */
+/* =========================================
+   GO CAMERA - ANIMATIONS
+   Go Time Software
 
-.menu-toggle-btn {
-  transition:
-    border-color 0.25s ease,
-    box-shadow 0.25s ease,
-    background-color 0.25s ease;
-}
+   General application animations only.
+   Ghost icon animations are managed
+   exclusively by ghost-icon.css.
+========================================= */
 
-.menu-toggle-btn.listening {
-  border-color: var(--logo-listening);
-  box-shadow: 0 0 15px var(--logo-listening);
-}
+/* GENERAL FADE IN */
 
-.menu-toggle-btn.hearing {
-  border-color: var(--logo-hearing);
-  animation: goLogoPulse 0.8s ease-in-out infinite alternate;
-}
-
-.menu-toggle-btn.processing {
-  border-color: var(--logo-processing);
-  box-shadow: 0 0 18px var(--logo-processing);
-}
-
-.menu-toggle-btn.error {
-  border-color: var(--logo-error);
-  box-shadow: 0 0 18px var(--logo-error);
-}
-
-@keyframes goLogoPulse {
+@keyframes goFadeIn {
   from {
-    box-shadow: 0 0 6px var(--logo-hearing);
+    opacity: 0;
   }
+
   to {
-    box-shadow: 0 0 24px var(--logo-hearing);
+    opacity: 1;
   }
 }
+
+/* GENERAL FADE OUT */
+
+@keyframes goFadeOut {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+/* GENERAL SLIDE UP */
+
+@keyframes goSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* GENERAL SLIDE DOWN */
+
+@keyframes goSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* GENERAL SOFT PULSE */
+
+@keyframes goSoftPulse {
+  from {
+    opacity: 0.75;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* GENERAL BUTTON FEEDBACK */
+
+.control-btn,
+.text-button,
+.secondary-button,
+.gallery-button,
+.voice-note-btn {
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.control-btn:active,
+.text-button:active,
+.secondary-button:active,
+.gallery-button:active,
+.voice-note-btn:active {
+  transform: scale(0.96);
+}
+
+/* REDUCED MOTION */
 
 @media (prefers-reduced-motion: reduce) {
-  .menu-toggle-btn.hearing {
-    animation: none;
+  .control-btn,
+  .text-button,
+  .secondary-button,
+  .gallery-button,
+  .voice-note-btn {
+    animation: none !important;
+    transition: none !important;
   }
 }
