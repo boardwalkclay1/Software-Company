@@ -1,0 +1,274 @@
+{
+  "module": "settings",
+  "version": 1,
+  "description": "Go Camera voice-controlled menus, settings navigation, preferences, and zoom.",
+  "commands": [
+    {
+      "id": "settings-open-menu",
+      "action": "openControlsMenu",
+      "phrases": [
+        "open menu",
+        "show menu",
+        "open camera menu",
+        "show camera controls",
+        "show controls",
+        "bring up the menu",
+        "open the hidden menu",
+        "show the buttons",
+        "show the camera buttons",
+        "open go time menu"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "settings-close-menu",
+      "action": "closeControlsMenu",
+      "phrases": [
+        "close menu",
+        "hide menu",
+        "close camera menu",
+        "hide camera controls",
+        "hide controls",
+        "put the menu away",
+        "close the hidden menu",
+        "hide the buttons",
+        "hide camera buttons",
+        "close go time menu"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "settings-toggle-menu",
+      "action": "toggleControlsMenu",
+      "phrases": [
+        "toggle menu",
+        "toggle camera controls",
+        "switch menu visibility"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "settings-open-settings",
+      "action": "openSettings",
+      "phrases": [
+        "open settings",
+        "show settings",
+        "go to settings",
+        "camera settings",
+        "open camera settings",
+        "show preferences",
+        "open preferences",
+        "bring up settings"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "settings-close-settings",
+      "action": "closeSettings",
+      "phrases": [
+        "close settings",
+        "hide settings",
+        "exit settings",
+        "leave settings",
+        "return from settings",
+        "back from settings"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "settings-scroll-down",
+      "action": "scrollSettings",
+      "direction": "down",
+      "phrases": [
+        "scroll down settings",
+        "settings scroll down",
+        "move down settings",
+        "go down in settings",
+        "show more settings"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "settings-scroll-up",
+      "action": "scrollSettings",
+      "direction": "up",
+      "phrases": [
+        "scroll up settings",
+        "settings scroll up",
+        "move up settings",
+        "go up in settings",
+        "show previous settings"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "settings-camera-section",
+      "action": "navigateSettingsSection",
+      "section": "camera",
+      "phrases": [
+        "go to camera settings",
+        "show camera preferences",
+        "find camera settings",
+        "camera settings section"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "settings-voice-section",
+      "action": "navigateSettingsSection",
+      "section": "voice",
+      "phrases": [
+        "go to voice settings",
+        "show voice preferences",
+        "find voice settings",
+        "voice settings section"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "settings-metadata-section",
+      "action": "navigateSettingsSection",
+      "section": "metadata",
+      "phrases": [
+        "go to metadata settings",
+        "show location settings",
+        "find metadata settings",
+        "metadata settings section"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "settings-timer",
+      "action": "setPhotoTimer",
+      "phrases": [
+        "set photo timer to {seconds} seconds",
+        "set camera timer to {seconds} seconds",
+        "photo timer {seconds} seconds",
+        "change photo timer to {seconds} seconds"
+      ],
+      "parameters": {
+        "seconds": {
+          "type": "integer",
+          "min": 0,
+          "max": 60,
+          "default": 0
+        }
+      },
+      "enabled": true
+    },
+    {
+      "id": "settings-location-on",
+      "action": "setLocationSaving",
+      "enabledValue": true,
+      "phrases": [
+        "enable location",
+        "turn location on",
+        "save photo location",
+        "enable location metadata"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "settings-location-off",
+      "action": "setLocationSaving",
+      "enabledValue": false,
+      "phrases": [
+        "disable location",
+        "turn location off",
+        "stop saving location",
+        "disable location metadata"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "settings-splash-on",
+      "action": "setSplashScreen",
+      "enabledValue": true,
+      "phrases": [
+        "enable splash screen",
+        "turn splash screen on",
+        "show splash screen on startup"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "settings-splash-off",
+      "action": "setSplashScreen",
+      "enabledValue": false,
+      "phrases": [
+        "disable splash screen",
+        "turn splash screen off",
+        "skip splash screen on startup"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "settings-zoom-in",
+      "action": "adjustZoom",
+      "direction": "in",
+      "phrases": [
+        "zoom in",
+        "camera zoom in",
+        "increase zoom",
+        "zoom closer",
+        "bring the camera closer"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "settings-zoom-out",
+      "action": "adjustZoom",
+      "direction": "out",
+      "phrases": [
+        "zoom out",
+        "camera zoom out",
+        "decrease zoom",
+        "zoom farther",
+        "pull the camera back"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "settings-zoom-level",
+      "action": "setZoomLevel",
+      "phrases": [
+        "set zoom to {level}",
+        "zoom to {level}",
+        "set camera zoom to {level}",
+        "zoom {level} times"
+      ],
+      "parameters": {
+        "level": {
+          "type": "number",
+          "min": 1,
+          "max": 20,
+          "default": 1
+        }
+      },
+      "enabled": true
+    },
+    {
+      "id": "settings-reset-zoom",
+      "action": "resetZoom",
+      "phrases": [
+        "reset zoom",
+        "normal zoom",
+        "return to normal zoom",
+        "zoom back to normal",
+        "restore camera zoom"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "settings-show-zoom",
+      "action": "showZoomControl",
+      "phrases": [
+        "show zoom slider",
+        "open zoom control",
+        "show zoom controls",
+        "bring up zoom settings"
+      ],
+      "enabled": true
+    }
+  ]
+}
