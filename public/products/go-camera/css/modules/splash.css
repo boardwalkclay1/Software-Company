@@ -1,6 +1,10 @@
 /* =========================================
-   GO CAMERA - SPLASH SCREEN
+   GO CAMERA - ELECTRIC SPLASH SCREEN
    Go Time Software
+
+   Automatic startup.
+   No Tap to Open button.
+   Electric blue logo energy.
 ========================================= */
 
 .go-splash {
@@ -13,66 +17,121 @@
   align-items: center;
   justify-content: center;
 
+  width: 100%;
   min-height: 100dvh;
   padding: 30px;
 
-  background: #080a0f;
-  color: #ffffff;
+  overflow: hidden;
 
+  background:
+    radial-gradient(
+      ellipse at center,
+      rgba(0, 80, 150, 0.12) 0%,
+      rgba(0, 20, 45, 0.06) 35%,
+      #080a0f 75%
+    );
+
+  color: #ffffff;
   text-align: center;
+
+  isolation: isolate;
 }
 
 .go-splash.hidden {
   display: none !important;
 }
 
-.go-splash-logo {
-  width: min(52vw, 220px);
-  height: auto;
-  object-fit: contain;
+/* SUBTLE ELECTRIC ATMOSPHERE */
 
-  filter: drop-shadow(0 0 22px rgba(0, 170, 255, 0.35));
-  animation: splashGlow 2.5s ease-in-out infinite alternate;
+.go-splash::before {
+  content: "";
+  position: absolute;
+
+  width: min(75vw, 360px);
+  height: min(75vw, 360px);
+
+  top: 50%;
+  left: 50%;
+
+  transform: translate(-50%, -60%);
+
+  border-radius: 50%;
+
+  background:
+    radial-gradient(
+      circle,
+      rgba(0, 170, 255, 0.12) 0%,
+      rgba(0, 120, 255, 0.06) 40%,
+      transparent 70%
+    );
+
+  filter: blur(20px);
+
+  animation: splashEnergy 3s ease-in-out infinite alternate;
+
+  pointer-events: none;
+  z-index: -1;
 }
 
+/* LOGO */
+
+.go-splash-logo {
+  position: relative;
+
+  width: min(52vw, 220px);
+  height: auto;
+
+  object-fit: contain;
+
+  opacity: 0.95;
+
+  filter:
+    drop-shadow(0 0 8px rgba(0, 170, 255, 0.25))
+    drop-shadow(0 0 20px rgba(0, 130, 255, 0.2));
+
+  animation:
+    splashGlow 2.5s ease-in-out infinite alternate,
+    splashElectricFlicker 6s linear infinite;
+
+  z-index: 1;
+}
+
+/* TITLE */
+
 .go-splash-title {
+  position: relative;
+
   margin: 28px 0 5px;
 
   font-size: clamp(25px, 7vw, 38px);
   font-weight: 800;
   letter-spacing: 0.16em;
+
+  text-shadow:
+    0 0 12px rgba(0, 170, 255, 0.15);
+
+  z-index: 1;
 }
 
+/* BRAND */
+
 .go-splash-brand {
+  position: relative;
+
   margin: 0 0 35px;
 
   color: #9ca3af;
   font-size: 11px;
   letter-spacing: 0.25em;
+
+  z-index: 1;
 }
 
-.go-splash-button {
-  min-width: 180px;
-  padding: 15px 28px;
-
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 999px;
-
-  background: #ffffff;
-  color: #080a0f;
-
-  font-size: 15px;
-  font-weight: 700;
-
-  cursor: pointer;
-}
-
-.go-splash-button:disabled {
-  opacity: 0.5;
-  cursor: wait;
-}
+/* LOADING MESSAGE */
 
 .go-splash-message {
+  position: relative;
+
   max-width: 320px;
   min-height: 40px;
   margin-top: 22px;
@@ -80,16 +139,28 @@
   color: #aeb7c6;
   font-size: 13px;
   line-height: 1.5;
+
+  z-index: 1;
 }
 
+/* ELECTRIC LOADING BAR */
+
 .go-splash-loader {
+  position: relative;
+
   width: 160px;
   height: 3px;
   margin-top: 20px;
 
   overflow: hidden;
   border-radius: 999px;
-  background: #263041;
+
+  background: rgba(40, 65, 90, 0.6);
+
+  box-shadow:
+    0 0 8px rgba(0, 170, 255, 0.12);
+
+  z-index: 1;
 }
 
 .go-splash-loader::after {
@@ -99,21 +170,82 @@
   width: 40%;
   height: 100%;
 
-  background: #3dbbff;
-  animation: splashLoading 1s ease-in-out infinite alternate;
+  background:
+    linear-gradient(
+      90deg,
+      transparent,
+      #00aaff,
+      #7de4ff,
+      #00aaff,
+      transparent
+    );
+
+  box-shadow:
+    0 0 8px rgba(0, 170, 255, 0.8),
+    0 0 18px rgba(0, 170, 255, 0.4);
+
+  animation: splashLoading 1.2s ease-in-out infinite;
 }
+
+/* ELECTRIC ENERGY ANIMATIONS */
 
 @keyframes splashGlow {
   from {
-    filter: drop-shadow(0 0 8px rgba(0, 170, 255, 0.2));
-    opacity: 0.85;
+    filter:
+      drop-shadow(0 0 6px rgba(0, 170, 255, 0.2))
+      drop-shadow(0 0 12px rgba(0, 120, 255, 0.1));
+
+    opacity: 0.88;
   }
 
   to {
-    filter: drop-shadow(0 0 28px rgba(0, 170, 255, 0.55));
+    filter:
+      drop-shadow(0 0 16px rgba(0, 170, 255, 0.55))
+      drop-shadow(0 0 32px rgba(0, 130, 255, 0.3));
+
     opacity: 1;
   }
 }
+
+/* OCCASIONAL ELECTRIC FLICKER */
+
+@keyframes splashElectricFlicker {
+  0%, 88%, 94%, 100% {
+    opacity: 1;
+  }
+
+  89% {
+    opacity: 0.78;
+  }
+
+  90% {
+    opacity: 1;
+  }
+
+  91% {
+    opacity: 0.88;
+  }
+
+  92% {
+    opacity: 1;
+  }
+}
+
+/* ENERGY HALO */
+
+@keyframes splashEnergy {
+  from {
+    opacity: 0.5;
+    transform: translate(-50%, -60%) scale(0.9);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, -60%) scale(1.12);
+  }
+}
+
+/* LOADING MOVEMENT */
 
 @keyframes splashLoading {
   from {
@@ -125,9 +257,33 @@
   }
 }
 
+/* SMALL SCREENS */
+
+@media (max-width: 480px) {
+  .go-splash {
+    padding: 22px;
+  }
+
+  .go-splash-logo {
+    width: min(58vw, 200px);
+  }
+
+  .go-splash-title {
+    font-size: clamp(23px, 7vw, 32px);
+  }
+
+  .go-splash-brand {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+  }
+}
+
+/* REDUCED MOTION */
+
 @media (prefers-reduced-motion: reduce) {
+  .go-splash::before,
   .go-splash-logo,
   .go-splash-loader::after {
-    animation: none;
+    animation: none !important;
   }
 }
