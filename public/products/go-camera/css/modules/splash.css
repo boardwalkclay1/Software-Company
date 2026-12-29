@@ -2,8 +2,9 @@
    GO CAMERA - SPLASH SCREEN
    Go Time Software
 
+   3 columns x 4 rows sprite animation
+   Electric blue glow
    Automatic startup
-   Electric blue logo effect
    No buttons or second tap
 ========================================= */
 
@@ -14,20 +15,25 @@
   inset: 0;
   z-index: 9999;
 
-  width: 100%;
-  height: 100dvh;
-
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 0;
 
-  padding: 24px;
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+
+  padding:
+    max(20px, env(safe-area-inset-top))
+    16px
+    max(20px, env(safe-area-inset-bottom));
+
   overflow: hidden;
 
   background: #080a0f;
   color: #ffffff;
-
   text-align: center;
 }
 
@@ -40,7 +46,45 @@
   pointer-events: none !important;
 }
 
-/* LOGO */
+/* SPRITE LOGO */
+
+#goSplash .go-camera-splash-sprite {
+  display: block;
+
+  width: min(86vw, 360px);
+  height: auto;
+  aspect-ratio: 2 / 1;
+
+  flex: 0 0 auto;
+
+  margin: 0 auto 20px;
+
+  background-image: url("/products/go-camera/img/go-camera-sprite.png");
+  background-repeat: no-repeat;
+  background-size: 300% 400%;
+  background-position: 0% 0%;
+
+  filter: drop-shadow(
+    0 0 15px rgba(0, 174, 255, 0.35)
+  );
+
+  animation: goSplashSpriteGlow 2s ease-in-out infinite alternate;
+
+  image-rendering: auto;
+}
+
+/* LEGACY LOGO */
+
+/*
+ * Hide the original static logo while the
+ * animated sprite is present.
+ */
+
+#goSplash:has(.go-camera-splash-sprite) .go-splash-logo {
+  display: none;
+}
+
+/* FALLBACK STATIC LOGO */
 
 .go-splash-logo {
   width: min(55vw, 210px);
@@ -52,14 +96,12 @@
   filter: drop-shadow(
     0 0 14px rgba(0, 170, 255, 0.45)
   );
-
-  animation: goSplashElectric 2.4s ease-in-out infinite alternate;
 }
 
 /* TITLE */
 
 .go-splash-title {
-  margin: 25px 0 6px;
+  margin: 12px 0 6px;
 
   font-size: clamp(24px, 7vw, 36px);
   font-weight: 800;
@@ -71,7 +113,7 @@
 /* BRAND */
 
 .go-splash-brand {
-  margin: 0 0 32px;
+  margin: 0 0 25px;
 
   font-size: 11px;
   letter-spacing: 0.22em;
@@ -84,6 +126,8 @@
 .go-splash-loader {
   width: 160px;
   height: 3px;
+
+  flex: 0 0 auto;
 
   overflow: hidden;
   border-radius: 999px;
@@ -128,27 +172,18 @@
   color: #aeb7c6;
 }
 
-/* ELECTRIC LOGO ANIMATION */
+/* SPRITE GLOW */
 
-@keyframes goSplashElectric {
+@keyframes goSplashSpriteGlow {
   0% {
-    opacity: 0.85;
     filter: drop-shadow(
-      0 0 6px rgba(0, 170, 255, 0.2)
-    );
-  }
-
-  50% {
-    opacity: 1;
-    filter: drop-shadow(
-      0 0 22px rgba(0, 170, 255, 0.65)
+      0 0 7px rgba(0, 174, 255, 0.18)
     );
   }
 
   100% {
-    opacity: 0.92;
     filter: drop-shadow(
-      0 0 12px rgba(0, 170, 255, 0.35)
+      0 0 22px rgba(0, 174, 255, 0.5)
     );
   }
 }
@@ -169,24 +204,56 @@
 
 @media (max-width: 480px) {
   #goSplash {
-    padding: 20px;
+    padding:
+      max(18px, env(safe-area-inset-top))
+      12px
+      max(18px, env(safe-area-inset-bottom));
   }
 
-  .go-splash-logo {
-    width: min(60vw, 190px);
+  #goSplash .go-camera-splash-sprite {
+    width: min(92vw, 340px);
+    margin-bottom: 16px;
   }
 
   .go-splash-title {
     font-size: clamp(22px, 7vw, 30px);
   }
+
+  .go-splash-brand {
+    margin-bottom: 20px;
+  }
 }
 
-/* ACCESSIBILITY */
+/* LANDSCAPE */
+
+@media (orientation: landscape) and (max-height: 500px) {
+  #goSplash .go-camera-splash-sprite {
+    width: min(52vw, 300px);
+    margin-bottom: 8px;
+  }
+
+  .go-splash-title {
+    font-size: 22px;
+    margin-top: 4px;
+  }
+
+  .go-splash-brand {
+    margin-bottom: 12px;
+  }
+
+  .go-splash-message {
+    margin-top: 10px;
+  }
+}
+
+/* REDUCED MOTION */
 
 @media (prefers-reduced-motion: reduce) {
-  .go-splash-logo,
+  #goSplash .go-camera-splash-sprite {
+    animation: none !important;
+  }
+
   .go-splash-loader::after {
     animation: none !important;
   }
 }
-``
