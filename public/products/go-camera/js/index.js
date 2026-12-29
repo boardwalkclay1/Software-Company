@@ -103,13 +103,8 @@ const updateStatus = () => {
 /* CAMERA */
 
 async function ensureCamera() {
-  if (camera.stream) {
-    return camera.stream;
-  }
-
-  if (cameraStarting) {
-    return cameraStarting;
-  }
+  if (camera.stream) return camera.stream;
+  if (cameraStarting) return cameraStarting;
 
   cameraStarting = camera.start();
 
@@ -143,9 +138,7 @@ async function requestCameraAndMicrophone() {
 /* CAMERA MODE */
 
 function setMode(next) {
-  if (camera.recording) {
-    return;
-  }
+  if (camera.recording) return;
 
   if (next !== "photo" && next !== "video") {
     throw new Error("Invalid camera mode.");
@@ -181,9 +174,7 @@ function setControls(open) {
 /* STORAGE */
 
 async function ensureStorage() {
-  if (storageReady) {
-    return;
-  }
+  if (storageReady) return;
 
   if (!storageStarting) {
     storageStarting = goStorage.open();
@@ -227,14 +218,12 @@ async function showGallery(open, filter = "all") {
   }
 }
 
-/* SETTINGS PANEL */
+/* SETTINGS */
 
 function showSettings(open) {
   $("settingsPanel")?.classList.toggle("hidden", !open);
 
-  if (open) {
-    setControls(false);
-  }
+  if (open) setControls(false);
 }
 
 /* MEDIA STORAGE */
@@ -260,11 +249,356 @@ async function saveCapture(blob, type) {
     name: `go-camera-${type}-${stamp}.${extension}`
   });
 
-  message(
-    `${type === "photo" ? "Photo" : "Video"} saved`
-  );
+  message(`${type === "photo" ? "Photo" : "Video"} saved`);
 }
 
 /* FEATURE MODULES */
 
-const
+const recorder = new GoRecorder(camera, {
+  onComplete: blob => saveCapture(blob, "video"),
+  onStatus: updateStatus,
+  onError: report
+});
+
+const burst = new GoBurst(camera, {
+  onPhoto: blob => saveCapture(blob, "photo"),
+  onProgress: (current, total) =>
+    message(`Photo ${current} of ${total}`),
+  onComplete: photos =>
+    message(`${photos.length} photos saved`)
+});
+
+const voiceNotes = new GoVoiceNotes({
+  onSaved: () => refreshGallery().catch(report),
+  onError: report
+});
+
+/* ACTION CONTEXT */
+
+const context = {
+  camera,
+  recorder,
+  burst,
+  gallery,
+  storage: goStorage,
+  goStorage,
+  ghost,
+  voiceNotes,
+  GoMediaSearch,
+  GoOrganizer,
+  getCategories,
+  addCategory,
+  getSettings,
+  updateSettings,
+  createMetadata,
+  ensureCamera,
+  updateStatus,
+  message,
+  report,
+  setMode,
+  setControls,
+  showGallery,
+  showSettings,
+  refreshGallery
+};
+
+initializeActions(context);
+
+/* VOICE */
+
+const voice = new GoVoice({
+  language: settings.voice.language,
+  commands,
+
+  onCommand: command =>
+    dispatchAction(command, context),
+
+  onTranscript: transcript => {
+    if ($("voiceTranscript")) {
+      $("voiceTranscript").textContent =
+        `Heard: ${transcript}`;
+    }
+  },
+
+  onStatus: status => {
+    if (status === "listening") ghost.listening();
+    else if (status === "hearing") ghost.hearing();
+    else if (status === "processing") ghost.processing();
+    else if (status === "error") ghost.error();
+    else if (status === "stopped") ghost.idle();
+  },
+
+  onError: report
+});
+
+context.voice = voice;
+
+/* GALLERY VOICE CONFIRMATION */
+
+gallery.onPendingDeleteChange = pending => {
+  voice.setConfirmationPending(Boolean(pending));
+};
+
+/* VOICE STARTUP */
+
+function startVoiceCommands() {
+  if (!voice.isSupported()) {
+    if ($("voiceBtn")) {
+      $("voiceBtn").disabled = true;
+    }
+
+    message("Camera ready. Voice commands unavailable.");
+    return;
+  }
+
+  if (voiceStarted) return;
+
+  try {
+    voice.start();
+    voiceStarted = true;
+
+    settings = updateSettings("voice", {
+      enabled: true
+    });
+
+    updateStatus();
+    message("Go Camera ready. Voice commands listening.");
+  } catch (error) {
+    console.warn("[Go Camera] Voice startup unavailable:", error);
+    message("Camera ready. Tap Voice to enable commands.");
+  }
+}
+
+/* UI CONNECTIONS */
+
+$("menuToggleBtn")?.addEventListener("click", () => {
+  setControls(!app.classList.contains("controls-open"));
+});
+
+$("startCameraBtn")?.addEventListener("click", () => {
+  Promise.resolve(
+    camera.stream ? camera.stop() : ensureCamera()
+  ).then(updateStatus).catch(report);
+});
+
+$("captureBtn")?.addEventListener("click", () => {
+  const action = camera.recording
+    ? "stopRecording"
+    : mode === "video"
+      ? "startRecording"
+      : "takePhoto";
+
+  dispatchAction({ action }, context).catch(report);
+});
+
+document.querySelectorAll(".mode-btn").forEach(button => {
+  button.addEventListener("click", () => {
+    try {
+      setMode(button.dataset.mode);
+    } catch (error) {
+      report(error);
+    }
+  });
+});
+
+$("settingsBtn")?.addEventListener("click", () => showSettings(true));
+$("closeSettingsBtn")?.addEventListener("click", () => showSettings(false));
+
+$("galleryBtn")?.addEventListener("click", () => {
+  showGallery(true).catch(report);
+});
+
+$("closeGalleryBtn")?.addEventListener("click", () => {
+  showGallery(false).catch(report);
+});
+
+document.querySelectorAll(".filter-btn").forEach(button => {
+  button.addEventListener("click", () => {
+    gallery.setFilter(button.dataset.filter);
+  });
+});
+
+/* VOICE CONTROLS */
+
+$("voiceBtn")?.addEventListener("click", () => {
+  try {
+    if (voiceNotes.isRecording()) {
+      throw new Error("Stop the voice note first.");
+    }
+
+    const enabled = voice.toggle();
+
+    settings = updateSettings("voice", { enabled });
+    voiceStarted = enabled;
+    updateStatus();
+  } catch (error) {
+    report(error);
+  }
+});
+
+/* VOICE NOTES */
+
+$("startVoiceNoteBtn")?.addEventListener("click", () => {
+  voice.stop();
+  voiceStarted = false;
+  voiceNotes.start().catch(report);
+});
+
+$("stopVoiceNoteBtn")?.addEventListener("click", () => {
+  voiceNotes.stop().catch(report);
+});
+
+/* CAMERA QUICK CONTROLS */
+
+$("flashBtn")?.addEventListener("click", () => {
+  dispatchAction({
+    action: "setTorch",
+    enabledValue: !camera.torchEnabled
+  }, context).catch(report);
+});
+
+$("switchCameraBtn")?.addEventListener("click", () => {
+  dispatchAction({
+    action: "switchCamera"
+  }, context).catch(report);
+});
+
+$("audioBtn")?.addEventListener("click", () => {
+  dispatchAction({
+    action: "setAudio",
+    enabledValue: !camera.audioEnabled
+  }, context).catch(report);
+});
+
+$("zoomSlider")?.addEventListener("change", event => {
+  camera.setZoom(Number(event.target.value)).catch(report);
+});
+
+/* SETTINGS CONNECTIONS */
+
+$("splashSetting")?.addEventListener("change", event => {
+  setSplashEnabled(event.target.checked);
+  message(event.target.checked
+    ? "Splash screen enabled"
+    : "Splash screen disabled");
+});
+
+$("timerSetting")?.addEventListener("change", event => {
+  settings = updateSettings("camera", {
+    timerSeconds: Number(event.target.value)
+  });
+});
+
+$("audioSetting")?.addEventListener("change", event => {
+  dispatchAction({
+    action: "setAudio",
+    enabledValue: event.target.checked
+  }, context).catch(report);
+});
+
+$("locationSetting")?.addEventListener("change", event => {
+  settings = updateSettings("metadata", {
+    saveLocation: event.target.checked
+  });
+});
+
+$("categorySetting")?.addEventListener("change", event => {
+  settings = updateSettings("metadata", {
+    category: event.target.value
+  });
+});
+
+$("addCategoryBtn")?.addEventListener("click", () => {
+  try {
+    const name = $("newCategoryInput").value.trim();
+
+    addCategory(name);
+
+    settings = updateSettings("metadata", {
+      category: name
+    });
+
+    $("newCategoryInput").value = "";
+  } catch (error) {
+    report(error);
+  }
+});
+
+/* COMMAND SETTINGS */
+
+$("saveCommandsBtn")?.addEventListener("click", () => {
+  try {
+    commands = saveCommands(commands);
+    voice.setCommands(commands);
+    message("Commands saved");
+  } catch (error) {
+    report(error);
+  }
+});
+
+$("resetCommandsBtn")?.addEventListener("click", () => {
+  try {
+    commands = resetCommands();
+    voice.setCommands(commands);
+    message("Commands reset");
+  } catch (error) {
+    report(error);
+  }
+});
+
+/* SPLASH */
+
+const splash = new GoSplash({
+  onEnter: async () => {
+    await requestCameraAndMicrophone();
+    updateStatus();
+  }
+});
+
+/* STARTUP */
+
+async function initialize() {
+  camera.audioEnabled = true;
+
+  if ($("settingsPanel")) {
+    renderSettingsHelp($("settingsPanel"));
+  }
+
+  if ($("splashSetting")) {
+    $("splashSetting").checked = isSplashEnabled();
+  }
+
+  if ($("audioSetting")) {
+    $("audioSetting").checked = true;
+  }
+
+  if ($("locationSetting")) {
+    $("locationSetting").checked =
+      settings.metadata.saveLocation;
+  }
+
+  if ($("timerSetting")) {
+    $("timerSetting").value = String(
+      settings.camera.timerSeconds ?? 0
+    );
+  }
+
+  setControls(false);
+  ghost.idle();
+
+  try {
+    await splash.start();
+    startVoiceCommands();
+  } catch (error) {
+    report(error);
+  }
+
+  try {
+    await refreshGallery();
+  } catch (error) {
+    console.error("[Go Camera] Gallery initialization failed:", error);
+    message("Gallery unavailable.");
+  }
+}
+
+initialize().catch(report);
