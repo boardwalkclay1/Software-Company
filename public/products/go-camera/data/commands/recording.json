@@ -293,4 +293,7 @@
         "show recording elapsed time",
         "check recording timer"
       ],
-      "enabled":
+      "enabled": true
+    }
+  ]
+}
