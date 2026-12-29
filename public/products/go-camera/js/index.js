@@ -3,7 +3,8 @@
  * Go Time Software
  *
  * bootstrap.js loads JSON before importing this file.
- * Feature logic remains in existing modules.
+ * Starts camera preview and voice command listening.
+ * Does not automatically record video or voice notes.
  */
 
 import { GoCamera } from "./modules/camera.js";
@@ -18,9 +19,20 @@ import { createMetadata } from "./modules/metadata.js";
 import { GoMediaSearch } from "./modules/media-search.js";
 import { GoOrganizer } from "./modules/organizer.js";
 import { getCategories, addCategory } from "./modules/categories.js";
-import { getSettings, updateSettings, renderSettingsHelp } from "./modules/settings.js";
-import { getCommands, saveCommands, resetCommands } from "./modules/commands.js";
-import { initializeActions, dispatchAction } from "/products/go-camera/js/modules/actions/dispatcher.js";
+import {
+  getSettings,
+  updateSettings,
+  renderSettingsHelp
+} from "./modules/settings.js";
+import {
+  getCommands,
+  saveCommands,
+  resetCommands
+} from "./modules/commands.js";
+import {
+  initializeActions,
+  dispatchAction
+} from "/products/go-camera/js/modules/actions/dispatcher.js";
 
 const $ = id => document.getElementById(id);
 
@@ -56,7 +68,14 @@ const updateStatus = () => {
   $("captureBtn")?.classList.toggle("recording", recording);
   $("voiceBtn")?.classList.toggle("active", voice.enabled);
   $("recordingTimer")?.classList.toggle("hidden", !recording);
+
+  if ($("startCameraBtn")) {
+    $("startCameraBtn").textContent =
+      camera.stream ? "Stop Camera" : "Start Camera";
+  }
 };
+
+/* CAMERA */
 
 async function ensureCamera() {
   if (camera.stream) return;
@@ -75,10 +94,15 @@ function setMode(next) {
   if (camera.recording) return;
 
   mode = next;
-  settings = updateSettings("camera", { defaultMode: next });
+  settings = updateSettings("camera", {
+    defaultMode: next
+  });
 
   document.querySelectorAll(".mode-btn").forEach(button => {
-    button.classList.toggle("active", button.dataset.mode === next);
+    button.classList.toggle(
+      "active",
+      button.dataset.mode === next
+    );
   });
 
   updateStatus();
@@ -86,11 +110,18 @@ function setMode(next) {
 
 function setControls(open) {
   app.classList.toggle("controls-open", open);
-  $("menuToggleBtn")?.setAttribute("aria-expanded", String(open));
+
+  $("menuToggleBtn")?.setAttribute(
+    "aria-expanded",
+    String(open)
+  );
 }
+
+/* GALLERY */
 
 async function refreshGallery() {
   await gallery.load();
+
   const usage = await goStorage.getUsage();
 
   if ($("storageInfo")) {
@@ -119,6 +150,8 @@ function showSettings(open) {
   if (open) setControls(false);
 }
 
+/* MEDIA STORAGE */
+
 async function saveCapture(blob, type) {
   const metadata = await createMetadata(settings.metadata);
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
@@ -136,6 +169,8 @@ async function saveCapture(blob, type) {
   message(`${type === "photo" ? "Photo" : "Video"} saved`);
 }
 
+/* FEATURE MODULES */
+
 const recorder = new GoRecorder(camera, {
   onComplete: blob => saveCapture(blob, "video"),
   onStatus: updateStatus,
@@ -144,14 +179,18 @@ const recorder = new GoRecorder(camera, {
 
 const burst = new GoBurst(camera, {
   onPhoto: blob => saveCapture(blob, "photo"),
-  onProgress: (current, total) => message(`Photo ${current} of ${total}`),
-  onComplete: photos => message(`${photos.length} photos saved`)
+  onProgress: (current, total) =>
+    message(`Photo ${current} of ${total}`),
+  onComplete: photos =>
+    message(`${photos.length} photos saved`)
 });
 
 const voiceNotes = new GoVoiceNotes({
   onSaved: () => refreshGallery().catch(report),
   onError: report
 });
+
+/* ACTION CONTEXT */
 
 const context = {
   camera,
@@ -182,15 +221,22 @@ const context = {
 
 initializeActions(context);
 
+/* VOICE COMMANDS */
+
 const voice = new GoVoice({
   language: settings.voice.language,
   commands,
-  onCommand: command => dispatchAction(command, context),
+
+  onCommand: command =>
+    dispatchAction(command, context),
+
   onTranscript: transcript => {
     if ($("voiceTranscript")) {
-      $("voiceTranscript").textContent = `Heard: ${transcript}`;
+      $("voiceTranscript").textContent =
+        `Heard: ${transcript}`;
     }
   },
+
   onStatus: status => {
     if (status === "listening") ghost.listening();
     else if (status === "hearing") ghost.hearing();
@@ -198,12 +244,13 @@ const voice = new GoVoice({
     else if (status === "error") ghost.error();
     else if (status === "stopped") ghost.idle();
   },
+
   onError: report
 });
 
 context.voice = voice;
 
-/* USER INTERFACE CONNECTIONS */
+/* UI CONNECTIONS */
 
 $("menuToggleBtn")?.addEventListener("click", () => {
   setControls(!app.classList.contains("controls-open"));
@@ -218,23 +265,34 @@ $("startCameraBtn")?.addEventListener("click", () => {
 $("captureBtn")?.addEventListener("click", () => {
   const action = camera.recording
     ? "stopRecording"
-    : mode === "video" ? "startRecording" : "takePhoto";
+    : mode === "video"
+      ? "startRecording"
+      : "takePhoto";
 
   dispatchAction({ action }, context).catch(report);
 });
 
 document.querySelectorAll(".mode-btn").forEach(button => {
-  button.addEventListener("click", () => setMode(button.dataset.mode));
+  button.addEventListener("click", () => {
+    setMode(button.dataset.mode);
+  });
 });
 
 $("settingsBtn")?.addEventListener("click", () => showSettings(true));
 $("closeSettingsBtn")?.addEventListener("click", () => showSettings(false));
 
-$("galleryBtn")?.addEventListener("click", () => showGallery(true).catch(report));
-$("closeGalleryBtn")?.addEventListener("click", () => showGallery(false).catch(report));
+$("galleryBtn")?.addEventListener("click", () => {
+  showGallery(true).catch(report);
+});
+
+$("closeGalleryBtn")?.addEventListener("click", () => {
+  showGallery(false).catch(report);
+});
 
 document.querySelectorAll(".filter-btn").forEach(button => {
-  button.addEventListener("click", () => gallery.setFilter(button.dataset.filter));
+  button.addEventListener("click", () => {
+    gallery.setFilter(button.dataset.filter);
+  });
 });
 
 $("voiceBtn")?.addEventListener("click", () => {
@@ -244,6 +302,7 @@ $("voiceBtn")?.addEventListener("click", () => {
     }
 
     const enabled = voice.toggle();
+
     settings = updateSettings("voice", { enabled });
     updateStatus();
   } catch (error) {
@@ -268,7 +327,9 @@ $("flashBtn")?.addEventListener("click", () => {
 });
 
 $("switchCameraBtn")?.addEventListener("click", () => {
-  dispatchAction({ action: "switchCamera" }, context).catch(report);
+  dispatchAction({
+    action: "switchCamera"
+  }, context).catch(report);
 });
 
 $("audioBtn")?.addEventListener("click", () => {
@@ -312,8 +373,13 @@ $("categorySetting")?.addEventListener("change", event => {
 $("addCategoryBtn")?.addEventListener("click", () => {
   try {
     const name = $("newCategoryInput").value.trim();
+
     addCategory(name);
-    settings = updateSettings("metadata", { category: name });
+
+    settings = updateSettings("metadata", {
+      category: name
+    });
+
     $("newCategoryInput").value = "";
   } catch (error) {
     report(error);
@@ -332,9 +398,10 @@ $("resetCommandsBtn")?.addEventListener("click", () => {
   message("Commands reset");
 });
 
-/* STARTUP - NO AUTOMATIC RECORDING */
+/* STARTUP */
 
 async function initialize() {
+  // Live camera preview without automatic video recording.
   camera.audioEnabled = false;
 
   await goStorage.open();
@@ -344,20 +411,54 @@ async function initialize() {
     renderSettingsHelp($("settingsPanel"));
   }
 
-  if ($("audioSetting")) $("audioSetting").checked = false;
-  if ($("locationSetting")) {
-    $("locationSetting").checked = settings.metadata.saveLocation;
+  if ($("audioSetting")) {
+    $("audioSetting").checked = false;
   }
 
-  if ($("voiceBtn") && !voice.isSupported()) {
-    $("voiceBtn").disabled = true;
+  if ($("locationSetting")) {
+    $("locationSetting").checked =
+      settings.metadata.saveLocation;
   }
 
   setControls(false);
   ghost.idle();
-  updateStatus();
 
-  message("Go Camera ready");
+  // Start live camera video preview.
+  try {
+    await ensureCamera();
+    message("Camera preview ready");
+  } catch (error) {
+    report(error);
+    message("Camera access needed. Tap Start Camera.");
+  }
+
+  // Start voice-command recognition independently.
+  if (voice.isSupported()) {
+    try {
+      voice.start();
+
+      settings = updateSettings("voice", {
+        enabled: true
+      });
+
+      message("Go Camera ready. Voice commands listening.");
+    } catch (error) {
+      console.warn(
+        "[Go Camera] Automatic voice listening unavailable:",
+        error
+      );
+
+      message("Tap Voice to enable voice commands.");
+    }
+  } else {
+    if ($("voiceBtn")) {
+      $("voiceBtn").disabled = true;
+    }
+
+    message("Camera ready. Voice commands unavailable.");
+  }
+
+  updateStatus();
 }
 
 initialize().catch(report);
