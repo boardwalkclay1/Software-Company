@@ -80,4 +80,12 @@
       "requiresConfirmation": true,
       "phrases": [
         "delete this",
-        "delete this
+        "delete this item",
+        "delete this photo",
+        "delete this video",
+        "remove this item"
+      ],
+      "enabled": true
+    }
+  ]
+}
