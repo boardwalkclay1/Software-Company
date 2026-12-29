@@ -1,6 +1,6 @@
 {
   "module": "videos",
-  "version": 1,
+  "version": 4,
   "actions": {
     "playSelectedVideo": {
       "handler": "playSelectedVideo",
@@ -17,7 +17,7 @@
       "requiresSelection": true,
       "mediaType": "video",
       "feedback": {
-        "complete": "stopped-recording",
+        "complete": "idle",
         "error": "error"
       }
     },
@@ -55,6 +55,92 @@
       "mediaType": "video",
       "feedback": {
         "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "openCamera": {
+      "handler": "openCamera",
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "openMiniVideo": {
+      "handler": "openMiniVideo",
+      "mediaType": "video",
+      "requiresSelection": false,
+      "defaults": {
+        "source": "latest",
+        "position": "bottom-right",
+        "muted": true,
+        "allowWhileRecording": true
+      },
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "closeMiniVideo": {
+      "handler": "closeMiniVideo",
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "pauseMiniVideo": {
+      "handler": "pauseMiniVideo",
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "resumeMiniVideo": {
+      "handler": "resumeMiniVideo",
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "openDualVideo": {
+      "handler": "openDualVideo",
+      "mediaType": "video",
+      "requiresSelection": false,
+      "defaults": {
+        "source": "latest-two",
+        "count": 2,
+        "layout": "side-by-side",
+        "muted": true,
+        "allowWhileRecording": true
+      },
+      "limits": {
+        "maxVideos": 2
+      },
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "closeDualVideo": {
+      "handler": "closeDualVideo",
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "pauseDualVideo": {
+      "handler": "pauseDualVideo",
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "resumeDualVideo": {
+      "handler": "resumeDualVideo",
+      "feedback": {
         "complete": "idle",
         "error": "error"
       }
