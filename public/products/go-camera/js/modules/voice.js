@@ -3,8 +3,16 @@
  * Go Time Software
  *
  * Speech recognition only.
- * Commands are provided by commands.js and voiceparcer.js.
- * Does not start video recording or voice notes automatically.
+ * Commands provided by commands.js and voiceparcer.js.
+ *
+ * Supports:
+ * - Continuous listening
+ * - JSON command matching
+ * - Dynamic voice patterns
+ * - Voice Yes/No confirmation
+ * - Automatic recognition restart
+ *
+ * No automatic video or voice-note recording.
  */
 
 import { matchCommand } from "./commands.js";
@@ -25,6 +33,7 @@ export class GoVoice {
     this.processing = false;
 
     this.language = options.language || "en-US";
+
     this.commands = Array.isArray(options.commands)
       ? options.commands
       : [];
@@ -43,10 +52,14 @@ export class GoVoice {
     this.lastCommandTime = 0;
     this.cooldown = 1200;
 
+    this.confirmationPending = false;
+
     if (this.Recognition) {
       this.initialize();
     }
   }
+
+  /* INITIALIZE RECOGNITION */
 
   initialize() {
     this.recognition = new this.Recognition();
@@ -144,6 +157,8 @@ export class GoVoice {
     };
   }
 
+  /* NORMALIZE SPEECH */
+
   normalizeTranscript(transcript) {
     return String(transcript || "")
       .toLowerCase()
@@ -152,12 +167,25 @@ export class GoVoice {
       .trim();
   }
 
+  /* CONFIRMATION STATE */
+
+  setConfirmationPending(pending) {
+    this.confirmationPending = Boolean(pending);
+  }
+
+  isConfirmationPending() {
+    return this.confirmationPending;
+  }
+
+  /* PROCESS SPEECH */
+
   async processTranscript(transcript) {
     if (!this.enabled || this.processing || this.destroyed) {
       return;
     }
 
     const spoken = this.normalizeTranscript(transcript);
+
     if (!spoken) return;
 
     const now = Date.now();
@@ -169,15 +197,40 @@ export class GoVoice {
       return;
     }
 
-    // Exact JSON commands have priority.
+    /*
+     * Match JSON commands first.
+     * Use dynamic voice parser second.
+     */
+
     let command = matchCommand(transcript, this.commands);
 
-    // Dynamic JSON patterns handle numbers and parameters.
     if (!command) {
       command = parseVoiceCommand(transcript);
     }
 
     if (!command) return;
+
+    /*
+     * When deletion confirmation is pending,
+     * accept only Yes or No actions.
+     */
+
+    if (this.confirmationPending) {
+      const allowed = [
+        "confirmPendingAction",
+        "cancelPendingAction"
+      ];
+
+      if (!allowed.includes(command.action)) {
+        return;
+      }
+    } else if (
+      command.action === "confirmPendingAction" ||
+      command.action === "cancelPendingAction"
+    ) {
+      // Ignore Yes/No unless confirmation is pending.
+      return;
+    }
 
     this.lastCommand = spoken;
     this.lastCommandTime = now;
@@ -186,7 +239,9 @@ export class GoVoice {
       this.stop();
 
       try {
-        updateSettings("voice", { enabled: false });
+        updateSettings("voice", {
+          enabled: false
+        });
       } catch (error) {
         this.onError(error);
       }
@@ -211,6 +266,8 @@ export class GoVoice {
       }
     }
   }
+
+  /* AUTOMATIC RESTART */
 
   scheduleRestart() {
     this.clearRestart();
@@ -272,6 +329,8 @@ export class GoVoice {
     }
   }
 
+  /* PUBLIC CONTROLS */
+
   isSupported() {
     return Boolean(this.Recognition);
   }
@@ -302,6 +361,7 @@ export class GoVoice {
 
   stop() {
     this.enabled = false;
+    this.confirmationPending = false;
     this.clearRestart();
 
     if (this.recognition) {
@@ -338,24 +398,4 @@ export class GoVoice {
   setLanguage(language) {
     this.language = String(language || "en-US");
 
-    if (this.recognition) {
-      this.recognition.lang = this.language;
-    }
-  }
-
-  destroy() {
-    this.destroyed = true;
-    this.stop();
-
-    if (this.recognition) {
-      this.recognition.onstart = null;
-      this.recognition.onend = null;
-      this.recognition.onerror = null;
-      this.recognition.onresult = null;
-      this.recognition.onsoundstart = null;
-      this.recognition.onsoundend = null;
-    }
-
-    this.recognition = null;
-  }
-}
+    if (this.recognition
