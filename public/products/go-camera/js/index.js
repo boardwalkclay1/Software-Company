@@ -20,7 +20,7 @@ import { GoOrganizer } from "./modules/organizer.js";
 import { getCategories, addCategory } from "./modules/categories.js";
 import { getSettings, updateSettings, renderSettingsHelp } from "./modules/settings.js";
 import { getCommands, saveCommands, resetCommands } from "./modules/commands.js";
-import { initializeActions, dispatchAction } from "/products/go-camera/js/modules/actions/dispatcher.jss";
+import { initializeActions, dispatchAction } from "/products/go-camera/js/modules/actions/dispatcher.js";
 
 const $ = id => document.getElementById(id);
 
