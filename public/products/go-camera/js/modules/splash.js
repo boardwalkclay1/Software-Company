@@ -2,24 +2,29 @@
  * GO CAMERA - SPLASH SCREEN
  * Go Time Software
  *
- * Automatic branded startup.
- * Animated Go Camera sprite.
+ * Animated 3 x 4 Go Camera sprite sheet.
+ * Automatic startup, no second tap.
  *
- * No Tap to Open button.
- * No second tap.
- * No duplicate permission requests.
- *
- * index.js handles camera and microphone access.
+ * index.js handles camera and microphone permissions.
+ * No automatic recording.
  */
 
 const SPLASH_KEY = "goCameraSplashEnabled";
 
 const SPRITE_URL = "/products/go-camera/img/go-camera-sprite.png";
 
-const SPRITE_COLUMNS = 4;
-const SPRITE_ROWS = 3;
+const SPRITE_COLUMNS = 3;
+const SPRITE_ROWS = 4;
 const SPRITE_FRAMES = 12;
 const FRAME_DURATION = 110;
+
+/*
+ * Sprite sheet is approximately 1248 x 832.
+ * Each cell is approximately 416 x 208.
+ * Preserve the 2:1 landscape frame ratio.
+ */
+
+const SPRITE_ASPECT_RATIO = 2;
 
 /* SETTINGS */
 
@@ -27,7 +32,10 @@ export function isSplashEnabled() {
   try {
     return localStorage.getItem(SPLASH_KEY) !== "false";
   } catch (error) {
-    console.warn("[Go Camera Splash] Storage unavailable:", error);
+    console.warn(
+      "[Go Camera Splash] Storage unavailable:",
+      error
+    );
     return true;
   }
 }
@@ -39,7 +47,10 @@ export function setSplashEnabled(enabled) {
       String(Boolean(enabled))
     );
   } catch (error) {
-    console.warn("[Go Camera Splash] Unable to save setting:", error);
+    console.warn(
+      "[Go Camera Splash] Unable to save setting:",
+      error
+    );
   }
 }
 
@@ -65,7 +76,7 @@ export class GoSplash {
     this.createSprite();
   }
 
-  /* SPRITE DISPLAY */
+  /* CREATE SPRITE */
 
   createSprite() {
     if (!this.element) return;
@@ -80,20 +91,27 @@ export class GoSplash {
       sprite.setAttribute("role", "img");
       sprite.setAttribute(
         "aria-label",
-        "Go Camera animated logo"
+        "Go Camera animated splash logo"
       );
 
       this.element.prepend(sprite);
     }
 
+    /*
+     * Landscape display.
+     * CSS background-size scales the full sprite sheet
+     * so exactly one cell is visible.
+     */
+
     Object.assign(sprite.style, {
-      width: "min(64vw, 220px)",
-      height: "min(64vw, 220px)",
+      width: "min(86vw, 360px)",
+      aspectRatio: String(SPRITE_ASPECT_RATIO),
+      height: "auto",
       flexShrink: "0",
-      margin: "0 auto 18px",
+      margin: "0 auto 20px",
       backgroundImage: `url("${SPRITE_URL}")`,
       backgroundRepeat: "no-repeat",
-      backgroundSize: `${SPRITE_COLUMNS * 100}% ${SPRITE_ROWS * 100}%`,
+      backgroundSize: "300% 400%",
       backgroundPosition: "0% 0%",
       imageRendering: "auto"
     });
@@ -101,12 +119,13 @@ export class GoSplash {
     this.sprite = sprite;
   }
 
-  /* SPRITE ANIMATION */
+  /* FRAME POSITION */
 
   setSpriteFrame(frame) {
     if (!this.sprite) return;
 
     const index = frame % SPRITE_FRAMES;
+
     const column = index % SPRITE_COLUMNS;
     const row = Math.floor(index / SPRITE_COLUMNS);
 
@@ -121,6 +140,8 @@ export class GoSplash {
     this.sprite.style.backgroundPosition =
       `${x}% ${y}%`;
   }
+
+  /* START ANIMATION */
 
   startSprite() {
     if (!this.sprite || this.spriteTimer !== null) {
@@ -138,6 +159,8 @@ export class GoSplash {
     }, FRAME_DURATION);
   }
 
+  /* STOP ANIMATION */
+
   stopSprite() {
     if (this.spriteTimer !== null) {
       clearInterval(this.spriteTimer);
@@ -148,7 +171,7 @@ export class GoSplash {
     this.setSpriteFrame(0);
   }
 
-  /* VISIBILITY */
+  /* SHOW SPLASH */
 
   show() {
     if (!this.element) return;
@@ -159,6 +182,8 @@ export class GoSplash {
     this.startSprite();
   }
 
+  /* HIDE SPLASH */
+
   hide() {
     this.stopSprite();
 
@@ -168,13 +193,15 @@ export class GoSplash {
     this.element.setAttribute("aria-hidden", "true");
   }
 
-  /* STATUS */
+  /* STATUS MESSAGE */
 
   setMessage(text) {
     if (this.message) {
       this.message.textContent = String(text || "");
     }
   }
+
+  /* LOADING INDICATOR */
 
   setLoading(loading) {
     if (this.loader) {
@@ -229,7 +256,7 @@ export class GoSplash {
       this.hide();
     }
 
-    // No tap required.
+    // Camera and microphone start automatically.
     await this.enter();
   }
 
