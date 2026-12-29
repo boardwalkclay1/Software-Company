@@ -1,6 +1,13 @@
 {
   "module": "recording",
-  "version": 1,
+  "version": 2,
+  "description": "Go Camera video recording, timed recording, microphone control, recording status, and hands-free voice commands.",
+  "settings": {
+    "maxDurationSeconds": 3600,
+    "defaultAudioEnabled": true,
+    "autoRecordOnStartup": false,
+    "saveCompletedRecordings": true
+  },
   "commands": [
     {
       "id": "start-recording",
@@ -9,7 +16,28 @@
         "record now",
         "start recording",
         "record video",
-        "begin recording"
+        "begin recording",
+        "start video recording",
+        "begin video recording",
+        "start filming",
+        "begin filming",
+        "film now",
+        "start capturing video",
+        "capture video now",
+        "go ahead and record",
+        "start recording a video",
+        "record a new video",
+        "start my video",
+        "begin my recording",
+        "camera start recording",
+        "go camera start recording",
+        "let's record a video",
+        "I want to record a video",
+        "start shooting video",
+        "begin shooting video",
+        "roll camera",
+        "camera rolling",
+        "action start recording"
       ],
       "enabled": true
     },
@@ -19,7 +47,29 @@
       "phrases": [
         "stop recording",
         "stop video",
-        "end recording"
+        "end recording",
+        "finish recording",
+        "finish video",
+        "end video recording",
+        "stop filming",
+        "finish filming",
+        "stop capturing video",
+        "end the video",
+        "stop my recording",
+        "finish my recording",
+        "save this recording",
+        "save the video",
+        "camera stop recording",
+        "go camera stop recording",
+        "cut recording",
+        "cut the video",
+        "that's a wrap",
+        "we're done recording",
+        "stop shooting video",
+        "finish shooting",
+        "end this recording",
+        "stop and save video",
+        "finish and save recording"
       ],
       "enabled": true
     },
@@ -29,7 +79,15 @@
       "duration": 10,
       "phrases": [
         "record for ten seconds",
-        "record for 10 seconds"
+        "record for 10 seconds",
+        "record ten seconds",
+        "record 10 seconds",
+        "make a ten second video",
+        "make a 10 second video",
+        "capture ten seconds of video",
+        "shoot a ten second clip",
+        "film for ten seconds",
+        "start a ten second recording"
       ],
       "enabled": true
     },
@@ -39,7 +97,15 @@
       "duration": 20,
       "phrases": [
         "record for twenty seconds",
-        "record for 20 seconds"
+        "record for 20 seconds",
+        "record twenty seconds",
+        "record 20 seconds",
+        "make a twenty second video",
+        "make a 20 second video",
+        "capture twenty seconds of video",
+        "shoot a twenty second clip",
+        "film for twenty seconds",
+        "start a twenty second recording"
       ],
       "enabled": true
     },
@@ -49,8 +115,113 @@
       "duration": 30,
       "phrases": [
         "record for thirty seconds",
-        "record for 30 seconds"
+        "record for 30 seconds",
+        "record thirty seconds",
+        "record 30 seconds",
+        "make a thirty second video",
+        "make a 30 second video",
+        "capture thirty seconds of video",
+        "shoot a thirty second clip",
+        "film for thirty seconds",
+        "start a thirty second recording"
       ],
+      "enabled": true
+    },
+    {
+      "id": "record-60",
+      "action": "timedRecording",
+      "duration": 60,
+      "phrases": [
+        "record for one minute",
+        "record for 60 seconds",
+        "record for sixty seconds",
+        "make a one minute video",
+        "film for one minute",
+        "shoot a sixty second clip",
+        "record a minute of video"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "record-120",
+      "action": "timedRecording",
+      "duration": 120,
+      "phrases": [
+        "record for two minutes",
+        "record for 2 minutes",
+        "make a two minute video",
+        "film for two minutes",
+        "record a two minute clip",
+        "shoot video for two minutes"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "record-300",
+      "action": "timedRecording",
+      "duration": 300,
+      "phrases": [
+        "record for five minutes",
+        "record for 5 minutes",
+        "make a five minute video",
+        "film for five minutes",
+        "record a five minute clip",
+        "shoot video for five minutes"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "record-600",
+      "action": "timedRecording",
+      "duration": 600,
+      "phrases": [
+        "record for ten minutes",
+        "record for 10 minutes",
+        "make a ten minute video",
+        "film for ten minutes",
+        "record a ten minute clip",
+        "shoot video for ten minutes"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "record-custom-seconds",
+      "action": "timedRecording",
+      "phrases": [
+        "record for {duration} seconds",
+        "film for {duration} seconds",
+        "capture video for {duration} seconds",
+        "make a {duration} second recording",
+        "shoot video for {duration} seconds"
+      ],
+      "parameters": {
+        "duration": {
+          "type": "integer",
+          "min": 1,
+          "max": 3600,
+          "unit": "seconds"
+        }
+      },
+      "enabled": true
+    },
+    {
+      "id": "record-custom-minutes",
+      "action": "timedRecording",
+      "phrases": [
+        "record for {minutes} minutes",
+        "film for {minutes} minutes",
+        "make a {minutes} minute video",
+        "shoot video for {minutes} minutes",
+        "capture {minutes} minutes of video"
+      ],
+      "parameters": {
+        "minutes": {
+          "type": "integer",
+          "min": 1,
+          "max": 60,
+          "unit": "minutes"
+        }
+      },
       "enabled": true
     },
     {
@@ -60,7 +231,18 @@
       "phrases": [
         "turn audio on",
         "record audio",
-        "microphone on"
+        "microphone on",
+        "enable microphone",
+        "enable recording audio",
+        "turn on the microphone",
+        "turn on video sound",
+        "record video with sound",
+        "include audio in my recording",
+        "capture microphone audio",
+        "activate microphone",
+        "unmute recording microphone",
+        "make sure sound is recording",
+        "enable sound for videos"
       ],
       "enabled": true
     },
@@ -71,9 +253,44 @@
       "phrases": [
         "turn audio off",
         "mute recording",
-        "microphone off"
+        "microphone off",
+        "disable microphone",
+        "disable recording audio",
+        "turn off the microphone",
+        "record video without sound",
+        "mute the recording microphone",
+        "stop capturing microphone audio",
+        "make this a silent video",
+        "record without audio",
+        "disable sound for videos"
       ],
       "enabled": true
-    }
-  ]
-}
+    },
+    {
+      "id": "recording-status",
+      "action": "getRecordingStatus",
+      "phrases": [
+        "am I recording",
+        "is the camera recording",
+        "are we recording",
+        "check recording status",
+        "tell me if recording is active",
+        "is video recording on",
+        "what is my recording status",
+        "camera recording status"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "recording-time",
+      "action": "getRecordingDuration",
+      "phrases": [
+        "how long have I been recording",
+        "how much time have I recorded",
+        "tell me the recording time",
+        "what is the recording duration",
+        "how long is this recording",
+        "show recording elapsed time",
+        "check recording timer"
+      ],
+      "enabled":
