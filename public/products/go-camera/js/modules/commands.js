@@ -4,6 +4,15 @@
  *
  * JSON-driven command registration.
  * No hardcoded spoken commands.
+ *
+ * Preserves:
+ * - Existing module manifest
+ * - Built-in commands
+ * - User customizations
+ * - Custom commands
+ * - Dynamic voice parser separation
+ *
+ * No additional imports.
  */
 
 const BASE_PATH = "/products/go-camera/data/commands/";
@@ -23,6 +32,7 @@ function clone(value) {
 function normalize(text) {
   return String(text || "")
     .toLowerCase()
+    .replace(/[-–—]/g, " ")
     .replace(/[^\w\s{}]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
@@ -40,6 +50,10 @@ function validCommand(command) {
       phrase => typeof phrase === "string"
     )
   );
+}
+
+function commandKey(command) {
+  return `${command.module || "unknown"}:${command.id}`;
 }
 
 async function fetchJSON(url) {
@@ -65,16 +79,17 @@ async function loadManifest() {
     throw new Error("Invalid command manifest.");
   }
 
-  const files = manifest.modules
-    .filter(item =>
-      item &&
-      item.enabled !== false &&
-      typeof item.file === "string" &&
-      /^[a-z0-9-]+\.json$/i.test(item.file)
-    );
+  const files = manifest.modules.filter(item =>
+    item &&
+    item.enabled !== false &&
+    typeof item.file === "string" &&
+    /^[a-z0-9-]+\.json$/i.test(item.file)
+  );
 
   if (!files.length) {
-    throw new Error("Command manifest has no enabled files.");
+    throw new Error(
+      "Command manifest has no enabled files."
+    );
   }
 
   return files;
@@ -125,33 +140,90 @@ function readSaved() {
       ? saved.filter(validCommand)
       : [];
   } catch (error) {
-    console.warn("[Go Camera] Saved commands unavailable:", error);
+    console.warn(
+      "[Go Camera] Saved commands unavailable:",
+      error
+    );
+
     return [];
   }
 }
 
+/* MERGE COMMANDS */
+
 function mergeCommands(base, saved) {
-  const savedMap = new Map(
-    saved.map(item => [item.id, item])
-  );
+  const savedMap = new Map();
+
+  for (const item of saved) {
+    savedMap.set(commandKey(item), item);
+  }
 
   const merged = base.map(command => {
-    const custom = savedMap.get(command.id);
+    const custom = savedMap.get(commandKey(command));
 
-    if (!custom) return clone(command);
+    if (!custom) {
+      return clone(command);
+    }
+
+    /*
+     * Saved commands may come from older versions.
+     *
+     * Preserve user-disabled commands.
+     * Preserve intentional custom phrase edits.
+     * Include new default phrases when the saved
+     * list is an older subset of the defaults.
+     */
+
+    const defaultPhrases = [...command.phrases];
+    const savedPhrases = [...custom.phrases];
+
+    const savedNormalized = new Set(
+      savedPhrases.map(normalize)
+    );
+
+    const defaultNormalized = new Set(
+      defaultPhrases.map(normalize)
+    );
+
+    const savedAreOldDefaults = savedPhrases.every(
+      phrase => defaultNormalized.has(normalize(phrase))
+    );
+
+    let phrases;
+
+    if (savedAreOldDefaults) {
+      phrases = [...defaultPhrases];
+    } else {
+      phrases = [...savedPhrases];
+
+      /*
+       * Keep user-authored phrases intact.
+       * New defaults can be restored explicitly.
+       */
+    }
+
+    phrases = phrases.filter(
+      (phrase, index, array) =>
+        array.findIndex(
+          other => normalize(other) === normalize(phrase)
+        ) === index
+    );
 
     return {
       ...command,
-      phrases: [...custom.phrases],
+      phrases,
       enabled: custom.enabled !== false
     };
   });
 
-  // Preserve user-created commands only.
+  /* PRESERVE USER-CREATED COMMANDS */
+
   for (const custom of saved) {
     if (
       custom.module === "custom" &&
-      !merged.some(item => item.id === custom.id)
+      !merged.some(item =>
+        commandKey(item) === commandKey(custom)
+      )
     ) {
       merged.push(clone(custom));
     }
@@ -168,30 +240,69 @@ function deduplicateCommands(items) {
   const result = [];
 
   for (const command of items) {
-    if (ids.has(command.id)) {
+    if (!validCommand(command)) continue;
+
+    const key = commandKey(command);
+
+    /*
+     * IDs are unique within their module.
+     * Different modules may use the same ID.
+     */
+
+    if (ids.has(key)) {
       console.warn(
-        `[Go Camera] Duplicate command ID: ${command.id}`
+        `[Go Camera] Duplicate command: ${key}`
       );
+
       continue;
     }
 
-    ids.add(command.id);
+    ids.add(key);
 
     const unique = [];
 
     for (const phrase of command.phrases) {
-      const key = normalize(phrase);
+      const normalized = normalize(phrase);
 
-      if (!key) continue;
+      if (!normalized) continue;
 
-      if (phrases.has(key)) {
-        console.warn(
-          `[Go Camera] Duplicate phrase "${phrase}" in ${command.id}; owned by ${phrases.get(key)}`
-        );
+      /*
+       * Dynamic phrases remain available to
+       * voiceparcer.js.
+       */
+
+      if (phrase.includes("{")) {
+        if (
+          !unique.some(existing =>
+            normalize(existing) === normalized
+          )
+        ) {
+          unique.push(phrase);
+        }
+
         continue;
       }
 
-      phrases.set(key, command.id);
+      /*
+       * An identical spoken phrase can only
+       * belong to one fixed command.
+       *
+       * Manifest order determines priority.
+       */
+
+      if (phrases.has(normalized)) {
+        const owner = phrases.get(normalized);
+
+        if (owner !== key) {
+          console.warn(
+            `[Go Camera] Duplicate phrase "${phrase}" in ${key}; owned by ${owner}`
+          );
+        }
+
+        continue;
+      }
+
+      phrases.set(normalized, key);
       unique.push(phrase);
     }
 
@@ -257,6 +368,8 @@ export function isRegistryLoaded() {
   return loaded;
 }
 
+/* SAVE COMMANDS */
+
 export function saveCommands(updated) {
   if (
     !Array.isArray(updated) ||
@@ -267,13 +380,12 @@ export function saveCommands(updated) {
 
   commands = deduplicateCommands(updated);
 
-  // Save user-editable overrides, not duplicated JSON definitions.
   const overrides = commands.map(command => ({
     id: command.id,
     action: command.action,
     module: command.module,
     phrases: [...command.phrases],
-    enabled: command.enabled
+    enabled: command.enabled !== false
   }));
 
   localStorage.setItem(
@@ -283,6 +395,8 @@ export function saveCommands(updated) {
 
   return getCommands();
 }
+
+/* RESTORE DEFAULTS */
 
 export function resetCommands() {
   if (!loaded) {
@@ -306,7 +420,6 @@ export function matchCommand(transcript, list = commands) {
     if (command.enabled === false) continue;
 
     for (const phrase of command.phrases) {
-      // Dynamic templates belong to voiceparcer.js.
       if (phrase.includes("{")) continue;
 
       if (normalize(phrase) === spoken) {
@@ -323,28 +436,40 @@ export function matchCommand(transcript, list = commands) {
 export function updateCommand(id, changes = {}) {
   const updated = getCommands();
 
-  const index = updated.findIndex(
+  const matches = updated.filter(
     item => item.id === id
   );
 
-  if (index === -1) {
+  if (!matches.length) {
     throw new Error("Command not found.");
   }
 
+  if (matches.length > 1) {
+    throw new Error(
+      "Multiple modules use this command ID. Use a module-specific ID."
+    );
+  }
+
+  const command = matches[0];
+
   if (Array.isArray(changes.phrases)) {
-    updated[index].phrases = changes.phrases
+    command.phrases = changes.phrases
       .map(value => String(value).trim())
       .filter(Boolean);
   }
 
   if (typeof changes.enabled === "boolean") {
-    updated[index].enabled = changes.enabled;
+    command.enabled = changes.enabled;
   }
 
   saveCommands(updated);
 
-  return getCommands().find(item => item.id === id);
+  return getCommands().find(item =>
+    commandKey(item) === commandKey(command)
+  );
 }
+
+/* ADD CUSTOM COMMAND */
 
 export function addCommand(command) {
   if (!validCommand(command)) {
@@ -353,8 +478,13 @@ export function addCommand(command) {
 
   const updated = getCommands();
 
-  if (updated.some(item => item.id === command.id)) {
-    throw new Error("Command ID already exists.");
+  if (
+    updated.some(item =>
+      item.module === "custom" &&
+      item.id === command.id
+    )
+  ) {
+    throw new Error("Custom command ID already exists.");
   }
 
   updated.push({
@@ -366,22 +496,25 @@ export function addCommand(command) {
   return saveCommands(updated);
 }
 
+/* REMOVE CUSTOM COMMAND */
+
 export function removeCommand(id) {
   const updated = getCommands();
 
-  const command = updated.find(item => item.id === id);
+  const command = updated.find(item =>
+    item.id === id &&
+    item.module === "custom"
+  );
 
   if (!command) {
-    throw new Error("Command not found.");
-  }
-
-  if (command.module !== "custom") {
     throw new Error(
-      "Built-in commands cannot be removed. Disable them instead."
+      "Custom command not found. Built-in commands must be disabled instead."
     );
   }
 
   return saveCommands(
-    updated.filter(item => item.id !== id)
+    updated.filter(item =>
+      !(item.id === id && item.module === "custom")
+    )
   );
 }
