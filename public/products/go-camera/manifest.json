@@ -2,7 +2,7 @@
   "id": "/products/go-camera/",
   "name": "Go Camera by Go Time Software",
   "short_name": "Go Camera",
-  "description": "Capture photos, record videos, use voice commands, create voice notes, and organize your media with Go Camera.",
+  "description": "Go Camera for photos, videos, voice commands and voice notes.",
   "start_url": "/products/go-camera/",
   "scope": "/products/go-camera/",
   "display": "standalone",
@@ -10,15 +10,9 @@
   "background_color": "#080a0f",
   "theme_color": "#0b0f17",
   "lang": "en-US",
-  "categories": [
-    "photography",
-    "productivity",
-    "utilities"
-  ],
   "icons": [
     {
       "src": "/assets/img/logos/go-time-logo.png",
-      "sizes": "any",
       "type": "image/png",
       "purpose": "any"
     }
