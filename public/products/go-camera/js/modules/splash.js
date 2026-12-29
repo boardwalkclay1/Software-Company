@@ -11,7 +11,7 @@
 
 const SPLASH_KEY = "goCameraSplashEnabled";
 
-const SPRITE_URL = "/products/go-camera/img/go-time-background-removed (6).png";
+const SPRITE_URL = "/products/go-camera/img/go-time-background-removed (8).png";
 
 const SPRITE_COLUMNS = 3;
 const SPRITE_ROWS = 3;
