@@ -1,4 +1,10 @@
-/* GO CAMERA - CSS CONTROLLER */
+/* =========================================
+   GO CAMERA - CSS CONTROLLER
+   Go Time Software
+
+   Loads all CSS modules.
+   Controls visibility and stacking order.
+========================================= */
 
 @import url("./theme.css");
 @import url("./ghost-icon.css");
@@ -11,10 +17,34 @@
 @import url("./animations.css");
 @import url("./responsive.css");
 
-/* Restore panels hidden by the base stylesheet */
+/* =========================================
+   CAMERA STAGE
+========================================= */
+
+.app .camera-stage {
+  display: block;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  background: #080a0f;
+  z-index: 1;
+}
+
+.app .camera-stage.hidden {
+  display: none !important;
+}
+
+/* =========================================
+   CAMERA OVERLAY
+========================================= */
 
 .app .camera-overlay {
   display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
 }
 
 .app .camera-message {
@@ -25,26 +55,46 @@
   display: none !important;
 }
 
-/* Controls stay hidden until logo is pressed */
+/* =========================================
+   QUICK CONTROLS
+========================================= */
 
-.app .quick-controls,
-.app .capture-panel {
+.app .quick-controls {
   display: none;
+  position: absolute;
+  z-index: 45;
+  pointer-events: auto;
 }
 
 .app.controls-open .quick-controls {
   display: flex;
 }
 
+/* =========================================
+   MAIN CONTROL PANEL
+========================================= */
+
+.app .capture-panel {
+  display: none;
+  position: fixed;
+  z-index: 50;
+  pointer-events: auto;
+}
+
 .app.controls-open .capture-panel {
   display: block;
 }
 
-/* Settings and gallery open independently */
+/* =========================================
+   SETTINGS AND GALLERY
+========================================= */
 
 .app .settings-panel,
 .app .gallery-panel {
   display: none;
+  position: fixed;
+  z-index: 60;
+  pointer-events: auto;
 }
 
 .app .settings-panel:not(.hidden),
@@ -52,16 +102,18 @@
   display: block;
 }
 
+/* =========================================
+   GHOST LOGO LAYER
+========================================= */
+
+.app .menu-toggle-btn {
+  z-index: 30;
+}
+
+/* =========================================
+   HIDDEN STATE
+========================================= */
+
 .app .hidden {
-  display: none !important;
-}
-
-/* Camera remains full screen */
-
-.app .camera-stage {
-  display: block;
-}
-
-.app .camera-stage.hidden {
   display: none !important;
 }
