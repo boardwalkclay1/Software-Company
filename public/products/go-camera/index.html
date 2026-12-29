@@ -31,12 +31,11 @@
 
 <body>
 
-  <!-- AUTOMATIC GO CAMERA SPLASH -->
+  <!-- AUTOMATIC SPLASH -->
   <section
     id="goSplash"
     class="go-splash"
     aria-label="Go Camera loading screen"
-    aria-live="polite"
   >
     <img
       class="go-splash-logo"
@@ -61,6 +60,7 @@
       id="splashMessage"
       class="go-splash-message"
       role="status"
+      aria-live="polite"
     >
       Starting Go Camera...
     </p>
@@ -90,10 +90,9 @@
         aria-live="polite"
       ></div>
 
-      <!-- CAMERA OVERLAY -->
       <div class="camera-overlay">
 
-        <!-- RECORDING TIMER ONLY -->
+        <!-- RECORDING TIMER -->
         <div class="status-row">
           <span
             id="recordingTimer"
@@ -277,7 +276,6 @@
         </button>
       </div>
 
-      <!-- SPLASH SCREEN SETTING -->
       <label class="setting-line">
         <span>Show splash screen</span>
         <input
@@ -371,7 +369,15 @@
     >
 
       <div class="section-header">
-        <h2>Go Gallery</h2>
+
+        <h2 class="gallery-heading">
+          <img
+            src="./img/gallery-icon.png"
+            alt=""
+            class="gallery-header-logo"
+          >
+          Go Gallery
+        </h2>
 
         <button
           id="closeGalleryBtn"
