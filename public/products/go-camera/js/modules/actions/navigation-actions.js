@@ -5,6 +5,8 @@
  * Camera/gallery navigation, media browsing,
  * playback, selections, favorites and deletion.
  *
+ * Voice-controlled deletion confirmation.
+ *
  * Uses existing Gallery and Storage modules.
  * No additional imports.
  */
@@ -23,6 +25,10 @@ export function createNavigationActions(context) {
   const storage = goStorage || context.storage;
 
   let currentMediaId = null;
+  let pendingDeletion = null;
+  let confirmationTimer = null;
+
+  const CONFIRMATION_TIMEOUT = 20000;
 
   /* TRACK OPENED MEDIA */
 
@@ -57,8 +63,6 @@ export function createNavigationActions(context) {
       return;
     }
 
-    // Open Gallery only when no viewer is active.
-    // Preserve the current Gallery filter.
     if (!gallery.viewer && !gallery.comparison?.viewer) {
       await showGallery(true, gallery.filter || "all");
     }
@@ -109,6 +113,110 @@ export function createNavigationActions(context) {
       : (index + direction + items.length) % items.length;
 
     await openItem(items[nextIndex]);
+  }
+
+  /* VOICE CONFIRMATION */
+
+  function clearConfirmation() {
+    if (confirmationTimer) {
+      clearTimeout(confirmationTimer);
+      confirmationTimer = null;
+    }
+
+    pendingDeletion = null;
+
+    document.querySelectorAll(".pending-delete").forEach(element => {
+      element.classList.remove("pending-delete");
+    });
+  }
+
+  function highlightPending(ids) {
+    document.querySelectorAll("[data-media-id]").forEach(element => {
+      if (ids.includes(element.dataset.mediaId)) {
+        element.classList.add("pending-delete");
+      }
+    });
+  }
+
+  function requestDeletion(items) {
+    if (!items.length) {
+      message("Nothing selected for deletion.");
+      return false;
+    }
+
+    clearConfirmation();
+
+    const ids = [...new Set(items.map(item => item.id))];
+
+    pendingDeletion = {
+      ids,
+      createdAt: Date.now()
+    };
+
+    highlightPending(ids);
+
+    const question = ids.length === 1
+      ? "Do you want to permanently delete this file? Say yes or no."
+      : `Do you want to permanently delete ${ids.length} files? Say yes or no.`;
+
+    message(question);
+
+    /*
+     * No browser confirmation dialog.
+     * The voice listener remains available.
+     */
+
+    confirmationTimer = setTimeout(() => {
+      if (pendingDeletion) {
+        clearConfirmation();
+        message("Deletion canceled. Confirmation timed out.");
+      }
+    }, CONFIRMATION_TIMEOUT);
+
+    return true;
+  }
+
+  async function confirmDeletion() {
+    if (!pendingDeletion) {
+      message("There is no deletion awaiting confirmation.");
+      return false;
+    }
+
+    const ids = [...pendingDeletion.ids];
+
+    clearConfirmation();
+
+    let deleted = 0;
+
+    for (const id of ids) {
+      await storage.delete(id);
+      gallery.selected?.delete(id);
+      deleted++;
+    }
+
+    gallery.closeViewer();
+    currentMediaId = null;
+
+    await refresh();
+
+    message(
+      deleted === 1
+        ? "File permanently deleted"
+        : `${deleted} files permanently deleted`
+    );
+
+    return true;
+  }
+
+  function cancelDeletion() {
+    if (!pendingDeletion) {
+      message("There is no deletion to cancel.");
+      return false;
+    }
+
+    clearConfirmation();
+    message("Deletion canceled. Your files were kept.");
+    return true;
   }
 
   /* ACTION HANDLERS */
@@ -220,7 +328,6 @@ export function createNavigationActions(context) {
       let videos = 0;
 
       for (const item of items) {
-        // Comparison supports photos and videos only.
         if (item.type !== "photo" && item.type !== "video") {
           continue;
         }
@@ -397,31 +504,17 @@ export function createNavigationActions(context) {
       const selected = getSelected();
 
       if (selected.length) {
-        await gallery.deleteSelected();
-        return;
+        return requestDeletion(selected);
       }
 
       const item = await getCurrentItem();
 
       if (!item) {
         message("Nothing selected for deletion.");
-        return;
+        return false;
       }
 
-      if (!window.confirm(
-        "Permanently delete this media?"
-      )) {
-        return;
-      }
-
-      await storage.delete(item.id);
-
-      gallery.closeViewer();
-      currentMediaId = null;
-
-      await refresh();
-
-      message("Media deleted");
+      return requestDeletion([item]);
     },
 
     async deleteRecentMedia(command = {}) {
@@ -432,33 +525,4 @@ export function createNavigationActions(context) {
         Number(command.count) || 5
       );
 
-      const items = (await getMedia(type)).slice(0, count);
-
-      if (!items.length) {
-        message("No matching media to delete.");
-        return;
-      }
-
-      if (!window.confirm(
-        `Permanently delete ${items.length} recent items?`
-      )) {
-        return;
-      }
-
-      let deleted = 0;
-
-      for (const item of items) {
-        await storage.delete(item.id);
-        gallery.selected.delete(item.id);
-        deleted++;
-      }
-
-      gallery.closeViewer();
-      currentMediaId = null;
-
-      await refresh();
-
-      message(`${deleted} items deleted`);
-    }
-  };
-}
+      const items
