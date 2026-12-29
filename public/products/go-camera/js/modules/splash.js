@@ -14,8 +14,8 @@ const SPLASH_KEY = "goCameraSplashEnabled";
 const SPRITE_URL = "/products/go-camera/img/g.jpgg";
 
 const SPRITE_COLUMNS = 3;
-const SPRITE_ROWS = 4;
-const SPRITE_FRAMES = 12;
+const SPRITE_ROWS = 3;
+const SPRITE_FRAMES = 9;
 const FRAME_DURATION = 110;
 
 /*
