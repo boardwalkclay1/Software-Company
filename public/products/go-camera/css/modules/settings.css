@@ -322,3 +322,131 @@
     animation: none !important;
   }
 }
+/* =========================================
+   GO CAMERA - SETTINGS BOTTOM LINKS
+   Go Time Software
+
+   Styled bubble links
+   Black / Electric Blue / Go Time Yellow
+========================================= */
+
+/* ALL SETTINGS LINKS */
+
+.settings-panel a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 44px;
+  padding: 12px 18px;
+
+  border: 1px solid rgba(0, 174, 255, 0.45);
+  border-radius: 999px;
+
+  background: linear-gradient(
+    145deg,
+    #172235,
+    #0b1422
+  );
+
+  color: #e8f5ff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2);
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+/* HOVER */
+
+.settings-panel a:hover {
+  color: #111111;
+  background: #ffcc00;
+  border-color: #ffcc00;
+  text-decoration: none;
+
+  box-shadow: 0 0 16px rgba(255, 204, 0, 0.25);
+  transform: translateY(-2px);
+}
+
+/* PRESS */
+
+.settings-panel a:active {
+  transform: scale(0.97);
+}
+
+/* KEYBOARD ACCESSIBILITY */
+
+.settings-panel a:focus-visible {
+  outline: 2px solid #ffcc00;
+  outline-offset: 3px;
+}
+
+/* BOTTOM LINK GROUPS */
+
+.settings-panel .setting-links,
+.settings-panel .settings-links,
+.settings-panel .help-links,
+.settings-panel .legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  margin-top: 22px;
+  padding: 18px 0;
+
+  border-top: 1px solid rgba(65, 145, 255, 0.22);
+}
+
+/* LINKS INSIDE GROUPS */
+
+.settings-panel .setting-links a,
+.settings-panel .settings-links a,
+.settings-panel .help-links a,
+.settings-panel .legal-links a {
+  flex: 1 1 145px;
+  max-width: 260px;
+}
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+  .settings-panel .setting-links,
+  .settings-panel .settings-links,
+  .settings-panel .help-links,
+  .settings-panel .legal-links {
+    gap: 9px;
+  }
+
+  .settings-panel .setting-links a,
+  .settings-panel .settings-links a,
+  .settings-panel .help-links a,
+  .settings-panel .legal-links a {
+    flex: 1 1 100%;
+    max-width: none;
+    min-height: 46px;
+  }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-panel a {
+    transition: none;
+  }
+
+  .settings-panel a:hover {
+    transform: none;
+  }
+}
