@@ -3,8 +3,8 @@
  * Go Time Software
  *
  * JSON-driven Gallery actions.
- *
  * Uses existing Gallery, Storage and Organizer modules.
+ *
  * No hardcoded spoken phrases.
  * No additional modules.
  */
@@ -25,9 +25,7 @@ export function createGalleryActions(context) {
   /* ACTIVE MEDIA */
 
   function getActiveId() {
-    return activeId ||
-      [...gallery.selected][0] ||
-      null;
+    return activeId || [...gallery.selected][0] || null;
   }
 
   function setActiveId(id) {
@@ -326,3 +324,24 @@ export function createGalleryActions(context) {
 
     async confirmPendingAction() {
       return gallery.confirmPendingDelete();
+    },
+
+    async cancelPendingAction() {
+      return gallery.cancelPendingDelete();
+    },
+
+    async showMediaDetails() {
+      const item = await goStorage.get(requireActiveId());
+
+      if (!item) {
+        throw new Error("Media not found.");
+      }
+
+      message(
+        `${item.name}, ${item.category}, ${item.createdAt}`
+      );
+
+      return item;
+    }
+  };
+}
