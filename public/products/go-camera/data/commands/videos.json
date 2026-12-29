@@ -8,8 +8,11 @@
       "filter": "video",
       "phrases": [
         "show videos",
+        "show my videos",
+        "open videos",
         "open my videos",
-        "show video gallery"
+        "show video gallery",
+        "open video gallery"
       ],
       "enabled": true
     },
@@ -19,7 +22,10 @@
       "phrases": [
         "play video",
         "play this video",
-        "start playback"
+        "play selected video",
+        "start playback",
+        "resume video",
+        "resume playback"
       ],
       "enabled": true
     },
@@ -28,7 +34,9 @@
       "action": "pauseSelectedVideo",
       "phrases": [
         "pause video",
-        "pause playback"
+        "pause this video",
+        "pause playback",
+        "hold video"
       ],
       "enabled": true
     },
@@ -37,7 +45,10 @@
       "action": "restartSelectedVideo",
       "phrases": [
         "restart video",
-        "play from beginning"
+        "restart this video",
+        "play from beginning",
+        "start video over",
+        "replay video"
       ],
       "enabled": true
     },
@@ -47,7 +58,10 @@
       "seconds": 10,
       "phrases": [
         "skip forward ten seconds",
-        "forward ten seconds"
+        "skip forward 10 seconds",
+        "forward ten seconds",
+        "forward 10 seconds",
+        "jump ahead ten seconds"
       ],
       "enabled": true
     },
@@ -57,7 +71,10 @@
       "seconds": -10,
       "phrases": [
         "go back ten seconds",
-        "rewind ten seconds"
+        "go back 10 seconds",
+        "rewind ten seconds",
+        "rewind 10 seconds",
+        "skip back ten seconds"
       ],
       "enabled": true
     },
@@ -66,7 +83,9 @@
       "action": "openVideoEditor",
       "phrases": [
         "edit this video",
-        "open video editor"
+        "edit selected video",
+        "open video editor",
+        "edit current video"
       ],
       "enabled": true
     }
