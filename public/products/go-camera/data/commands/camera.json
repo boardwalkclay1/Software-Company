@@ -1,90 +1,422 @@
 {
   "module": "camera",
-  "version": 1,
+  "version": 2,
   "commands": [
+    {
+      "id": "camera-on",
+      "action": "startCamera",
+      "phrases": ["open camera", "start camera", "turn camera on"],
+      "enabled": true
+    },
+    {
+      "id": "camera-off",
+      "action": "stopCamera",
+      "phrases": ["close camera", "stop camera", "turn camera off"],
+      "enabled": true
+    },
     {
       "id": "switch-camera",
       "action": "switchCamera",
-      "phrases": [
-        "switch camera",
-        "flip camera",
-        "change camera",
-        "switch to front camera",
-        "switch to back camera"
-      ],
+      "phrases": ["switch camera", "flip camera", "change camera"],
+      "enabled": true
+    },
+    {
+      "id": "front-camera",
+      "action": "setFacing",
+      "facing": "user",
+      "phrases": ["switch to front camera", "front camera", "selfie camera"],
+      "enabled": true
+    },
+    {
+      "id": "back-camera",
+      "action": "setFacing",
+      "facing": "environment",
+      "phrases": ["switch to back camera", "rear camera", "back camera"],
       "enabled": true
     },
     {
       "id": "mirror-camera",
       "action": "toggleMirror",
-      "phrases": [
-        "mirror camera",
-        "flip horizontally",
-        "mirror selfie",
-        "toggle mirror"
-      ],
+      "phrases": ["mirror camera", "flip horizontally", "mirror selfie", "toggle mirror"],
+      "enabled": true
+    },
+    {
+      "id": "mirror-on",
+      "action": "setMirror",
+      "enabledValue": true,
+      "phrases": ["turn mirror on", "enable mirror mode"],
+      "enabled": true
+    },
+    {
+      "id": "mirror-off",
+      "action": "setMirror",
+      "enabledValue": false,
+      "phrases": ["turn mirror off", "disable mirror mode"],
+      "enabled": true
+    },
+    {
+      "id": "standard-mode",
+      "action": "setCameraMode",
+      "mode": "standard",
+      "phrases": ["standard mode", "normal camera", "switch to standard"],
+      "enabled": true
+    },
+    {
+      "id": "live-cinema-mode",
+      "action": "setCameraMode",
+      "mode": "live-cinema",
+      "phrases": ["live cinema", "cinema mode", "switch to live cinema"],
+      "enabled": true
+    },
+    {
+      "id": "pro-mode",
+      "action": "setCameraMode",
+      "mode": "pro",
+      "phrases": ["pro mode", "professional mode", "manual camera"],
+      "enabled": true
+    },
+    {
+      "id": "portrait-mode",
+      "action": "setCameraMode",
+      "mode": "portrait",
+      "phrases": ["portrait mode", "take portraits", "portrait camera"],
+      "enabled": true
+    },
+    {
+      "id": "night-mode",
+      "action": "setCameraMode",
+      "mode": "night",
+      "phrases": ["night mode", "low light mode", "night camera"],
+      "enabled": true
+    },
+    {
+      "id": "sports-mode",
+      "action": "setCameraMode",
+      "mode": "sports",
+      "phrases": ["sports mode", "action mode", "fast motion mode"],
+      "enabled": true
+    },
+    {
+      "id": "macro-mode",
+      "action": "setCameraMode",
+      "mode": "macro",
+      "phrases": ["macro mode", "close up mode", "macro camera"],
+      "enabled": true
+    },
+    {
+      "id": "landscape-mode",
+      "action": "setCameraMode",
+      "mode": "landscape",
+      "phrases": ["landscape mode", "scenery mode", "wide landscape"],
+      "enabled": true
+    },
+    {
+      "id": "monochrome-mode",
+      "action": "setCameraMode",
+      "mode": "monochrome",
+      "phrases": ["black and white mode", "monochrome mode", "no color"],
+      "enabled": true
+    },
+    {
+      "id": "document-mode",
+      "action": "setCameraMode",
+      "mode": "document",
+      "phrases": ["document mode", "scan mode", "document camera"],
+      "enabled": true
+    },
+    {
+      "id": "timelapse-mode",
+      "action": "setCameraMode",
+      "mode": "timelapse",
+      "phrases": ["time lapse mode", "timelapse camera"],
+      "enabled": true
+    },
+    {
+      "id": "slow-motion-mode",
+      "action": "setCameraMode",
+      "mode": "slow-motion",
+      "phrases": ["slow motion mode", "slow mo camera"],
+      "enabled": true
+    },
+    {
+      "id": "hdr-mode",
+      "action": "setCameraMode",
+      "mode": "hdr",
+      "phrases": ["hdr mode", "high dynamic range mode"],
+      "enabled": true
+    },
+    {
+      "id": "custom-mode",
+      "action": "setCameraMode",
+      "mode": "custom",
+      "phrases": ["custom mode", "my camera preset"],
       "enabled": true
     },
     {
       "id": "zoom-in",
       "action": "zoomIn",
-      "phrases": [
-        "zoom in",
-        "zoom closer",
-        "increase zoom"
-      ],
+      "phrases": ["zoom in", "zoom closer", "increase zoom"],
       "enabled": true
     },
     {
       "id": "zoom-out",
       "action": "zoomOut",
-      "phrases": [
-        "zoom out",
-        "zoom back",
-        "decrease zoom"
-      ],
+      "phrases": ["zoom out", "zoom back", "decrease zoom"],
+      "enabled": true
+    },
+    {
+      "id": "zoom-percentage",
+      "action": "setZoomPercent",
+      "parameter": "percent",
+      "phrases": ["zoom {percent} percent", "set zoom to {percent} percent"],
+      "enabled": true
+    },
+    {
+      "id": "zoom-in-percentage",
+      "action": "adjustZoomPercent",
+      "direction": "in",
+      "parameter": "percent",
+      "phrases": ["zoom in {percent} percent", "increase zoom by {percent} percent"],
+      "enabled": true
+    },
+    {
+      "id": "zoom-out-percentage",
+      "action": "adjustZoomPercent",
+      "direction": "out",
+      "parameter": "percent",
+      "phrases": ["zoom out {percent} percent", "decrease zoom by {percent} percent"],
+      "enabled": true
+    },
+    {
+      "id": "zoom-magnification",
+      "action": "setZoom",
+      "parameter": "level",
+      "phrases": ["zoom to {level} times", "set zoom to {level} x"],
+      "enabled": true
+    },
+    {
+      "id": "zoom-maximum",
+      "action": "setZoomLimit",
+      "limit": "max",
+      "phrases": ["maximum zoom", "zoom all the way in"],
+      "enabled": true
+    },
+    {
+      "id": "zoom-minimum",
+      "action": "setZoomLimit",
+      "limit": "min",
+      "phrases": ["minimum zoom", "zoom all the way out"],
+      "enabled": true
+    },
+    {
+      "id": "zoom-reset",
+      "action": "resetZoom",
+      "phrases": ["reset zoom", "normal zoom", "zoom to one times"],
+      "enabled": true
+    },
+    {
+      "id": "slow-zoom-in",
+      "action": "startCinematicZoom",
+      "direction": "in",
+      "phrases": ["slowly zoom in", "start slow zoom in", "cinematic zoom in"],
+      "enabled": true
+    },
+    {
+      "id": "slow-zoom-out",
+      "action": "startCinematicZoom",
+      "direction": "out",
+      "phrases": ["slowly zoom out", "start slow zoom out", "cinematic zoom out"],
+      "enabled": true
+    },
+    {
+      "id": "zoom-pulse",
+      "action": "startCinematicZoom",
+      "direction": "pulse",
+      "phrases": ["start zoom pulse", "zoom in and out", "start breathing zoom"],
+      "enabled": true
+    },
+    {
+      "id": "zoom-duration",
+      "action": "setZoomDuration",
+      "parameter": "seconds",
+      "phrases": ["set zoom duration to {seconds} seconds", "zoom over {seconds} seconds"],
+      "enabled": true
+    },
+    {
+      "id": "zoom-stop",
+      "action": "stopCinematicZoom",
+      "phrases": ["stop zooming", "hold zoom", "freeze zoom"],
       "enabled": true
     },
     {
       "id": "flash-on",
       "action": "setTorch",
       "enabledValue": true,
-      "phrases": [
-        "flash on",
-        "turn flash on",
-        "turn on the light"
-      ],
+      "phrases": ["flash on", "turn flash on", "turn on the light"],
       "enabled": true
     },
     {
       "id": "flash-off",
       "action": "setTorch",
       "enabledValue": false,
-      "phrases": [
-        "flash off",
-        "turn flash off",
-        "turn off the light"
-      ],
+      "phrases": ["flash off", "turn flash off", "turn off the light"],
+      "enabled": true
+    },
+    {
+      "id": "focus-auto",
+      "action": "setFocusMode",
+      "mode": "auto",
+      "phrases": ["autofocus", "automatic focus", "focus automatically"],
+      "enabled": true
+    },
+    {
+      "id": "focus-manual",
+      "action": "setFocusMode",
+      "mode": "manual",
+      "phrases": ["manual focus", "enable manual focus"],
+      "enabled": true
+    },
+    {
+      "id": "focus-near",
+      "action": "adjustFocus",
+      "direction": "near",
+      "phrases": ["focus closer", "focus near"],
+      "enabled": true
+    },
+    {
+      "id": "focus-far",
+      "action": "adjustFocus",
+      "direction": "far",
+      "phrases": ["focus farther", "focus far"],
+      "enabled": true
+    },
+    {
+      "id": "exposure-auto",
+      "action": "setExposureMode",
+      "mode": "auto",
+      "phrases": ["auto exposure", "automatic exposure"],
+      "enabled": true
+    },
+    {
+      "id": "exposure-brighter",
+      "action": "adjustExposure",
+      "direction": "up",
+      "phrases": ["brighten camera", "increase exposure", "make image brighter"],
+      "enabled": true
+    },
+    {
+      "id": "exposure-darker",
+      "action": "adjustExposure",
+      "direction": "down",
+      "phrases": ["darken camera", "decrease exposure", "make image darker"],
+      "enabled": true
+    },
+    {
+      "id": "white-balance-auto",
+      "action": "setWhiteBalance",
+      "mode": "auto",
+      "phrases": ["auto white balance", "reset white balance"],
+      "enabled": true
+    },
+    {
+      "id": "quality-high",
+      "action": "setPhotoQuality",
+      "quality": "high",
+      "phrases": ["high quality photos", "set high quality", "high resolution photos"],
+      "enabled": true
+    },
+    {
+      "id": "quality-maximum",
+      "action": "setPhotoQuality",
+      "quality": "maximum",
+      "phrases": ["maximum photo quality", "best photo quality", "highest resolution"],
+      "enabled": true
+    },
+    {
+      "id": "quality-standard",
+      "action": "setPhotoQuality",
+      "quality": "standard",
+      "phrases": ["standard photo quality", "normal photo quality"],
+      "enabled": true
+    },
+    {
+      "id": "portrait-detection-on",
+      "action": "setFaceDetection",
+      "enabledValue": true,
+      "phrases": ["enable face detection", "track faces", "portrait tracking on"],
+      "enabled": true
+    },
+    {
+      "id": "portrait-detection-off",
+      "action": "setFaceDetection",
+      "enabledValue": false,
+      "phrases": ["disable face detection", "stop tracking faces"],
+      "enabled": true
+    },
+    {
+      "id": "portrait-blur-on",
+      "action": "setPortraitBlur",
+      "enabledValue": true,
+      "phrases": ["blur background", "enable portrait blur"],
+      "enabled": true
+    },
+    {
+      "id": "portrait-blur-off",
+      "action": "setPortraitBlur",
+      "enabledValue": false,
+      "phrases": ["remove background blur", "disable portrait blur"],
+      "enabled": true
+    },
+    {
+      "id": "grid-on",
+      "action": "setGrid",
+      "enabledValue": true,
+      "phrases": ["show grid", "turn grid on", "show thirds"],
+      "enabled": true
+    },
+    {
+      "id": "grid-off",
+      "action": "setGrid",
+      "enabledValue": false,
+      "phrases": ["hide grid", "turn grid off"],
+      "enabled": true
+    },
+    {
+      "id": "level-on",
+      "action": "setLevel",
+      "enabledValue": true,
+      "phrases": ["show level", "enable horizon level"],
+      "enabled": true
+    },
+    {
+      "id": "level-off",
+      "action": "setLevel",
+      "enabledValue": false,
+      "phrases": ["hide level", "disable horizon level"],
       "enabled": true
     },
     {
       "id": "show-controls",
       "action": "showControls",
-      "phrases": [
-        "show controls",
-        "open controls",
-        "show camera controls"
-      ],
+      "phrases": ["show controls", "open controls", "show camera controls"],
       "enabled": true
     },
     {
       "id": "hide-controls",
       "action": "hideControls",
-      "phrases": [
-        "hide controls",
-        "close controls",
-        "clear screen"
-      ],
+      "phrases": ["hide controls", "close controls", "clear screen"],
+      "enabled": true
+    },
+    {
+      "id": "camera-status",
+      "action": "getCameraStatus",
+      "phrases": ["camera status", "what are my camera settings"],
+      "enabled": true
+    },
+    {
+      "id": "camera-reset",
+      "action": "resetCamera",
+      "phrases": ["reset camera", "restore camera defaults"],
       "enabled": true
     }
   ]
