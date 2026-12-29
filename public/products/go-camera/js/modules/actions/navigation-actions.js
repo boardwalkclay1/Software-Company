@@ -359,3 +359,99 @@ export function createNavigationActions(context) {
         await updateFavorite(
           item,
           command.enabledValue !== false
+        );
+      }
+
+      await refresh();
+
+      message(`${items.length} items updated`);
+    },
+
+    async favoriteSelectedMedia(command = {}) {
+      const items = getSelected();
+
+      for (const item of items) {
+        await updateFavorite(
+          item,
+          command.enabledValue !== false
+        );
+      }
+
+      await refresh();
+
+      message(`${items.length} favorites updated`);
+    },
+
+    /* RECENT MEDIA */
+
+    async showRecentMedia(command = {}) {
+      const type = command.mediaType || "photo";
+
+      const count = Math.max(
+        1,
+        Number(command.count) || 10
+      );
+
+      const items = (await getMedia(type)).slice(0, count);
+
+      await showGallery(true, type);
+
+      if (typeof gallery.showRecent === "function") {
+        await gallery.showRecent(
+          items.map(item => item.id)
+        );
+      } else {
+        message(
+          `${items.length} recent items available in gallery`
+        );
+      }
+    },
+
+    /* DELETE ACTIONS */
+
+    async deleteSelected() {
+      const selected = getSelected();
+
+      if (selected.length) {
+        return requestDeletion(selected);
+      }
+
+      const item = await getCurrentItem();
+
+      if (!item) {
+        message("Nothing selected for deletion.");
+        return false;
+      }
+
+      return requestDeletion([item]);
+    },
+
+    async deleteRecentMedia(command = {}) {
+      const type = command.mediaType || "photo";
+
+      const count = Math.max(
+        1,
+        Number(command.count) || 5
+      );
+
+      const items = (await getMedia(type)).slice(0, count);
+
+      if (!items.length) {
+        message("No matching media to delete.");
+        return false;
+      }
+
+      return requestDeletion(items);
+    },
+
+    /* SHARED VOICE YES / NO */
+
+    async confirmPendingAction() {
+      return gallery.confirmPendingDelete();
+    },
+
+    async cancelPendingAction() {
+      return gallery.cancelPendingDelete();
+    }
+  };
+}
