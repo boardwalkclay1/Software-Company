@@ -2,11 +2,13 @@
  * GO CAMERA - JSON BOOTSTRAP
  * Go Time Software
  *
- * Loads configuration before the main application.
- * Preserves user preferences and custom commands.
+ * Loads JSON configuration before the main application.
+ * Uses the modular command registry.
+ * Never starts camera, microphone, or recording.
  */
 
-import { loadVoicePatterns } from "/products/go-camera/js/modules/voiceparcer.js";
+import { loadCommands } from "./commands.js";
+import { loadVoicePatterns } from "./voiceparcer.js";
 
 const CONFIG_FILES = [
   {
@@ -17,19 +19,6 @@ const CONFIG_FILES = [
       isObject(data.camera) &&
       isObject(data.voice) &&
       isObject(data.metadata)
-  },
-  {
-    url: "./data/commands.json",
-    storageKey: "go-camera-commands",
-    validate: data =>
-      Array.isArray(data) &&
-      data.every(item =>
-        isObject(item) &&
-        typeof item.id === "string" &&
-        typeof item.action === "string" &&
-        Array.isArray(item.phrases) &&
-        item.phrases.every(phrase => typeof phrase === "string")
-      )
   },
   {
     url: "./data/categories.json",
@@ -52,7 +41,9 @@ async function fetchJSON(url) {
   });
 
   if (!response.ok) {
-    throw new Error(`${url}: HTTP ${response.status}`);
+    throw new Error(
+      `${url}: HTTP ${response.status}`
+    );
   }
 
   return response.json();
@@ -63,13 +54,17 @@ async function loadConfiguration(config) {
     const data = await fetchJSON(config.url);
 
     if (!config.validate(data)) {
-      throw new Error(`Invalid JSON structure: ${config.url}`);
+      throw new Error(
+        `Invalid JSON structure: ${config.url}`
+      );
     }
 
     let existing = null;
 
     try {
-      const saved = localStorage.getItem(config.storageKey);
+      const saved = localStorage.getItem(
+        config.storageKey
+      );
 
       if (saved !== null) {
         existing = JSON.parse(saved);
@@ -81,8 +76,10 @@ async function loadConfiguration(config) {
       );
     }
 
-    // Preserve valid user customizations.
-    if (existing !== null && config.validate(existing)) {
+    if (
+      existing !== null &&
+      config.validate(existing)
+    ) {
       console.info(
         `[Go Camera] Preserved ${config.storageKey}`
       );
@@ -106,7 +103,6 @@ async function loadConfiguration(config) {
       name: config.storageKey,
       status: "initialized"
     };
-
   } catch (error) {
     console.warn(
       `[Go Camera] Configuration fallback: ${config.url}`,
@@ -121,26 +117,36 @@ async function loadConfiguration(config) {
   }
 }
 
+async function initializeCommands() {
+  try {
+    const commands = await loadCommands();
+
+    console.info(
+      `[Go Camera] Loaded ${commands.length} voice commands`
+    );
+
+    return true;
+  } catch (error) {
+    console.error(
+      "[Go Camera] Command registry failed:",
+      error
+    );
+
+    return false;
+  }
+}
+
 async function initializeVoicePatterns() {
   try {
     const patterns = await loadVoicePatterns(
       "./data/voice-patterns.json"
     );
 
-    if (
-      !patterns ||
-      !Array.isArray(patterns.patterns) ||
-      !patterns.numbers
-    ) {
-      throw new Error("Invalid voice patterns configuration.");
-    }
-
     console.info(
       `[Go Camera] Loaded ${patterns.patterns.length} voice patterns`
     );
 
     return true;
-
   } catch (error) {
     console.warn(
       "[Go Camera] Voice patterns unavailable:",
@@ -154,31 +160,30 @@ async function initializeVoicePatterns() {
 async function startGoCamera() {
   console.info("[Go Camera] Starting...");
 
-  // Initialize independent JSON configurations.
-  const results = await Promise.all(
+  // Initialize persistent preferences and categories.
+  await Promise.all(
     CONFIG_FILES.map(loadConfiguration)
   );
 
-  // Compile natural-language patterns before the app starts.
-  const voiceReady = await initializeVoicePatterns();
+  // Load commands and dynamic speech patterns.
+  const [commandsReady, patternsReady] = await Promise.all([
+    initializeCommands(),
+    initializeVoicePatterns()
+  ]);
 
-  const failed = results.filter(
-    result => result.status === "fallback"
-  );
-
-  if (failed.length) {
+  if (!commandsReady) {
     console.warn(
-      `[Go Camera] ${failed.length} configuration file(s) used fallback defaults.`
+      "[Go Camera] Fixed voice commands are unavailable."
     );
   }
 
-  if (!voiceReady) {
+  if (!patternsReady) {
     console.warn(
-      "[Go Camera] Natural-language voice patterns are disabled."
+      "[Go Camera] Dynamic voice commands are unavailable."
     );
   }
 
-  // Start the existing main controller.
+  // Start the main controller after configuration is ready.
   await import("../index.js");
 
   console.info("[Go Camera] Startup complete.");
