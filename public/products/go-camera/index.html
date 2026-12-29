@@ -31,11 +31,12 @@
 
 <body>
 
-  <!-- GO CAMERA SPLASH SCREEN -->
+  <!-- AUTOMATIC GO CAMERA SPLASH -->
   <section
     id="goSplash"
     class="go-splash"
-    aria-label="Go Camera welcome screen"
+    aria-label="Go Camera loading screen"
+    aria-live="polite"
   >
     <img
       class="go-splash-logo"
@@ -50,17 +51,9 @@
       BY GO TIME SOFTWARE
     </p>
 
-    <button
-      id="splashOpenBtn"
-      class="go-splash-button"
-      type="button"
-    >
-      Tap to Open
-    </button>
-
     <div
       id="splashLoader"
-      class="go-splash-loader hidden"
+      class="go-splash-loader"
       aria-hidden="true"
     ></div>
 
@@ -68,9 +61,8 @@
       id="splashMessage"
       class="go-splash-message"
       role="status"
-      aria-live="polite"
     >
-      Tap to open your camera
+      Starting Go Camera...
     </p>
   </section>
 
