@@ -1,18 +1,22 @@
 {
   "module": "recording",
-  "version": 2,
-  "description": "Go Camera video recording actions, microphone controls, timed recording, and recording status.",
+  "version": 3,
+  "description": "Go Camera video recording actions, microphone audio, timed recording, recording status, and elapsed-time reporting.",
   "settings": {
     "autoRecordOnStartup": false,
     "defaultAudioEnabled": true,
     "requireMicrophoneForRecording": true,
     "saveCompletedRecordings": true,
     "maxRecordingDurationSeconds": 3600,
-    "allowStopDuringTimedRecording": true
+    "allowStopDuringTimedRecording": true,
+    "allowModeSwitchDuringRecording": false,
+    "allowAudioChangeDuringRecording": false,
+    "preserveCameraPreview": true
   },
   "actions": {
     "startRecording": {
       "handler": "startRecording",
+      "enabled": true,
       "permissions": [
         "camera",
         "microphone"
@@ -24,6 +28,14 @@
         "duration": 0,
         "audioEnabled": true
       },
+      "behavior": {
+        "switchToVideoMode": true,
+        "validateMicrophoneTrack": true,
+        "preserveLivePreview": true,
+        "showRecordingIndicator": true,
+        "startTimer": true,
+        "autoSave": false
+      },
       "feedback": {
         "start": "processing",
         "complete": "recording",
@@ -32,9 +44,18 @@
     },
     "stopRecording": {
       "handler": "stopRecording",
+      "enabled": true,
       "requiresRecording": true,
       "saveOnStop": true,
       "cancelTimedStop": true,
+      "behavior": {
+        "stopTimer": true,
+        "finalizeMediaBlob": true,
+        "saveToGallery": true,
+        "preserveAudioTrackInRecording": true,
+        "preserveCameraPreview": true,
+        "showSaveConfirmation": true
+      },
       "feedback": {
         "start": "processing",
         "complete": "stopped-recording",
@@ -43,6 +64,7 @@
     },
     "timedRecording": {
       "handler": "timedRecording",
+      "enabled": true,
       "permissions": [
         "camera",
         "microphone"
@@ -80,8 +102,14 @@
           "max": 3600
         }
       },
-      "saveWhenComplete": true,
-      "allowManualStop": true,
+      "behavior": {
+        "switchToVideoMode": true,
+        "validateMicrophoneTrack": true,
+        "autoStopAtDuration": true,
+        "allowManualStop": true,
+        "saveWhenComplete": true,
+        "preserveCameraPreview": true
+      },
       "feedback": {
         "start": "processing",
         "complete": "recording",
@@ -90,6 +118,7 @@
     },
     "setAudio": {
       "handler": "setAudio",
+      "enabled": true,
       "requiresCamera": false,
       "blockedWhileRecording": true,
       "parameters": {
@@ -100,8 +129,12 @@
           "default": true
         }
       },
-      "restartCameraIfActive": true,
-      "updateAudioSetting": true,
+      "behavior": {
+        "restartCameraIfActive": true,
+        "updateAudioSetting": true,
+        "updateAudioIndicator": true,
+        "preventChangeDuringRecording": true
+      },
       "feedback": {
         "start": "processing",
         "complete": "idle",
@@ -110,7 +143,13 @@
     },
     "getRecordingStatus": {
       "handler": "getRecordingStatus",
+      "enabled": true,
       "requiresCamera": false,
+      "behavior": {
+        "reportRecordingState": true,
+        "reportAudioState": true,
+        "doNotInterruptRecording": true
+      },
       "feedback": {
         "complete": "idle",
         "error": "error"
@@ -118,7 +157,13 @@
     },
     "getRecordingDuration": {
       "handler": "getRecordingDuration",
+      "enabled": true,
       "requiresRecording": false,
+      "behavior": {
+        "reportElapsedSeconds": true,
+        "reportElapsedMinutes": true,
+        "doNotInterruptRecording": true
+      },
       "feedback": {
         "complete": "idle",
         "error": "error"
