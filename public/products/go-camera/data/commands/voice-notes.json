@@ -1,0 +1,38 @@
+{
+  "module": "voice-notes",
+  "version": 1,
+  "commands": [
+    {
+      "id": "start-voice-note",
+      "action": "startVoiceNote",
+      "phrases": [
+        "start voice note",
+        "record a voice note",
+        "start audio note",
+        "take a voice note"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "stop-voice-note",
+      "action": "stopVoiceNote",
+      "phrases": [
+        "stop voice note",
+        "finish voice note",
+        "save voice note",
+        "stop audio note"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "open-voice-notes",
+      "action": "openVoiceNotes",
+      "phrases": [
+        "open voice notes",
+        "show my voice notes",
+        "show audio notes"
+      ],
+      "enabled": true
+    }
+  ]
+}
