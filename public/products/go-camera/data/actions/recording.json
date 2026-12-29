@@ -1,11 +1,29 @@
 {
   "module": "recording",
-  "version": 1,
+  "version": 2,
+  "description": "Go Camera video recording actions, microphone controls, timed recording, and recording status.",
+  "settings": {
+    "autoRecordOnStartup": false,
+    "defaultAudioEnabled": true,
+    "requireMicrophoneForRecording": true,
+    "saveCompletedRecordings": true,
+    "maxRecordingDurationSeconds": 3600,
+    "allowStopDuringTimedRecording": true
+  },
   "actions": {
     "startRecording": {
       "handler": "startRecording",
-      "permissions": ["camera", "microphone"],
+      "permissions": [
+        "camera",
+        "microphone"
+      ],
+      "requiresCamera": true,
+      "requiresMicrophone": true,
       "blockedWhileRecording": true,
+      "defaults": {
+        "duration": 0,
+        "audioEnabled": true
+      },
       "feedback": {
         "start": "processing",
         "complete": "recording",
@@ -15,6 +33,8 @@
     "stopRecording": {
       "handler": "stopRecording",
       "requiresRecording": true,
+      "saveOnStop": true,
+      "cancelTimedStop": true,
       "feedback": {
         "start": "processing",
         "complete": "stopped-recording",
@@ -23,10 +43,36 @@
     },
     "timedRecording": {
       "handler": "timedRecording",
-      "permissions": ["camera", "microphone"],
+      "permissions": [
+        "camera",
+        "microphone"
+      ],
+      "requiresCamera": true,
+      "requiresMicrophone": true,
       "blockedWhileRecording": true,
       "defaults": {
-        "duration": 10
+        "duration": 10,
+        "audioEnabled": true
+      },
+      "parameters": {
+        "duration": {
+          "source": "command",
+          "field": "duration",
+          "type": "number",
+          "unit": "seconds",
+          "min": 1,
+          "max": 3600
+        },
+        "minutes": {
+          "source": "command",
+          "field": "minutes",
+          "type": "number",
+          "unit": "minutes",
+          "convertTo": "seconds",
+          "multiplier": 60,
+          "min": 1,
+          "max": 60
+        }
       },
       "limits": {
         "duration": {
@@ -34,9 +80,47 @@
           "max": 3600
         }
       },
+      "saveWhenComplete": true,
+      "allowManualStop": true,
       "feedback": {
         "start": "processing",
         "complete": "recording",
+        "error": "error"
+      }
+    },
+    "setAudio": {
+      "handler": "setAudio",
+      "requiresCamera": false,
+      "blockedWhileRecording": true,
+      "parameters": {
+        "enabledValue": {
+          "source": "command",
+          "field": "enabledValue",
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "restartCameraIfActive": true,
+      "updateAudioSetting": true,
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "getRecordingStatus": {
+      "handler": "getRecordingStatus",
+      "requiresCamera": false,
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "getRecordingDuration": {
+      "handler": "getRecordingDuration",
+      "requiresRecording": false,
+      "feedback": {
+        "complete": "idle",
         "error": "error"
       }
     }
