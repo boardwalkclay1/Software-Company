@@ -2,28 +2,54 @@
  * GO CAMERA - SPLASH SCREEN
  * Go Time Software
  *
- * First launch, permissions, loading, and entry.
+ * Automatic branded startup screen.
+ *
+ * No Tap to Open button.
+ * No second tap.
+ * No duplicate permission requests.
+ *
+ * The main index.js handles camera and
+ * microphone permissions automatically.
  */
 
 const SPLASH_KEY = "goCameraSplashEnabled";
 
+/* SETTINGS */
+
 export function isSplashEnabled() {
-  return localStorage.getItem(SPLASH_KEY) !== "false";
+  try {
+    return localStorage.getItem(SPLASH_KEY) !== "false";
+  } catch (error) {
+    console.warn("[Go Camera Splash] Storage unavailable:", error);
+    return true;
+  }
 }
 
 export function setSplashEnabled(enabled) {
-  localStorage.setItem(SPLASH_KEY, String(Boolean(enabled)));
+  try {
+    localStorage.setItem(
+      SPLASH_KEY,
+      String(Boolean(enabled))
+    );
+  } catch (error) {
+    console.warn("[Go Camera Splash] Unable to save setting:", error);
+  }
 }
+
+/* SPLASH CONTROLLER */
 
 export class GoSplash {
   constructor(options = {}) {
     this.element = document.getElementById("goSplash");
-    this.button = document.getElementById("splashOpenBtn");
     this.message = document.getElementById("splashMessage");
     this.loader = document.getElementById("splashLoader");
 
-    this.onEnter = options.onEnter || (async () => {});
+    this.onEnter = typeof options.onEnter === "function"
+      ? options.onEnter
+      : async () => {};
+
     this.entering = false;
+    this.started = false;
   }
 
   show() {
@@ -42,21 +68,22 @@ export class GoSplash {
 
   setMessage(text) {
     if (this.message) {
-      this.message.textContent = text;
+      this.message.textContent = String(text || "");
     }
   }
 
   setLoading(loading) {
-    this.loader?.classList.toggle("hidden", !loading);
-
-    if (this.button) {
-      this.button.disabled = loading;
-      this.button.classList.toggle("hidden", loading);
+    if (this.loader) {
+      this.loader.classList.toggle("hidden", !loading);
+      this.loader.setAttribute(
+        "aria-hidden",
+        String(!loading)
+      );
     }
   }
 
   async enter() {
-    if (this.entering) return;
+    if (this.entering || this.started) return;
 
     this.entering = true;
     this.setLoading(true);
@@ -64,45 +91,47 @@ export class GoSplash {
 
     try {
       await this.onEnter();
+
+      this.started = true;
       this.hide();
     } catch (error) {
       console.error("[Go Camera Splash]", error);
 
       this.setMessage(
         error?.name === "NotAllowedError"
-          ? "Camera permission was denied. Allow access in your browser settings, then try again."
-          : error?.message || "Unable to open camera."
+          ? "Camera or microphone permission denied. Enable access in your browser settings."
+          : error?.message || "Unable to start Go Camera."
       );
 
-      if (this.button) {
-        this.button.textContent = "Try Again";
-      }
-
       this.setLoading(false);
+
+      throw error;
     } finally {
       this.entering = false;
     }
   }
 
   async start() {
-    if (!this.element) {
-      await this.onEnter();
-      return;
-    }
+    if (this.started || this.entering) return;
 
-    this.button?.addEventListener("click", () => this.enter());
-
-    if (!isSplashEnabled()) {
+    if (isSplashEnabled()) {
+      this.show();
+      this.setMessage("Starting Go Camera...");
+      this.setLoading(true);
+    } else {
       this.hide();
-      await this.onEnter();
-      return;
     }
 
-    this.show();
+    // Immediately begin startup.
+    // No user interaction or second tap required.
+    await this.enter();
+  }
 
-    // Do not automatically request camera permissions.
-    // User taps to enter.
-    this.setMessage("Tap to open your camera");
+  reset() {
+    this.started = false;
+    this.entering = false;
     this.setLoading(false);
+    this.setMessage("");
+    this.hide();
   }
 }
