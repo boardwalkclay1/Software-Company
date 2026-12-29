@@ -5,6 +5,9 @@
  * Video recording only.
  * No automatic recording during startup.
  * Supports JSON-configured timed recording.
+ *
+ * Checks microphone audio before recording.
+ * Preserves existing public methods.
  */
 
 export class GoRecorder {
@@ -24,9 +27,46 @@ export class GoRecorder {
     this.startedAt = null;
   }
 
+  /* STATUS */
+
   isRecording() {
     return Boolean(this.camera?.recording);
   }
+
+  /* AUDIO VALIDATION */
+
+  validateAudio() {
+    if (!this.camera?.audioEnabled) {
+      throw new Error(
+        "Video microphone is disabled. Enable audio before recording."
+      );
+    }
+
+    const stream = this.camera.stream;
+
+    if (!stream) {
+      throw new Error(
+        "Camera is not running."
+      );
+    }
+
+    const audioTracks = stream.getAudioTracks();
+
+    const activeTrack = audioTracks.find(track =>
+      track.readyState === "live" &&
+      track.enabled
+    );
+
+    if (!activeTrack) {
+      throw new Error(
+        "No active microphone track. Check microphone permission and restart the camera."
+      );
+    }
+
+    return activeTrack;
+  }
+
+  /* START RECORDING */
 
   async start(duration = 0) {
     if (this.destroyed) {
@@ -52,7 +92,14 @@ export class GoRecorder {
     this.starting = true;
 
     try {
-      // Video capture begins only when explicitly requested.
+      /*
+       * Require microphone audio before starting.
+       * This prevents silent recordings.
+       */
+
+      this.validateAudio();
+
+      // Recording begins only after explicit user action.
       await this.camera.startRecording();
 
       this.startedAt = Date.now();
@@ -63,7 +110,10 @@ export class GoRecorder {
           this.timeoutId = null;
 
           this.stop().catch(error => {
-            console.error("[Go Camera] Timed recording:", error);
+            console.error(
+              "[Go Camera] Timed recording:",
+              error
+            );
           });
         }, seconds * 1000);
       }
@@ -77,12 +127,16 @@ export class GoRecorder {
     }
   }
 
+  /* STOP RECORDING */
+
   async stop() {
     if (this.destroyed) {
       throw new Error("Recorder is unavailable.");
     }
 
-    if (this.busy) return null;
+    if (this.busy) {
+      return null;
+    }
 
     if (!this.isRecording()) {
       throw new Error("No active recording.");
@@ -102,6 +156,11 @@ export class GoRecorder {
         );
       }
 
+      /*
+       * onComplete saves the recording using
+       * the existing Go Camera storage system.
+       */
+
       await this.onComplete(blob);
 
       this.onStatus("saved");
@@ -115,6 +174,8 @@ export class GoRecorder {
       this.busy = false;
     }
   }
+
+  /* TIMED RECORDING */
 
   async recordFor(seconds) {
     const duration = Number(seconds);
@@ -132,13 +193,19 @@ export class GoRecorder {
     return this.start(duration);
   }
 
+  /* ELAPSED TIME */
+
   getElapsedSeconds() {
-    if (!this.startedAt) return 0;
+    if (!this.startedAt) {
+      return 0;
+    }
 
     return Math.floor(
       (Date.now() - this.startedAt) / 1000
     );
   }
+
+  /* CLEANUP */
 
   destroy() {
     clearTimeout(this.timeoutId);
