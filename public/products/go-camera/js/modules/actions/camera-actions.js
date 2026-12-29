@@ -88,6 +88,8 @@ export function createCameraActions(context) {
       : {};
   }
 
+  /* SAFE CAMERA CONSTRAINTS */
+
   async function applyCameraConstraint(property, value) {
     const track = await requireCamera();
     const caps = capabilities(track);
@@ -96,12 +98,17 @@ export function createCameraActions(context) {
       throw new Error(`${property} is not supported on this device.`);
     }
 
+    const constraint = {};
+    constraint[property] = value;
+
     await track.applyConstraints({
-      advanced: [{ [property\]: value }]
+      advanced: [constraint]
     });
 
     return trackSettings(track)[property];
   }
+
+  /* ZOOM */
 
   function zoomRange(track) {
     const zoom = capabilities(track).zoom;
