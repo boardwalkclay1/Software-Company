@@ -2,8 +2,20 @@
  * GO CAMERA - USER SETTINGS
  * Go Time Software
  *
- * Persistent preferences for capture, voice and metadata.
- * Help, privacy and terms navigation.
+ * Persistent settings for:
+ * - Camera and video
+ * - Voice recognition
+ * - Photo timer
+ * - Microphone audio
+ * - Location and metadata
+ * - Gallery and sharing
+ * - Appearance
+ * - Settings navigation
+ * - Hardware zoom preferences
+ * - Help and legal pages
+ *
+ * Works with settings-actions.js.
+ * No hardcoded spoken phrases.
  */
 
 const STORAGE_KEY = "go-camera-settings";
@@ -22,7 +34,9 @@ export const DEFAULT_SETTINGS = {
     photoQuality: 0.92,
     timerSeconds: 0,
     audioEnabled: true,
-    torchEnabled: false
+    torchEnabled: false,
+    zoomLevel: 1,
+    zoomStep: 0.5
   },
 
   voice: {
@@ -59,39 +73,62 @@ export const DEFAULT_SETTINGS = {
   }
 };
 
-/* SETTINGS STORAGE */
+/* HELPERS */
+
+function isRecord(value) {
+  return Boolean(
+    value &&
+    typeof value === "object" &&
+    !Array.isArray(value)
+  );
+}
+
+function clone(value) {
+  return JSON.parse(JSON.stringify(value));
+}
 
 function mergeSettings(saved = {}) {
-  const source =
-    saved && typeof saved === "object" && !Array.isArray(saved)
-      ? saved
-      : {};
-
+  const source = isRecord(saved) ? saved : {};
   const merged = {};
 
   for (const section of Object.keys(DEFAULT_SETTINGS)) {
-    const values = source[section];
-
     merged[section] = {
-      ...DEFAULT_SETTINGS[section],
-      ...(values &&
-      typeof values === "object" &&
-      !Array.isArray(values)
-        ? values
-        : {})
+      ...clone(DEFAULT_SETTINGS[section]),
+      ...(isRecord(source[section]) ? source[section] : {})
     };
   }
 
   return merged;
 }
 
+function getElement(id) {
+  if (typeof document === "undefined") return null;
+  return document.getElementById(id);
+}
+
+function setControlValue(id, value) {
+  const control = getElement(id);
+
+  if (!control) return;
+
+  if (control.type === "checkbox") {
+    control.checked = Boolean(value);
+  } else if (value !== undefined && value !== null) {
+    control.value = String(value);
+  }
+}
+
+/* SETTINGS STORAGE */
+
 export function getSettings() {
   try {
-    const saved = JSON.parse(
-      localStorage.getItem(STORAGE_KEY)
-    );
+    const raw = localStorage.getItem(STORAGE_KEY);
 
-    return mergeSettings(saved);
+    if (!raw) {
+      return mergeSettings();
+    }
+
+    return mergeSettings(JSON.parse(raw));
   } catch (error) {
     console.warn(
       "[Go Camera] Could not load settings:",
@@ -105,10 +142,21 @@ export function getSettings() {
 export function saveSettings(settings) {
   const merged = mergeSettings(settings);
 
-  localStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify(merged)
-  );
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(merged)
+    );
+  } catch (error) {
+    console.warn(
+      "[Go Camera] Could not save settings:",
+      error
+    );
+
+    throw error;
+  }
+
+  syncSettingsControls(merged);
 
   return merged;
 }
@@ -118,15 +166,15 @@ export function updateSettings(section, changes = {}) {
     DEFAULT_SETTINGS,
     section
   )) {
-    throw new Error("Unknown settings section.");
+    throw new Error(
+      `Unknown settings section: ${section}`
+    );
   }
 
-  if (
-    !changes ||
-    typeof changes !== "object" ||
-    Array.isArray(changes)
-  ) {
-    throw new Error("Settings changes must be an object.");
+  if (!isRecord(changes)) {
+    throw new Error(
+      "Settings changes must be an object."
+    );
   }
 
   const settings = getSettings();
@@ -140,8 +188,20 @@ export function updateSettings(section, changes = {}) {
 }
 
 export function resetSettings() {
-  localStorage.removeItem(STORAGE_KEY);
-  return mergeSettings();
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch (error) {
+    console.warn(
+      "[Go Camera] Could not reset settings:",
+      error
+    );
+    throw error;
+  }
+
+  const defaults = mergeSettings();
+  syncSettingsControls(defaults);
+
+  return defaults;
 }
 
 export function exportSettings() {
@@ -157,15 +217,157 @@ export function importSettings(json) {
     throw new Error("Invalid settings JSON.");
   }
 
-  if (
-    !imported ||
-    typeof imported !== "object" ||
-    Array.isArray(imported)
-  ) {
-    throw new Error("Settings must be a JSON object.");
+  if (!isRecord(imported)) {
+    throw new Error(
+      "Settings must be a JSON object."
+    );
   }
 
   return saveSettings(imported);
+}
+
+/* CONTROL SYNCHRONIZATION */
+
+export function syncSettingsControls(
+  settings = getSettings()
+) {
+  if (typeof document === "undefined") {
+    return settings;
+  }
+
+  setControlValue(
+    "timerSetting",
+    settings.camera.timerSeconds
+  );
+
+  setControlValue(
+    "audioSetting",
+    settings.camera.audioEnabled
+  );
+
+  setControlValue(
+    "locationSetting",
+    settings.metadata.saveLocation
+  );
+
+  setControlValue(
+    "categorySetting",
+    settings.metadata.category
+  );
+
+  const zoomSlider = getElement("zoomSlider");
+
+  if (zoomSlider) {
+    const savedZoom = Number(settings.camera.zoomLevel);
+
+    if (Number.isFinite(savedZoom)) {
+      const minimum = Number(zoomSlider.min);
+      const maximum = Number(zoomSlider.max);
+
+      const safeMinimum = Number.isFinite(minimum)
+        ? minimum
+        : 1;
+
+      const safeMaximum = Number.isFinite(maximum)
+        ? maximum
+        : 20;
+
+      zoomSlider.value = String(
+        Math.max(
+          safeMinimum,
+          Math.min(safeMaximum, savedZoom)
+        )
+      );
+    }
+  }
+
+  const transcript = getElement("voiceTranscript");
+
+  if (transcript) {
+    transcript.hidden =
+      settings.voice.showTranscript === false;
+  }
+
+  return settings;
+}
+
+/* CAMERA PREFERENCES */
+
+export function setPhotoTimer(seconds) {
+  const value = Number(seconds);
+
+  if (
+    !Number.isInteger(value) ||
+    value < 0 ||
+    value > 60
+  ) {
+    throw new Error(
+      "Photo timer must be between 0 and 60 seconds."
+    );
+  }
+
+  return updateSettings("camera", {
+    timerSeconds: value
+  });
+}
+
+export function setAudioPreference(enabled) {
+  return updateSettings("camera", {
+    audioEnabled: Boolean(enabled)
+  });
+}
+
+export function setCameraMode(mode) {
+  if (mode !== "photo" && mode !== "video") {
+    throw new Error("Invalid camera mode.");
+  }
+
+  return updateSettings("camera", {
+    defaultMode: mode
+  });
+}
+
+export function setZoomPreference(level) {
+  const value = Number(level);
+
+  if (!Number.isFinite(value) || value <= 0) {
+    throw new Error("Invalid zoom level.");
+  }
+
+  return updateSettings("camera", {
+    zoomLevel: value
+  });
+}
+
+/* METADATA PREFERENCES */
+
+export function setLocationPreference(enabled) {
+  return updateSettings("metadata", {
+    saveLocation: Boolean(enabled)
+  });
+}
+
+/* VOICE PREFERENCES */
+
+export function setVoicePreference(enabled) {
+  return updateSettings("voice", {
+    enabled: Boolean(enabled)
+  });
+}
+
+/* SETTINGS PANEL */
+
+export function isSettingsPanelOpen() {
+  const panel = getElement("settingsPanel");
+
+  return Boolean(
+    panel &&
+    !panel.classList.contains("hidden")
+  );
+}
+
+export function getSettingsPanel() {
+  return getElement("settingsPanel");
 }
 
 /* HELP AND LEGAL NAVIGATION */
@@ -193,13 +395,8 @@ export function getSettingsPages() {
   ];
 }
 
-/**
- * Renders Help & Legal links into an existing
- * settings panel without replacing other controls.
- *
- * @param {HTMLElement|string} target
- * @returns {HTMLElement}
- */
+/* RENDER HELP AND LEGAL LINKS */
+
 export function renderSettingsHelp(target) {
   const container =
     typeof target === "string"
@@ -212,7 +409,6 @@ export function renderSettingsHelp(target) {
     );
   }
 
-  // Avoid duplicating the section on repeated renders.
   const previous = container.querySelector(
     '[data-go-camera-help="true"]'
   );
