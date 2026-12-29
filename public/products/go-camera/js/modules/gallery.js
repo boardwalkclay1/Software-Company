@@ -1,9 +1,24 @@
 /**
- * Go Camera - Gallery
- * Builds an in-app media gallery using stored media.
+ * GO CAMERA - MEDIA GALLERY
+ * Go Time Software
+ *
+ * Photos, videos, voice notes and favorites.
+ * Automatically loads gallery.css.
  */
 
 import { goStorage } from "./storage.js";
+
+const CSS_PATH = "/products/go-camera/css/gallery.css";
+
+function loadGalleryCSS() {
+  if (document.querySelector('link[data-go-gallery-css]')) return;
+
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = CSS_PATH;
+  link.dataset.goGalleryCss = "true";
+  document.head.appendChild(link);
+}
 
 export class GoGallery {
   constructor(container) {
@@ -11,11 +26,60 @@ export class GoGallery {
     this.items = [];
     this.urls = [];
     this.filter = "all";
+    this.onSelect = null;
+    this.viewer = null;
+    this.viewerURL = null;
+
+    loadGalleryCSS();
+    this.createNavigation();
   }
 
   clearURLs() {
     this.urls.forEach(url => URL.revokeObjectURL(url));
     this.urls = [];
+  }
+
+  createNavigation() {
+    if (!this.container) return;
+
+    const parent = this.container.parentElement;
+    if (!parent) return;
+
+    let navigation = parent.querySelector(".go-gallery-navigation");
+
+    if (navigation) {
+      this.navigation = navigation;
+      return;
+    }
+
+    navigation = document.createElement("nav");
+    navigation.className = "go-gallery-navigation";
+    navigation.setAttribute("aria-label", "Gallery categories");
+
+    const filters = [
+      ["all", "All"],
+      ["photo", "Photos"],
+      ["video", "Videos"],
+      ["audio", "Voice Notes"],
+      ["favorites", "Favorites"]
+    ];
+
+    filters.forEach(([value, label]) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "go-gallery-tab";
+      button.dataset.filter = value;
+      button.textContent = label;
+
+      button.addEventListener("click", () => {
+        this.setFilter(value);
+      });
+
+      navigation.appendChild(button);
+    });
+
+    parent.insertBefore(navigation, this.container);
+    this.navigation = navigation;
   }
 
   async load() {
@@ -28,56 +92,121 @@ export class GoGallery {
     this.render();
   }
 
+  getFilteredItems() {
+    return this.items.filter(item => {
+      if (this.filter === "all") return true;
+
+      if (this.filter === "favorites") {
+        return Boolean(item.favorite);
+      }
+
+      return item.type === this.filter;
+    });
+  }
+
+  updateNavigation() {
+    this.navigation?.querySelectorAll(".go-gallery-tab")
+      .forEach(button => {
+        const active = button.dataset.filter === this.filter;
+
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+  }
+
+  createPreview(item, url) {
+    if (item.type === "audio") {
+      const preview = document.createElement("div");
+      preview.className = "gallery-audio-preview";
+
+      const icon = document.createElement("span");
+      icon.className = "gallery-audio-icon";
+      icon.textContent = "♫";
+
+      const name = document.createElement("span");
+      name.className = "gallery-audio-name";
+      name.textContent = item.name || "Voice Note";
+
+      preview.append(icon, name);
+      return preview;
+    }
+
+    const preview = document.createElement(
+      item.type === "video" ? "video" : "img"
+    );
+
+    preview.src = url;
+    preview.className = "gallery-preview";
+
+    if (item.type === "video") {
+      preview.muted = true;
+      preview.preload = "metadata";
+      preview.playsInline = true;
+    } else {
+      preview.alt = item.name || "Photo";
+      preview.loading = "lazy";
+    }
+
+    return preview;
+  }
+
   render() {
     if (!this.container) return;
 
     this.clearURLs();
     this.container.replaceChildren();
+    this.updateNavigation();
 
-    const items = this.items.filter(item => {
-      if (this.filter === "all") return true;
-      if (this.filter === "favorites") return item.favorite;
-      return item.type === this.filter;
-    });
+    const items = this.getFilteredItems();
 
     if (!items.length) {
-      const empty = document.createElement("p");
+      const empty = document.createElement("div");
       empty.className = "gallery-empty";
-      empty.textContent = "No media in this category yet.";
+
+      const title = document.createElement("strong");
+      title.textContent = "Nothing here yet";
+
+      const description = document.createElement("p");
+      description.textContent =
+        this.filter === "audio"
+          ? "Your saved voice notes will appear here."
+          : "Captured media will appear in this section.";
+
+      empty.append(title, description);
       this.container.appendChild(empty);
       return;
     }
 
     for (const item of items) {
+      if (!(item.blob instanceof Blob)) continue;
+
       const card = document.createElement("button");
-      card.className = "gallery-item";
       card.type = "button";
+      card.className = "gallery-item";
+      card.dataset.type = item.type;
 
       const url = URL.createObjectURL(item.blob);
       this.urls.push(url);
 
-      const preview = document.createElement(
-        item.type === "video" ? "video" : "img"
-      );
-
-      preview.src = url;
-      preview.className = "gallery-preview";
-
-      if (item.type === "video") {
-        preview.muted = true;
-        preview.preload = "metadata";
-        preview.playsInline = true;
-      } else {
-        preview.alt = item.name;
-        preview.loading = "lazy";
-      }
+      const preview = this.createPreview(item, url);
 
       const label = document.createElement("span");
       label.className = "gallery-label";
-      label.textContent = item.type === "video" ? "▶ Video" : "Photo";
 
-      card.append(preview, label);
-      card.addEventListener("click", () => this.openItem(item.id));
+      label.textContent =
+        item.type === "video" ? "▶ Video" :
+        item.type === "audio" ? "♫ Voice Note" :
+        "Photo";
+
+      const name = document.createElement("span");
+      name.className = "gallery-item-name";
+      name.textContent = item.name || "Untitled";
+
+      card.append(preview, label, name);
+
+      card.addEventListener("click", () => {
+        this.openItem(item.id).catch(console.error);
+      });
 
       this.container.appendChild(card);
     }
@@ -85,95 +214,157 @@ export class GoGallery {
 
   async openItem(id) {
     const item = await goStorage.get(id);
-    if (!item) return;
+    if (!item || !(item.blob instanceof Blob)) return;
+
+    this.closeViewer();
 
     const url = URL.createObjectURL(item.blob);
+    this.viewerURL = url;
 
     const viewer = document.createElement("div");
     viewer.className = "go-media-viewer";
+    viewer.setAttribute("role", "dialog");
+    viewer.setAttribute("aria-modal", "true");
+    viewer.setAttribute("aria-label", "Media viewer");
 
     const close = document.createElement("button");
+    close.type = "button";
+    close.className = "go-viewer-close";
     close.textContent = "✕ Close";
 
     const media = document.createElement(
-      item.type === "video" ? "video" : "img"
+      item.type === "video" ? "video" :
+      item.type === "audio" ? "audio" : "img"
     );
 
     media.src = url;
     media.className = "go-media-full";
 
-    if (item.type === "video") {
+    if (item.type === "video" || item.type === "audio") {
       media.controls = true;
+      media.preload = "metadata";
+    }
+
+    if (item.type === "video") {
       media.playsInline = true;
-    } else {
-      media.alt = item.name;
+    }
+
+    if (item.type === "photo") {
+      media.alt = item.name || "Photo";
     }
 
     const details = document.createElement("div");
     details.className = "go-media-details";
 
     const title = document.createElement("h3");
-    title.textContent = item.name;
+    title.textContent = item.name || "Untitled";
 
     const category = document.createElement("p");
-    category.textContent = `Category: ${item.category}`;
+    category.textContent =
+      `Category: ${item.category || "Uncategorized"}`;
 
     const date = document.createElement("p");
-    date.textContent = new Date(item.createdAt).toLocaleString();
+    date.textContent = item.createdAt
+      ? new Date(item.createdAt).toLocaleString()
+      : "";
+
+    const actions = document.createElement("div");
+    actions.className = "go-media-actions";
 
     const favorite = document.createElement("button");
-    favorite.textContent = item.favorite
-      ? "★ Remove Favorite"
-      : "☆ Add Favorite";
+    favorite.type = "button";
 
-    favorite.addEventListener("click", async () => {
-      const updated = await goStorage.update(item.id, {
-        favorite: !item.favorite
-      });
-
-      item.favorite = updated.favorite;
+    const updateFavoriteLabel = () => {
       favorite.textContent = item.favorite
         ? "★ Remove Favorite"
         : "☆ Add Favorite";
+    };
 
-      await this.load();
+    updateFavoriteLabel();
+
+    favorite.addEventListener("click", async () => {
+      try {
+        const updated = await goStorage.update(item.id, {
+          favorite: !item.favorite
+        });
+
+        item.favorite = updated.favorite;
+        updateFavoriteLabel();
+        await this.load();
+      } catch (error) {
+        console.error("[Go Camera] Favorite failed:", error);
+      }
     });
 
     const download = document.createElement("button");
+    download.type = "button";
     download.textContent = "Download";
 
     download.addEventListener("click", () => {
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = item.name;
-      a.click();
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = item.name || "go-camera-media";
+      link.click();
     });
 
     const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "go-delete-btn";
     remove.textContent = "Delete";
 
-    const closeViewer = () => {
-      URL.revokeObjectURL(url);
-      viewer.remove();
-    };
-
     remove.addEventListener("click", async () => {
-      if (!confirm("Delete this media permanently?")) return;
-      await goStorage.delete(item.id);
-      closeViewer();
-      await this.load();
+      if (!window.confirm("Permanently delete this media?")) return;
+
+      try {
+        await goStorage.delete(item.id);
+        this.closeViewer();
+        await this.load();
+      } catch (error) {
+        console.error("[Go Camera] Delete failed:", error);
+      }
     });
 
-    close.addEventListener("click", closeViewer);
+    close.addEventListener("click", () => this.closeViewer());
 
-    details.append(title, category, date, favorite, download, remove);
+    viewer.addEventListener("click", event => {
+      if (event.target === viewer) {
+        this.closeViewer();
+      }
+    });
+
+    actions.append(favorite, download, remove);
+    details.append(title, category, date, actions);
     viewer.append(close, media, details);
 
     document.body.appendChild(viewer);
+    this.viewer = viewer;
+
+    if (typeof this.onSelect === "function") {
+      this.onSelect(item.id);
+    }
+
+    close.focus();
+  }
+
+  closeViewer() {
+    if (this.viewer) {
+      this.viewer.querySelectorAll("audio, video")
+        .forEach(media => media.pause());
+
+      this.viewer.remove();
+      this.viewer = null;
+    }
+
+    if (this.viewerURL) {
+      URL.revokeObjectURL(this.viewerURL);
+      this.viewerURL = null;
+    }
   }
 
   destroy() {
+    this.closeViewer();
     this.clearURLs();
+    this.navigation?.remove();
     this.container?.replaceChildren();
   }
 }
