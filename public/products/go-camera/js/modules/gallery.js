@@ -8,7 +8,7 @@
 
 import { goStorage } from "./storage.js";
 
-const CSS_PATH = "/products/go-camera/css/gallery.css";
+const CSS_PATH = "/products/go-camera/css/modules/gallery.css";
 
 function loadGalleryCSS() {
   if (document.querySelector('link[data-go-gallery-css]')) return;
