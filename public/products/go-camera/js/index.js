@@ -3,7 +3,7 @@
  * Go Time Software
  *
  * bootstrap.js loads JSON before importing this file.
- * Starts camera preview and voice command listening.
+ * Splash controls camera entry and permissions.
  * Does not automatically record video or voice notes.
  */
 
@@ -33,6 +33,13 @@ import {
   initializeActions,
   dispatchAction
 } from "/products/go-camera/js/modules/actions/dispatcher.js";
+
+/* NEW SPLASH MODULE */
+import {
+  GoSplash,
+  isSplashEnabled,
+  setSplashEnabled
+} from "./modules/splash.js";
 
 const $ = id => document.getElementById(id);
 
@@ -345,6 +352,15 @@ $("zoomSlider")?.addEventListener("change", event => {
 
 /* SETTINGS */
 
+$("splashSetting")?.addEventListener("change", event => {
+  setSplashEnabled(event.target.checked);
+  message(
+    event.target.checked
+      ? "Splash screen enabled"
+      : "Splash screen disabled"
+  );
+});
+
 $("timerSetting")?.addEventListener("change", event => {
   settings = updateSettings("camera", {
     timerSeconds: Number(event.target.value)
@@ -398,10 +414,16 @@ $("resetCommandsBtn")?.addEventListener("click", () => {
   message("Commands reset");
 });
 
-/* STARTUP */
+/* SPLASH + STARTUP */
+
+const splash = new GoSplash({
+  onEnter: async () => {
+    await ensureCamera();
+    updateStatus();
+  }
+});
 
 async function initialize() {
-  // Live camera preview without automatic video recording.
   camera.audioEnabled = false;
 
   await goStorage.open();
@@ -409,6 +431,10 @@ async function initialize() {
 
   if ($("settingsPanel")) {
     renderSettingsHelp($("settingsPanel"));
+  }
+
+  if ($("splashSetting")) {
+    $("splashSetting").checked = isSplashEnabled();
   }
 
   if ($("audioSetting")) {
@@ -423,17 +449,16 @@ async function initialize() {
   setControls(false);
   ghost.idle();
 
-  // Start live camera video preview.
+  // Splash now controls the first camera permission request.
   try {
-    await ensureCamera();
-    message("Camera preview ready");
+    await splash.start();
   } catch (error) {
     report(error);
     message("Camera access needed. Tap Start Camera.");
   }
 
-  // Start voice-command recognition independently.
-  if (voice.isSupported()) {
+  // Start voice commands after the camera entry flow.
+  if (camera.stream && voice.isSupported()) {
     try {
       voice.start();
 
@@ -450,7 +475,7 @@ async function initialize() {
 
       message("Tap Voice to enable voice commands.");
     }
-  } else {
+  } else if (!voice.isSupported()) {
     if ($("voiceBtn")) {
       $("voiceBtn").disabled = true;
     }
