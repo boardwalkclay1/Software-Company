@@ -1,7 +1,7 @@
 {
   "name": "Go Camera Action Registry",
-  "version": 1,
-  "description": "Registers JSON action configurations for Go Camera.",
+  "version": 2,
+  "description": "Registers JSON action configurations for Go Camera, including voice-controlled settings, menus, and zoom.",
   "basePath": "/products/go-camera/data/actions/",
   "modules": [
     {
@@ -47,6 +47,11 @@
     {
       "id": "voice-notes",
       "file": "voice-notes.json",
+      "enabled": true
+    },
+    {
+      "id": "settings",
+      "file": "settings.json",
       "enabled": true
     }
   ]
