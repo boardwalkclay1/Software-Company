@@ -1,280 +1,494 @@
-/**
- * GO CAMERA - ACTION DISPATCHER
- * Go Time Software
- *
- * Registers feature action modules.
- * Routes JSON command actions to handlers.
- *
- * Settings, zoom and shared Gallery confirmation.
- * No hardcoded spoken phrases.
- */
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090d17">
 
-import { createCameraActions } from "./camera-actions.js";
-import { createRecordingActions } from "./recording-actions.js";
-import { createPhotoActions } from "./photo-actions.js";
-import { createVideoActions } from "./video-actions.js";
-import { createGalleryActions } from "./gallery-actions.js";
-import { createNavigationActions } from "./navigation-actions.js";
-import { createSharingActions } from "./sharing-actions.js";
-import { createMetadataActions } from "./metadata-actions.js";
-import { createSettingsActions } from "./settings-actions.js";
+  <meta
+    name="description"
+    content="Meet Go Camera by Go Time Software. Capture photos and videos hands-free with voice commands. Try the live demo and discover a simpler way to capture moments."
+  >
 
-const handlers = new Map();
-const actionGroups = new Map();
-const runningActions = new Set();
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Go Camera | Capture the Moment">
+  <meta
+    property="og:description"
+    content="Capture the moment. Not the buttons. Discover Go Camera by Go Time Software and try the live camera demo."
+  >
 
-const SHARED_CONFIRM_ACTIONS = new Set([
-  "confirmPendingAction",
-  "cancelPendingAction"
-]);
+  <title>Go Camera | Capture the Moment</title>
 
-const SETTINGS_ACTIONS = new Set([
-  "openControlsMenu",
-  "closeControlsMenu",
-  "toggleControlsMenu",
-  "openSettings",
-  "closeSettings",
-  "scrollSettings",
-  "navigateSettingsSection",
-  "setPhotoTimer",
-  "setLocationSaving",
-  "setSplashScreen",
-  "adjustZoom",
-  "setZoomLevel",
-  "resetZoom",
-  "showZoomControl"
-]);
+  <link rel="stylesheet" href="/products/go-camera/css/landing.css">
+  <script type="module" src="/products/go-camera/js/landing.js"></script>
+</head>
 
-let initialized = false;
-let actionContext = null;
+<body>
 
-/* SHARED CONFIRMATION */
+  <!-- HEADER -->
 
-function hasGalleryPendingDeletion() {
-  return Boolean(
-    actionContext?.gallery?.pendingDelete?.length
-  );
-}
+  <header class="site-header">
+    <a
+      class="brand"
+      href="#home"
+      aria-label="Go Camera home"
+    >
+      <span class="brand-sprite" aria-hidden="true"></span>
+      <span>GO CAMERA</span>
+    </a>
 
-function syncVoiceConfirmation() {
-  const pending = hasGalleryPendingDeletion();
-  const voice = actionContext?.voice;
+    <nav aria-label="Main navigation">
+      <a href="#story">Our Story</a>
+      <a href="#commands">Commands</a>
+      <a href="#demo">Live Demo</a>
+      <a href="#share">Share</a>
+    </nav>
 
-  if (
-    voice &&
-    typeof voice.setConfirmationPending === "function"
-  ) {
-    voice.setConfirmationPending(pending);
-  }
-}
+    <a
+      class="button button-yellow purchase-link"
+      href="#purchase"
+    >
+      Get Go Camera
+    </a>
+  </header>
 
-/* REGISTER ACTIONS */
+  <main id="home">
 
-export function registerActions(actions = {}, moduleName = "custom") {
-  for (const [name, handler] of Object.entries(actions)) {
-    if (typeof handler !== "function") {
-      throw new Error(
-        `Invalid action handler: ${name}`
-      );
-    }
+    <!-- HERO -->
 
-    if (
-      SHARED_CONFIRM_ACTIONS.has(name) &&
-      handlers.has(name) &&
-      actionGroups.get(name) === "gallery"
-    ) {
-      continue;
-    }
+    <section class="hero">
+      <p class="eyebrow">GO TIME SOFTWARE PRESENTS</p>
 
-    if (
-      SETTINGS_ACTIONS.has(name) &&
-      handlers.has(name) &&
-      actionGroups.get(name) === "settings"
-    ) {
-      continue;
-    }
+      <h1>
+        Capture the moment.<br>
+        <span>Not the buttons.</span>
+      </h1>
 
-    if (handlers.has(name)) {
-      console.info(
-        `[Go Camera] Action ${name} reassigned from ${actionGroups.get(name)} to ${moduleName}`
-      );
-    }
+      <p class="hero-description">
+        The best moments don't always wait for you to find
+        the Record button.
+      </p>
 
-    handlers.set(name, handler);
-    actionGroups.set(name, moduleName);
-  }
-}
+      <p class="hero-description">
+        Go Camera is designed to make capturing photos and
+        videos easier with hands-free voice commands, so you
+        can focus on what's happening instead of constantly
+        touching your screen.
+      </p>
 
-/* INITIALIZE FEATURE MODULES */
+      <div class="hero-buttons">
+        <a
+          href="#demo"
+          class="button button-yellow"
+        >
+          Try the Live Demo
+        </a>
 
-export function initializeActions(context = {}) {
-  handlers.clear();
-  actionGroups.clear();
-  runningActions.clear();
+        <a
+          href="#purchase"
+          class="button button-outline purchase-link"
+        >
+          Get Go Camera
+        </a>
+      </div>
 
-  initialized = false;
-  actionContext = context;
+      <div
+        class="hero-sprite"
+        role="img"
+        aria-label="Go Camera animated brand sprite"
+      ></div>
 
-  const modules = [
-    ["camera", createCameraActions(context)],
-    ["recording", createRecordingActions(context)],
-    ["photos", createPhotoActions(context)],
-    ["videos", createVideoActions(context)],
-    ["gallery", createGalleryActions(context)],
-    ["navigation", createNavigationActions(context)],
-    ["sharing", createSharingActions(context)],
-    ["metadata", createMetadataActions(context)],
-    ["settings", createSettingsActions(context)]
-  ];
+      <p class="hero-caption">
+        Say it. Capture it. Keep the moment.
+      </p>
+    </section>
 
-  for (const [moduleName, actions] of modules) {
-    if (!actions || typeof actions !== "object") {
-      throw new Error(
-        `Invalid action module: ${moduleName}`
-      );
-    }
+    <!-- WHY GO CAMERA EXISTS -->
 
-    registerActions(actions, moduleName);
-  }
+    <section id="story" class="section story">
+      <p class="eyebrow">THE IDEA BEHIND GO CAMERA</p>
 
-  if (context.gallery) {
-    context.gallery.onPendingDeleteChange = pending => {
-      if (
-        context.voice &&
-        typeof context.voice.setConfirmationPending === "function"
-      ) {
-        context.voice.setConfirmationPending(Boolean(pending));
-      }
-    };
-  }
+      <h2>
+        Because clicking Record shouldn't be the hard part.
+      </h2>
 
-  initialized = true;
+      <p>
+        You're ready to capture something, but first you
+        have to reach for your phone, find the camera,
+        switch modes, position everything, and press Record.
+        Sometimes the moment is already gone.
+      </p>
 
-  console.info(
-    `[Go Camera] ${handlers.size} actions registered`
-  );
+      <p>
+        Maybe you're skating, working with your hands,
+        filming something in motion, spending time with
+        friends, or trying to get yourself into the shot.
+        There are plenty of situations where stopping to
+        touch a camera is difficult, inconvenient, or just
+        plain annoying.
+      </p>
 
-  return getRegisteredActions();
-}
+      <p>
+        That's what inspired Go Camera. A camera experience
+        built around making capturing easier, with less
+        interruption and more control through your voice.
+      </p>
 
-/* VALIDATE ACTION */
+      <div class="feature-grid">
 
-function validateAction(command) {
-  if (!initialized) {
-    throw new Error(
-      "Go Camera actions are not initialized."
-    );
-  }
+        <article class="feature-card">
+          <span class="feature-icon" aria-hidden="true">🎙️</span>
+          <h3>Voice-controlled capture</h3>
+          <p>
+            Tell your camera what you want to do instead
+            of searching for another button.
+          </p>
+        </article>
 
-  if (
-    !command ||
-    typeof command.action !== "string" ||
-    !command.action.trim()
-  ) {
-    throw new Error(
-      "Voice command has no valid action."
-    );
-  }
+        <article class="feature-card">
+          <span class="feature-icon" aria-hidden="true">📸</span>
+          <h3>Capture the moment</h3>
+          <p>
+            Take photos with fewer interruptions when
+            your hands are occupied.
+          </p>
+        </article>
 
-  const action = command.action.trim();
+        <article class="feature-card">
+          <span class="feature-icon" aria-hidden="true">🎬</span>
+          <h3>Video made simpler</h3>
+          <p>
+            Start and stop recording using supported
+            spoken commands.
+          </p>
+        </article>
 
-  if (!handlers.has(action)) {
-    throw new Error(
-      `Action not registered: ${action}`
-    );
-  }
+        <article class="feature-card">
+          <span class="feature-icon" aria-hidden="true">🖼️</span>
+          <h3>More than a camera</h3>
+          <p>
+            Go Camera is being developed with Gallery,
+            media organization, metadata, and sharing
+            features.
+          </p>
+        </article>
 
-  return action;
-}
+      </div>
+    </section>
 
-/* EXECUTE JSON ACTION */
+    <!-- LIVE CAMERA DEMO -->
 
-export async function dispatchAction(command, context = {}) {
-  const action = validateAction(command);
-  const handler = handlers.get(action);
+    <section id="demo" class="section demo-section">
+      <p class="eyebrow">EXPERIENCE GO CAMERA</p>
 
-  syncVoiceConfirmation();
+      <h2>Try the camera right here.</h2>
 
-  if (
-    SHARED_CONFIRM_ACTIONS.has(action) &&
-    !hasGalleryPendingDeletion()
-  ) {
-    console.info(
-      `[Go Camera] No pending Gallery deletion for ${action}`
-    );
+      <p class="section-intro">
+        No need to leave this page. Activate the demo
+        to preview your camera, capture a photo, or
+        record a short video.
+      </p>
 
-    return false;
-  }
+      <div class="demo-shell">
 
-  if (runningActions.has(action)) {
-    console.warn(
-      `[Go Camera] Action already running: ${action}`
-    );
+        <div
+          class="camera-screen"
+          id="cameraScreen"
+        >
 
-    return null;
-  }
+          <!-- SPRITE BEFORE CAMERA ACTIVATION -->
 
-  runningActions.add(action);
+          <div
+            class="demo-placeholder"
+            id="demoPlaceholder"
+          >
+            <div
+              class="demo-sprite"
+              role="img"
+              aria-label="Go Camera sprite"
+            ></div>
 
-  try {
-    return await handler(command, context);
-  } catch (error) {
-    console.error(
-      `[Go Camera] Action failed: ${action}`,
-      error
-    );
+            <p>Ready when you are.</p>
+          </div>
 
-    throw error;
-  } finally {
-    runningActions.delete(action);
-    syncVoiceConfirmation();
-  }
-}
+          <!-- LIVE CAMERA -->
 
-/* REGISTRY INFORMATION */
+          <video
+            id="demoPreview"
+            autoplay
+            muted
+            playsinline
+            hidden
+            aria-label="Live Go Camera preview"
+          ></video>
 
-export function hasAction(name) {
-  return handlers.has(name);
-}
+          <!-- RECORDING INDICATOR -->
 
-export function getRegisteredActions() {
-  return [...handlers.keys()];
-}
+          <div
+            id="recordingIndicator"
+            class="recording-indicator"
+            hidden
+          >
+            <span
+              class="record-dot"
+              aria-hidden="true"
+            ></span>
+            <span>Recording</span>
+          </div>
 
-export function isActionRunning() {
-  return runningActions.size > 0;
-}
+        </div>
 
-export function getActionModule(name) {
-  return actionGroups.get(name) || null;
-}
+        <!-- CAMERA STATUS -->
 
-export function getRunningActions() {
-  return [...runningActions];
-}
+        <div
+          class="demo-status"
+          id="demoStatus"
+          role="status"
+          aria-live="polite"
+        >
+          Camera inactive. Activate to begin.
+        </div>
 
-/* RESET ACTION REGISTRY */
+        <!-- CAMERA BUTTONS -->
 
-export function resetActions() {
-  handlers.clear();
-  actionGroups.clear();
-  runningActions.clear();
+        <div class="demo-actions">
 
-  if (actionContext?.gallery) {
-    actionContext.gallery.onPendingDeleteChange = null;
-  }
+          <button
+            id="activateDemo"
+            class="button button-yellow"
+            type="button"
+          >
+            Activate Demo
+          </button>
 
-  if (
-    actionContext?.voice &&
-    typeof actionContext.voice.setConfirmationPending === "function"
-  ) {
-    actionContext.voice.setConfirmationPending(false);
-  }
+          <button
+            id="takePhoto"
+            class="button"
+            type="button"
+            disabled
+          >
+            Take Photo
+          </button>
 
-  actionContext = null;
-  initialized = false;
+          <button
+            id="recordVideo"
+            class="button"
+            type="button"
+            disabled
+          >
+            Record Video
+          </button>
 
-  console.info(
-    "[Go Camera] Action registry reset"
-  );
-}
+          <button
+            id="stopVideo"
+            class="button"
+            type="button"
+            disabled
+          >
+            Stop Recording
+          </button>
+
+          <button
+            id="deactivateDemo"
+            class="button button-outline"
+            type="button"
+            disabled
+          >
+            Close Camera
+          </button>
+
+        </div>
+
+        <!-- CAPTURE PREVIEW AND DOWNLOAD -->
+
+        <div
+          class="demo-results"
+          id="demoResults"
+          hidden
+        >
+          <h3>Your demo capture</h3>
+
+          <div id="captureResult"></div>
+
+          <a
+            id="downloadCapture"
+            class="button button-yellow"
+            download
+          >
+            Download Capture
+          </a>
+        </div>
+
+        <p class="demo-note">
+          Your camera stays off until you select Activate Demo.
+          This is a limited browser demo. Photos and videos
+          are not uploaded to Go Time Software and are not
+          added to the full Go Camera Gallery. Download any
+          captures you want to keep.
+        </p>
+
+        <p class="demo-note">
+          Camera access requires a supported browser and a
+          secure connection. Voice recognition availability
+          depends on your browser and permissions.
+        </p>
+
+      </div>
+    </section>
+
+    <!-- VOICE COMMAND EXAMPLES -->
+
+    <section
+      id="commands"
+      class="section commands-section"
+    >
+      <p class="eyebrow">TALK TO YOUR CAMERA</p>
+
+      <h2>Try saying...</h2>
+
+      <p class="section-intro">
+        Activate the live demo and try these simple
+        voice commands.
+      </p>
+
+      <div class="commands-grid">
+
+        <article class="command-card">
+          <span>Photo</span>
+          <strong>"Take a photo"</strong>
+        </article>
+
+        <article class="command-card">
+          <span>Photo</span>
+          <strong>"Take a picture"</strong>
+        </article>
+
+        <article class="command-card">
+          <span>Video</span>
+          <strong>"Start recording"</strong>
+        </article>
+
+        <article class="command-card">
+          <span>Video</span>
+          <strong>"Stop recording"</strong>
+        </article>
+
+        <article class="command-card">
+          <span>Camera mode</span>
+          <strong>"Switch to photo mode"</strong>
+        </article>
+
+        <article class="command-card">
+          <span>Camera mode</span>
+          <strong>"Switch to video mode"</strong>
+        </article>
+
+        <article class="command-card">
+          <span>Camera</span>
+          <strong>"Close camera"</strong>
+        </article>
+
+      </div>
+
+      <p class="demo-note">
+        This page demonstrates a small selection of commands.
+        The full Go Camera application uses a larger
+        JSON-driven voice command system.
+      </p>
+    </section>
+
+    <!-- PURCHASE -->
+
+    <section
+      id="purchase"
+      class="section purchase-section"
+    >
+      <p class="eyebrow">GET GO CAMERA</p>
+
+      <h2>Less tapping. More capturing.</h2>
+
+      <p>
+        Whether you're creating videos, capturing everyday
+        moments, or working with your hands, Go Camera is
+        being built to make the experience easier.
+      </p>
+
+      <a
+        id="purchaseButton"
+        class="button button-yellow purchase-button"
+        href="#purchase"
+      >
+        Get Go Camera
+      </a>
+
+      <p
+        id="purchaseStatus"
+        class="purchase-note"
+        role="status"
+      >
+        Purchase availability and checkout details
+        will appear here.
+      </p>
+    </section>
+
+    <!-- SHARE GO CAMERA -->
+
+    <section
+      id="share"
+      class="section share-section"
+    >
+      <p class="eyebrow">HELP SPREAD THE WORD</p>
+
+      <h2>Know someone who needs Go Camera?</h2>
+
+      <p>
+        Think about your friends who skate, film,
+        create content, work with their hands, or
+        always have a camera nearby.
+      </p>
+
+      <p>
+        If Go Camera sounds useful, share it with them.
+        And encourage them to pass it along to someone
+        else who might appreciate hands-free capture.
+      </p>
+
+      <p>
+        Every share helps more people discover what
+        we're building at Go Time Software.
+      </p>
+
+      <div class="share-actions">
+
+        <button
+          id="sharePage"
+          class="button button-yellow"
+          type="button"
+        >
+          Share Go Camera
+        </button>
+
+        <button
+          id="copyPageLink"
+          class="button button-outline"
+          type="button"
+        >
+          Copy Page Link
+        </button>
+
+      </div>
+
+      <p
+        id="shareStatus"
+        class="demo-note"
+        role="status"
+        aria-live="polite"
+      ></p>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+
+  <footer>
+    <strong>GO CAMERA</strong>
