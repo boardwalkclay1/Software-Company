@@ -43,6 +43,11 @@
       "id": "metadata",
       "file": "metadata.json",
       "enabled": true
+    },
+    {
+      "id": "voice-notes",
+      "file": "voice-notes.json",
+      "enabled": true
     }
   ]
 }
