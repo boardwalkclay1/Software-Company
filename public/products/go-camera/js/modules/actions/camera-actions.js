@@ -3,7 +3,7 @@
  * Go Time Software
  *
  * Single camera actions module.
- * No additional action imports.
+ * No additional imports.
  */
 
 export function createCameraActions(context) {
