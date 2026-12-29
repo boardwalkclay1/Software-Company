@@ -1,6 +1,17 @@
 {
   "module": "navigation",
-  "version": 2,
+  "version": 3,
+  "description": "Go Camera navigation, gallery controls, media comparisons, selection, favorites, and voice-based deletion confirmation.",
+  "settings": {
+    "preserveCameraMode": true,
+    "preserveRecordingOnNavigation": true,
+    "defaultGalleryFilter": "all",
+    "voiceConfirmationEnabled": true,
+    "deleteConfirmationRequired": true,
+    "confirmationTimeoutSeconds": 20,
+    "allowTouchConfirmation": true,
+    "cancelOnUnrelatedCommand": true
+  },
   "actions": {
     "openCamera": {
       "handler": "openCamera",
@@ -197,6 +208,17 @@
     "deleteSelected": {
       "handler": "deleteSelected",
       "requiresConfirmation": true,
+      "confirmation": {
+        "mode": "voice",
+        "fallback": "touch",
+        "prompt": "Do you want to permanently delete this file?",
+        "confirmAction": "confirmPendingAction",
+        "cancelAction": "cancelPendingAction",
+        "timeoutSeconds": 20,
+        "highlightPendingColor": "red",
+        "cancelRestoresSelection": true,
+        "clearAfterExecution": true
+      },
       "feedback": {
         "start": "processing",
         "complete": "idle",
@@ -210,11 +232,8 @@
         "mediaType": "photo",
         "count": 5
       },
-      "feedback": {
-        "start": "processing",
-        "complete": "idle",
-        "error": "error"
-      }
-    }
-  }
-}
+      "confirmation": {
+        "mode": "voice",
+        "fallback": "touch",
+        "prompt": "Do you want to permanently delete these files?",
+        "confirm
