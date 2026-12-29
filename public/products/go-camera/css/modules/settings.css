@@ -1,85 +1,324 @@
-/* GO CAMERA - SETTINGS */
+/* =========================================
+   GO CAMERA - GO TIME SETTINGS
+   Go Time Software
+
+   Black / Electric Blue / Go Time Yellow
+   Rounded bubble controls
+   Full-screen mobile layout
+========================================= */
 
 .settings-panel {
-  position: absolute;
+  --settings-bg: #05070c;
+  --settings-surface: #111722;
+  --settings-surface-hover: #192334;
+  --settings-border: rgba(65, 145, 255, 0.22);
+  --settings-blue: #00aeff;
+  --settings-yellow: #ffcc00;
+  --settings-text: #f5f8ff;
+  --settings-muted: #9ba9bc;
+
+  position: fixed;
   inset: 0;
-  z-index: 20;
+  z-index: 200;
+
+  width: 100%;
+  height: 100dvh;
+
+  overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior: contain;
 
-  padding: calc(25px + env(safe-area-inset-top)) 18px
-           calc(25px + env(safe-area-inset-bottom));
+  padding:
+    max(24px, env(safe-area-inset-top))
+    18px
+    max(32px, env(safe-area-inset-bottom));
 
-  background: var(--panel);
-  color: var(--text);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+  background:
+    radial-gradient(
+      ellipse at 50% -20%,
+      rgba(0, 145, 255, 0.14),
+      transparent 55%
+    ),
+    var(--settings-bg);
+
+  color: var(--settings-text);
+  scrollbar-width: thin;
+  scrollbar-color: #244463 transparent;
+}
+
+/* HEADER */
+
+.settings-panel .section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  margin-bottom: 28px;
+  padding-bottom: 18px;
+
+  border-bottom: 1px solid var(--settings-border);
 }
 
 .settings-panel h2 {
   margin: 0;
-  font-size: 19px;
+  font-size: clamp(20px, 5vw, 27px);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #ffffff;
 }
 
 .settings-panel h3 {
-  margin-top: 24px;
+  margin: 30px 0 14px;
   font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--settings-yellow);
 }
 
-.section-header {
+/* SETTING ROWS */
+
+.settings-panel .setting-line {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 20px;
-}
+  gap: 16px;
 
-.setting-line {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 18px 0;
-  font-size: 14px;
-}
-
-.setting-line input {
-  accent-color: var(--accent);
-}
-
-.setting-line select,
-.setting-actions input {
-  min-width: 0;
-  padding: 10px;
-  border: 1px solid rgba(100, 100, 100, 0.20);
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.55);
-  color: var(--text);
-}
-
-.setting-line select {
-  max-width: 60%;
-}
-
-.setting-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  min-height: 62px;
   margin: 12px 0;
+  padding: 15px 17px;
+
+  border: 1px solid var(--settings-border);
+  border-radius: 18px;
+
+  background: var(--settings-surface);
+  color: var(--settings-text);
+
+  font-size: 14px;
+  font-weight: 600;
+
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
 }
 
-.setting-actions input {
+.settings-panel .setting-line:hover {
+  border-color: rgba(0, 174, 255, 0.5);
+  background: var(--settings-surface-hover);
+}
+
+.settings-panel .setting-line span {
   flex: 1;
+  min-width: 0;
 }
 
-.text-button.primary {
-  background: var(--accent);
-  color: var(--text);
+/* CHECKBOXES */
+
+.settings-panel input[type="checkbox"] {
+  width: 21px;
+  height: 21px;
+  flex: 0 0 21px;
+
+  margin: 0;
+  accent-color: var(--settings-yellow);
+  cursor: pointer;
+}
+
+/* SELECTS AND INPUTS */
+
+.settings-panel select,
+.settings-panel input[type="text"],
+.settings-panel input[type="search"],
+.settings-panel input[type="number"] {
+  min-width: 0;
+  min-height: 43px;
+
+  padding: 10px 14px;
+
+  border: 1px solid rgba(95, 150, 210, 0.32);
+  border-radius: 13px;
+
+  background: #080e18;
+  color: var(--settings-text);
+
+  font: inherit;
+  font-size: 13px;
+
+  outline: none;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.settings-panel select {
+  max-width: 58%;
+  cursor: pointer;
+}
+
+.settings-panel input::placeholder {
+  color: #78869b;
+}
+
+.settings-panel select:focus,
+.settings-panel input:focus {
+  border-color: var(--settings-blue);
+  box-shadow: 0 0 0 3px rgba(0, 174, 255, 0.15);
+}
+
+/* ACTION ROWS */
+
+.settings-panel .setting-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  margin: 16px 0;
+}
+
+.settings-panel .setting-actions input {
+  flex: 1 1 170px;
+}
+
+/* BUBBLE BUTTONS */
+
+.settings-panel .text-button {
+  min-height: 43px;
+  padding: 11px 19px;
+
+  border: 1px solid rgba(0, 174, 255, 0.35);
+  border-radius: 999px;
+
+  background: #172235;
+  color: #e8f5ff;
+
+  font: inherit;
+  font-size: 13px;
   font-weight: 700;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
 }
 
-.settings-note,
-.storage-info {
-  color: var(--muted);
+.settings-panel .text-button:hover {
+  background: #20334d;
+  border-color: var(--settings-blue);
+}
+
+.settings-panel .text-button:active {
+  transform: scale(0.97);
+}
+
+/* PRIMARY ACTIONS */
+
+.settings-panel .text-button.primary {
+  border-color: var(--settings-yellow);
+  background: var(--settings-yellow);
+  color: #111111;
+
+  font-weight: 800;
+}
+
+.settings-panel .text-button.primary:hover {
+  background: #ffe066;
+  border-color: #ffe066;
+}
+
+/* COMMAND EDITOR */
+
+.settings-panel .command-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  padding: 16px;
+
+  border: 1px solid var(--settings-border);
+  border-radius: 20px;
+
+  background: rgba(10, 17, 28, 0.85);
+}
+
+.settings-panel .command-editor:empty::before {
+  content: "Voice command settings will appear here.";
+  color: var(--settings-muted);
   font-size: 12px;
-  line-height: 1.5;
+}
+
+/* NOTES */
+
+.settings-panel .settings-note {
+  margin: 8px 0 18px;
+
+  color: var(--settings-muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+/* HELP AND LEGAL LINKS */
+
+.settings-panel a {
+  color: #75d6ff;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.settings-panel a:hover {
+  color: var(--settings-yellow);
+  text-decoration: underline;
+}
+
+/* ACCESSIBILITY */
+
+.settings-panel button:focus-visible,
+.settings-panel a:focus-visible,
+.settings-panel input:focus-visible,
+.settings-panel select:focus-visible {
+  outline: 2px solid var(--settings-yellow);
+  outline-offset: 3px;
+}
+
+/* SMALL SCREENS */
+
+@media (max-width: 480px) {
+  .settings-panel {
+    padding:
+      max(18px, env(safe-area-inset-top))
+      13px
+      max(28px, env(safe-area-inset-bottom));
+  }
+
+  .settings-panel .setting-line {
+    padding: 13px;
+    gap: 10px;
+  }
+
+  .settings-panel .setting-line span {
+    font-size: 13px;
+  }
+
+  .settings-panel select {
+    max-width: 55%;
+  }
+
+  .settings-panel .command-editor {
+    padding: 12px;
+  }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-panel *,
+  .settings-panel *::before,
+  .settings-panel *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }
