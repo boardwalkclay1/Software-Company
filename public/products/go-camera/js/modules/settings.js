@@ -22,9 +22,9 @@ const STORAGE_KEY = "go-camera-settings";
 const PAGES_PATH = "/products/go-camera/pages/";
 
 export const SETTINGS_PAGES = {
-  howToGuide: `${PAGES_PATH}how-to-guide/index.html`,
-  privacyPolicy: `${PAGES_PATH}privacy.html`,
-  termsOfService: `${PAGES_PATH}terms.html`
+  howToGuide: `${PAGES_PATH}/products/go-camera/pages/how -to-guide.html`,
+  privacyPolicy: `${PAGES_PATH}/products/go-camera/pages/privacy.html`,
+  termsOfService: `${PAGES_PATH}/products/go-camera/pages/terms.html`
 };
 
 export const DEFAULT_SETTINGS = {
