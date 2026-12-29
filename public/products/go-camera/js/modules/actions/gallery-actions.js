@@ -2,9 +2,9 @@
  * GO CAMERA - GALLERY ACTIONS
  * Go Time Software
  *
- * JSON-driven Gallery action handlers.
+ * JSON-driven Gallery actions.
  *
- * Uses existing GoGallery and Storage modules.
+ * Uses existing Gallery, Storage and Organizer modules.
  * No hardcoded spoken phrases.
  * No additional modules.
  */
@@ -16,41 +16,35 @@ export function createGalleryActions(context) {
   const {
     gallery,
     showGallery,
-    getSelectedMediaId,
-    setSelectedMediaId,
     refreshGallery,
     message
   } = context;
 
   let activeId = null;
 
-  /* SELECTION HELPERS */
+  /* ACTIVE MEDIA */
 
   function getActiveId() {
-    if (typeof getSelectedMediaId === "function") {
-      return getSelectedMediaId() || activeId;
-    }
-
-    return activeId;
+    return activeId ||
+      [...gallery.selected][0] ||
+      null;
   }
 
   function setActiveId(id) {
     activeId = id;
-
-    if (typeof setSelectedMediaId === "function") {
-      setSelectedMediaId(id);
-    }
   }
 
-  function selectedId() {
+  function requireActiveId() {
     const id = getActiveId();
 
     if (!id) {
-      throw new Error("Select a photo or video first.");
+      throw new Error("Select or open a media file first.");
     }
 
     return id;
   }
+
+  /* MEDIA HELPERS */
 
   function getItems() {
     return Array.isArray(gallery.items)
@@ -99,6 +93,8 @@ export function createGalleryActions(context) {
     return [...gallery.selected];
   }
 
+  /* SELECTION */
+
   function selectId(id) {
     if (!gallery.selectionMode) {
       gallery.toggleSelectionMode();
@@ -112,18 +108,17 @@ export function createGalleryActions(context) {
   function deselectId(id) {
     gallery.selected.delete(id);
 
-    if (getActiveId() === id) {
-      setActiveId(null);
+    if (activeId === id) {
+      activeId = null;
     }
 
     gallery.render();
   }
 
-  /* MEDIA VIEWER */
+  /* VIEWER */
 
   async function openItem(item) {
     gallery.closeViewer();
-
     setActiveId(item.id);
 
     await gallery.openItem(item.id);
@@ -155,26 +150,17 @@ export function createGalleryActions(context) {
     return openItem(list[next]);
   }
 
-  /* DELETE HELPERS */
+  /* SHARED DELETE */
 
   function requestDeletion(ids) {
     if (!ids.length) {
       throw new Error("No media selected for deletion.");
     }
 
-    /*
-     * GoGallery manages:
-     * - Pending deletion
-     * - Red highlighting
-     * - Yes/No buttons
-     * - Confirmation timeout
-     * - Actual deletion
-     */
-
     return gallery.requestDelete(ids);
   }
 
-  /* REGISTER ACTIONS */
+  /* ACTION HANDLERS */
 
   return {
     async openGallery(command = {}) {
@@ -206,12 +192,7 @@ export function createGalleryActions(context) {
 
     async openSelectedMedia() {
       const items = await ensureItems();
-
-      const id = getActiveId() || getSelectedIds()[0];
-
-      if (!id) {
-        throw new Error("Select a media file first.");
-      }
+      const id = requireActiveId();
 
       const item = items.find(entry => entry.id === id);
 
@@ -289,7 +270,7 @@ export function createGalleryActions(context) {
     },
 
     async favoriteSelected() {
-      await GoOrganizer.setFavorite(selectedId(), true);
+      await GoOrganizer.setFavorite(requireActiveId(), true);
       await refreshGallery();
 
       message("Added to favorites");
@@ -297,7 +278,7 @@ export function createGalleryActions(context) {
     },
 
     async unfavoriteSelected() {
-      await GoOrganizer.setFavorite(selectedId(), false);
+      await GoOrganizer.setFavorite(requireActiveId(), false);
       await refreshGallery();
 
       message("Removed from favorites");
@@ -313,10 +294,7 @@ export function createGalleryActions(context) {
 
       const enabled = command.enabledValue !== false;
 
-      for (const id of ids) {
-        await GoOrganizer.setFavorite(id, enabled);
-      }
-
+      await GoOrganizer.favoriteMany(ids, enabled);
       await refreshGallery();
 
       message(
@@ -343,29 +321,8 @@ export function createGalleryActions(context) {
         return requestDeletion(ids);
       }
 
-      return requestDeletion([selectedId()]);
+      return requestDeletion([requireActiveId()]);
     },
 
     async confirmPendingAction() {
       return gallery.confirmPendingDelete();
-    },
-
-    async cancelPendingAction() {
-      return gallery.cancelPendingDelete();
-    },
-
-    async showMediaDetails() {
-      const item = await goStorage.get(selectedId());
-
-      if (!item) {
-        throw new Error("Media not found.");
-      }
-
-      message(
-        `${item.name}, ${item.category}, ${item.createdAt}`
-      );
-
-      return item;
-    }
-  };
-}
