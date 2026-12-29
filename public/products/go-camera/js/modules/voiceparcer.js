@@ -2,14 +2,18 @@
  * GO CAMERA - ADVANCED JSON VOICE PARSER
  * Go Time Software
  *
- * Interprets variable speech patterns from JSON.
+ * Interprets variable spoken commands from JSON.
  * Fixed commands remain in data/commands/.
+ *
+ * No additional imports.
  */
 
 const DEFAULT_URL = "./data/voice-patterns.json";
 
 let configuration = null;
 let compiledPatterns = [];
+
+/* NORMALIZATION */
 
 function normalize(text) {
   return String(text || "")
@@ -23,6 +27,8 @@ function normalize(text) {
 function escapeRegex(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
+
+/* SPOKEN NUMBERS */
 
 function parseNumber(value) {
   const text = normalize(value);
@@ -38,36 +44,12 @@ function parseNumber(value) {
   const numbers = configuration?.numbers || {};
 
   if (Object.prototype.hasOwnProperty.call(numbers, text)) {
-    return numbers[text];
+    const value = Number(numbers[text]);
+    return Number.isFinite(value) ? value : null;
   }
 
-  const tokens = text.split(" ");
-
-  // Spoken decimal: "three point five"
-  if (tokens.includes("point")) {
-    const index = tokens.indexOf("point");
-    const whole = parseNumber(tokens.slice(0, index).join(" "));
-    const decimals = tokens.slice(index + 1)
-      .map(token => numbers[token]);
-
-    if (
-      whole !== null &&
-      decimals.length &&
-      decimals.every(value =>
-        Number.isInteger(value) &&
-        value >= 0 &&
-        value <= 9
-      )
-    ) {
-      return Number(`${whole}.${decimals.join("")}`);
-    }
-
-    return null;
-  }
-
-  // Spoken fractions.
-  if (text === "half") return 0.5;
-  if (text === "quarter") return 0.25;
+  if (text === "half" || text === "a half") return 0.5;
+  if (text === "quarter" || text === "a quarter") return 0.25;
 
   if (text.endsWith(" and a half")) {
     const whole = parseNumber(
@@ -77,6 +59,42 @@ function parseNumber(value) {
     return whole === null ? null : whole + 0.5;
   }
 
+  const tokens = text.split(" ");
+
+  /* SPOKEN DECIMALS */
+
+  if (tokens.includes("point")) {
+    const index = tokens.indexOf("point");
+
+    const whole = parseNumber(
+      tokens.slice(0, index).join(" ")
+    );
+
+    const decimals = tokens.slice(index + 1).map(token => {
+      if (/^[0-9]$/.test(token)) {
+        return Number(token);
+      }
+
+      return Number(numbers[token]);
+    });
+
+    if (
+      whole !== null &&
+      decimals.length > 0 &&
+      decimals.every(number =>
+        Number.isInteger(number) &&
+        number >= 0 &&
+        number <= 9
+      )
+    ) {
+      return Number(`${whole}.${decimals.join("")}`);
+    }
+
+    return null;
+  }
+
+  /* COMPOUND NUMBERS */
+
   let total = 0;
   let current = 0;
   let found = false;
@@ -84,9 +102,9 @@ function parseNumber(value) {
   for (const token of tokens) {
     if (token === "and") continue;
 
-    const number = numbers[token];
+    const number = Number(numbers[token]);
 
-    if (number === undefined) {
+    if (!Number.isFinite(number)) {
       return null;
     }
 
@@ -94,17 +112,22 @@ function parseNumber(value) {
 
     if (number === 100) {
       current = (current || 1) * 100;
+    } else if (number >= 1000) {
+      total += (current || 1) * number;
+      current = 0;
     } else {
       current += number;
     }
   }
 
-  total += current;
-  return found ? total : null;
+  return found ? total + current : null;
 }
+
+/* COMPILE VARIABLE PHRASES */
 
 function compilePhrase(phrase, pattern) {
   const names = [];
+
   const parts = String(phrase)
     .trim()
     .split(/(\{[a-zA-Z]+\})/g);
@@ -116,8 +139,11 @@ function compilePhrase(phrase, pattern) {
 
     if (placeholder) {
       const name = placeholder[1];
-      const definition = pattern.parameters?.[name] ||
-        configuration.parameters?.[name] || {};
+
+      const definition =
+        pattern.parameters?.[name] ||
+        configuration.parameters?.[name] ||
+        {};
 
       names.push(name);
 
@@ -127,8 +153,25 @@ function compilePhrase(phrase, pattern) {
         expression += "([a-z0-9.\\s-]+?)";
       }
     } else {
-      expression += escapeRegex(normalize(part))
+      const normalized = normalize(part);
+
+      if (!normalized) {
+        continue;
+      }
+
+      const beginsWithSpace = /^\s/.test(part);
+      const endsWithSpace = /\s$/.test(part);
+
+      if (beginsWithSpace) {
+        expression += "\\s+";
+      }
+
+      expression += escapeRegex(normalized)
         .replace(/\s+/g, "\\s+");
+
+      if (endsWithSpace) {
+        expression += "\\s+";
+      }
     }
   }
 
@@ -139,6 +182,8 @@ function compilePhrase(phrase, pattern) {
     names
   };
 }
+
+/* PARAMETER VALIDATION */
 
 function validateValue(value, definition = {}) {
   if (definition.type === "string") {
@@ -184,6 +229,8 @@ function validateValue(value, definition = {}) {
   return number;
 }
 
+/* LOAD JSON PATTERNS */
+
 export async function loadVoicePatterns(url = DEFAULT_URL) {
   const response = await fetch(url, {
     cache: "no-cache"
@@ -227,9 +274,13 @@ export async function loadVoicePatterns(url = DEFAULT_URL) {
   return configuration;
 }
 
+/* GET LOADED CONFIGURATION */
+
 export function getVoicePatterns() {
   return configuration;
 }
+
+/* PARSE SPOKEN COMMAND */
 
 export function parseVoiceCommand(transcript) {
   if (!configuration) return null;
@@ -250,17 +301,22 @@ export function parseVoiceCommand(transcript) {
       action: pattern.action
     };
 
-    if (pattern.filter !== undefined) {
-      result.filter = pattern.filter;
+    /* PRESERVE STATIC JSON PARAMETERS */
+
+    const excluded = new Set([
+      "id",
+      "action",
+      "phrases",
+      "parameters",
+      "enabled"
+    ]);
+
+    for (const [name, value] of Object.entries(pattern)) {
+      if (excluded.has(name)) continue;
+      result[name] = value;
     }
 
-    if (pattern.enabledValue !== undefined) {
-      result.enabledValue = pattern.enabledValue;
-    }
-
-    if (pattern.requiresConfirmation) {
-      result.requiresConfirmation = true;
-    }
+    /* PARSE SPOKEN PARAMETERS */
 
     let valid = true;
 
@@ -285,6 +341,8 @@ export function parseVoiceCommand(transcript) {
 
     if (!valid) continue;
 
+    /* APPLY PARAMETER DEFAULTS */
+
     for (const [name, definition] of Object.entries(
       pattern.parameters || {}
     )) {
@@ -305,36 +363,112 @@ export function parseVoiceCommand(transcript) {
       result.interval ??=
         configuration.defaults?.photoIntervalSeconds ?? 0.5;
 
+      if (
+        !Number.isFinite(Number(result.count)) ||
+        !Number.isFinite(Number(result.interval)) ||
+        result.count < 1 ||
+        result.interval < 0
+      ) {
+        continue;
+      }
+
       result.intervalMs = Math.round(
-        result.interval * 1000
+        Number(result.interval) * 1000
       );
     }
 
-    /* RECORDING DURATION */
+    /* TIMED RECORDING */
 
     if (result.action === "timedRecording") {
-      if (entry.phrase.includes("minutes")) {
-        result.duration *= 60;
+      let duration = Number(result.duration);
+
+      if (!Number.isFinite(duration)) {
+        continue;
+      }
+
+      const phrase = normalize(entry.phrase);
+
+      if (phrase.includes("minute")) {
+        duration *= 60;
       }
 
       const max =
         configuration.defaults?.maximumRecordingSeconds ?? 3600;
 
-      if (result.duration > max || result.duration < 1) {
+      if (duration < 1 || duration > max) {
         continue;
       }
+
+      result.duration = duration;
     }
 
-    /* VIDEO SEEK DIRECTION */
+    /* VIDEO SEEK */
 
     if (result.action === "seekVideo") {
+      const rawSeconds =
+        result.seek ?? result.seconds;
+
+      const seconds = Number(rawSeconds);
+
+      if (!Number.isFinite(seconds)) {
+        continue;
+      }
+
+      const phrase = normalize(entry.phrase);
+
       const backwards =
-        entry.phrase.startsWith("rewind") ||
-        entry.phrase.startsWith("go back");
+        phrase.startsWith("rewind") ||
+        phrase.startsWith("go back") ||
+        phrase.startsWith("skip back") ||
+        phrase.startsWith("jump back") ||
+        phrase.startsWith("move back");
 
       result.seconds = backwards
-        ? -Math.abs(result.seek)
-        : Math.abs(result.seek);
+        ? -Math.abs(seconds)
+        : seconds;
+    }
+
+    /* ZOOM PERCENTAGES */
+
+    if (
+      result.action === "setZoomPercent" ||
+      result.action === "adjustZoomPercent"
+    ) {
+      const percent = Number(result.percent);
+
+      if (
+        !Number.isFinite(percent) ||
+        percent < 0 ||
+        percent > 100
+      ) {
+        continue;
+      }
+
+      result.percent = percent;
+    }
+
+    /* ZOOM DURATION */
+
+    if (result.action === "setZoomDuration") {
+      const seconds = Number(result.seconds);
+
+      if (
+        !Number.isFinite(seconds) ||
+        seconds < 2 ||
+        seconds > 60
+      ) {
+        continue;
+      }
+
+      result.seconds = seconds;
+    }
+
+    /* VIDEO PLAYER LIMIT */
+
+    if (result.action === "openDualVideo") {
+      result.count = 2;
+      result.mediaType = "video";
+      result.layout = "side-by-side";
     }
 
     return result;
@@ -342,6 +476,8 @@ export function parseVoiceCommand(transcript) {
 
   return null;
 }
+
+/* RESET PARSER */
 
 export function resetVoicePatterns() {
   configuration = null;
