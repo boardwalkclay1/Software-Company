@@ -5,12 +5,8 @@
  * Speech recognition only.
  * Commands provided by commands.js and voiceparcer.js.
  *
- * Supports:
- * - Continuous listening
- * - JSON command matching
- * - Dynamic voice patterns
- * - Voice Yes/No confirmation
- * - Automatic recognition restart
+ * Continuous listening and automatic restart.
+ * Voice Yes/No confirmation support.
  *
  * No automatic video or voice-note recording.
  */
@@ -197,11 +193,6 @@ export class GoVoice {
       return;
     }
 
-    /*
-     * Match JSON commands first.
-     * Use dynamic voice parser second.
-     */
-
     let command = matchCommand(transcript, this.commands);
 
     if (!command) {
@@ -211,24 +202,21 @@ export class GoVoice {
     if (!command) return;
 
     /*
-     * When deletion confirmation is pending,
-     * accept only Yes or No actions.
+     * During confirmation, only Yes/No actions
+     * are allowed.
      */
 
     if (this.confirmationPending) {
-      const allowed = [
-        "confirmPendingAction",
-        "cancelPendingAction"
-      ];
-
-      if (!allowed.includes(command.action)) {
+      if (
+        command.action !== "confirmPendingAction" &&
+        command.action !== "cancelPendingAction"
+      ) {
         return;
       }
     } else if (
       command.action === "confirmPendingAction" ||
       command.action === "cancelPendingAction"
     ) {
-      // Ignore Yes/No unless confirmation is pending.
       return;
     }
 
@@ -398,4 +386,24 @@ export class GoVoice {
   setLanguage(language) {
     this.language = String(language || "en-US");
 
-    if (this.recognition
+    if (this.recognition) {
+      this.recognition.lang = this.language;
+    }
+  }
+
+  destroy() {
+    this.destroyed = true;
+    this.stop();
+
+    if (this.recognition) {
+      this.recognition.onstart = null;
+      this.recognition.onend = null;
+      this.recognition.onerror = null;
+      this.recognition.onresult = null;
+      this.recognition.onsoundstart = null;
+      this.recognition.onsoundend = null;
+    }
+
+    this.recognition = null;
+  }
+}
