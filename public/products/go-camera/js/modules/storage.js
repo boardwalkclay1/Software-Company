@@ -1,25 +1,22 @@
 /**
- * GO CAMERA - LOCAL MEDIA STORAGE
+ * GO CAMERA - MEDIA STORAGE
  * Go Time Software
  *
- * IndexedDB storage for photos, videos,
- * voice notes and their metadata.
+ * IndexedDB storage for photos, videos and audio.
  */
 
-const DB_NAME = "go-camera-library";
+const DB_NAME = "go-camera-storage";
 const DB_VERSION = 1;
 const STORE_NAME = "media";
 
-const MEDIA_TYPES = ["photo", "video", "audio"];
-
-export class GoStorage {
+class GoStorage {
   constructor() {
-    this.database = null;
+    this.db = null;
     this.opening = null;
   }
 
   async open() {
-    if (this.database) return this.database;
+    if (this.db) return this.db;
     if (this.opening) return this.opening;
 
     this.opening = new Promise((resolve, reject) => {
@@ -33,32 +30,27 @@ export class GoStorage {
             keyPath: "id"
           });
 
-          store.createIndex("createdAt", "createdAt");
           store.createIndex("type", "type");
-          store.createIndex("category", "category");
+          store.createIndex("createdAt", "createdAt");
+          store.createIndex("favorite", "favorite");
         }
       };
 
       request.onsuccess = () => {
-        this.database = request.result;
+        this.db = request.result;
 
-        this.database.onversionchange = () => {
-          this.database.close();
-          this.database = null;
+        this.db.onversionchange = () => {
+          this.db.close();
+          this.db = null;
         };
 
-        resolve(this.database);
+        resolve(this.db);
       };
 
-      request.onerror = () => {
-        reject(request.error);
-      };
-
-      request.onblocked = () => {
-        console.warn(
-          "[Go Camera] Database opening is blocked."
-        );
-      };
+      request.onerror = () => reject(request.error);
+      request.onblocked = () => reject(
+        new Error("Storage is blocked by another tab.")
+      );
     });
 
     try {
@@ -68,104 +60,70 @@ export class GoStorage {
     }
   }
 
-  detectType(blob, requestedType) {
-    if (MEDIA_TYPES.includes(requestedType)) {
-      return requestedType;
-    }
+  async request(mode, operation) {
+    const db = await this.open();
 
-    if (blob.type.startsWith("video/")) {
-      return "video";
-    }
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction(STORE_NAME, mode);
+      const store = transaction.objectStore(STORE_NAME);
 
-    if (blob.type.startsWith("audio/")) {
-      return "audio";
-    }
+      let result;
 
-    if (blob.type.startsWith("image/")) {
-      return "photo";
-    }
+      transaction.oncomplete = () => resolve(result);
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error);
 
-    throw new Error(
-      "Unsupported media type. Expected photo, video or audio."
-    );
+      try {
+        const request = operation(store);
+
+        request.onsuccess = () => {
+          result = request.result;
+        };
+      } catch (error) {
+        transaction.abort();
+        reject(error);
+      }
+    });
   }
 
   async save(blob, metadata = {}) {
-    if (!(blob instanceof Blob)) {
-      throw new Error("A valid media file is required.");
+    if (!(blob instanceof Blob) || !blob.size) {
+      throw new Error("Cannot save empty media.");
     }
 
-    const type = this.detectType(blob, metadata.type);
-    const db = await this.open();
+    const id = crypto.randomUUID();
 
     const item = {
-      id: crypto.randomUUID(),
+      id,
       blob,
-      type,
-      name: metadata.name || `go-camera-${type}-${Date.now()}`,
-      createdAt: metadata.createdAt ||
-        new Date().toISOString(),
-      category: metadata.category ||
-        (type === "audio" ? "Voice Notes" : "Uncategorized"),
-      favorite: Boolean(metadata.favorite),
-      tags: Array.isArray(metadata.tags)
-        ? metadata.tags
-        : [],
-      location: metadata.location ?? null,
-      notes: metadata.notes || "",
-      size: blob.size
+      name: metadata.name || `go-camera-${id}`,
+      type: metadata.type || "photo",
+      category: metadata.category || "Uncategorized",
+      favorite: false,
+      createdAt: new Date().toISOString(),
+      ...metadata
     };
 
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, "readwrite");
+    await this.request("readwrite", store => store.put(item));
 
-      tx.objectStore(STORE_NAME).put(item);
-
-      tx.oncomplete = () => resolve(item);
-      tx.onerror = () => reject(tx.error);
-      tx.onabort = () => reject(
-        tx.error || new Error("Media save aborted.")
-      );
-    });
-  }
-
-  async getAll() {
-    const db = await this.open();
-
-    return new Promise((resolve, reject) => {
-      const request = db
-        .transaction(STORE_NAME, "readonly")
-        .objectStore(STORE_NAME)
-        .getAll();
-
-      request.onsuccess = () => {
-        resolve(
-          request.result.sort(
-            (a, b) =>
-              new Date(b.createdAt) - new Date(a.createdAt)
-          )
-        );
-      };
-
-      request.onerror = () => reject(request.error);
-    });
+    return item;
   }
 
   async get(id) {
-    const db = await this.open();
+    return this.request("readonly", store => store.get(id));
+  }
 
-    return new Promise((resolve, reject) => {
-      const request = db
-        .transaction(STORE_NAME, "readonly")
-        .objectStore(STORE_NAME)
-        .get(id);
+  async getAll() {
+    const items = await this.request(
+      "readonly",
+      store => store.getAll()
+    );
 
-      request.onsuccess = () => {
-        resolve(request.result || null);
-      };
-
-      request.onerror = () => reject(request.error);
-    });
+    return items.sort(
+      (a, b) =>
+        new Date(b.createdAt || 0) -
+        new Date(a.createdAt || 0)
+    );
   }
 
   async update(id, changes = {}) {
@@ -175,50 +133,28 @@ export class GoStorage {
       throw new Error("Media not found.");
     }
 
-    const {
-      id: ignoredId,
-      blob: ignoredBlob,
-      ...allowedChanges
-    } = changes;
-
     const updated = {
       ...item,
-      ...allowedChanges,
-      id: item.id,
-      blob: item.blob,
-      type: item.type,
-      size: item.size
+      ...changes,
+      id,
+      blob: item.blob
     };
 
-    const db = await this.open();
+    await this.request(
+      "readwrite",
+      store => store.put(updated)
+    );
 
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, "readwrite");
-
-      tx.objectStore(STORE_NAME).put(updated);
-
-      tx.oncomplete = () => resolve(updated);
-      tx.onerror = () => reject(tx.error);
-      tx.onabort = () => reject(
-        tx.error || new Error("Media update aborted.")
-      );
-    });
+    return updated;
   }
 
   async delete(id) {
-    const db = await this.open();
+    await this.request(
+      "readwrite",
+      store => store.delete(id)
+    );
 
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, "readwrite");
-
-      tx.objectStore(STORE_NAME).delete(id);
-
-      tx.oncomplete = () => resolve(true);
-      tx.onerror = () => reject(tx.error);
-      tx.onabort = () => reject(
-        tx.error || new Error("Media deletion aborted.")
-      );
-    });
+    return true;
   }
 
   async getUsage() {
@@ -227,7 +163,7 @@ export class GoStorage {
     return {
       count: items.length,
       bytes: items.reduce(
-        (total, item) => total + (item.size || 0),
+        (total, item) => total + (item.blob?.size || 0),
         0
       )
     };
