@@ -2,19 +2,11 @@
  * GO CAMERA - GALLERY ACTIONS
  * Go Time Software
  *
- * JSON-driven Gallery actions.
+ * JSON-driven Gallery action handlers.
  *
- * Supports:
- * - Gallery navigation
- * - Photo selection
- * - Multiple selections
- * - Favorites
- * - Photo viewing
- * - Photo deletion
- * - Media details
- *
+ * Uses existing GoGallery and Storage modules.
  * No hardcoded spoken phrases.
- * No new modules.
+ * No additional modules.
  */
 
 import { goStorage } from "../storage.js";
@@ -29,8 +21,6 @@ export function createGalleryActions(context) {
     refreshGallery,
     message
   } = context;
-
-  const selectedIds = new Set();
 
   let activeId = null;
 
@@ -96,42 +86,43 @@ export function createGalleryActions(context) {
   }
 
   function selectedPhotoIds(items) {
-    const photos = new Set(
+    const photoIds = new Set(
       photoItems(items).map(item => item.id)
     );
 
-    return [...selectedIds].filter(id => photos.has(id));
+    return [...gallery.selected].filter(id =>
+      photoIds.has(id)
+    );
   }
 
-  /* GALLERY SELECTION VISUALS */
-
-  function updateSelectionVisuals() {
-    document.querySelectorAll("[data-media-id]").forEach(element => {
-      const id = element.dataset.mediaId;
-
-      element.classList.toggle(
-        "selected",
-        selectedIds.has(id)
-      );
-
-      element.classList.toggle(
-        "pending-delete",
-        false
-      );
-    });
+  function getSelectedIds() {
+    return [...gallery.selected];
   }
 
-  function clearSelection() {
-    selectedIds.clear();
-    setActiveId(null);
-    updateSelectionVisuals();
+  function selectId(id) {
+    if (!gallery.selectionMode) {
+      gallery.toggleSelectionMode();
+    }
+
+    gallery.selected.add(id);
+    setActiveId(id);
+    gallery.render();
+  }
+
+  function deselectId(id) {
+    gallery.selected.delete(id);
+
+    if (getActiveId() === id) {
+      setActiveId(null);
+    }
+
+    gallery.render();
   }
 
   /* MEDIA VIEWER */
 
   async function openItem(item) {
-    document.querySelector(".go-media-viewer")
-      ?.querySelector("button")?.click();
+    gallery.closeViewer();
 
     setActiveId(item.id);
 
@@ -139,8 +130,6 @@ export function createGalleryActions(context) {
 
     return item;
   }
-
-  /* MEDIA NAVIGATION */
 
   async function navigate(direction, photosOnly = false) {
     const items = await ensureItems();
@@ -168,52 +157,21 @@ export function createGalleryActions(context) {
 
   /* DELETE HELPERS */
 
-  async function confirmAndDelete(ids, label) {
+  function requestDeletion(ids) {
     if (!ids.length) {
       throw new Error("No media selected for deletion.");
     }
 
     /*
-     * Mark pending deletion red before confirmation.
+     * GoGallery manages:
+     * - Pending deletion
+     * - Red highlighting
+     * - Yes/No buttons
+     * - Confirmation timeout
+     * - Actual deletion
      */
 
-    document.querySelectorAll("[data-media-id]").forEach(element => {
-      if (ids.includes(element.dataset.mediaId)) {
-        element.classList.add("pending-delete");
-      }
-    });
-
-    const confirmed = window.confirm(
-      `Permanently delete ${ids.length} ${label}?`
-    );
-
-    if (!confirmed) {
-      updateSelectionVisuals();
-      return false;
-    }
-
-    for (const id of ids) {
-      await goStorage.delete(id);
-      selectedIds.delete(id);
-    }
-
-    document.querySelector(".go-media-viewer")
-      ?.querySelector("button")?.click();
-
-    if (ids.includes(getActiveId())) {
-      setActiveId(null);
-    }
-
-    await refreshGallery();
-    updateSelectionVisuals();
-
-    message(
-      ids.length === 1
-        ? "Media deleted"
-        : `${ids.length} files deleted`
-    );
-
-    return true;
+    return gallery.requestDelete(ids);
   }
 
   /* REGISTER ACTIONS */
@@ -246,14 +204,35 @@ export function createGalleryActions(context) {
       return openItem(item);
     },
 
+    async openSelectedMedia() {
+      const items = await ensureItems();
+
+      const id = getActiveId() || getSelectedIds()[0];
+
+      if (!id) {
+        throw new Error("Select a media file first.");
+      }
+
+      const item = items.find(entry => entry.id === id);
+
+      if (!item) {
+        throw new Error("Selected media was not found.");
+      }
+
+      return openItem(item);
+    },
+
+    async closeMediaViewer() {
+      gallery.closeViewer();
+      setActiveId(null);
+      return true;
+    },
+
     async selectPhoto(command = {}) {
       const items = await ensureItems();
       const item = resolvePhoto(items, command.index);
 
-      selectedIds.add(item.id);
-      setActiveId(item.id);
-
-      updateSelectionVisuals();
+      selectId(item.id);
 
       message(`Photo ${command.index} selected`);
       return item;
@@ -263,13 +242,7 @@ export function createGalleryActions(context) {
       const items = await ensureItems();
       const item = resolvePhoto(items, command.index);
 
-      selectedIds.delete(item.id);
-
-      if (getActiveId() === item.id) {
-        setActiveId(null);
-      }
-
-      updateSelectionVisuals();
+      deselectId(item.id);
 
       message(`Photo ${command.index} deselected`);
       return item;
@@ -279,18 +252,24 @@ export function createGalleryActions(context) {
       const items = await ensureItems();
       const photos = photoItems(items);
 
-      for (const item of photos) {
-        selectedIds.add(item.id);
+      if (!gallery.selectionMode) {
+        gallery.toggleSelectionMode();
       }
 
-      updateSelectionVisuals();
+      for (const item of photos) {
+        gallery.selected.add(item.id);
+      }
+
+      gallery.render();
 
       message(`${photos.length} photos selected`);
       return photos;
     },
 
     async clearPhotoSelection() {
-      clearSelection();
+      gallery.clearSelection();
+      setActiveId(null);
+
       message("Photo selection cleared");
       return true;
     },
@@ -299,33 +278,80 @@ export function createGalleryActions(context) {
       const items = await ensureItems();
       const item = resolvePhoto(items, command.index);
 
-      return confirmAndDelete([item.id], "photo");
+      return requestDeletion([item.id]);
     },
 
     async deleteSelectedPhotos() {
       const items = await ensureItems();
       const ids = selectedPhotoIds(items);
 
-      return confirmAndDelete(ids, "photos");
+      return requestDeletion(ids);
     },
 
     async favoriteSelected() {
       await GoOrganizer.setFavorite(selectedId(), true);
       await refreshGallery();
+
       message("Added to favorites");
+      return true;
     },
 
     async unfavoriteSelected() {
       await GoOrganizer.setFavorite(selectedId(), false);
       await refreshGallery();
+
       message("Removed from favorites");
+      return true;
+    },
+
+    async favoriteSelectedMedia(command = {}) {
+      const ids = getSelectedIds();
+
+      if (!ids.length) {
+        throw new Error("Select media first.");
+      }
+
+      const enabled = command.enabledValue !== false;
+
+      for (const id of ids) {
+        await GoOrganizer.setFavorite(id, enabled);
+      }
+
+      await refreshGallery();
+
+      message(
+        enabled
+          ? `${ids.length} items added to favorites`
+          : `${ids.length} items removed from favorites`
+      );
+
+      return true;
+    },
+
+    async downloadSelectedMedia() {
+      return gallery.downloadSelected();
+    },
+
+    async shareSelectedMedia() {
+      return gallery.shareSelected();
     },
 
     async deleteSelected() {
-      return confirmAndDelete(
-        [selectedId()],
-        "media file"
-      );
+      const ids = getSelectedIds();
+
+      if (ids.length) {
+        return requestDeletion(ids);
+      }
+
+      return requestDeletion([selectedId()]);
+    },
+
+    async confirmPendingAction() {
+      return gallery.confirmPendingDelete();
+    },
+
+    async cancelPendingAction() {
+      return gallery.cancelPendingDelete();
     },
 
     async showMediaDetails() {
