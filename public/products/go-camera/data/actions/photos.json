@@ -1,54 +1,206 @@
 {
   "module": "photos",
-  "version": 1,
+  "version": 2,
+  "description": "Go Camera photo capture, timed photography, mode switching, gallery selection, deletion, viewing, and editing action configuration.",
+  "settings": {
+    "defaultMode": "photo",
+    "autoSave": true,
+    "preserveMetadata": true,
+    "allowCaptureDuringVideoRecording": true,
+    "requireDeleteConfirmation": true,
+    "maxBurstCount": 10,
+    "defaultBurstInterval": 0.5,
+    "maxBurstInterval": 60,
+    "selectionColor": "yellow",
+    "pendingDeletionColor": "red"
+  },
   "actions": {
     "takePhoto": {
-      "handler": "takePhoto",
-      "permissions": ["camera"],
-      "blockedWhileRecording": true,
-      "defaults": {
-        "count": 1,
-        "intervalMs": 0
-      },
-      "feedback": {
-        "start": "photo-capture",
-        "complete": "saving",
-        "error": "error"
-      }
+      "enabled": true,
+      "type": "capture",
+      "method": "photo",
+      "count": 1,
+      "autoSave": true,
+      "saveToGallery": true,
+      "createMetadata": true,
+      "allowWhileRecording": true,
+      "showCaptureAnimation": true,
+      "showSaveConfirmation": true
     },
     "takePhotos": {
-      "handler": "takePhotos",
-      "permissions": ["camera"],
+      "enabled": true,
+      "type": "capture",
+      "method": "burst",
+      "count": {
+        "source": "command",
+        "field": "count",
+        "default": 5,
+        "min": 1,
+        "max": 10
+      },
+      "interval": {
+        "source": "command",
+        "field": "interval",
+        "default": 0.5,
+        "min": 0,
+        "max": 60,
+        "unit": "seconds"
+      },
+      "autoSave": true,
+      "saveToGallery": true,
+      "createMetadata": true,
+      "allowWhileRecording": true,
+      "showProgress": true,
+      "showSaveConfirmation": true
+    },
+    "setMode": {
+      "enabled": true,
+      "type": "camera",
+      "method": "setMode",
+      "mode": {
+        "source": "command",
+        "field": "mode",
+        "allowed": [
+          "photo",
+          "video"
+        ]
+      },
       "blockedWhileRecording": true,
-      "defaults": {
-        "count": 5,
-        "intervalMs": 500
+      "updateControls": true,
+      "persistSetting": true
+    },
+    "openGallery": {
+      "enabled": true,
+      "type": "navigation",
+      "method": "showGallery",
+      "filter": {
+        "source": "command",
+        "field": "filter",
+        "default": "photo",
+        "allowed": [
+          "all",
+          "photo",
+          "video"
+        ]
       },
-      "limits": {
-        "count": {
-          "min": 1,
-          "max": 10
-        },
-        "intervalMs": {
-          "min": 0,
-          "max": 60000
-        }
+      "closeSettings": true,
+      "refreshGallery": true
+    },
+    "selectPhoto": {
+      "enabled": true,
+      "type": "gallery",
+      "method": "selectPhoto",
+      "index": {
+        "source": "command",
+        "field": "index",
+        "min": 1,
+        "max": 1000
       },
-      "feedback": {
-        "start": "photo-capture",
-        "complete": "saving",
-        "error": "error"
-      }
+      "selectionMode": "add",
+      "highlightColor": "yellow",
+      "openViewer": false
+    },
+    "deselectPhoto": {
+      "enabled": true,
+      "type": "gallery",
+      "method": "deselectPhoto",
+      "index": {
+        "source": "command",
+        "field": "index",
+        "min": 1,
+        "max": 1000
+      },
+      "selectionMode": "remove",
+      "highlightColor": "yellow"
+    },
+    "selectAllPhotos": {
+      "enabled": true,
+      "type": "gallery",
+      "method": "selectAllPhotos",
+      "filter": "photo",
+      "highlightColor": "yellow",
+      "includeVideos": false
+    },
+    "clearPhotoSelection": {
+      "enabled": true,
+      "type": "gallery",
+      "method": "clearPhotoSelection",
+      "highlightColor": "yellow",
+      "clearPendingDeletion": true
+    },
+    "deleteSelectedPhotos": {
+      "enabled": true,
+      "type": "gallery",
+      "method": "deleteSelectedPhotos",
+      "requiresSelection": true,
+      "requiresConfirmation": true,
+      "confirmationMessage": "Delete the selected photos?",
+      "pendingDeletionColor": "red",
+      "cancelRestoresSelection": true,
+      "refreshGalleryAfterDelete": true,
+      "clearSelectionAfterDelete": true
+    },
+    "deletePhoto": {
+      "enabled": true,
+      "type": "gallery",
+      "method": "deletePhoto",
+      "index": {
+        "source": "command",
+        "field": "index",
+        "min": 1,
+        "max": 1000
+      },
+      "requiresConfirmation": true,
+      "confirmationMessage": "Delete this photo?",
+      "pendingDeletionColor": "red",
+      "cancelRestoresSelection": true,
+      "refreshGalleryAfterDelete": true
     },
     "openPhotoEditor": {
-      "handler": "openPhotoEditor",
-      "requiresSelection": true,
-      "mediaType": "photo",
-      "feedback": {
-        "start": "processing",
-        "complete": "idle",
-        "error": "error"
-      }
+      "enabled": true,
+      "type": "editor",
+      "method": "openPhotoEditor",
+      "source": "selectedPhoto",
+      "fallback": "currentPhoto",
+      "requiresPhoto": true,
+      "preserveOriginal": true,
+      "saveEditedCopy": true
+    },
+    "viewPhoto": {
+      "enabled": true,
+      "type": "gallery",
+      "method": "viewPhoto",
+      "index": {
+        "source": "command",
+        "field": "index",
+        "min": 1,
+        "max": 1000
+      },
+      "openViewer": true,
+      "filter": "photo"
+    },
+    "nextPhoto": {
+      "enabled": true,
+      "type": "gallery",
+      "method": "nextPhoto",
+      "filter": "photo",
+      "wrapAround": false
+    },
+    "previousPhoto": {
+      "enabled": true,
+      "type": "gallery",
+      "method": "previousPhoto",
+      "filter": "photo",
+      "wrapAround": false
+    },
+    "openCamera": {
+      "enabled": true,
+      "type": "navigation",
+      "method": "showCamera",
+      "closeGallery": true,
+      "closeSettings": true,
+      "restorePreview": true,
+      "preserveCameraMode": true
     }
   }
 }
