@@ -2,10 +2,52 @@
   "camera": {
     "facingMode": "environment",
     "defaultMode": "photo",
+    "cameraMode": "standard",
     "photoQuality": 0.92,
+    "qualityPreset": "high",
     "timerSeconds": 0,
     "audioEnabled": true,
-    "torchEnabled": false
+    "torchEnabled": false,
+    "mirrorEnabled": false,
+    "autoFocus": true,
+    "autoExposure": true,
+    "whiteBalance": "auto",
+    "zoom": {
+      "defaultLevel": 1,
+      "defaultPercent": 0,
+      "incrementPercent": 10,
+      "smoothZoom": true,
+      "cinematicDurationSeconds": 10,
+      "cinematicDirection": "in",
+      "cinematicRepeat": false
+    },
+    "modes": {
+      "standard": true,
+      "liveCinema": true,
+      "pro": true,
+      "portrait": true,
+      "night": true,
+      "sports": true,
+      "macro": true,
+      "landscape": true,
+      "monochrome": true,
+      "document": true,
+      "timelapse": true,
+      "slowMotion": true,
+      "hdr": true,
+      "custom": true
+    },
+    "portrait": {
+      "faceDetection": false,
+      "faceTracking": false,
+      "backgroundBlur": false,
+      "portraitLighting": false
+    },
+    "composition": {
+      "showGrid": false,
+      "showLevel": false,
+      "aspectRatio": "auto"
+    }
   },
   "voice": {
     "enabled": false,
@@ -24,7 +66,20 @@
   "gallery": {
     "defaultFilter": "all",
     "sortBy": "newest",
-    "showFileNames": false
+    "showFileNames": false,
+    "comparison": {
+      "maxPhotos": 4,
+      "maxVideos": 2,
+      "maxTotal": 4,
+      "allowMixedMedia": true
+    },
+    "selection": {
+      "allowBulkSelection": true,
+      "confirmBeforeDelete": true
+    },
+    "favorites": {
+      "enabled": true
+    }
   },
   "sharing": {
     "removeLocationBeforeSharing": true,
@@ -33,6 +88,10 @@
   "appearance": {
     "theme": "dark",
     "accentColor": "#ffba25",
-    "showQuickControls": true
+    "showQuickControls": true,
+    "splashEnabled": true,
+    "splashDuration": 1.5,
+    "splashEffect": "electric-blue"
   }
 }
+``
