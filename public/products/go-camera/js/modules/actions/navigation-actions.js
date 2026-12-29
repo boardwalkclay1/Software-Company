@@ -2,11 +2,11 @@
  * GO CAMERA - NAVIGATION ACTIONS
  * Go Time Software
  *
- * Camera and gallery navigation.
- * Media browsing, playback, comparisons.
- * Selection, favorites, and deletion.
+ * Camera and Gallery navigation.
+ * Media browsing, playback and comparisons.
+ * Selection, favorites and recent media.
  *
- * Voice Yes/No deletion confirmation.
+ * Shared Gallery deletion confirmation.
  * No additional imports.
  */
 
@@ -24,10 +24,6 @@ export function createNavigationActions(context) {
   const storage = goStorage || context.storage;
 
   let currentMediaId = null;
-  let pendingDeletion = null;
-  let confirmationTimer = null;
-
-  const CONFIRMATION_TIMEOUT = 20000;
 
   /* MEDIA TRACKING */
 
@@ -116,28 +112,7 @@ export function createNavigationActions(context) {
     return openItem(items[nextIndex]);
   }
 
-  /* DELETION CONFIRMATION */
-
-  function clearConfirmation() {
-    if (confirmationTimer !== null) {
-      clearTimeout(confirmationTimer);
-      confirmationTimer = null;
-    }
-
-    pendingDeletion = null;
-
-    document.querySelectorAll(".pending-delete").forEach(element => {
-      element.classList.remove("pending-delete");
-    });
-  }
-
-  function highlightPending(ids) {
-    document.querySelectorAll("[data-media-id]").forEach(element => {
-      if (ids.includes(element.dataset.mediaId)) {
-        element.classList.add("pending-delete");
-      }
-    });
-  }
+  /* SHARED GALLERY DELETION */
 
   function requestDeletion(items) {
     if (!items.length) {
@@ -145,79 +120,18 @@ export function createNavigationActions(context) {
       return false;
     }
 
-    clearConfirmation();
-
     const ids = [...new Set(items.map(item => item.id))];
 
-    pendingDeletion = {
-      ids,
-      createdAt: Date.now()
-    };
+    /*
+     * Gallery owns:
+     * - Pending deletion IDs
+     * - Confirmation UI
+     * - Red highlights
+     * - Timeout
+     * - Actual deletion
+     */
 
-    highlightPending(ids);
-
-    const question = ids.length === 1
-      ? "Do you want to permanently delete this file? Say yes or no."
-      : `Do you want to permanently delete ${ids.length} files? Say yes or no.`;
-
-    message(question);
-
-    confirmationTimer = setTimeout(() => {
-      if (pendingDeletion) {
-        clearConfirmation();
-        message("Deletion canceled. Confirmation timed out.");
-      }
-    }, CONFIRMATION_TIMEOUT);
-
-    return true;
-  }
-
-  async function confirmDeletion() {
-    if (!pendingDeletion) {
-      message("There is no deletion awaiting confirmation.");
-      return false;
-    }
-
-    const ids = [...pendingDeletion.ids];
-
-    clearConfirmation();
-
-    let deleted = 0;
-
-    for (const id of ids) {
-      await storage.delete(id);
-
-      if (gallery.selected) {
-        gallery.selected.delete(id);
-      }
-
-      deleted++;
-    }
-
-    gallery.closeViewer();
-    currentMediaId = null;
-
-    await refresh();
-
-    message(
-      deleted === 1
-        ? "File permanently deleted"
-        : `${deleted} files permanently deleted`
-    );
-
-    return true;
-  }
-
-  function cancelDeletion() {
-    if (!pendingDeletion) {
-      message("There is no deletion to cancel.");
-      return false;
-    }
-
-    clearConfirmation();
-    message("Deletion canceled. Your files were kept.");
-
-    return true;
+    return gallery.requestDelete(ids);
   }
 
   /* ACTION HANDLERS */
@@ -398,7 +312,9 @@ export function createNavigationActions(context) {
       const position = Number(command.position) || 1;
 
       const visible = gallery.getFilteredItems()
-        .filter(item => item.type === type);
+        .filter(item =>
+          type === "all" || item.type === type
+        );
 
       const item = visible[position - 1];
 
@@ -537,14 +453,14 @@ export function createNavigationActions(context) {
       return requestDeletion(items);
     },
 
-    /* VOICE YES / NO */
+    /* SHARED VOICE YES / NO */
 
     async confirmPendingAction() {
-      return confirmDeletion();
+      return gallery.confirmPendingDelete();
     },
 
     async cancelPendingAction() {
-      return cancelDeletion();
+      return gallery.cancelPendingDelete();
     }
   };
 }
