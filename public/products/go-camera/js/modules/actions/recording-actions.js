@@ -1,11 +1,26 @@
 /**
  * GO CAMERA - RECORDING ACTIONS
- * Uses the existing GoRecorder module.
+ * Go Time Software
+ *
+ * Uses the existing GoRecorder and GoCamera modules.
+ *
+ * Supports:
+ * - Start recording
+ * - Stop recording
+ * - Timed recording
+ * - Seconds and minutes
+ * - Microphone validation
+ * - Recording status
+ * - Elapsed recording time
+ *
+ * No hardcoded spoken phrases.
+ * No additional imports.
  */
 
 export function createRecordingActions(context) {
   const {
     recorder,
+    camera,
     ensureCamera,
     setMode,
     ghost,
@@ -13,45 +28,120 @@ export function createRecordingActions(context) {
     message
   } = context;
 
+  const MAX_DURATION = 3600;
+
+  /* HELPERS */
+
+  function validateDuration(value) {
+    const duration = Number(value);
+
+    if (
+      !Number.isFinite(duration) ||
+      duration < 1 ||
+      duration > MAX_DURATION
+    ) {
+      throw new Error(
+        `Recording duration must be between 1 and ${MAX_DURATION} seconds.`
+      );
+    }
+
+    return duration;
+  }
+
+  function getDuration(command = {}) {
+    /*
+     * Commands may provide:
+     * - duration in seconds
+     * - minutes, converted to seconds
+     */
+
+    if (
+      command.minutes !== undefined &&
+      command.minutes !== null
+    ) {
+      return validateDuration(
+        Number(command.minutes) * 60
+      );
+    }
+
+    return validateDuration(
+      command.duration ?? 10
+    );
+  }
+
+  function validateMicrophone() {
+    if (!camera.audioEnabled) {
+      throw new Error(
+        "Microphone is disabled. Enable audio before recording."
+      );
+    }
+
+    const audioTrack = camera.stream
+      ?.getAudioTracks()
+      .find(track =>
+        track.readyState === "live" &&
+        track.enabled
+      );
+
+    if (!audioTrack) {
+      throw new Error(
+        "No active microphone track. Check microphone permission."
+      );
+    }
+
+    return audioTrack;
+  }
+
+  async function prepareRecording() {
+    if (recorder.isRecording()) {
+      throw new Error("Already recording.");
+    }
+
+    /*
+     * Switch to video mode before starting.
+     * The existing camera stream is preserved.
+     */
+
+    setMode("video");
+
+    await ensureCamera();
+    validateMicrophone();
+  }
+
+  /* ACTION HANDLERS */
+
   return {
     async startRecording() {
-      await ensureCamera();
+      await prepareRecording();
 
-      if (recorder.isRecording()) {
-        throw new Error("Already recording.");
-      }
-
-      setMode("video");
       await recorder.start();
 
       ghost.recordingStarted();
       updateStatus();
+
       message("Recording started");
+      return true;
     },
 
     async stopRecording() {
-      if (!recorder.isRecording()) return;
+      if (!recorder.isRecording()) {
+        message("No recording is active");
+        return false;
+      }
 
       await recorder.stop();
 
       ghost.recordingStopped();
       updateStatus();
-      message("Recording stopped");
+
+      message("Recording stopped and saved");
+      return true;
     },
 
-    async timedRecording(command) {
-      const duration = Number(command.duration);
+    async timedRecording(command = {}) {
+      const duration = getDuration(command);
 
-      if (
-        !Number.isFinite(duration) ||
-        duration <= 0 ||
-        duration > 3600
-      ) {
-        throw new Error("Invalid recording duration.");
-      }
-
-      await ensureCamera();
-      setMode("video");
+      await prepareRecording();
 
       await recorder.recordFor(duration);
 
@@ -59,6 +149,37 @@ export function createRecordingActions(context) {
       updateStatus();
 
       message(`Recording for ${duration} seconds`);
-    }
-  };
-}
+      return true;
+    },
+
+    async getRecordingStatus() {
+      const recording = recorder.isRecording();
+
+      message(
+        recording
+          ? "Video recording is active"
+          : "Video recording is not active"
+      );
+
+      return {
+        recording,
+        audioEnabled: Boolean(camera.audioEnabled)
+      };
+    },
+
+    async getRecordingDuration() {
+      const seconds = recorder.getElapsedSeconds();
+
+      if (!recorder.isRecording()) {
+        message("No recording is active");
+        return {
+          recording: false,
+          seconds: 0
+        };
+      }
+
+      const minutes = Math.floor(seconds / 60);
+      const remainder = seconds % 60;
+
+      message(
+        `Recording time
