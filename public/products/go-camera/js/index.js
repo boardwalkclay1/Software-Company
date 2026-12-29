@@ -4,11 +4,8 @@
  *
  * bootstrap.js loads JSON before importing this file.
  *
- * Automatic startup:
- * - Optional branded splash
- * - Camera and microphone permission request
- * - Live camera preview
- * - Voice commands when supported
+ * Splash presentation is managed by splash.js.
+ * Camera and microphone permissions start automatically.
  *
  * No second tap.
  * No automatic video or voice-note recording.
@@ -45,6 +42,7 @@ import {
 } from "/products/go-camera/js/modules/actions/dispatcher.js";
 
 import {
+  GoSplash,
   isSplashEnabled,
   setSplashEnabled
 } from "./modules/splash.js";
@@ -77,32 +75,6 @@ const report = error => {
   message(error?.message || String(error));
   ghost.error();
 };
-
-/* SPLASH */
-
-function showSplash() {
-  if (!isSplashEnabled()) {
-    hideSplash();
-    return;
-  }
-
-  $("goSplash")?.classList.remove("hidden");
-  $("goSplash")?.setAttribute("aria-hidden", "false");
-  $("splashLoader")?.classList.remove("hidden");
-
-  splashMessage("Opening Go Camera...");
-}
-
-function hideSplash() {
-  $("goSplash")?.classList.add("hidden");
-  $("goSplash")?.setAttribute("aria-hidden", "true");
-}
-
-function splashMessage(text) {
-  if ($("splashMessage")) {
-    $("splashMessage").textContent = text;
-  }
-}
 
 /* CAMERA STATUS */
 
@@ -141,16 +113,12 @@ async function requestCameraAndMicrophone() {
     );
   }
 
-  splashMessage("Requesting camera and microphone permissions...");
-
   const permissionStream = await navigator.mediaDevices.getUserMedia({
     video: true,
     audio: true
   });
 
   permissionStream.getTracks().forEach(track => track.stop());
-
-  splashMessage("Starting live camera...");
 
   return ensureCamera();
 }
@@ -353,11 +321,7 @@ function startVoiceCommands() {
 
     message("Go Camera ready. Voice commands listening.");
   } catch (error) {
-    console.warn(
-      "[Go Camera] Voice startup unavailable:",
-      error
-    );
-
+    console.warn("[Go Camera] Voice startup unavailable:", error);
     message("Camera ready. Tap Voice to enable commands.");
   }
 }
@@ -523,14 +487,20 @@ $("resetCommandsBtn")?.addEventListener("click", () => {
   message("Commands reset");
 });
 
+/* SPLASH CONTROLLER */
+
+const splash = new GoSplash({
+  onEnter: async () => {
+    await requestCameraAndMicrophone();
+    updateStatus();
+  }
+});
+
 /* STARTUP */
 
 async function initialize() {
   camera.audioEnabled = false;
 
-  showSplash();
-
-  // Set up settings without blocking camera permissions.
   if ($("settingsPanel")) {
     renderSettingsHelp($("settingsPanel"));
   }
@@ -551,33 +521,21 @@ async function initialize() {
   setControls(false);
   ghost.idle();
 
-  // Request permissions immediately.
+  // Splash module is the only controller for splash visibility.
   try {
-    await requestCameraAndMicrophone();
-
-    hideSplash();
-    updateStatus();
-
+    await splash.start();
     startVoiceCommands();
   } catch (error) {
-    console.error("[Go Camera] Permission/startup failed:", error);
-
-    splashMessage(
-      error?.name === "NotAllowedError"
-        ? "Camera or microphone permission denied. Enable access in browser settings."
-        : error?.message || "Unable to start camera."
-    );
-
     report(error);
   }
 
-  // Load storage and gallery independently after camera startup.
+  // Gallery initialization is independent of camera permissions.
   try {
     await refreshGallery();
   } catch (error) {
     console.error("[Go Camera] Gallery initialization failed:", error);
-    message("Camera ready. Gallery unavailable.");
+    message("Gallery unavailable.");
   }
 }
 
-initialize
+initialize().catch(report);
