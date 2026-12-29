@@ -1,15 +1,17 @@
 {
   "module": "gallery",
-  "version": 1,
+  "version": 2,
+  "description": "Go Camera gallery browsing, filtering, full-screen viewing, selection, favorites, downloads, sharing, and voice-confirmed deletion.",
   "commands": [
     {
       "id": "show-all",
       "action": "openGallery",
       "filter": "all",
       "phrases": [
-        "show all media",
-        "open gallery",
-        "show everything"
+        "show everything",
+        "browse all saved media",
+        "show my entire gallery",
+        "display all saved files"
       ],
       "enabled": true
     },
@@ -18,8 +20,32 @@
       "action": "openGallery",
       "filter": "photo",
       "phrases": [
-        "show photos",
-        "show my pictures"
+        "browse my pictures",
+        "browse saved photos",
+        "display my photo collection"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "show-videos",
+      "action": "openGallery",
+      "filter": "video",
+      "phrases": [
+        "browse recorded videos",
+        "display saved videos",
+        "show my video collection"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "show-voice-notes",
+      "action": "openGallery",
+      "filter": "audio",
+      "phrases": [
+        "show voice notes",
+        "open voice notes gallery",
+        "browse saved voice notes",
+        "display audio recordings"
       ],
       "enabled": true
     },
@@ -28,30 +54,92 @@
       "action": "openGallery",
       "filter": "favorites",
       "phrases": [
-        "show favorites",
-        "show my favorites"
+        "show my favorites",
+        "browse favorite media",
+        "display favorite files"
       ],
       "enabled": true
     },
     {
       "id": "next-item",
       "action": "nextMedia",
+      "mediaType": "all",
       "phrases": [
-        "next",
-        "next photo",
-        "next video",
-        "next item"
+        "next gallery item",
+        "show next saved file",
+        "move forward in gallery"
       ],
       "enabled": true
     },
     {
       "id": "previous-item",
       "action": "previousMedia",
+      "mediaType": "all",
       "phrases": [
-        "previous",
-        "previous photo",
-        "previous video",
-        "go back one"
+        "previous gallery item",
+        "show previous saved file",
+        "move backward in gallery"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "open-fullscreen",
+      "action": "openSelectedMedia",
+      "viewMode": "fullscreen",
+      "phrases": [
+        "open selected media full screen",
+        "expand selected gallery item",
+        "view selected file full screen",
+        "enlarge selected media"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "close-fullscreen",
+      "action": "closeMediaViewer",
+      "phrases": [
+        "close full screen viewer",
+        "exit full screen media",
+        "return to gallery grid"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "select-item",
+      "action": "selectMediaPosition",
+      "mediaType": "all",
+      "phrases": [
+        "select gallery item {position}",
+        "mark gallery item {position}",
+        "choose saved item {position}"
+      ],
+      "parameters": {
+        "position": {
+          "type": "integer",
+          "min": 1,
+          "max": 1000
+        }
+      },
+      "enabled": true
+    },
+    {
+      "id": "select-all-visible",
+      "action": "selectVisibleMedia",
+      "mediaType": "all",
+      "phrases": [
+        "select the entire gallery page",
+        "mark every visible gallery item",
+        "select all displayed files"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "clear-selection",
+      "action": "clearMediaSelection",
+      "phrases": [
+        "clear gallery selection",
+        "deselect gallery items",
+        "remove all gallery selections"
       ],
       "enabled": true
     },
@@ -59,9 +147,9 @@
       "id": "favorite-item",
       "action": "favoriteSelected",
       "phrases": [
-        "favorite this",
-        "add to favorites",
-        "star this"
+        "star this",
+        "mark this as a favorite",
+        "save this item as a favorite"
       ],
       "enabled": true
     },
@@ -70,7 +158,59 @@
       "action": "unfavoriteSelected",
       "phrases": [
         "remove favorite",
-        "unfavorite this"
+        "unfavorite this",
+        "unstar this media"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "favorite-selection",
+      "action": "favoriteSelectedMedia",
+      "enabledValue": true,
+      "phrases": [
+        "star selected gallery items",
+        "favorite the gallery selection",
+        "mark selected files as favorites"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "unfavorite-selection",
+      "action": "favoriteSelectedMedia",
+      "enabledValue": false,
+      "phrases": [
+        "unstar selected gallery items",
+        "remove gallery selection from favorites"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "download-selection",
+      "action": "downloadSelectedMedia",
+      "phrases": [
+        "download selected gallery files",
+        "save selected media to my device",
+        "download my gallery selection"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "share-selection",
+      "action": "shareSelectedMedia",
+      "phrases": [
+        "share selected gallery files",
+        "share my gallery selection",
+        "send selected media"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "show-details",
+      "action": "showMediaDetails",
+      "phrases": [
+        "show gallery file details",
+        "tell me about this saved file",
+        "show selected media information"
       ],
       "enabled": true
     },
@@ -78,12 +218,40 @@
       "id": "delete-item",
       "action": "deleteSelected",
       "requiresConfirmation": true,
+      "confirmationMode": "voice",
       "phrases": [
-        "delete this",
-        "delete this item",
-        "delete this photo",
-        "delete this video",
-        "remove this item"
+        "remove this gallery item",
+        "delete current gallery file",
+        "permanently remove this selected item"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "delete-selection",
+      "action": "deleteSelectedPhotos",
+      "requiresConfirmation": true,
+      "confirmationMode": "voice",
+      "phrases": [
+        "delete selected gallery photos",
+        "remove selected gallery pictures"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "confirm-gallery-delete",
+      "action": "confirmPendingAction",
+      "phrases": [
+        "yes delete gallery files",
+        "confirm gallery deletion"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "cancel-gallery-delete",
+      "action": "cancelPendingAction",
+      "phrases": [
+        "no keep gallery files",
+        "cancel gallery deletion"
       ],
       "enabled": true
     }
