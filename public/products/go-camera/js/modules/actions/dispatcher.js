@@ -42,11 +42,13 @@ function hasGalleryPendingDeletion() {
 function syncVoiceConfirmation() {
   const pending = hasGalleryPendingDeletion();
 
+  const voice = actionContext?.voice;
+
   if (
-    actionContext?.voice &&
-    typeof actionContext.voice.setConfirmationPending === "function"
+    voice &&
+    typeof voice.setConfirmationPending === "function"
   ) {
-    actionContext.voice.setConfirmationPending(pending);
+    voice.setConfirmationPending(pending);
   }
 }
 
@@ -55,12 +57,14 @@ function syncVoiceConfirmation() {
 export function registerActions(actions = {}, moduleName = "custom") {
   for (const [name, handler] of Object.entries(actions)) {
     if (typeof handler !== "function") {
-      throw new Error(`Invalid action handler: ${name}`);
+      throw new Error(
+        `Invalid action handler: ${name}`
+      );
     }
 
     /*
      * Gallery owns the shared confirmation handlers.
-     * Navigation must not overwrite them.
+     * Navigation must not replace them.
      */
 
     if (
@@ -113,6 +117,23 @@ export function initializeActions(context = {}) {
     registerActions(actions, moduleName);
   }
 
+  /*
+   * Gallery deletion state is shared with voice.js.
+   * This callback also handles button clicks and
+   * confirmation timeout outside the dispatcher.
+   */
+
+  if (context.gallery) {
+    context.gallery.onPendingDeleteChange = pending => {
+      if (
+        context.voice &&
+        typeof context.voice.setConfirmationPending === "function"
+      ) {
+        context.voice.setConfirmationPending(Boolean(pending));
+      }
+    };
+  }
+
   initialized = true;
 
   console.info(
@@ -159,25 +180,30 @@ export async function dispatchAction(command, context = {}) {
   const handler = handlers.get(action);
 
   /*
-   * Synchronize voice confirmation with
-   * the current Gallery pending deletion.
+   * Synchronize before dispatch.
    */
 
   syncVoiceConfirmation();
 
-  if (SHARED_CONFIRM_ACTIONS.has(action)) {
-    if (!hasGalleryPendingDeletion()) {
-      console.info(
-        `[Go Camera] No pending Gallery deletion for ${action}`
-      );
+  /*
+   * Yes/No actions only work when a Gallery
+   * deletion is pending.
+   */
 
-      return false;
-    }
+  if (
+    SHARED_CONFIRM_ACTIONS.has(action) &&
+    !hasGalleryPendingDeletion()
+  ) {
+    console.info(
+      `[Go Camera] No pending Gallery deletion for ${action}`
+    );
+
+    return false;
   }
 
   /*
-   * Prevent duplicate execution of the same action
-   * without blocking unrelated actions.
+   * Prevent duplicate execution of the same action,
+   * without blocking unrelated commands.
    */
 
   if (runningActions.has(action)) {
@@ -233,6 +259,10 @@ export function resetActions() {
   handlers.clear();
   actionGroups.clear();
   runningActions.clear();
+
+  if (actionContext?.gallery) {
+    actionContext.gallery.onPendingDeleteChange = null;
+  }
 
   if (
     actionContext?.voice &&
