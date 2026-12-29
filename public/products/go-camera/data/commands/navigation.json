@@ -1,6 +1,7 @@
 {
   "module": "navigation",
-  "version": 2,
+  "version": 3,
+  "description": "Independent Go Camera navigation, gallery browsing, media comparison, selection, favorites, and voice confirmation.",
   "commands": [
     {
       "id": "open-camera",
@@ -19,11 +20,10 @@
     {
       "id": "open-gallery",
       "action": "openGallery",
+      "filter": "all",
       "phrases": [
         "open gallery",
         "show gallery",
-        "show my pictures",
-        "show my photos",
         "show my media"
       ],
       "enabled": true
@@ -317,6 +317,7 @@
       "id": "delete-media",
       "action": "deleteSelected",
       "requiresConfirmation": true,
+      "confirmationMode": "voice",
       "phrases": [
         "delete this",
         "delete this photo",
@@ -331,9 +332,36 @@
       "mediaType": "photo",
       "count": 5,
       "requiresConfirmation": true,
+      "confirmationMode": "voice",
       "phrases": [
         "delete last five photos",
         "delete my five newest pictures"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "confirm-yes",
+      "action": "confirmPendingAction",
+      "phrases": [
+        "yes",
+        "yes delete",
+        "confirm",
+        "confirm delete",
+        "yes permanently delete",
+        "go ahead"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "confirm-no",
+      "action": "cancelPendingAction",
+      "phrases": [
+        "no",
+        "no don't delete",
+        "cancel",
+        "cancel delete",
+        "keep this file",
+        "do not delete"
       ],
       "enabled": true
     }
