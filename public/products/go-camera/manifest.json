@@ -2,17 +2,22 @@
   "id": "/products/go-camera/",
   "name": "Go Camera by Go Time Software",
   "short_name": "Go Camera",
-  "description": "Go Camera for photos, videos, voice commands and voice notes.",
+  "description": "Go Camera by Go Time Software",
   "start_url": "/products/go-camera/",
   "scope": "/products/go-camera/",
   "display": "standalone",
-  "orientation": "any",
   "background_color": "#080a0f",
   "theme_color": "#0b0f17",
-  "lang": "en-US",
   "icons": [
     {
-      "src": "/assets/img/logos/go-time-logo.png",
+      "src": "/products/go-camera/img/go-time-background-removed (1).png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/products/go-camera/img/go-time-background-removed (1).png",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     }
