@@ -3,8 +3,8 @@
  * Go Time Software
  *
  * Speech recognition only.
- * Never starts audio or video recording directly.
- * Commands come from commands.js and voiceparcer.js.
+ * Commands are provided by commands.js and voiceparcer.js.
+ * Does not start video recording or voice notes automatically.
  */
 
 import { matchCommand } from "./commands.js";
@@ -64,7 +64,7 @@ export class GoVoice {
     };
 
     this.recognition.onsoundstart = () => {
-      if (!this.enabled) return;
+      if (!this.enabled || this.destroyed) return;
 
       this.onSound(true);
       this.onStatus("hearing");
@@ -91,7 +91,6 @@ export class GoVoice {
         if (!result.isFinal) continue;
 
         const transcript = result[0]?.transcript?.trim();
-
         if (!transcript) continue;
 
         this.onTranscript(transcript);
@@ -170,10 +169,10 @@ export class GoVoice {
       return;
     }
 
-    // Customized exact commands take priority.
+    // Exact JSON commands have priority.
     let command = matchCommand(transcript, this.commands);
 
-    // Dynamic phrases are interpreted by voiceparcer.js.
+    // Dynamic JSON patterns handle numbers and parameters.
     if (!command) {
       command = parseVoiceCommand(transcript);
     }
@@ -352,3 +351,11 @@ export class GoVoice {
       this.recognition.onstart = null;
       this.recognition.onend = null;
       this.recognition.onerror = null;
+      this.recognition.onresult = null;
+      this.recognition.onsoundstart = null;
+      this.recognition.onsoundend = null;
+    }
+
+    this.recognition = null;
+  }
+}
