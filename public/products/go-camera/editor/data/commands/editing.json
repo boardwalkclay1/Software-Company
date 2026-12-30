@@ -1,0 +1,48 @@
+{
+  "id": "editing",
+  "version": 1,
+  "commands": [
+    {
+      "id": "undo-edit",
+      "action": "undo",
+      "phrases": [
+        "undo",
+        "undo that",
+        "undo edit",
+        "go back one step",
+        "reverse last edit"
+      ]
+    },
+    {
+      "id": "redo-edit",
+      "action": "redo",
+      "phrases": [
+        "redo",
+        "redo that",
+        "redo edit",
+        "restore last edit"
+      ]
+    },
+    {
+      "id": "refresh-layers",
+      "action": "renderLayers",
+      "phrases": [
+        "refresh layers",
+        "render layers",
+        "refresh canvas"
+      ]
+    },
+    {
+      "id": "select-tool",
+      "action": "selectTool",
+      "phrases": [
+        "select tool {tool}",
+        "use {tool} tool",
+        "switch to {tool}"
+      ],
+      "parameters": {
+        "tool": "string"
+      }
+    }
+  ]
+}
