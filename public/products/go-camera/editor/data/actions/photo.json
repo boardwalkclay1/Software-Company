@@ -1,0 +1,37 @@
+{
+  "id": "photo",
+  "name": "Go Time Studio Photo Actions",
+  "version": 1,
+  "actions": [
+    {
+      "id": "cropPhoto",
+      "handler": "cropPhoto",
+      "description": "Activate the photo crop tool."
+    },
+    {
+      "id": "rotatePhoto",
+      "handler": "rotatePhoto",
+      "description": "Rotate the active photo left or right."
+    },
+    {
+      "id": "setBrightness",
+      "handler": "setBrightness",
+      "description": "Set the photo brightness."
+    },
+    {
+      "id": "setContrast",
+      "handler": "setContrast",
+      "description": "Set the photo contrast."
+    },
+    {
+      "id": "setSaturation",
+      "handler": "setSaturation",
+      "description": "Set the photo saturation."
+    },
+    {
+      "id": "resetAdjustments",
+      "handler": "resetAdjustments",
+      "description": "Reset photo color adjustments."
+    }
+  ]
+}
