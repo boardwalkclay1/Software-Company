@@ -1,0 +1,38 @@
+{
+  "id": "navigation",
+  "version": 1,
+  "commands": [
+    {
+      "id": "open-tools",
+      "action": "openToolsPanel",
+      "phrases": [
+        "open tools",
+        "show tools"
+      ]
+    },
+    {
+      "id": "open-layers",
+      "action": "openLayersPanel",
+      "phrases": [
+        "open layers",
+        "show layers"
+      ]
+    },
+    {
+      "id": "open-timeline",
+      "action": "openTimelinePanel",
+      "phrases": [
+        "open timeline",
+        "show timeline"
+      ]
+    },
+    {
+      "id": "close-panel",
+      "action": "closeActivePanel",
+      "phrases": [
+        "close panel",
+        "hide panel"
+      ]
+    },
+    {
+      "id": "return-camera
