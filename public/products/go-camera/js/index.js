@@ -430,6 +430,7 @@ const context = {
   createMetadata,
 
   ensureCamera,
+  saveCapture,
   updateStatus,
   message,
   report,
