@@ -1,0 +1,66 @@
+{
+  "id": "video",
+  "version": 1,
+  "commands": [
+    {
+      "id": "play-video",
+      "action": "playVideo",
+      "phrases": [
+        "play video",
+        "play preview"
+      ]
+    },
+    {
+      "id": "pause-video",
+      "action": "pauseVideo",
+      "phrases": [
+        "pause video",
+        "pause preview"
+      ]
+    },
+    {
+      "id": "stop-video",
+      "action": "stopVideo",
+      "phrases": [
+        "stop video",
+        "stop playback"
+      ]
+    },
+    {
+      "id": "split-clip",
+      "action": "splitClip",
+      "phrases": [
+        "split clip",
+        "split here",
+        "cut clip here"
+      ]
+    },
+    {
+      "id": "trim-start",
+      "action": "trimClipStart",
+      "phrases": [
+        "trim start here",
+        "set clip start here"
+      ]
+    },
+    {
+      "id": "trim-end",
+      "action": "trimClipEnd",
+      "phrases": [
+        "trim end here",
+        "set clip end here"
+      ]
+    },
+    {
+      "id": "video-speed",
+      "action": "setVideoSpeed",
+      "phrases": [
+        "set video speed to {value}",
+        "video speed {value}"
+      ],
+      "parameters": {
+        "value": "number"
+      }
+    }
+  ]
+}
