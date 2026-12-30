@@ -1,0 +1,83 @@
+/**
+ * GO TIME STUDIO - TOOLBAR
+ * Go Time Software
+ */
+
+.studio-toolbar {
+  padding: 18px 12px;
+
+  background: var(--surface-deep);
+  border-right: 1px solid var(--border);
+}
+
+.studio-toolbar h2 {
+  margin: 0 0 16px;
+  padding: 0 8px;
+
+  color: var(--yellow);
+  font-size: 13px;
+}
+
+.tool-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tool-list button {
+  width: 100%;
+  padding: 12px 14px;
+
+  border: 1px solid transparent;
+  border-radius: 12px;
+
+  background: var(--surface);
+  color: var(--text);
+
+  font-size: 13px;
+  text-align: left;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.tool-list button:hover:not(:disabled) {
+  background: #1b2a40;
+  border-color: var(--blue);
+}
+
+.tool-list button.active {
+  border-color: var(--yellow);
+  box-shadow: 0 0 12px rgba(255, 186, 37, 0.15);
+}
+
+.tool-list button:disabled {
+  opacity: 0.35;
+}
+
+/* MOBILE TOOLBAR */
+
+@media (max-width: 900px) {
+  .studio-toolbar {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding: 12px;
+  }
+
+  .studio-toolbar h2 {
+    margin-bottom: 10px;
+  }
+
+  .tool-list {
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 5px;
+  }
+
+  .tool-list button {
+    width: auto;
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}
