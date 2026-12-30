@@ -1,0 +1,22 @@
+{
+  "id": "export",
+  "name": "Go Time Studio Export Actions",
+  "version": 1,
+  "actions": [
+    {
+      "id": "exportPhoto",
+      "handler": "exportPhoto",
+      "description": "Export the edited photo."
+    },
+    {
+      "id": "exportVideo",
+      "handler": "exportVideo",
+      "description": "Render and export the edited video."
+    },
+    {
+      "id": "exportProject",
+      "handler": "exportProject",
+      "description": "Save the editable Studio project."
+    }
+  ]
+}
