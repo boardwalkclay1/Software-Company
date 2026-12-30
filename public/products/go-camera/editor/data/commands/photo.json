@@ -1,0 +1,78 @@
+{
+  "id": "photo",
+  "version": 1,
+  "commands": [
+    {
+      "id": "crop-photo",
+      "action": "cropPhoto",
+      "phrases": [
+        "crop photo",
+        "crop image",
+        "start cropping"
+      ]
+    },
+    {
+      "id": "rotate-left",
+      "action": "rotatePhoto",
+      "phrases": [
+        "rotate photo left",
+        "rotate left"
+      ],
+      "parameters": {
+        "direction": "left"
+      }
+    },
+    {
+      "id": "rotate-right",
+      "action": "rotatePhoto",
+      "phrases": [
+        "rotate photo right",
+        "rotate right"
+      ],
+      "parameters": {
+        "direction": "right"
+      }
+    },
+    {
+      "id": "brightness",
+      "action": "setBrightness",
+      "phrases": [
+        "set brightness to {value}",
+        "brightness {value}"
+      ],
+      "parameters": {
+        "value": "number"
+      }
+    },
+    {
+      "id": "contrast",
+      "action": "setContrast",
+      "phrases": [
+        "set contrast to {value}",
+        "contrast {value}"
+      ],
+      "parameters": {
+        "value": "number"
+      }
+    },
+    {
+      "id": "saturation",
+      "action": "setSaturation",
+      "phrases": [
+        "set saturation to {value}",
+        "saturation {value}"
+      ],
+      "parameters": {
+        "value": "number"
+      }
+    },
+    {
+      "id": "reset-adjustments",
+      "action": "resetAdjustments",
+      "phrases": [
+        "reset adjustments",
+        "restore original colors"
+      ]
+    }
+  ]
+}
