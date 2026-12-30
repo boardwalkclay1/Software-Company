@@ -1,0 +1,12 @@
+{
+  "name": "Go Time Studio Action Registry",
+  "version": 1,
+  "basePath": "/products/go-camera/editor/data/actions/",
+  "modules": [
+    {
+      "id": "editing",
+      "file": "editing.json",
+      "enabled": true
+    }
+  ]
+}
