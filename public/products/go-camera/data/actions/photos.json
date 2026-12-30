@@ -1,7 +1,7 @@
 {
   "module": "photos",
-  "version": 2,
-  "description": "Go Camera photo capture, timed photography, mode switching, gallery selection, deletion, viewing, and editing action configuration.",
+  "version": 3,
+  "description": "Go Camera photo capture, timed photography, mode switching, numbered and multi-number Gallery selection, deletion, viewing, and Go Time Studio editing.",
   "settings": {
     "defaultMode": "photo",
     "autoSave": true,
@@ -12,7 +12,8 @@
     "defaultBurstInterval": 0.5,
     "maxBurstInterval": 60,
     "selectionColor": "yellow",
-    "pendingDeletionColor": "red"
+    "pendingDeletionColor": "red",
+    "maxPhotosPerEditSession": 4
   },
   "actions": {
     "takePhoto": {
@@ -113,6 +114,39 @@
       "selectionMode": "remove",
       "highlightColor": "yellow"
     },
+    "selectPhotoNumbers": {
+      "enabled": true,
+      "type": "gallery",
+      "method": "selectPhotoNumbers",
+      "numbers": {
+        "source": "command",
+        "field": "numbers",
+        "type": "number-list",
+        "min": 1,
+        "max": 1000
+      },
+      "selectionMode": "add",
+      "highlightColor": "yellow"
+    },
+    "selectPhotoRange": {
+      "enabled": true,
+      "type": "gallery",
+      "method": "selectPhotoRange",
+      "start": {
+        "source": "command",
+        "field": "start",
+        "min": 1,
+        "max": 1000
+      },
+      "end": {
+        "source": "command",
+        "field": "end",
+        "min": 1,
+        "max": 1000
+      },
+      "selectionMode": "add",
+      "highlightColor": "yellow"
+    },
     "selectAllPhotos": {
       "enabled": true,
       "type": "gallery",
@@ -164,6 +198,18 @@
       "fallback": "currentPhoto",
       "requiresPhoto": true,
       "preserveOriginal": true,
+      "saveEditedCopy": true,
+      "maxItems": 4
+    },
+    "editSelectedPhotos": {
+      "enabled": true,
+      "type": "editor",
+      "method": "editSelectedPhotos",
+      "source": "selectedPhotos",
+      "requiresSelection": true,
+      "mediaType": "photo",
+      "maxItems": 4,
+      "preserveOriginal": true,
       "saveEditedCopy": true
     },
     "viewPhoto": {
@@ -178,6 +224,20 @@
       },
       "openViewer": true,
       "filter": "photo"
+    },
+    "showPhotosByDate": {
+      "enabled": true,
+      "type": "gallery",
+      "method": "showPhotosByDate",
+      "filter": "photo",
+      "viewMode": "date"
+    },
+    "showPhotosGrid": {
+      "enabled": true,
+      "type": "gallery",
+      "method": "showPhotosGrid",
+      "filter": "photo",
+      "viewMode": "grid"
     },
     "nextPhoto": {
       "enabled": true,
