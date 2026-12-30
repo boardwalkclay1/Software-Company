@@ -1,0 +1,49 @@
+{
+  "id": "audio",
+  "version": 1,
+  "commands": [
+    {
+      "id": "mute-audio",
+      "action": "muteAudio",
+      "phrases": [
+        "mute audio",
+        "mute video"
+      ]
+    },
+    {
+      "id": "unmute-audio",
+      "action": "unmuteAudio",
+      "phrases": [
+        "unmute audio",
+        "turn sound on"
+      ]
+    },
+    {
+      "id": "set-volume",
+      "action": "setVolume",
+      "phrases": [
+        "set volume to {value}",
+        "volume {value}"
+      ],
+      "parameters": {
+        "value": "number"
+      }
+    },
+    {
+      "id": "fade-in",
+      "action": "audioFadeIn",
+      "phrases": [
+        "fade audio in",
+        "add audio fade in"
+      ]
+    },
+    {
+      "id": "fade-out",
+      "action": "audioFadeOut",
+      "phrases": [
+        "fade audio out",
+        "add audio fade out"
+      ]
+    }
+  ]
+}
