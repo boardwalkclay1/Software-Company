@@ -1,0 +1,12 @@
+{
+  "id": "navigation",
+  "name": "Go Time Studio Navigation Actions",
+  "version": 1,
+  "actions": [
+    {
+      "id": "openToolsPanel",
+      "handler": "openToolsPanel",
+      "description": "Show the editing tools panel."
+    },
+    {
+      "id":
