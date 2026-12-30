@@ -3,11 +3,8 @@
  * Go Time Software
  *
  * JSON-driven Gallery actions.
- * Selection, deletion, navigation, Studio,
- * favorites, sharing and media details.
- *
- * Uses existing GoMediaManager.
- * No hardcoded spoken phrases.
+ * Selection, deletion, navigation, favorites,
+ * sharing and Go Time Studio handoff.
  */
 
 import { goStorage } from "../storage.js";
@@ -15,17 +12,10 @@ import { GoOrganizer } from "../organizer.js";
 import { GoMediaManager } from "../media-manager.js";
 
 export function createGalleryActions(context = {}) {
-  const {
-    gallery,
-    showGallery,
-    refreshGallery,
-    message
-  } = context;
-
+  const { gallery, showGallery, refreshGallery, message } = context;
   const manager = gallery ? new GoMediaManager(gallery) : null;
-  let activeId = null;
 
-  /* HELPERS */
+  let activeId = null;
 
   function requireGallery() {
     if (!gallery) throw new Error("Gallery unavailable.");
@@ -67,7 +57,9 @@ export function createGalleryActions(context = {}) {
   }
 
   function currentId() {
-    if (gallery?.viewerItemId != null) return gallery.viewerItemId;
+    if (gallery?.viewerItemId != null) {
+      return gallery.viewerItemId;
+    }
 
     if (gallery?.selected?.size) {
       return gallery.selected.values().next().value;
@@ -78,18 +70,26 @@ export function createGalleryActions(context = {}) {
 
   function requireCurrentId() {
     const id = currentId();
-    if (id == null) throw new Error("Select or open media first.");
+
+    if (id == null) {
+      throw new Error("Select or open media first.");
+    }
+
     return id;
   }
 
   function commandNumber(command = {}) {
-    return command.index ?? command.number ??
-      command.position ?? null;
+    return command.index ??
+      command.number ??
+      command.position ??
+      null;
   }
 
   function commandNumbers(command = {}) {
-    return command.numbers ?? command.indices ??
-      command.indexes ?? command.numberList ??
+    return command.numbers ??
+      command.indices ??
+      command.indexes ??
+      command.numberList ??
       commandNumber(command);
   }
 
@@ -97,9 +97,12 @@ export function createGalleryActions(context = {}) {
     const number = requireManager().parseNumber(value);
     const items = requireGallery().getVisibleItems(type);
 
-    if (!Number.isInteger(number) ||
-        number < 1 || number > items.length) {
-      throw new Error(`${type || "Media"} number unavailable.`);
+    if (
+      !Number.isInteger(number) ||
+      number < 1 ||
+      number > items.length
+    ) {
+      throw new Error("Media number unavailable.");
     }
 
     return items[number - 1];
@@ -115,11 +118,18 @@ export function createGalleryActions(context = {}) {
     await ensureItems();
 
     const items = gallery.getVisibleItems(type);
-    if (!items.length) throw new Error("No matching media found.");
 
-    const index = items.findIndex(item => item.id === currentId());
-    const next = index < 0 ? 0 :
-      (index + direction + items.length) % items.length;
+    if (!items.length) {
+      throw new Error("No matching media found.");
+    }
+
+    const index = items.findIndex(
+      item => item.id === currentId()
+    );
+
+    const next = index < 0
+      ? 0
+      : (index + direction + items.length) % items.length;
 
     return openItem(items[next]);
   }
@@ -140,9 +150,16 @@ export function createGalleryActions(context = {}) {
     await ensureItems();
 
     const values = commandNumbers(command);
-    if (values == null) throw new Error("Media numbers required.");
 
-    const ids = await requireManager().selectNumbers(values, type);
+    if (values == null) {
+      throw new Error("Media numbers required.");
+    }
+
+    const ids = await requireManager().selectNumbers(
+      values,
+      type
+    );
+
     if (ids.length) activeId = ids[ids.length - 1];
 
     notify(`${ids.length} selected`);
@@ -152,14 +169,24 @@ export function createGalleryActions(context = {}) {
   async function selectRange(command = {}, type = null) {
     await ensureItems();
 
-    const start = command.start ?? command.from ?? command.first;
-    const end = command.end ?? command.to ?? command.last;
+    const start = command.start ??
+      command.from ??
+      command.first;
+
+    const end = command.end ??
+      command.to ??
+      command.last;
 
     if (start == null || end == null) {
       throw new Error("Range start and end required.");
     }
 
-    const ids = await requireManager().selectRange(start, end, type);
+    const ids = await requireManager().selectRange(
+      start,
+      end,
+      type
+    );
+
     if (ids.length) activeId = ids[ids.length - 1];
 
     notify(`${ids.length} selected`);
@@ -170,6 +197,7 @@ export function createGalleryActions(context = {}) {
     await ensureItems();
 
     const item = itemAt(commandNumber(command), type);
+
     gallery.selected.delete(item.id);
 
     if (activeId === item.id) activeId = null;
@@ -181,7 +209,9 @@ export function createGalleryActions(context = {}) {
 
   async function selectAll(type = null) {
     await ensureItems();
+
     const ids = await requireManager().selectAll(type);
+
     notify(`${ids.length} selected`);
     return ids;
   }
@@ -204,6 +234,7 @@ export function createGalleryActions(context = {}) {
       }
 
       if (ids.has(activeId)) activeId = null;
+
       gallery.render();
     }
 
@@ -211,20 +242,27 @@ export function createGalleryActions(context = {}) {
     return true;
   }
 
-  /* CONFIRMED DELETION */
+  /* DELETION */
 
   async function requestDeletion(ids) {
     await ensureItems();
 
-    const unique = [...new Set(ids.filter(id => id != null))];
-    if (!unique.length) throw new Error("No media selected.");
+    const unique = [...new Set(
+      ids.filter(id => id != null)
+    )];
+
+    if (!unique.length) {
+      throw new Error("No media selected for deletion.");
+    }
 
     const requested = gallery.requestDelete(unique);
 
     if (requested) {
-      notify(`Confirm deletion of ${unique.length} file(s).`);
+      notify("Confirm deletion of " + unique.length + " file(s).");
 
-      if (typeof GoOrganizer.speakDeleteConfirmation === "function") {
+      if (
+        typeof GoOrganizer.speakDeleteConfirmation === "function"
+      ) {
         GoOrganizer.speakDeleteConfirmation(unique.length);
       }
     }
@@ -239,7 +277,9 @@ export function createGalleryActions(context = {}) {
 
   async function deleteNumber(command = {}, type = null) {
     await ensureItems();
-    return requestDeletion([itemAt(commandNumber(command), type).id]);
+
+    const item = itemAt(commandNumber(command), type);
+    return requestDeletion([item.id]);
   }
 
   /* STUDIO */
@@ -330,7 +370,10 @@ export function createGalleryActions(context = {}) {
 
     async openMediaByNumber(command = {}) {
       await ensureItems();
-      return openItem(itemAt(commandNumber(command), command.type || null));
+
+      return openItem(
+        itemAt(commandNumber(command), command.type || null)
+      );
     },
 
     async openSelectedMedia() {
@@ -341,6 +384,7 @@ export function createGalleryActions(context = {}) {
       );
 
       if (!item) throw new Error("Media unavailable.");
+
       return openItem(item);
     },
 
@@ -391,8 +435,12 @@ export function createGalleryActions(context = {}) {
 
     async deleteSelected() {
       await ensureItems();
+
       const ids = selectedIds();
-      return requestDeletion(ids.length ? ids : [requireCurrentId()]);
+
+      return requestDeletion(
+        ids.length ? ids : [requireCurrentId()]
+      );
     },
 
     confirmPendingAction: () => requireManager().confirmDelete(),
@@ -415,9 +463,11 @@ export function createGalleryActions(context = {}) {
         command.category || command.name || ""
       ).trim();
 
-      if (!category) throw new Error("Category required.");
+      if (!category) {
+        throw new Error("Category required.");
+      }
 
-      await showGallery(true);
+      await openView("all", "grid");
       gallery.setCategoryFilter(category);
       return true;
     },
@@ -440,13 +490,20 @@ export function createGalleryActions(context = {}) {
 
     async favoriteSelectedMedia(command = {}) {
       const ids = selectedIds();
-      if (!ids.length) throw new Error("Select media first.");
+
+      if (!ids.length) {
+        throw new Error("Select media first.");
+      }
 
       const enabled = command.enabledValue !== false;
+
       await GoOrganizer.favoriteMany(ids, enabled);
       await refreshGallery();
 
-      notify(enabled ? "Favorites added" : "Favorites removed");
+      notify(
+        enabled ? "Favorites added" : "Favorites removed"
+      );
+
       return true;
     },
 
@@ -460,4 +517,17 @@ export function createGalleryActions(context = {}) {
     async showMediaDetails() {
       const item = await goStorage.get(requireCurrentId());
 
-      if (!item) throw new Error("
+      if (!item) {
+        throw new Error("Media not found.");
+      }
+
+      notify(
+        (item.name || "Media") + ", " +
+        (item.category || "Uncategorized") + ", " +
+        (item.createdAt || "Unknown date")
+      );
+
+      return item;
+    }
+  };
+}
