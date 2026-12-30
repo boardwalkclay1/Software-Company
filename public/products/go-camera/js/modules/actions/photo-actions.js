@@ -2,17 +2,14 @@
  * GO CAMERA - PHOTO ACTIONS
  * Go Time Software
  *
- * JSON-driven photo capture, Gallery selection,
- * deletion, Studio handoff and photo editing.
+ * Photo capture, bursts, Gallery selection,
+ * confirmed deletion and Studio editing.
  *
- * Supports single photos, bursts and timed photos.
  * No hardcoded spoken phrases.
  */
 
 const MAX_EDIT_PHOTOS = 4;
 const MAX_SELECTION_RANGE = 1000;
-const MAX_BURST_COUNT = 10;
-const MAX_BURST_INTERVAL = 60;
 
 export function createPhotoActions({
   camera,
@@ -23,555 +20,301 @@ export function createPhotoActions({
   gallery,
   crop,
   rotate,
-  adjustments,
-  onStatus = null,
-  message = null,
-  refreshGallery = null
+  message,
+  refreshGallery
 } = {}) {
 
-  /* STATUS */
-
-  function status(text) {
-    if (typeof onStatus === "function") {
-      onStatus(text);
-    } else if (typeof message === "function") {
-      message(text);
-    }
-
-    gallery?.setStatus?.(text);
-  }
-
-  /* VALIDATION */
-
   function requireGallery() {
-    if (!gallery) {
-      throw new Error("Gallery unavailable.");
-    }
-
+    if (!gallery) throw new Error("Gallery unavailable.");
     return gallery;
   }
 
   function requirePhoto() {
-    if (
-      !editor ||
-      editor.getMediaType?.() !== "photo"
-    ) {
+    if (!editor || editor.getMediaType?.() !== "photo") {
       throw new Error("Open a photo first.");
     }
   }
 
-  function requireMethod(module, method) {
-    if (
-      !module ||
-      typeof module[method] !== "function"
-    ) {
-      throw new Error(
-        `Photo feature unavailable: ${method}`
-      );
-    }
-
-    return module[method].bind(module);
+  function notify(text) {
+    message?.(text);
+    gallery?.setStatus?.(text);
   }
-
-  /* GALLERY DATA */
 
   async function ensurePhotos() {
     requireGallery();
 
-    if (
-      !Array.isArray(gallery.items) ||
-      !gallery.items.length
-    ) {
-      if (typeof refreshGallery === "function") {
-        await refreshGallery();
-      } else {
-        await gallery.load();
-      }
+    if (!gallery.items?.length) {
+      if (refreshGallery) await refreshGallery();
+      else await gallery.load();
     }
 
     return gallery.getVisibleItems("photo");
   }
 
-  function getVisiblePhotos() {
-    return requireGallery().getVisibleItems("photo");
-  }
-
-  function getPhotoByNumber(value) {
-    const number = Number(value);
-    const photos = getVisiblePhotos();
-
-    if (
-      !Number.isInteger(number) ||
-      number < 1 ||
-      number > photos.length
-    ) {
-      throw new Error(
-        "Photo number is out of range."
-      );
-    }
-
-    return photos[number - 1];
-  }
-
-  function getCommandNumber(command = {}) {
-    return (
+  function number(command) {
+    return Number(
       command.index ??
       command.number ??
-      command.position ??
-      null
+      command.position
     );
   }
 
-  /* NUMBER PARSING */
+  function photoAt(value) {
+    const index = Number(value) - 1;
+    const photos = gallery.getVisibleItems("photo");
 
-  function parseNumberList(value) {
-    const raw = Array.isArray(value)
+    if (!Number.isInteger(index) || !photos[index]) {
+      throw new Error("Photo number is out of range.");
+    }
+
+    return photos[index];
+  }
+
+  function numbers(value) {
+    const parts = Array.isArray(value)
       ? value
       : String(value ?? "")
-          .toLowerCase()
-          .replace(/\band\b/g, ",")
+          .replace(/\band\b/gi, ",")
           .split(/[,\s]+/)
           .filter(Boolean);
 
-    const numbers = raw.map(Number);
+    const result = [...new Set(parts.map(Number))];
 
-    if (
-      !numbers.length ||
-      numbers.some(number =>
-        !Number.isInteger(number) ||
-        number < 1
-      )
-    ) {
-      throw new Error(
-        "Invalid photo number list."
-      );
+    if (!result.length || result.some(n => !Number.isInteger(n) || n < 1)) {
+      throw new Error("Invalid photo numbers.");
     }
 
-    return [...new Set(numbers)];
+    return result;
   }
 
-  /* PHOTO SELECTION */
+  function select(values) {
+    const photos = gallery.getVisibleItems("photo");
 
-  function selectNumbers(numbers) {
-    const photos = getVisiblePhotos();
-
-    const selected = numbers.map(number => {
-      const photo = photos[number - 1];
-
-      if (!photo) {
-        throw new Error(
-          `Photo ${number} is unavailable.`
-        );
-      }
-
-      return photo.id;
+    const ids = values.map(n => {
+      const item = photos[n - 1];
+      if (!item) throw new Error(`Photo ${n} unavailable.`);
+      return item.id;
     });
 
     gallery.selectionMode = true;
-
-    for (const id of selected) {
-      gallery.selected.add(id);
-    }
-
+    ids.forEach(id => gallery.selected.add(id));
     gallery.render();
 
-    status(
-      `${selected.length} photos selected`
-    );
-
-    return selected;
+    notify(`${ids.length} photos selected`);
+    return ids;
   }
 
-  function selectRange(start, end) {
-    const first = Number(start);
-    const last = Number(end);
-
-    if (
-      !Number.isInteger(first) ||
-      !Number.isInteger(last) ||
-      first < 1 ||
-      last < first ||
-      last - first + 1 > MAX_SELECTION_RANGE
-    ) {
-      throw new Error(
-        "Invalid photo selection range."
-      );
-    }
-
-    return selectNumbers(
-      Array.from(
-        { length: last - first + 1 },
-        (_, index) => first + index
-      )
+  function selectedPhotos() {
+    return gallery.getSelectedItems().filter(
+      item => item.type === "photo"
     );
   }
 
-  function getSelectedPhotos() {
-    return requireGallery()
-      .getSelectedItems()
-      .filter(item => item.type === "photo");
+  function deletePhotos(ids) {
+    if (!ids.length) throw new Error("No photos selected.");
+    return gallery.requestDelete(ids);
   }
 
-  function requestPhotoDeletion(ids) {
-    if (!ids.length) {
-      throw new Error(
-        "No photos selected."
-      );
+  async function editPhotos() {
+    const items = selectedPhotos();
+
+    if (!items.length || items.length > MAX_EDIT_PHOTOS) {
+      throw new Error("Select 1 to 4 photos to edit.");
     }
 
-    return requireGallery().requestDelete(ids);
+    return gallery.editItems(items.map(item => item.id));
   }
 
-  /* SINGLE PHOTO CAPTURE */
+  async function singleCapture() {
+    if (!camera?.takePhoto) throw new Error("Camera unavailable.");
+    if (camera.recording) throw new Error("Stop video recording first.");
+    if (!saveCapture) throw new Error("Photo storage unavailable.");
 
-  async function capturePhoto() {
-    if (!camera) {
-      throw new Error(
-        "Camera unavailable."
-      );
-    }
-
-    if (camera.recording) {
-      throw new Error(
-        "Stop video recording before taking a photo."
-      );
-    }
-
-    if (typeof ensureCamera === "function") {
-      await ensureCamera();
-    }
-
-    if (typeof camera.takePhoto !== "function") {
-      throw new Error(
-        "Photo capture unavailable."
-      );
-    }
-
-    if (typeof saveCapture !== "function") {
-      throw new Error(
-        "Photo storage connection unavailable."
-      );
-    }
+    await ensureCamera?.();
 
     const blob = await camera.takePhoto();
-
-    if (!(blob instanceof Blob)) {
-      throw new Error(
-        "Camera did not return a valid photo."
-      );
-    }
+    if (!(blob instanceof Blob)) throw new Error("Photo capture failed.");
 
     await saveCapture(blob, "photo");
-
     return blob;
   }
 
-  /* BURST AND TIMED PHOTO CAPTURE */
+  async function burstCapture(command = {}) {
+    if (!burst?.capture) throw new Error("Burst unavailable.");
+    if (camera?.recording) throw new Error("Stop video recording first.");
 
-  async function capturePhotos(command = {}) {
-    if (
-      !burst ||
-      typeof burst.capture !== "function"
-    ) {
-      throw new Error(
-        "Photo burst feature unavailable."
-      );
+    const count = Number(command.count ?? 5);
+    const seconds = Number(command.interval ?? 0.5);
+
+    if (!Number.isInteger(count) || count < 1 || count > 10) {
+      throw new Error("Photo count must be 1 to 10.");
     }
 
-    if (camera?.recording) {
-      throw new Error(
-        "Stop video recording before taking burst photos."
-      );
+    if (!Number.isFinite(seconds) || seconds < 0 || seconds > 60) {
+      throw new Error("Interval must be 0 to 60 seconds.");
     }
 
-    const count = Number(
-      command.count ?? 5
-    );
-
-    const intervalSeconds = Number(
-      command.interval ?? 0.5
-    );
-
-    if (
-      !Number.isInteger(count) ||
-      count < 1 ||
-      count > MAX_BURST_COUNT
-    ) {
-      throw new Error(
-        "Photo count must be between 1 and 10."
-      );
-    }
-
-    if (
-      !Number.isFinite(intervalSeconds) ||
-      intervalSeconds < 0 ||
-      intervalSeconds > MAX_BURST_INTERVAL
-    ) {
-      throw new Error(
-        "Photo interval must be between 0 and 60 seconds."
-      );
-    }
-
-    if (typeof ensureCamera === "function") {
-      await ensureCamera();
-    }
-
-    /*
-     * JSON interval is in seconds.
-     * GoBurst.capture expects milliseconds.
-     */
-
-    const intervalMs = Math.round(
-      intervalSeconds * 1000
-    );
-
-    return burst.capture(
-      count,
-      intervalMs
-    );
+    await ensureCamera?.();
+    return burst.capture(count, Math.round(seconds * 1000));
   }
-
-  /* STUDIO HANDOFF */
-
-  async function editSelectedPhotos() {
-    const photos = getSelectedPhotos();
-
-    if (!photos.length) {
-      throw new Error(
-        "Select photos first."
-      );
-    }
-
-    if (photos.length > MAX_EDIT_PHOTOS) {
-      throw new Error(
-        "Go Time Studio supports up to 4 photos per session."
-      );
-    }
-
-    return requireGallery().editItems(
-      photos.map(photo => photo.id)
-    );
-  }
-
-  /* ACTION HANDLERS */
 
   return {
+    /* CAPTURE */
 
-    /* PHOTO CAPTURE */
+    takePhoto: () => singleCapture(),
+    takePhotos: command => burstCapture(command),
 
-    async takePhoto() {
-      return capturePhoto();
-    },
-
-    async takePhotos(command = {}) {
-      return capturePhotos(command);
-    },
-
-    /* SINGLE PHOTO SELECTION */
+    /* SELECTION */
 
     async selectPhoto(command = {}) {
       await ensurePhotos();
-
-      return selectNumbers([
-        Number(getCommandNumber(command))
-      ]);
+      return select([number(command)]);
     },
 
     async deselectPhoto(command = {}) {
       await ensurePhotos();
-
-      const photo = getPhotoByNumber(
-        getCommandNumber(command)
-      );
-
-      gallery.selected.delete(photo.id);
+      gallery.selected.delete(photoAt(number(command)).id);
       gallery.render();
-
-      status("Photo deselected");
-
       return true;
     },
 
-    /* MULTIPLE PHOTO SELECTION */
-
     async selectPhotoNumbers(command = {}) {
       await ensurePhotos();
-
-      const value =
+      return select(numbers(
         command.numbers ??
         command.indices ??
         command.indexes ??
         command.numberList ??
         command.number ??
-        command.index;
-
-      return selectNumbers(
-        parseNumberList(value)
-      );
+        command.index
+      ));
     },
-
-    /* PHOTO RANGE SELECTION */
 
     async selectPhotoRange(command = {}) {
       await ensurePhotos();
 
-      return selectRange(
-        command.start ??
-          command.from ??
-          command.first,
+      const start = Number(command.start ?? command.from ?? command.first);
+      const end = Number(command.end ?? command.to ?? command.last);
 
-        command.end ??
-          command.to ??
-          command.last
+      if (
+        !Number.isInteger(start) ||
+        !Number.isInteger(end) ||
+        start < 1 ||
+        end < start ||
+        end - start + 1 > MAX_SELECTION_RANGE
+      ) {
+        throw new Error("Invalid photo range.");
+      }
+
+      return select(
+        Array.from({ length: end - start + 1 }, (_, i) => start + i)
       );
     },
-
-    /* SELECT ALL PHOTOS */
 
     async selectAllPhotos() {
       await ensurePhotos();
-
-      const photos = getVisiblePhotos();
-
-      gallery.selectionMode = true;
-
-      for (const photo of photos) {
-        gallery.selected.add(photo.id);
-      }
-
-      gallery.render();
-
-      status(
-        `${photos.length} photos selected`
+      return select(
+        gallery.getVisibleItems("photo").map((_, i) => i + 1)
       );
-
-      return photos;
     },
-
-    /* CLEAR PHOTO SELECTION */
 
     async clearPhotoSelection() {
       await ensurePhotos();
-
       const ids = new Set(
-        getVisiblePhotos().map(
-          photo => photo.id
-        )
+        gallery.getVisibleItems("photo").map(item => item.id)
       );
 
       for (const id of gallery.selected) {
-        if (ids.has(id)) {
-          gallery.selected.delete(id);
-        }
+        if (ids.has(id)) gallery.selected.delete(id);
       }
 
       gallery.render();
-
-      status(
-        "Photo selection cleared"
-      );
-
       return true;
     },
 
-    /* DELETE SINGLE PHOTO */
+    /* DELETION */
 
     async deletePhoto(command = {}) {
       await ensurePhotos();
-
-      const photo = getPhotoByNumber(
-        getCommandNumber(command)
-      );
-
-      return requestPhotoDeletion([
-        photo.id
-      ]);
+      return deletePhotos([photoAt(number(command)).id]);
     },
-
-    /* DELETE SELECTED PHOTOS */
 
     async deleteSelectedPhotos() {
       await ensurePhotos();
-
-      return requestPhotoDeletion(
-        getSelectedPhotos().map(
-          photo => photo.id
-        )
-      );
+      return deletePhotos(selectedPhotos().map(item => item.id));
     },
 
-    /* VIEW PHOTO */
+    /* GALLERY */
 
     async viewPhoto(command = {}) {
       await ensurePhotos();
-
-      const photo = getPhotoByNumber(
-        getCommandNumber(command)
-      );
-
-      return gallery.openItem(
-        photo.id
-      );
+      return gallery.openItem(photoAt(number(command)).id);
     },
-
-    /* DATE VIEW */
 
     async showPhotosByDate() {
       await ensurePhotos();
-
       return gallery.showPhotosByDate();
     },
 
-    /* GRID VIEW */
-
     async showPhotosGrid() {
       await ensurePhotos();
-
       gallery.setFilter("photo");
-
       return gallery.setViewMode("grid");
     },
 
-    /* OPEN PHOTO EDITOR */
+    /* STUDIO */
 
     async openPhotoEditor() {
       await ensurePhotos();
 
-      if (getSelectedPhotos().length) {
-        return editSelectedPhotos();
-      }
+      if (selectedPhotos().length) return editPhotos();
 
       const id = gallery.viewerItemId;
-
       if (id != null) {
-        const item = gallery.items.find(
-          entry => entry.id === id
-        );
-
-        if (item?.type === "photo") {
-          return gallery.editItem(id);
-        }
+        const item = gallery.items.find(media => media.id === id);
+        if (item?.type === "photo") return gallery.editItem(id);
       }
 
-      throw new Error(
-        "Select a photo to edit."
-      );
+      throw new Error("Select a photo to edit.");
     },
-
-    /* EDIT SELECTED PHOTOS */
 
     async editSelectedPhotos() {
       await ensurePhotos();
-
-      return editSelectedPhotos();
+      return editPhotos();
     },
 
     /* PHOTO EDITING */
 
     cropPhoto(command = {}) {
       requirePhoto();
+      if (!crop?.activate) throw new Error("Crop unavailable.");
+      return crop.activate(command);
+    },
 
-      return requireMethod(
-        crop,
-        "activate"
-      )(
+    rotatePhoto(command = {}) {
+      requirePhoto();
+      if (!rotate?.rotate) throw new Error("Rotate unavailable.");
+      return rotate.rotate(command.direction || "right");
+    },
+
+    setBrightness(command = {}) {
+      requirePhoto();
+      return editor.setAdjustment("brightness", Number(command.value));
+    },
+
+    setContrast(command = {}) {
+      requirePhoto();
+      return editor.setAdjustment("contrast", Number(command.value));
+    },
+
+    setSaturation(command = {}) {
+      requirePhoto();
+      return editor.setAdjustment("saturation", Number(command.value));
+    },
+
+    resetAdjustments() {
+      requirePhoto();
+      return editor.resetAdjustments();
+    }
+  };
+}
