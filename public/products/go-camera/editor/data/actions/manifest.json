@@ -1,11 +1,47 @@
 {
   "name": "Go Time Studio Action Registry",
   "version": 1,
+  "description": "Registers editing action modules for the unified Go Time photo and video editor.",
   "basePath": "/products/go-camera/editor/data/actions/",
   "modules": [
     {
       "id": "editing",
       "file": "editing.json",
+      "enabled": true
+    },
+    {
+      "id": "photo",
+      "file": "photo.json",
+      "enabled": true
+    },
+    {
+      "id": "video",
+      "file": "video.json",
+      "enabled": true
+    },
+    {
+      "id": "layers",
+      "file": "layers.json",
+      "enabled": true
+    },
+    {
+      "id": "timeline",
+      "file": "timeline.json",
+      "enabled": true
+    },
+    {
+      "id": "audio",
+      "file": "audio.json",
+      "enabled": true
+    },
+    {
+      "id": "export",
+      "file": "export.json",
+      "enabled": true
+    },
+    {
+      "id": "navigation",
+      "file": "navigation.json",
       "enabled": true
     }
   ]
