@@ -3,8 +3,16 @@
  * Go Time Software
  *
  * Unified photo and video project controller.
- * Keeps original media resources separate
- * from serializable editing history.
+ *
+ * Supports:
+ * - Photo and video imports
+ * - Gallery media handoff
+ * - Photo layers
+ * - Non-destructive adjustments
+ * - Undo and redo
+ * - Photo export
+ *
+ * Original media remains untouched.
  */
 
 import { createLayerManager } from "./layers.js";
@@ -44,6 +52,7 @@ export function createStudioEditor({
   let mediaURL = null;
   let sourceId = 1;
   let generation = 0;
+  let galleryMediaId = null;
 
   let adjustments = {
     brightness: 100,
@@ -53,9 +62,13 @@ export function createStudioEditor({
 
   let filter = "none";
 
+  /* STATUS */
+
   function status(text) {
     onStatus?.(text);
   }
+
+  /* MEDIA INFORMATION */
 
   function getMediaType() {
     return mediaType;
@@ -64,6 +77,12 @@ export function createStudioEditor({
   function getMediaFile() {
     return mediaFile;
   }
+
+  function getGalleryMediaId() {
+    return galleryMediaId;
+  }
+
+  /* STATE */
 
   function getState() {
     return {
@@ -78,7 +97,36 @@ export function createStudioEditor({
 
   function commit() {
     history.commit(getState());
+    return getState();
   }
+
+  function applyState(snapshot) {
+    if (
+      !snapshot ||
+      snapshot.mediaType !== mediaType
+    ) {
+      return false;
+    }
+
+    canvas.width = snapshot.width;
+    canvas.height = snapshot.height;
+
+    layers.restore(snapshot.layers);
+
+    adjustments = {
+      brightness: 100,
+      contrast: 100,
+      saturation: 100,
+      ...snapshot.adjustments
+    };
+
+    filter = snapshot.filter || "none";
+
+    renderLayers();
+    return true;
+  }
+
+  /* RESOURCE MANAGEMENT */
 
   function releaseResources() {
     for (const resource of resources.values()) {
@@ -108,6 +156,7 @@ export function createStudioEditor({
 
     mediaType = null;
     mediaFile = null;
+    galleryMediaId = null;
 
     adjustments = {
       brightness: 100,
@@ -125,6 +174,8 @@ export function createStudioEditor({
     );
   }
 
+  /* PHOTO RENDERING */
+
   function renderLayers() {
     if (mediaType !== "photo") {
       return false;
@@ -134,6 +185,7 @@ export function createStudioEditor({
 
     try {
       context.setTransform(1, 0, 0, 1, 0, 0);
+
       context.clearRect(
         0,
         0,
@@ -151,13 +203,18 @@ export function createStudioEditor({
       for (const layer of layers.getLayers()) {
         if (!layer.visible) continue;
 
-        const source = resources.get(layer.sourceId);
+        const source = resources.get(
+          layer.sourceId
+        );
 
         if (!source) continue;
 
         context.globalAlpha = Math.max(
           0,
-          Math.min(1, Number(layer.opacity) || 0)
+          Math.min(
+            1,
+            Number(layer.opacity) || 0
+          )
         );
 
         context.drawImage(
@@ -168,6 +225,7 @@ export function createStudioEditor({
           layer.height || source.height
         );
       }
+
     } finally {
       context.restore();
     }
@@ -175,9 +233,16 @@ export function createStudioEditor({
     return true;
   }
 
-  async function loadPhoto(file) {
+  /* PHOTO IMPORT */
+
+  async function loadPhoto(
+    file,
+    options = {}
+  ) {
     if (!file?.type?.startsWith("image/")) {
-      throw new Error("Select a valid photo.");
+      throw new Error(
+        "Select a valid photo."
+      );
     }
 
     const version = ++generation;
@@ -194,6 +259,7 @@ export function createStudioEditor({
     canvas.height = bitmap.height;
 
     const id = `source-${sourceId++}`;
+
     resources.set(id, bitmap);
 
     layers.addLayer({
@@ -207,18 +273,29 @@ export function createStudioEditor({
 
     mediaType = "photo";
     mediaFile = file;
+    galleryMediaId = options.galleryMediaId ?? null;
 
     history.initialize(getState());
 
     renderLayers();
-    status(`Photo loaded: ${file.name}`);
+
+    status(
+      `Photo loaded: ${file.name}`
+    );
 
     return true;
   }
 
-  function loadVideo(file) {
+  /* VIDEO IMPORT */
+
+  function loadVideo(
+    file,
+    options = {}
+  ) {
     if (!file?.type?.startsWith("video/")) {
-      throw new Error("Select a valid video.");
+      throw new Error(
+        "Select a valid video."
+      );
     }
 
     ++generation;
@@ -231,60 +308,90 @@ export function createStudioEditor({
 
     mediaType = "video";
     mediaFile = file;
+    galleryMediaId = options.galleryMediaId ?? null;
 
     history.initialize(getState());
 
-    status(`Video loaded: ${file.name}`);
+    status(
+      `Video loaded: ${file.name}`
+    );
 
     return true;
   }
 
-  function restoreState(snapshot) {
-    if (!snapshot) return false;
+  /* GALLERY HANDOFF */
 
-    if (snapshot.mediaType !== mediaType) {
-      return false;
+  async function loadGalleryMedia(
+    item
+  ) {
+    if (
+      !item ||
+      !(item.blob instanceof Blob)
+    ) {
+      throw new Error(
+        "Gallery media is unavailable."
+      );
     }
 
-    canvas.width = snapshot.width;
-    canvas.height = snapshot.height;
+    const type =
+      item.type === "photo"
+        ? "photo"
+        : item.type === "video"
+          ? "video"
+          : null;
 
-    layers.restore(snapshot.layers);
+    if (!type) {
+      throw new Error(
+        "Only photos and videos can be edited."
+      );
+    }
 
-    adjustments = {
-      ...snapshot.adjustments
+    const extension =
+      type === "photo"
+        ? "jpg"
+        : item.blob.type.includes("mp4")
+          ? "mp4"
+          : "webm";
+
+    const mime =
+      item.blob.type ||
+      (type === "photo"
+        ? "image/jpeg"
+        : "video/webm");
+
+    const file = new File(
+      [item.blob],
+      item.name || `go-camera-${type}.${extension}`,
+      { type: mime }
+    );
+
+    const options = {
+      galleryMediaId: item.id
     };
 
-    filter = snapshot.filter || "none";
+    if (type === "photo") {
+      return loadPhoto(file, options);
+    }
 
-    renderLayers();
-    return true;
+    return loadVideo(file, options);
   }
 
-  function undo() {
-    const snapshot = history.undo();
+  /* LAYER EDITING */
 
-    if (!snapshot) return false;
+  function updateLayer(
+    id,
+    changes = {}
+  ) {
+    if (mediaType !== "photo") {
+      throw new Error(
+        "Open a photo first."
+      );
+    }
 
-    restoreState(snapshot);
-    status("Undo");
-
-    return true;
-  }
-
-  function redo() {
-    const snapshot = history.redo();
-
-    if (!snapshot) return false;
-
-    restoreState(snapshot);
-    status("Redo");
-
-    return true;
-  }
-
-  function updateLayer(id, changes = {}) {
-    const result = layers.updateLayer(id, changes);
+    const result = layers.updateLayer(
+      id,
+      changes
+    );
 
     if (!result) return null;
 
@@ -294,16 +401,27 @@ export function createStudioEditor({
     return result;
   }
 
-  function setAdjustment(name, value) {
-    if (!Object.prototype.hasOwnProperty.call(
-      adjustments,
-      name
-    )) {
-      throw new Error("Unknown adjustment.");
+  /* PHOTO ADJUSTMENTS */
+
+  function setAdjustment(
+    name,
+    value
+  ) {
+    if (
+      !Object.prototype.hasOwnProperty.call(
+        adjustments,
+        name
+      )
+    ) {
+      throw new Error(
+        "Unknown adjustment."
+      );
     }
 
     if (mediaType !== "photo") {
-      throw new Error("Open a photo first.");
+      throw new Error(
+        "Open a photo first."
+      );
     }
 
     const number = Number(value);
@@ -327,6 +445,12 @@ export function createStudioEditor({
   }
 
   function resetAdjustments() {
+    if (mediaType !== "photo") {
+      throw new Error(
+        "Open a photo first."
+      );
+    }
+
     adjustments = {
       brightness: 100,
       contrast: 100,
@@ -339,9 +463,13 @@ export function createStudioEditor({
     return { ...adjustments };
   }
 
+  /* FILTER */
+
   function setFilter(value) {
     if (mediaType !== "photo") {
-      throw new Error("Open a photo first.");
+      throw new Error(
+        "Open a photo first."
+      );
     }
 
     filter = String(value || "none");
@@ -352,9 +480,37 @@ export function createStudioEditor({
     return filter;
   }
 
+  /* UNDO / REDO */
+
+  function undo() {
+    const snapshot = history.undo();
+
+    if (!snapshot) return false;
+
+    applyState(snapshot);
+    status("Undo");
+
+    return true;
+  }
+
+  function redo() {
+    const snapshot = history.redo();
+
+    if (!snapshot) return false;
+
+    applyState(snapshot);
+    status("Redo");
+
+    return true;
+  }
+
+  /* EXPORT PHOTO */
+
   function exportPhoto() {
     if (mediaType !== "photo") {
-      throw new Error("Open a photo first.");
+      throw new Error(
+        "Open a photo first."
+      );
     }
 
     renderLayers();
@@ -364,11 +520,15 @@ export function createStudioEditor({
         if (blob) {
           resolve(blob);
         } else {
-          reject(new Error("Photo export failed."));
+          reject(
+            new Error("Photo export failed.")
+          );
         }
       }, "image/png");
     });
   }
+
+  /* CLEANUP */
 
   function destroy() {
     ++generation;
@@ -378,19 +538,27 @@ export function createStudioEditor({
   return {
     layers,
     history,
+
     getState,
     getMediaType,
     getMediaFile,
+    getGalleryMediaId,
+
     loadPhoto,
     loadVideo,
+    loadGalleryMedia,
+
     renderLayers,
     updateLayer,
+
     setAdjustment,
     resetAdjustments,
     setFilter,
+
     commit,
     undo,
     redo,
+
     exportPhoto,
     destroy
   };
