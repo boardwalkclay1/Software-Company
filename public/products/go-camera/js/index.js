@@ -10,6 +10,8 @@
  * Menu touch controls are managed by menu.js.
  * Voice commands remain JSON-driven.
  *
+ * Go Time Studio opens as a separate editor.
+ *
  * No second tap.
  * No automatic video or voice-note recording.
  */
@@ -64,6 +66,20 @@ const camera = new GoCamera(
 
 const gallery = new GoGallery($("galleryGrid"));
 const ghost = new GoGhostIcon($("menuToggleBtn"));
+
+/* EDITOR */
+
+const EDITOR_PATH = "/products/go-camera/editor/";
+
+function openStudio() {
+  if (camera.recording) {
+    message("Stop recording before opening Studio.");
+    return false;
+  }
+
+  window.location.href = EDITOR_PATH;
+  return true;
+}
 
 /* STATE */
 
@@ -391,7 +407,9 @@ const context = {
   setControls,
   showGallery,
   showSettings,
-  refreshGallery
+  refreshGallery,
+
+  openStudio
 };
 
 initializeActions(context);
@@ -507,12 +525,6 @@ function initializeMenu() {
 
 /* MAIN MENU BUTTONS */
 
-/*
- * These three IDs are preserved from the existing HTML.
- * They will move into menu.js when its selectors
- * are updated to match the real markup.
- */
-
 $("menuToggleBtn")?.addEventListener(
   "click",
   () => {
@@ -534,6 +546,28 @@ $("closeSettingsBtn")?.addEventListener(
   () => {
     showSettings(false);
   }
+);
+
+/* GO TIME STUDIO BUTTONS */
+
+/*
+ * Connects existing or future buttons with
+ * these IDs, without modifying other controls.
+ */
+
+$("studioBtn")?.addEventListener(
+  "click",
+  openStudio
+);
+
+$("editPhotoBtn")?.addEventListener(
+  "click",
+  openStudio
+);
+
+$("editVideoBtn")?.addEventListener(
+  "click",
+  openStudio
 );
 
 /* CAMERA BUTTON */
@@ -695,24 +729,6 @@ $("audioBtn")?.addEventListener(
   }
 );
 
-/*
- * ZOOM TOUCH CONTROL
- *
- * The zoomSlider input event is now owned
- * by modules/menu.js.
- *
- * No duplicate zoom listener here.
- */
-
-/*
- * SETTINGS TOUCH CONTROLS
- *
- * Timer, audio, location, and category
- * are now owned by modules/menu.js.
- *
- * No duplicate listeners here.
- */
-
 /* SPLASH SETTING */
 
 $("splashSetting")?.addEventListener(
@@ -809,10 +825,6 @@ const splash = new GoSplash({
 
 async function initialize() {
   camera.audioEnabled = true;
-
-  /*
-   * Initialize the dedicated touch menu.
-   */
 
   initializeMenu();
 
