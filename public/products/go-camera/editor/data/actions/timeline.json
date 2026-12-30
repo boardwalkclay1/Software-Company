@@ -1,0 +1,32 @@
+{
+  "id": "timeline",
+  "name": "Go Time Studio Timeline Actions",
+  "version": 1,
+  "actions": [
+    {
+      "id": "goToTimelineStart",
+      "handler": "goToTimelineStart",
+      "description": "Move the playhead to the beginning."
+    },
+    {
+      "id": "goToTimelineEnd",
+      "handler": "goToTimelineEnd",
+      "description": "Move the playhead to the end."
+    },
+    {
+      "id": "seekForward",
+      "handler": "seekForward",
+      "description": "Move forward by a specified number of seconds."
+    },
+    {
+      "id": "seekBackward",
+      "handler": "seekBackward",
+      "description": "Move backward by a specified number of seconds."
+    },
+    {
+      "id": "zoomTimeline",
+      "handler": "zoomTimeline",
+      "description": "Increase or decrease the timeline zoom level."
+    }
+  ]
+}
