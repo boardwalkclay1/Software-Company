@@ -14,14 +14,14 @@
       "description": "Restore the last undone editing change."
     },
     {
-      "id": "exportPhoto",
-      "handler": "exportPhoto",
-      "description": "Export the current photo as PNG."
-    },
-    {
       "id": "renderLayers",
       "handler": "renderLayers",
-      "description": "Render the current photo layers."
+      "description": "Render visible photo layers."
+    },
+    {
+      "id": "selectTool",
+      "handler": "selectTool",
+      "description": "Select an editing tool by identifier."
     }
   ]
 }
