@@ -1,7 +1,7 @@
 {
   "name": "Go Camera Voice Command Registry",
-  "version": 2,
-  "description": "Registers JSON voice command configurations for Go Camera, including voice-controlled settings, menus, and zoom.",
+  "version": 3,
+  "description": "Registers JSON voice command configurations for Go Camera, including settings, menus, zoom, gallery, and custom media categories.",
   "basePath": "/products/go-camera/data/commands/",
   "modules": [
     {
@@ -47,6 +47,11 @@
     {
       "id": "settings",
       "file": "settings.json",
+      "enabled": true
+    },
+    {
+      "id": "categories",
+      "file": "categories.json",
       "enabled": true
     }
   ]
