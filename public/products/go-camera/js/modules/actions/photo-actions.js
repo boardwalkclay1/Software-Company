@@ -574,41 +574,4 @@ export function createPhotoActions({
       return requireMethod(
         crop,
         "activate"
-      )(command);
-    },
-
-    rotatePhoto(command = {}) {
-      requirePhoto();
-
-      return requireMethod(
-        rotate,
-        "rotate"
       )(
-        command.direction || "right"
-      );
-    },
-
-    setBrightness(command = {}) {
-      requirePhoto();
-
-      return editor.setAdjustment(
-        "brightness",
-        Number(command.value)
-      );
-    },
-
-    setContrast(command = {}) {
-      requirePhoto();
-
-      return editor.setAdjustment(
-        "contrast",
-        Number(command.value)
-      );
-    },
-
-    setSaturation(command = {}) {
-      requirePhoto();
-
-      return editor.setAdjustment(
-        "saturation",
-        Number
