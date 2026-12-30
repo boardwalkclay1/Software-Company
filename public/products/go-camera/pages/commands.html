@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#050505">
   <title>Go Camera | Voice Commands</title>
+
   <style>
     :root {
       color-scheme: dark;
@@ -17,7 +17,9 @@
       --muted: #b5b5b5;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -139,12 +141,14 @@
       padding: 9px 11px;
       margin: 6px 0;
       font-size: 14px;
+      overflow-wrap: anywhere;
     }
 
     .details {
       color: var(--muted);
       font-size: 12px;
       margin-top: 10px;
+      overflow-wrap: anywhere;
     }
 
     .status {
@@ -158,6 +162,16 @@
       padding: 20px 0;
     }
 
+    .note {
+      background: #211c09;
+      border: 1px solid #5a4b16;
+      border-radius: 10px;
+      padding: 13px;
+      margin: 12px 0 20px;
+      color: #f7e7a3;
+      font-size: 13px;
+    }
+
     footer {
       border-top: 1px solid var(--border);
       text-align: center;
@@ -167,12 +181,13 @@
     }
   </style>
 </head>
+
 <body>
   <header>
     <div class="brand">Go Time Software</div>
     <h1>Go Camera Voice Commands</h1>
     <p class="subtitle">
-      Browse every enabled voice command by feature.
+      Browse enabled voice commands by feature.
       Search by spoken phrase, action, or category.
     </p>
   </header>
@@ -186,9 +201,18 @@
       aria-label="Search voice commands"
     >
 
-    <nav id="categoryFilters" class="filters" aria-label="Command categories"></nav>
+    <nav
+      id="categoryFilters"
+      class="filters"
+      aria-label="Command categories"
+    ></nav>
 
-    <p id="commandStatus" class="status" role="status" aria-live="polite">
+    <p
+      id="commandStatus"
+      class="status"
+      role="status"
+      aria-live="polite"
+    >
       Loading voice commands...
     </p>
 
@@ -223,15 +247,122 @@
     function createElement(tag, className, text) {
       const element = document.createElement(tag);
 
-      if (className) element.className = className;
-      if (text !== undefined) element.textContent = text;
+      if (className) {
+        element.className = className;
+      }
+
+      if (text !== undefined) {
+        element.textContent = text;
+      }
 
       return element;
     }
 
+    /*
+     * Normalize command registry formats without
+     * modifying commands.js or the JSON files.
+     */
+
+    function normalizeCommands(source) {
+      if (Array.isArray(source)) {
+        return source
+          .filter(item => item && typeof item === "object")
+          .map(item => ({ ...item }));
+      }
+
+      if (!source || typeof source !== "object") {
+        return [];
+      }
+
+      if (Array.isArray(source.commands)) {
+        return normalizeCommands(source.commands);
+      }
+
+      const result = [];
+
+      for (const [moduleName, value] of Object.entries(source)) {
+        if (Array.isArray(value)) {
+          for (const item of value) {
+            if (item && typeof item === "object") {
+              result.push({
+                ...item,
+                module: item.module || moduleName
+              });
+            }
+          }
+
+          continue;
+        }
+
+        if (
+          value &&
+          typeof value === "object" &&
+          Array.isArray(value.commands)
+        ) {
+          for (const item of value.commands) {
+            if (item && typeof item === "object") {
+              result.push({
+                ...item,
+                module: item.module || moduleName
+              });
+            }
+          }
+        }
+      }
+
+      return result;
+    }
+
+    function getCommandCategory(command) {
+      return String(
+        command.module ||
+        command.category ||
+        "other"
+      );
+    }
+
+    function getCommandPhrases(command) {
+      const phrases =
+        command.phrases ||
+        command.patterns ||
+        command.examples ||
+        [];
+
+      if (typeof phrases === "string") {
+        return [phrases];
+      }
+
+      if (!Array.isArray(phrases)) {
+        return [];
+      }
+
+      return phrases.filter(
+        phrase => typeof phrase === "string"
+      );
+    }
+
+    function getCommandAction(command) {
+      if (typeof command.action === "string") {
+        return command.action;
+      }
+
+      if (
+        command.action &&
+        typeof command.action === "object"
+      ) {
+        return String(
+          command.action.action ||
+          command.action.type ||
+          "Unknown"
+        );
+      }
+
+      return "Unknown";
+    }
+
     function categories() {
       return [...new Set(
-        commands.map(command => command.module || "other")
+        commands.map(getCommandCategory)
       )].sort();
     }
 
@@ -242,10 +373,13 @@
         const button = createElement(
           "button",
           `filter${activeCategory === category ? " active" : ""}`,
-          category === "all" ? "All Commands" : titleCase(category)
+          category === "all"
+            ? "All Commands"
+            : titleCase(category)
         );
 
         button.type = "button";
+
         button.setAttribute(
           "aria-pressed",
           String(activeCategory === category)
@@ -261,77 +395,186 @@
       }
     }
 
+    /*
+     * Examples are display-only.
+     * Actual command recognition remains controlled
+     * by the JSON registry and voice parser.
+     */
+
+    function createPhraseExamples(phrase) {
+      const examples = [];
+
+      if (typeof phrase !== "string") {
+        return examples;
+      }
+
+      const hasNumberPlaceholder =
+        /\{(?:number|numbers|count|start|end)\}/i.test(phrase);
+
+      if (!hasNumberPlaceholder) {
+        return examples;
+      }
+
+      const example = phrase
+        .replace(/\{numbers\}/gi, "1, 3, and 5")
+        .replace(/\{number\}/gi, "2")
+        .replace(/\{count\}/gi, "4")
+        .replace(/\{start\}/gi, "2")
+        .replace(/\{end\}/gi, "5");
+
+      if (example !== phrase) {
+        examples.push(example);
+      }
+
+      return examples;
+    }
+
+    function createCommandCard(command) {
+      const card = createElement(
+        "article",
+        "command-card"
+      );
+
+      const commandName =
+        command.id ||
+        command.name ||
+        getCommandAction(command);
+
+      card.appendChild(
+        createElement(
+          "div",
+          "command-title",
+          titleCase(commandName)
+        )
+      );
+
+      const phrases = getCommandPhrases(command);
+
+      for (const phrase of phrases) {
+        card.appendChild(
+          createElement(
+            "span",
+            "phrase",
+            `"${phrase}"`
+          )
+        );
+
+        const examples = createPhraseExamples(phrase);
+
+        for (const example of examples) {
+          card.appendChild(
+            createElement(
+              "span",
+              "phrase",
+              `Example: "${example}"`
+            )
+          );
+        }
+      }
+
+      if (!phrases.length) {
+        card.appendChild(
+          createElement(
+            "span",
+            "phrase",
+            "No spoken phrases listed."
+          )
+        );
+      }
+
+      card.appendChild(
+        createElement(
+          "div",
+          "details",
+          `Action: ${getCommandAction(command)}`
+        )
+      );
+
+      return card;
+    }
+
     function renderDirectory() {
       directory.replaceChildren();
 
       const query = searchInput.value.toLowerCase().trim();
 
       const filtered = commands.filter(command => {
-        if (command.enabled === false) return false;
-
-        const category = command.module || "other";
-
-        if (activeCategory !== "all" && category !== activeCategory) {
+        if (command.enabled === false) {
           return false;
         }
 
+        const category = getCommandCategory(command);
+
+        if (
+          activeCategory !== "all" &&
+          category !== activeCategory
+        ) {
+          return false;
+        }
+
+        const phrases = getCommandPhrases(command);
+
         const searchable = [
           category,
-          command.id,
-          command.action,
-          ...(command.phrases || [])
+          command.id || "",
+          command.name || "",
+          getCommandAction(command),
+          ...phrases
         ].join(" ").toLowerCase();
 
         return searchable.includes(query);
       });
 
-      status.textContent = `${filtered.length} commands found`;
+      status.textContent =
+        `${filtered.length} commands found`;
 
       if (!filtered.length) {
         directory.appendChild(
-          createElement("p", "empty", "No matching commands.")
+          createElement(
+            "p",
+            "empty",
+            "No matching commands."
+          )
         );
+
         return;
       }
 
       const grouped = new Map();
 
       for (const command of filtered) {
-        const category = command.module || "other";
+        const category = getCommandCategory(command);
 
-        if (!grouped.has(category)) grouped.set(category, []);
+        if (!grouped.has(category)) {
+          grouped.set(category, []);
+        }
+
         grouped.get(category).push(command);
       }
 
       for (const [category, items] of grouped) {
-        const section = createElement("section", "category");
-        const heading = createElement("h2", "", titleCase(category));
-        const grid = createElement("div", "command-grid");
+        const section = createElement(
+          "section",
+          "category"
+        );
+
+        const heading = createElement(
+          "h2",
+          "",
+          titleCase(category)
+        );
+
+        const grid = createElement(
+          "div",
+          "command-grid"
+        );
 
         section.appendChild(heading);
 
         for (const command of items) {
-          const card = createElement("article", "command-card");
-
-          card.appendChild(
-            createElement("div", "command-title", titleCase(command.id))
+          grid.appendChild(
+            createCommandCard(command)
           );
-
-          for (const phrase of command.phrases || []) {
-            card.appendChild(
-              createElement("span", "phrase", `"${phrase}"`)
-            );
-          }
-
-          card.appendChild(
-            createElement(
-              "div",
-              "details",
-              `Action: ${command.action}`
-            )
-          );
-
-          grid.appendChild(card);
         }
 
         section.appendChild(grid);
@@ -342,17 +585,29 @@
     async function initialize() {
       try {
         await loadCommands();
-        commands = getCommands();
+
+        commands = normalizeCommands(
+          getCommands()
+        );
 
         renderFilters();
         renderDirectory();
+
       } catch (error) {
-        console.error("[Go Camera] Command directory failed:", error);
-        status.textContent = "Could not load the command registry.";
+        console.error(
+          "[Go Camera] Command directory failed:",
+          error
+        );
+
+        status.textContent =
+          "Could not load the command registry.";
       }
     }
 
-    searchInput.addEventListener("input", renderDirectory);
+    searchInput.addEventListener(
+      "input",
+      renderDirectory
+    );
 
     initialize();
   </script>
