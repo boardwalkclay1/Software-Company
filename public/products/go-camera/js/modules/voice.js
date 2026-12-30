@@ -8,6 +8,7 @@
  * Continuous listening and automatic restart.
  * Voice Yes/No confirmation support.
  *
+ * Supports parsed numbered and range commands.
  * No automatic video or voice-note recording.
  */
 
@@ -117,7 +118,9 @@ export class GoVoice {
         return;
       }
 
-      this.onError(error);
+      this.onError(
+        new Error(`Speech recognition error: ${error}`)
+      );
 
       if (
         error === "not-allowed" ||
@@ -173,16 +176,60 @@ export class GoVoice {
     return this.confirmationPending;
   }
 
+  /*
+   * Direct Yes/No recognition is used only
+   * while Gallery deletion confirmation is pending.
+   */
+
+  getConfirmationCommand(spoken) {
+    if (!this.confirmationPending) {
+      return null;
+    }
+
+    const yes = new Set([
+      "yes",
+      "yes delete",
+      "confirm",
+      "confirm delete",
+      "delete it",
+      "delete them"
+    ]);
+
+    const no = new Set([
+      "no",
+      "no keep",
+      "cancel",
+      "cancel delete",
+      "keep",
+      "keep it",
+      "keep this file"
+    ]);
+
+    if (yes.has(spoken)) {
+      return {
+        action: "confirmPendingAction"
+      };
+    }
+
+    if (no.has(spoken)) {
+      return {
+        action: "cancelPendingAction"
+      };
+    }
+
+    return null;
+  }
+
   /* PROCESS SPEECH */
 
   async processTranscript(transcript) {
     if (!this.enabled || this.processing || this.destroyed) {
-      return;
+      return false;
     }
 
     const spoken = this.normalizeTranscript(transcript);
 
-    if (!spoken) return;
+    if (!spoken) return false;
 
     const now = Date.now();
 
@@ -190,34 +237,59 @@ export class GoVoice {
       spoken === this.lastCommand &&
       now - this.lastCommandTime < this.cooldown
     ) {
-      return;
+      return false;
     }
 
-    let command = matchCommand(transcript, this.commands);
-
-    if (!command) {
-      command = parseVoiceCommand(transcript);
-    }
-
-    if (!command) return;
+    let command = null;
 
     /*
-     * During confirmation, only Yes/No actions
-     * are allowed.
+     * During deletion confirmation, only
+     * confirmation commands may execute.
      */
 
     if (this.confirmationPending) {
-      if (
-        command.action !== "confirmPendingAction" &&
-        command.action !== "cancelPendingAction"
-      ) {
-        return;
+      command = this.getConfirmationCommand(spoken);
+
+      if (!command) {
+        command = matchCommand(
+          transcript,
+          this.commands
+        );
       }
-    } else if (
-      command.action === "confirmPendingAction" ||
-      command.action === "cancelPendingAction"
-    ) {
-      return;
+
+      if (
+        !command ||
+        ![
+          "confirmPendingAction",
+          "cancelPendingAction"
+        ].includes(command.action)
+      ) {
+        return false;
+      }
+
+    } else {
+      /*
+       * Use the existing JSON command registry first.
+       * Fall back to the existing voice parser.
+       */
+
+      command = matchCommand(
+        transcript,
+        this.commands
+      );
+
+      if (!command) {
+        command = parseVoiceCommand(transcript);
+      }
+
+      if (!command) return false;
+
+      if (
+        command.action === "confirmPendingAction" ||
+        command.action === "cancelPendingAction"
+      ) {
+        return false;
+      }
     }
 
     this.lastCommand = spoken;
@@ -234,7 +306,7 @@ export class GoVoice {
         this.onError(error);
       }
 
-      return;
+      return true;
     }
 
     this.processing = true;
@@ -242,8 +314,12 @@ export class GoVoice {
 
     try {
       await this.onCommand(command, transcript);
+      return true;
+
     } catch (error) {
       this.onError(error);
+      return false;
+
     } finally {
       this.processing = false;
 
@@ -276,6 +352,7 @@ export class GoVoice {
 
       try {
         this.startRecognition();
+
       } catch (error) {
         this.onError(error);
 
@@ -311,6 +388,7 @@ export class GoVoice {
 
     try {
       this.recognition.start();
+
     } catch (error) {
       this.starting = false;
       throw error;
@@ -341,6 +419,7 @@ export class GoVoice {
 
     try {
       this.startRecognition();
+
     } catch (error) {
       this.enabled = false;
       throw error;
@@ -349,14 +428,21 @@ export class GoVoice {
 
   stop() {
     this.enabled = false;
-    this.confirmationPending = false;
     this.clearRestart();
+
+    /*
+     * Confirmation state is owned by Gallery.
+     * Explicit voice stop does not delete media.
+     */
 
     if (this.recognition) {
       try {
         this.recognition.abort();
       } catch (error) {
-        console.warn("[Go Camera] Voice stop:", error);
+        console.warn(
+          "[Go Camera] Voice stop:",
+          error
+        );
       }
     }
 
@@ -394,6 +480,8 @@ export class GoVoice {
   destroy() {
     this.destroyed = true;
     this.stop();
+
+    this.confirmationPending = false;
 
     if (this.recognition) {
       this.recognition.onstart = null;
