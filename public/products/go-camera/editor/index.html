@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080b12">
+  <meta name="description" content="Go Time Studio - Photo and Video Editing">
+
+  <title>Go Time Studio | Photo & Video Editor</title>
+
+  <link rel="stylesheet" href="./css/editor.css">
+  <link rel="stylesheet" href="./css/toolbar.css">
+
+  <script type="module" src="./js/index.js"></script>
+</head>
+<body>
+
+  <div id="studioApp" class="studio-app">
+
+    <!-- HEADER -->
+
+    <header class="studio-header">
+      <a
+        class="studio-brand"
+        href="../index.html"
+        aria-label="Return to Go Camera"
+      >
+        <span class="brand-logo" aria-hidden="true"></span>
+        <span class="brand-name">GO TIME STUDIO</span>
+      </a>
+
+      <div class="studio-title">
+        <strong>PHOTO + VIDEO</strong>
+        <span>Creative Editing Workspace</span>
+      </div>
+
+      <div class="header-actions">
+        <button id="importBtn" type="button" class="primary-btn">
+          Import Media
+        </button>
+
+        <button id="undoBtn" type="button" disabled>
+          Undo
+        </button>
+
+        <button id="redoBtn" type="button" disabled>
+          Redo
+        </button>
+
+        <button id="exportBtn" type="button" disabled>
+          Export
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+
+    <div class="studio-workspace">
+
+      <!-- LEFT TOOLBAR -->
+
+      <aside class="studio-toolbar" aria-label="Editing tools">
+        <h2>Tools</h2>
+
+        <div id="toolList" class="tool-list">
+          <button type="button" data-tool="select" class="active">
+            Select
+          </button>
+
+          <button type="button" data-tool="crop" disabled>
+            Crop
+          </button>
+
+          <button type="button" data-tool="rotate" disabled>
+            Rotate
+          </button>
+
+          <button type="button" data-tool="text" disabled>
+            Text
+          </button>
+
+          <button type="button" data-tool="adjust" disabled>
+            Adjust
+          </button>
+
+          <button type="button" data-tool="filters" disabled>
+            Filters
+          </button>
+
+          <button type="button" data-tool="audio" disabled>
+            Audio
+          </button>
+        </div>
+      </aside>
+
+      <!-- EDITOR STAGE -->
+
+      <main class="studio-stage">
+
+        <div id="editorViewport" class="editor-viewport">
+
+          <div id="emptyState" class="empty-state">
+            <div class="empty-logo" aria-hidden="true"></div>
+
+            <h1>Make something great.</h1>
+
+            <p>
+              Import a photo or video to begin editing.
+            </p>
+
+            <button id="emptyImportBtn" type="button" class="primary-btn">
+              Choose Photo or Video
+            </button>
+          </div>
+
+          <canvas
+            id="photoCanvas"
+            width="1280"
+            height="720"
+            hidden
+            aria-label="Photo editing canvas"
+          ></canvas>
+
+          <video
+            id="videoPreview"
+            controls
+            playsinline
+            hidden
+            aria-label="Video editing preview"
+          ></video>
+
+        </div>
+
+        <div class="stage-status">
+          <span id="mediaTypeLabel">No media loaded</span>
+          <span id="studioStatus" role="status" aria-live="polite">
+            Ready to import.
+          </span>
+        </div>
+
+      </main>
+
+      <!-- RIGHT PROPERTIES PANEL -->
+
+      <aside class="studio-properties" aria-label="Editing properties">
+        <h2>Properties</h2>
+
+        <div id="propertiesPanel">
+          <p>Select a tool to see its settings.</p>
+        </div>
+
+        <h2>Layers</h2>
+
+        <div id="layersPanel">
+          <p>No layers yet.</p>
+        </div>
+      </aside>
+
+    </div>
+
+    <!-- TIMELINE -->
+
+    <section id="timelinePanel" class="studio-timeline" hidden>
+      <div class="timeline-header">
+        <h2>Timeline</h2>
+        <span id="timelineDuration">00:00 / 00:00</span>
+      </div>
+
+      <div id="timelineTracks" class="timeline-tracks">
+        No clips imported.
+      </div>
+    </section>
+
+    <!-- FILE INPUT -->
+
+    <input
+      id="mediaInput"
+      type="file"
+      accept="image/*,video/*"
+      hidden
+    >
+
+  </div>
+
+</body>
+</html>
