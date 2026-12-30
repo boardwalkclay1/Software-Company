@@ -1,0 +1,328 @@
+/**
+ * GO TIME STUDIO - MAIN EDITOR STYLES
+ * Go Time Software
+ */
+
+:root {
+  color-scheme: dark;
+
+  --background: #080b12;
+  --surface: #111b2b;
+  --surface-deep: #0c1421;
+
+  --blue: #00aeff;
+  --yellow: #ffba25;
+
+  --text: #f5f8ff;
+  --muted: #9baac1;
+
+  --border: rgba(0, 174, 255, 0.24);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  min-height: 100%;
+}
+
+body {
+  background: var(--background);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 3px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* MAIN APP */
+
+.studio-app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* HEADER */
+
+.studio-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+
+  padding: 14px 20px;
+
+  background: var(--surface-deep);
+  border-bottom: 1px solid var(--border);
+}
+
+.studio-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+
+  color: var(--text);
+  text-decoration: none;
+}
+
+.brand-logo,
+.empty-logo {
+  background-image: url("../../img/go-time-background-removed (8).png");
+  background-size: 400% 400%;
+  background-position: 0% 0%;
+  background-repeat: no-repeat;
+}
+
+.brand-logo {
+  width: 48px;
+  height: 38px;
+}
+
+.brand-name {
+  color: var(--yellow);
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.studio-title {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+}
+
+.studio-title strong {
+  font-size: 13px;
+  letter-spacing: 0.1em;
+}
+
+.studio-title span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* BUTTONS */
+
+.header-actions button,
+.primary-btn {
+  padding: 10px 15px;
+
+  background: var(--surface);
+  color: var(--text);
+
+  border: 1px solid var(--border);
+  border-radius: 12px;
+
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.primary-btn {
+  background: var(--yellow);
+  color: #111;
+  border-color: var(--yellow);
+}
+
+.header-actions button:hover:not(:disabled) {
+  border-color: var(--blue);
+}
+
+/* WORKSPACE */
+
+.studio-workspace {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr) 250px;
+
+  flex: 1;
+  min-height: 0;
+}
+
+/* STAGE */
+
+.studio-stage {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 420px;
+
+  background: #05070c;
+}
+
+.editor-viewport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 1;
+  min-height: 300px;
+  padding: 20px;
+
+  overflow: hidden;
+}
+
+.editor-viewport canvas,
+.editor-viewport video {
+  display: block;
+  max-width: 100%;
+  max-height: 65vh;
+  object-fit: contain;
+  background: #000;
+}
+
+/* EMPTY STATE */
+
+.empty-state {
+  text-align: center;
+}
+
+.empty-logo {
+  width: 220px;
+  height: 150px;
+  margin: 0 auto 18px;
+}
+
+.empty-state h1 {
+  font-size: clamp(26px, 5vw, 40px);
+  margin: 0 0 12px;
+}
+
+.empty-state p {
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+/* STATUS */
+
+.stage-status {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  padding: 12px 18px;
+
+  background: var(--surface-deep);
+  border-top: 1px solid var(--border);
+
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* PROPERTIES */
+
+.studio-properties {
+  padding: 18px;
+  background: var(--surface-deep);
+  border-left: 1px solid var(--border);
+}
+
+.studio-properties h2 {
+  font-size: 13px;
+  color: var(--yellow);
+}
+
+.studio-properties p {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* TIMELINE */
+
+.studio-timeline {
+  padding: 14px 18px;
+  background: var(--surface-deep);
+  border-top: 1px solid var(--border);
+}
+
+.timeline-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.timeline-header h2 {
+  font-size: 13px;
+  color: var(--yellow);
+}
+
+.timeline-header span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.timeline-tracks {
+  min-height: 100px;
+  padding: 20px;
+  margin-top: 10px;
+
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+  .studio-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .studio-properties {
+    border-left: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .studio-stage {
+    min-height: 380px;
+  }
+}
+
+@media (max-width: 600px) {
+  .studio-header {
+    padding: 12px;
+  }
+
+  .studio-title {
+    display: none;
+  }
+
+  .editor-viewport {
+    padding: 10px;
+  }
+
+  .empty-logo {
+    width: 160px;
+    height: 110px;
+  }
+}
