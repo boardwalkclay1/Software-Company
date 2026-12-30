@@ -1,18 +1,12 @@
 /**
- * GO TIME STUDIO - PHOTO ACTIONS
+ * GO CAMERA - PHOTO ACTIONS
  * Go Time Software
  *
- * JSON-driven photo editing and Gallery actions.
+ * JSON-driven photo selection, deletion,
+ * Gallery navigation and Studio handoff.
  *
- * Supports:
- * - Photo selection by number
- * - Multiple photo selection
- * - Photo number ranges
- * - Photo deletion confirmation
- * - Up to 4 photos per editing session
- * - Crop and rotation
- * - Brightness, contrast, saturation
- * - Reset adjustments
+ * Optional Studio editing support:
+ * crop, rotation and adjustments.
  *
  * No hardcoded spoken phrases.
  */
@@ -26,13 +20,18 @@ export function createPhotoActions({
   crop,
   rotate,
   adjustments,
-  onStatus = null
+  onStatus = null,
+  message = null,
+  refreshGallery = null
 } = {}) {
+
   /* STATUS */
 
   function status(text) {
     if (typeof onStatus === "function") {
       onStatus(text);
+    } else if (typeof message === "function") {
+      message(text);
     }
 
     gallery?.setStatus?.(text);
@@ -41,7 +40,11 @@ export function createPhotoActions({
   /* VALIDATION */
 
   function requirePhoto() {
-    if (!editor || editor.getMediaType() !== "photo") {
+    if (
+      !editor ||
+      typeof editor.getMediaType !== "function" ||
+      editor.getMediaType() !== "photo"
+    ) {
       throw new Error("Open a photo first.");
     }
   }
@@ -67,7 +70,24 @@ export function createPhotoActions({
     return module[method].bind(module);
   }
 
-  /* PHOTO NUMBERING */
+  /* GALLERY DATA */
+
+  async function ensurePhotos() {
+    requireGallery();
+
+    if (
+      !Array.isArray(gallery.items) ||
+      !gallery.items.length
+    ) {
+      if (typeof refreshGallery === "function") {
+        await refreshGallery();
+      } else {
+        await gallery.load();
+      }
+    }
+
+    return gallery.getVisibleItems("photo");
+  }
 
   function getVisiblePhotos() {
     return requireGallery().getVisibleItems("photo");
@@ -88,12 +108,35 @@ export function createPhotoActions({
     return photos[number - 1];
   }
 
+  function getCommandNumber(command = {}) {
+    return (
+      command.index ??
+      command.number ??
+      command.position ??
+      null
+    );
+  }
+
+  /* NUMBER PARSING */
+
   function parseNumberList(value) {
     if (Array.isArray(value)) {
-      return value.map(Number);
+      const numbers = value.map(Number);
+
+      if (
+        !numbers.length ||
+        numbers.some(number =>
+          !Number.isInteger(number) ||
+          number < 1
+        )
+      ) {
+        throw new Error("Invalid photo number list.");
+      }
+
+      return [...new Set(numbers)];
     }
 
-    const text = String(value || "")
+    const text = String(value ?? "")
       .toLowerCase()
       .replace(/\band\b/g, ",")
       .replace(/\s+/g, " ")
@@ -117,7 +160,11 @@ export function createPhotoActions({
     return [...new Set(numbers)];
   }
 
+  /* PHOTO SELECTION */
+
   function selectNumbers(numbers) {
+    requireGallery();
+
     const photos = getVisiblePhotos();
     const selected = [];
 
@@ -162,65 +209,21 @@ export function createPhotoActions({
 
     const numbers = [];
 
-    for (let number = first; number <= last; number++) {
+    for (
+      let number = first;
+      number <= last;
+      number++
+    ) {
       numbers.push(number);
     }
 
     return selectNumbers(numbers);
   }
 
-  /* GALLERY PHOTO ACTIONS */
-
-  function selectPhoto(command = {}) {
-    return selectNumbers([Number(command.index)]);
-  }
-
-  function deselectPhoto(command = {}) {
-    const photo = getPhotoByNumber(command.index);
-
-    gallery.selected.delete(photo.id);
-    gallery.render();
-
-    status(`Photo ${command.index} deselected`);
-
-    return true;
-  }
-
-  function selectAllPhotos() {
-    const photos = getVisiblePhotos();
-
-    gallery.selectionMode = true;
-
-    for (const photo of photos) {
-      gallery.selected.add(photo.id);
-    }
-
-    gallery.render();
-    status(`${photos.length} photos selected`);
-
-    return photos;
-  }
-
-  function clearPhotoSelection() {
-    const photos = getVisiblePhotos();
-    const ids = new Set(photos.map(photo => photo.id));
-
-    for (const id of gallery.selected) {
-      if (ids.has(id)) {
-        gallery.selected.delete(id);
-      }
-    }
-
-    gallery.render();
-    status("Photo selection cleared");
-
-    return true;
-  }
-
   function getSelectedPhotos() {
-    return gallery.getSelectedItems().filter(
-      item => item.type === "photo"
-    );
+    return requireGallery()
+      .getSelectedItems()
+      .filter(item => item.type === "photo");
   }
 
   function requestPhotoDeletion(ids) {
@@ -228,7 +231,7 @@ export function createPhotoActions({
       throw new Error("No photos selected.");
     }
 
-    return gallery.requestDelete(ids);
+    return requireGallery().requestDelete(ids);
   }
 
   /* STUDIO HANDOFF */
@@ -248,7 +251,7 @@ export function createPhotoActions({
 
     if (typeof gallery.editItems !== "function") {
       throw new Error(
-        "Multi-photo Studio handoff is not connected yet."
+        "Multi-photo Studio handoff is unavailable."
       );
     }
 
@@ -260,81 +263,199 @@ export function createPhotoActions({
   /* ACTION HANDLERS */
 
   return {
-    /* GALLERY SELECTION */
 
-    selectPhoto,
+    /* SINGLE PHOTO SELECTION */
 
-    deselectPhoto,
+    async selectPhoto(command = {}) {
+      await ensurePhotos();
 
-    selectPhotoNumbers: command =>
-      selectNumbers(
-        parseNumberList(command.numbers)
-      ),
+      const number = getCommandNumber(command);
 
-    selectPhotoRange: command =>
-      selectRange(
-        command.start,
-        command.end
-      ),
-
-    selectAllPhotos,
-
-    clearPhotoSelection,
-
-    /* GALLERY DELETION */
-
-    deletePhoto: command => {
-      const photo = getPhotoByNumber(command.index);
-
-      return requestPhotoDeletion([
-        photo.id
-      ]);
+      return selectNumbers([Number(number)]);
     },
 
-    deleteSelectedPhotos: () =>
-      requestPhotoDeletion(
+    async deselectPhoto(command = {}) {
+      await ensurePhotos();
+
+      const number = getCommandNumber(command);
+      const photo = getPhotoByNumber(number);
+
+      gallery.selected.delete(photo.id);
+      gallery.render();
+
+      status(`Photo ${number} deselected`);
+
+      return true;
+    },
+
+    /* MULTIPLE PHOTO SELECTION */
+
+    async selectPhotoNumbers(command = {}) {
+      await ensurePhotos();
+
+      const value =
+        command.numbers ??
+        command.indices ??
+        command.indexes ??
+        command.numberList ??
+        command.number ??
+        command.index;
+
+      return selectNumbers(
+        parseNumberList(value)
+      );
+    },
+
+    /* PHOTO RANGE SELECTION */
+
+    async selectPhotoRange(command = {}) {
+      await ensurePhotos();
+
+      const start =
+        command.start ??
+        command.from ??
+        command.first;
+
+      const end =
+        command.end ??
+        command.to ??
+        command.last;
+
+      return selectRange(start, end);
+    },
+
+    /* SELECT ALL PHOTOS */
+
+    async selectAllPhotos() {
+      await ensurePhotos();
+
+      const photos = getVisiblePhotos();
+
+      gallery.selectionMode = true;
+
+      for (const photo of photos) {
+        gallery.selected.add(photo.id);
+      }
+
+      gallery.render();
+
+      status(`${photos.length} photos selected`);
+
+      return photos;
+    },
+
+    /* CLEAR PHOTO SELECTION */
+
+    async clearPhotoSelection() {
+      await ensurePhotos();
+
+      const photos = getVisiblePhotos();
+      const ids = new Set(
+        photos.map(photo => photo.id)
+      );
+
+      for (const id of gallery.selected) {
+        if (ids.has(id)) {
+          gallery.selected.delete(id);
+        }
+      }
+
+      gallery.render();
+
+      status("Photo selection cleared");
+
+      return true;
+    },
+
+    /* DELETE SINGLE PHOTO */
+
+    async deletePhoto(command = {}) {
+      await ensurePhotos();
+
+      const photo = getPhotoByNumber(
+        getCommandNumber(command)
+      );
+
+      return requestPhotoDeletion([photo.id]);
+    },
+
+    /* DELETE SELECTED PHOTOS */
+
+    async deleteSelectedPhotos() {
+      await ensurePhotos();
+
+      return requestPhotoDeletion(
         getSelectedPhotos().map(photo => photo.id)
-      ),
+      );
+    },
 
-    /* GALLERY VIEWING */
+    /* VIEW PHOTO */
 
-    viewPhoto: command => {
-      const photo = getPhotoByNumber(command.index);
+    async viewPhoto(command = {}) {
+      await ensurePhotos();
+
+      const photo = getPhotoByNumber(
+        getCommandNumber(command)
+      );
 
       return gallery.openItem(photo.id);
     },
 
-    showPhotosByDate: () =>
-      requireGallery().showPhotosByDate(),
+    /* DATE VIEW */
 
-    showPhotosGrid: () => {
+    async showPhotosByDate() {
+      await ensurePhotos();
+
+      return gallery.showPhotosByDate();
+    },
+
+    /* GRID VIEW */
+
+    async showPhotosGrid() {
+      await ensurePhotos();
+
       gallery.setFilter("photo");
+
       return gallery.setViewMode("grid");
     },
 
-    /* STUDIO */
+    /* OPEN PHOTO EDITOR */
 
-    openPhotoEditor: () => {
+    async openPhotoEditor() {
+      await ensurePhotos();
+
       const photos = getSelectedPhotos();
 
       if (photos.length) {
         return editSelectedPhotos();
       }
 
-      const currentId = gallery?.viewerItemId;
+      const currentId = gallery.viewerItemId;
 
-      if (currentId) {
-        return gallery.editItem(currentId);
+      if (currentId != null) {
+        const item = gallery.items.find(
+          entry => entry.id === currentId
+        );
+
+        if (item?.type === "photo") {
+          return gallery.editItem(currentId);
+        }
       }
 
       throw new Error("Select a photo to edit.");
     },
 
-    editSelectedPhotos,
+    /* EDIT SELECTED PHOTOS */
+
+    async editSelectedPhotos() {
+      await ensurePhotos();
+
+      return editSelectedPhotos();
+    },
 
     /* PHOTO EDITING */
 
-    cropPhoto: command => {
+    cropPhoto(command = {}) {
       requirePhoto();
 
       return requireMethod(
@@ -343,16 +464,16 @@ export function createPhotoActions({
       )(command);
     },
 
-    rotatePhoto: command => {
+    rotatePhoto(command = {}) {
       requirePhoto();
 
       return requireMethod(
         rotate,
         "rotate"
-      )(command?.direction || "right");
+      )(command.direction || "right");
     },
 
-    setBrightness: command => {
+    setBrightness(command = {}) {
       requirePhoto();
 
       return editor.setAdjustment(
@@ -361,7 +482,7 @@ export function createPhotoActions({
       );
     },
 
-    setContrast: command => {
+    setContrast(command = {}) {
       requirePhoto();
 
       return editor.setAdjustment(
@@ -370,7 +491,7 @@ export function createPhotoActions({
       );
     },
 
-    setSaturation: command => {
+    setSaturation(command = {}) {
       requirePhoto();
 
       return editor.setAdjustment(
@@ -379,7 +500,7 @@ export function createPhotoActions({
       );
     },
 
-    resetAdjustments: () => {
+    resetAdjustments() {
       requirePhoto();
 
       return editor.resetAdjustments();
