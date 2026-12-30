@@ -1,0 +1,32 @@
+{
+  "id": "export",
+  "version": 1,
+  "commands": [
+    {
+      "id": "export-photo",
+      "action": "exportPhoto",
+      "phrases": [
+        "export photo",
+        "save photo",
+        "download image"
+      ]
+    },
+    {
+      "id": "export-video",
+      "action": "exportVideo",
+      "phrases": [
+        "export video",
+        "save video",
+        "render video"
+      ]
+    },
+    {
+      "id": "export-project",
+      "action": "exportProject",
+      "phrases": [
+        "save project",
+        "export project"
+      ]
+    }
+  ]
+}
