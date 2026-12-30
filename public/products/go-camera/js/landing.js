@@ -39,13 +39,6 @@ const Recognition =
 
 /* PURCHASE CONFIGURATION */
 
-/*
- * Replace this empty value with your real
- * HTTPS checkout or product purchase URL.
- *
- * Do not use a placeholder checkout URL.
- */
-
 const PURCHASE_URL = "";
 
 function configurePurchase() {
@@ -58,15 +51,26 @@ function configurePurchase() {
       link.href = PURCHASE_URL;
     });
 
-    button.href = PURCHASE_URL;
-    purchaseStatus.textContent = "Secure purchase link available.";
-  } else {
-    purchaseStatus.textContent =
-      "Purchase link coming soon. Go Camera is being prepared for release.";
+    if (button) {
+      button.href = PURCHASE_URL;
+      button.removeAttribute("aria-disabled");
+    }
 
-    button.textContent = "Purchase Coming Soon";
-    button.removeAttribute("href");
-    button.setAttribute("aria-disabled", "true");
+    if (purchaseStatus) {
+      purchaseStatus.textContent =
+        "Secure purchase link available.";
+    }
+  } else {
+    if (purchaseStatus) {
+      purchaseStatus.textContent =
+        "Purchase link coming soon. Go Camera is being prepared for release.";
+    }
+
+    if (button) {
+      button.textContent = "Purchase Coming Soon";
+      button.removeAttribute("href");
+      button.setAttribute("aria-disabled", "true");
+    }
 
     links.forEach(link => {
       link.href = "#purchase";
@@ -77,18 +81,37 @@ function configurePurchase() {
 /* STATUS */
 
 function setStatus(text) {
-  status.textContent = text;
+  if (status) {
+    status.textContent = text;
+  }
 }
 
 function updateButtons() {
   const active = Boolean(stream);
 
-  activateButton.disabled = active || activating;
-  photoButton.disabled = !active || recording;
-  recordButton.disabled = !active || recording;
-  stopButton.disabled = !recording;
-  closeButton.disabled = !active || recording;
-  recordingIndicator.hidden = !recording;
+  if (activateButton) {
+    activateButton.disabled = active || activating;
+  }
+
+  if (photoButton) {
+    photoButton.disabled = !active || recording;
+  }
+
+  if (recordButton) {
+    recordButton.disabled = !active || recording;
+  }
+
+  if (stopButton) {
+    stopButton.disabled = !recording;
+  }
+
+  if (closeButton) {
+    closeButton.disabled = !active || recording;
+  }
+
+  if (recordingIndicator) {
+    recordingIndicator.hidden = !recording;
+  }
 }
 
 /* CAMERA */
@@ -97,12 +120,15 @@ async function activateCamera() {
   if (stream || activating) return;
 
   if (!navigator.mediaDevices?.getUserMedia) {
-    setStatus("Camera access requires HTTPS and a supported browser.");
+    setStatus(
+      "Camera access requires HTTPS and a supported browser."
+    );
     return;
   }
 
   activating = true;
   updateButtons();
+
   setStatus("Requesting camera and microphone access...");
 
   try {
@@ -120,7 +146,10 @@ async function activateCamera() {
 
     await preview.play();
 
-    setStatus("Camera ready. Try a voice command or a button.");
+    setStatus(
+      "Camera ready. Try a voice command or a button."
+    );
+
     startVoice();
   } catch (error) {
     if (stream) {
@@ -158,7 +187,10 @@ function deactivateCamera() {
   preview.hidden = true;
   placeholder.hidden = false;
 
-  setStatus("Camera closed. Activate Demo to try again.");
+  setStatus(
+    "Camera closed. Activate Demo to try again."
+  );
+
   updateButtons();
 }
 
@@ -189,8 +221,15 @@ function displayCapture(blob, type) {
   captureResult.append(media);
 
   downloadLink.href = captureURL;
+
+  const extension = type === "photo"
+    ? "jpg"
+    : blob.type.includes("mp4")
+      ? "mp4"
+      : "webm";
+
   downloadLink.download =
-    `go-camera-demo-${Date.now()}.${type === "photo" ? "jpg" : "webm"}`;
+    `go-camera-demo-${Date.now()}.${extension}`;
 
   results.hidden = false;
 }
@@ -208,7 +247,14 @@ function takePhoto() {
   canvas.height = preview.videoHeight;
 
   const context = canvas.getContext("2d");
-  context.drawImage(preview, 0, 0);
+
+  context.drawImage(
+    preview,
+    0,
+    0,
+    canvas.width,
+    canvas.height
+  );
 
   canvas.toBlob(blob => {
     if (!blob) {
@@ -217,7 +263,10 @@ function takePhoto() {
     }
 
     displayCapture(blob, "photo");
-    setStatus("Photo captured. You can download it below.");
+
+    setStatus(
+      "Photo captured. You can download it below."
+    );
   }, "image/jpeg", 0.92);
 }
 
@@ -227,7 +276,9 @@ function startRecording() {
   if (!stream || recording) return;
 
   if (typeof MediaRecorder === "undefined") {
-    setStatus("Video recording is unsupported in this browser.");
+    setStatus(
+      "Video recording is unsupported in this browser."
+    );
     return;
   }
 
@@ -250,7 +301,9 @@ function startRecording() {
     chunks = [];
 
     recorder.ondataavailable = event => {
-      if (event.data.size > 0) chunks.push(event.data);
+      if (event.data.size > 0) {
+        chunks.push(event.data);
+      }
     };
 
     recorder.onstop = () => {
@@ -263,7 +316,9 @@ function startRecording() {
 
       if (blob.size) {
         displayCapture(blob, "video");
-        setStatus("Video captured. Download it below.");
+        setStatus(
+          "Video captured. Download it below."
+        );
       } else {
         setStatus("No video data was captured.");
       }
@@ -278,10 +333,15 @@ function startRecording() {
     recorder.start(1000);
     recording = true;
 
-    setStatus("Recording video. Say Stop Recording to finish.");
+    setStatus(
+      "Recording video. Say Stop Recording to finish."
+    );
+
     updateButtons();
   } catch (error) {
-    setStatus(error.message || "Unable to record video.");
+    setStatus(
+      error.message || "Unable to record video."
+    );
   }
 }
 
@@ -329,14 +389,18 @@ function handleVoiceCommand(transcript) {
   if (handler) {
     handler();
   } else {
-    setStatus(`Heard: "${transcript}". Try a listed demo command.`);
+    setStatus(
+      `Heard: "${transcript}". Try a listed demo command.`
+    );
   }
 }
 
 function startVoice() {
   if (!Recognition || recognitionEnabled) {
     if (!Recognition) {
-      setStatus("Camera ready. Voice recognition is unavailable here; use the buttons.");
+      setStatus(
+        "Camera ready. Voice recognition is unavailable here; use the buttons."
+      );
     }
     return;
   }
@@ -347,10 +411,16 @@ function startVoice() {
   recognition.interimResults = false;
 
   recognition.onresult = event => {
-    for (let i = event.resultIndex; i < event.results.length; i++) {
+    for (
+      let i = event.resultIndex;
+      i < event.results.length;
+      i++
+    ) {
       if (!event.results[i].isFinal) continue;
 
-      const transcript = event.results[i][0].transcript.trim();
+      const transcript =
+        event.results[i][0].transcript.trim();
+
       handleVoiceCommand(transcript);
     }
   };
@@ -361,7 +431,10 @@ function startVoice() {
       event.error === "service-not-allowed"
     ) {
       recognitionEnabled = false;
-      setStatus("Voice recognition permission unavailable. Use the buttons.");
+
+      setStatus(
+        "Voice recognition permission unavailable. Use the buttons."
+      );
     }
   };
 
@@ -370,7 +443,10 @@ function startVoice() {
       try {
         recognition.start();
       } catch (error) {
-        console.warn("[Go Camera Demo] Voice restart:", error);
+        console.warn(
+          "[Go Camera Demo] Voice restart:",
+          error
+        );
       }
     }
   };
@@ -381,7 +457,11 @@ function startVoice() {
     recognition.start();
   } catch (error) {
     recognitionEnabled = false;
-    console.warn("[Go Camera Demo] Voice start:", error);
+
+    console.warn(
+      "[Go Camera Demo] Voice start:",
+      error
+    );
   }
 }
 
@@ -398,6 +478,8 @@ function stopVoice() {
 /* SHARING */
 
 async function sharePage() {
+  const shareStatus = $("shareStatus");
+
   const data = {
     title: "Go Camera by Go Time Software",
     text: "Check out Go Camera. Hands-free capture for moments when tapping Record gets in the way.",
@@ -407,10 +489,131 @@ async function sharePage() {
   try {
     if (navigator.share) {
       await navigator.share(data);
-      $("shareStatus").textContent = "Thanks for sharing Go Camera!";
+
+      if (shareStatus) {
+        shareStatus.textContent =
+          "Thanks for sharing Go Camera!";
+      }
     } else {
       await copyPageLink();
     }
   } catch (error) {
     if (error.name !== "AbortError") {
-      $("shareStatus").
+      console.error(
+        "[Go Camera Demo] Share failed:",
+        error
+      );
+
+      if (shareStatus) {
+        shareStatus.textContent =
+          "Sharing unavailable. Try copying the page link.";
+      }
+    }
+  }
+}
+
+/* COPY PAGE LINK */
+
+async function copyPageLink() {
+  const shareStatus = $("shareStatus");
+  const url = window.location.href;
+
+  try {
+    if (!navigator.clipboard?.writeText) {
+      throw new Error(
+        "Clipboard access is unavailable."
+      );
+    }
+
+    await navigator.clipboard.writeText(url);
+
+    if (shareStatus) {
+      shareStatus.textContent =
+        "Page link copied!";
+    }
+
+    return true;
+  } catch (error) {
+    console.error(
+      "[Go Camera Demo] Copy failed:",
+      error
+    );
+
+    if (shareStatus) {
+      shareStatus.textContent =
+        "Could not copy the page link.";
+    }
+
+    return false;
+  }
+}
+
+/* BUTTON CONNECTIONS */
+
+activateButton?.addEventListener(
+  "click",
+  () => {
+    activateCamera().catch(error => {
+      setStatus(error.message);
+    });
+  }
+);
+
+photoButton?.addEventListener(
+  "click",
+  takePhoto
+);
+
+recordButton?.addEventListener(
+  "click",
+  startRecording
+);
+
+stopButton?.addEventListener(
+  "click",
+  stopRecording
+);
+
+closeButton?.addEventListener(
+  "click",
+  deactivateCamera
+);
+
+$("shareButton")?.addEventListener(
+  "click",
+  () => {
+    sharePage().catch(console.error);
+  }
+);
+
+$("copyLinkButton")?.addEventListener(
+  "click",
+  () => {
+    copyPageLink().catch(console.error);
+  }
+);
+
+/* PAGE INITIALIZATION */
+
+configurePurchase();
+updateButtons();
+
+/* CLEANUP */
+
+window.addEventListener("pagehide", () => {
+  stopVoice();
+
+  if (recorder && recorder.state !== "inactive") {
+    recorder.stop();
+  }
+
+  if (stream) {
+    stream.getTracks().forEach(track => track.stop());
+    stream = null;
+  }
+
+  if (captureURL) {
+    URL.revokeObjectURL(captureURL);
+    captureURL = null;
+  }
+});
