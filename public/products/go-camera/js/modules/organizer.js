@@ -4,10 +4,8 @@
  *
  * Favorites, categories and media organization.
  *
- * Performs confirmed media deletion when called
- * by the Gallery.
- *
- * Does not create confirmation prompts.
+ * Supports spoken deletion confirmation.
+ * Actual deletion remains controlled by Gallery.
  */
 
 import { goStorage } from "./storage.js";
@@ -112,6 +110,42 @@ export class GoOrganizer {
     }
 
     return results;
+  }
+
+  /* SPOKEN DELETION CONFIRMATION */
+
+  static speakDeleteConfirmation(count = 1) {
+    if (
+      typeof window === "undefined" ||
+      !("speechSynthesis" in window) ||
+      typeof SpeechSynthesisUtterance === "undefined"
+    ) {
+      return false;
+    }
+
+    const total = Math.max(
+      1,
+      Number(count) || 1
+    );
+
+    const question = total === 1
+      ? "Do you want to permanently delete this file? Say yes to delete or no to keep it."
+      : `Do you want to permanently delete these ${total} files? Say yes to delete or no to keep them.`;
+
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(
+      question
+    );
+
+    utterance.lang = "en-US";
+    utterance.rate = 0.95;
+    utterance.pitch = 1;
+    utterance.volume = 1;
+
+    window.speechSynthesis.speak(utterance);
+
+    return true;
   }
 
   /* CONFIRMED BULK DELETION */
