@@ -1,0 +1,32 @@
+{
+  "id": "audio",
+  "name": "Go Time Studio Audio Actions",
+  "version": 1,
+  "actions": [
+    {
+      "id": "muteAudio",
+      "handler": "muteAudio",
+      "description": "Mute the video audio."
+    },
+    {
+      "id": "unmuteAudio",
+      "handler": "unmuteAudio",
+      "description": "Unmute the video audio."
+    },
+    {
+      "id": "setVolume",
+      "handler": "setVolume",
+      "description": "Set audio volume."
+    },
+    {
+      "id": "audioFadeIn",
+      "handler": "audioFadeIn",
+      "description": "Apply an audio fade-in."
+    },
+    {
+      "id": "audioFadeOut",
+      "handler": "audioFadeOut",
+      "description": "Apply an audio fade-out."
+    }
+  ]
+}
