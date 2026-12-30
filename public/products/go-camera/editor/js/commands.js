@@ -1,0 +1,158 @@
+/**
+ * GO TIME STUDIO - COMMAND LOADER
+ * Go Time Software
+ *
+ * Loads voice commands from JSON modules.
+ * Matches exact phrases and typed parameters.
+ * No hardcoded spoken commands.
+ */
+
+const BASE_PATH = "/products/go-camera/editor/data/commands/";
+
+function normalize(text) {
+  return String(text || "")
+    .toLowerCase()
+    .replace(/[.,!?;:]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function compilePhrase(phrase) {
+  const parameters = [];
+  const parts = String(phrase).split(/(\{[a-zA-Z]\w*\})/g);
+
+  const pattern = parts.map(part => {
+    const match = /^\{([a-zA-Z]\w*)\}$/.exec(part);
+
+    if (match) {
+      parameters.push(match[1]);
+      return "(.+?)";
+    }
+
+    return escapeRegex(normalize(part));
+  }).join("");
+
+  return {
+    regex: new RegExp(`^${pattern}$`, "i"),
+    parameters
+  };
+}
+
+function convertParameter(value, type) {
+  if (type === "number") {
+    const number = Number(value);
+
+    if (!Number.isFinite(number)) {
+      return null;
+    }
+
+    return number;
+  }
+
+  return value;
+}
+
+async function loadJSON(path) {
+  const response = await fetch(path, {
+    cache: "no-store"
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Could not load Studio commands: ${path}`
+    );
+  }
+
+  return response.json();
+}
+
+export async function loadStudioCommands() {
+  const manifest = await loadJSON(
+    `${BASE_PATH}manifest.json`
+  );
+
+  if (!Array.isArray(manifest.modules)) {
+    throw new Error(
+      "Invalid Studio command manifest."
+    );
+  }
+
+  const commands = [];
+
+  for (const entry of manifest.modules) {
+    if (!entry.enabled) continue;
+
+    const module = await loadJSON(
+      `${BASE_PATH}${entry.file}`
+    );
+
+    if (!Array.isArray(module.commands)) {
+      throw new Error(
+        `Invalid command module: ${entry.id}`
+      );
+    }
+
+    for (const command of module.commands) {
+      for (const phrase of command.phrases || []) {
+        const compiled = compilePhrase(phrase);
+
+        commands.push({
+          id: command.id,
+          action: command.action,
+          phrase,
+          regex: compiled.regex,
+          parameters: compiled.parameters,
+          parameterTypes: command.parameters || {},
+          module: entry.id
+        });
+      }
+    }
+  }
+
+  return commands;
+}
+
+export function matchStudioCommand(
+  transcript,
+  commands = []
+) {
+  const spoken = normalize(transcript);
+
+  for (const command of commands) {
+    const match = command.regex.exec(spoken);
+
+    if (!match) continue;
+
+    const values = {};
+    let valid = true;
+
+    command.parameters.forEach((name, index) => {
+      const value = convertParameter(
+        match[index + 1],
+        command.parameterTypes[name]
+      );
+
+      if (value === null) {
+        valid = false;
+      }
+
+      values[name] = value;
+    });
+
+    if (!valid) continue;
+
+    return {
+      id: command.id,
+      action: command.action,
+      ...values,
+      module: command.module,
+      transcript
+    };
+  }
+
+  return null;
+}
