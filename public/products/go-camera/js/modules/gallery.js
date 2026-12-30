@@ -4,7 +4,7 @@
  *
  * Gallery UI, selection, date views, media viewer,
  * downloads, sharing, confirmed deletion,
- * and Go Time Studio handoff.
+ * and Go Time Studio multi-media handoff.
  *
  * Category definitions live in categories.js.
  * Voice commands live in JSON/action modules.
@@ -17,6 +17,9 @@ import { getCategories } from "./categories.js";
 
 const STUDIO_PATH = "/products/go-camera/editor/";
 const STUDIO_MEDIA_KEY = "go-time-studio-media";
+
+const MAX_EDIT_PHOTOS = 4;
+const MAX_EDIT_VIDEOS = 2;
 
 export class GoGallery {
   constructor(container) {
@@ -65,7 +68,9 @@ export class GoGallery {
   }
 
   setStatus(text) {
-    if (this.status) this.status.textContent = text;
+    if (this.status) {
+      this.status.textContent = text;
+    }
   }
 
   createButton(text, className, callback) {
@@ -79,7 +84,10 @@ export class GoGallery {
 
   getURL(item) {
     if (!this.urls.has(item.id)) {
-      this.urls.set(item.id, URL.createObjectURL(item.blob));
+      this.urls.set(
+        item.id,
+        URL.createObjectURL(item.blob)
+      );
     }
 
     return this.urls.get(item.id);
@@ -122,7 +130,10 @@ export class GoGallery {
     if (!raw) return null;
 
     const date = new Date(raw);
-    return Number.isNaN(date.getTime()) ? null : date;
+
+    return Number.isNaN(date.getTime())
+      ? null
+      : date;
   }
 
   getDateKey(item) {
@@ -139,8 +150,12 @@ export class GoGallery {
 
   getFilteredItems() {
     let items = this.items.filter(item => {
-      if (this.filter === "favorites") return Boolean(item.favorite);
-      return this.filter === "all" || item.type === this.filter;
+      if (this.filter === "favorites") {
+        return Boolean(item.favorite);
+      }
+
+      return this.filter === "all" ||
+        item.type === this.filter;
     });
 
     if (this.categoryFilter !== "all") {
@@ -150,7 +165,10 @@ export class GoGallery {
     }
 
     if (this.recentIds) {
-      items = items.filter(item => this.recentIds.includes(item.id));
+      items = items.filter(item =>
+        this.recentIds.includes(item.id)
+      );
+
       items.sort((a, b) =>
         this.recentIds.indexOf(a.id) -
         this.recentIds.indexOf(b.id)
@@ -176,7 +194,9 @@ export class GoGallery {
   }
 
   getSelectedItems() {
-    return this.items.filter(item => this.selected.has(item.id));
+    return this.items.filter(item =>
+      this.selected.has(item.id)
+    );
   }
 
   /* NAVIGATION */
@@ -185,7 +205,8 @@ export class GoGallery {
     const parent = this.container?.parentElement;
     if (!parent) return;
 
-    const nav = parent.querySelector(".go-gallery-navigation") ||
+    const nav =
+      parent.querySelector(".go-gallery-navigation") ||
       document.createElement("nav");
 
     nav.className = "go-gallery-navigation";
@@ -200,7 +221,8 @@ export class GoGallery {
       ["favorites", "Favorites"]
     ]) {
       const button = this.createButton(
-        label, "go-gallery-tab",
+        label,
+        "go-gallery-tab",
         () => this.setFilter(filter)
       );
 
@@ -219,7 +241,8 @@ export class GoGallery {
     const parent = this.container?.parentElement;
     if (!parent) return;
 
-    const bar = parent.querySelector(".go-gallery-view-toolbar") ||
+    const bar =
+      parent.querySelector(".go-gallery-view-toolbar") ||
       document.createElement("div");
 
     bar.className = "go-gallery-view-toolbar";
@@ -230,7 +253,8 @@ export class GoGallery {
       ["date", "By Date"]
     ]) {
       const button = this.createButton(
-        label, "go-gallery-action",
+        label,
+        "go-gallery-action",
         () => this.setViewMode(mode)
       );
 
@@ -242,9 +266,9 @@ export class GoGallery {
     select.className = "go-gallery-category-filter";
     select.setAttribute("aria-label", "Filter by category");
 
-    select.addEventListener("change", () =>
-      this.setCategoryFilter(select.value)
-    );
+    select.addEventListener("change", () => {
+      this.setCategoryFilter(select.value);
+    });
 
     bar.append(select);
 
@@ -257,19 +281,33 @@ export class GoGallery {
   }
 
   updateNavigation() {
-    this.navigation?.querySelectorAll("[data-filter]").forEach(button => {
-      const active = button.dataset.filter === this.filter;
-      button.classList.toggle("active", active);
-      button.setAttribute("aria-pressed", String(active));
-    });
+    this.navigation
+      ?.querySelectorAll("[data-filter]")
+      .forEach(button => {
+        const active =
+          button.dataset.filter === this.filter;
+
+        button.classList.toggle("active", active);
+        button.setAttribute(
+          "aria-pressed",
+          String(active)
+        );
+      });
   }
 
   updateViewToolbar() {
-    this.viewToolbar?.querySelectorAll("[data-view]").forEach(button => {
-      const active = button.dataset.view === this.viewMode;
-      button.classList.toggle("active", active);
-      button.setAttribute("aria-pressed", String(active));
-    });
+    this.viewToolbar
+      ?.querySelectorAll("[data-view]")
+      .forEach(button => {
+        const active =
+          button.dataset.view === this.viewMode;
+
+        button.classList.toggle("active", active);
+        button.setAttribute(
+          "aria-pressed",
+          String(active)
+        );
+      });
 
     if (!this.categorySelect) return;
 
@@ -283,11 +321,24 @@ export class GoGallery {
 
     for (const category of ["all", ...categories]) {
       const option = document.createElement("option");
+
       option.value = category;
-      option.textContent = category === "all"
-        ? "All Categories"
-        : category;
+      option.textContent =
+        category === "all"
+          ? "All Categories"
+          : category;
+
       this.categorySelect.append(option);
+    }
+
+    const exists = [
+      ...this.categorySelect.options
+    ].some(option =>
+      option.value === this.categoryFilter
+    );
+
+    if (!exists) {
+      this.categoryFilter = "all";
     }
 
     this.categorySelect.value = this.categoryFilter;
@@ -306,12 +357,15 @@ export class GoGallery {
 
     this.viewMode = mode;
     this.render();
+
     return mode;
   }
 
   setCategoryFilter(category) {
     this.categoryFilter = category || "all";
     this.render();
+
+    return this.categoryFilter;
   }
 
   showPhotosByDate() {
@@ -327,6 +381,7 @@ export class GoGallery {
   showAllGrid() {
     this.setFilter("all");
     this.categoryFilter = "all";
+
     return this.setViewMode("grid");
   }
 
@@ -336,41 +391,57 @@ export class GoGallery {
     const parent = this.container?.parentElement;
     if (!parent) return;
 
-    const bar = parent.querySelector(".go-gallery-bulk-toolbar") ||
+    const bar =
+      parent.querySelector(".go-gallery-bulk-toolbar") ||
       document.createElement("div");
 
     bar.className = "go-gallery-bulk-toolbar";
     bar.replaceChildren();
 
     this.selectButton = this.createButton(
-      "Select", "go-gallery-action",
+      "Select",
+      "go-gallery-action",
       () => this.toggleSelectionMode()
     );
 
     this.selectAllButton = this.createButton(
-      "Select All", "go-gallery-action",
+      "Select All",
+      "go-gallery-action",
       () => this.selectAll()
     );
 
     this.clearButton = this.createButton(
-      "Clear", "go-gallery-action",
+      "Clear",
+      "go-gallery-action",
       () => this.clearSelection()
     );
 
+    this.editButton = this.createButton(
+      "Edit in Studio",
+      "go-gallery-action go-edit-btn",
+      () => this.editSelected()
+        .catch(error => this.report(error))
+    );
+
     this.shareButton = this.createButton(
-      "Share", "go-gallery-action",
-      () => this.shareSelected().catch(error => this.report(error))
+      "Share",
+      "go-gallery-action",
+      () => this.shareSelected()
+        .catch(error => this.report(error))
     );
 
     this.downloadButton = this.createButton(
-      "Download", "go-gallery-action",
+      "Download",
+      "go-gallery-action",
       () => this.downloadSelected()
         .catch(error => this.report(error))
     );
 
     this.deleteButton = this.createButton(
-      "Delete", "go-gallery-action go-delete-btn",
-      () => this.deleteSelected().catch(error => this.report(error))
+      "Delete",
+      "go-gallery-action go-delete-btn",
+      () => this.deleteSelected()
+        .catch(error => this.report(error))
     );
 
     this.status = document.createElement("span");
@@ -382,6 +453,7 @@ export class GoGallery {
       this.selectButton,
       this.selectAllButton,
       this.clearButton,
+      this.editButton,
       this.shareButton,
       this.downloadButton,
       this.deleteButton,
@@ -404,21 +476,32 @@ export class GoGallery {
     this.selectButton.textContent =
       this.selectionMode ? "Done" : "Select";
 
-    this.selectButton.classList.toggle("active", this.selectionMode);
+    this.selectButton.classList.toggle(
+      "active",
+      this.selectionMode
+    );
+
     this.selectButton.disabled = this.busy;
 
     for (const button of [
       this.selectAllButton,
       this.clearButton,
+      this.editButton,
       this.shareButton,
       this.downloadButton,
       this.deleteButton
     ]) {
       button.hidden = !this.selectionMode;
-      button.disabled = this.busy || (
-        [this.shareButton, this.downloadButton, this.deleteButton]
-          .includes(button) && count === 0
-      );
+      button.disabled = this.busy;
+    }
+
+    for (const button of [
+      this.editButton,
+      this.shareButton,
+      this.downloadButton,
+      this.deleteButton
+    ]) {
+      button.disabled ||= count === 0;
     }
 
     this.status.textContent = this.selectionMode
@@ -432,7 +515,10 @@ export class GoGallery {
     if (this.busy) return false;
 
     this.selectionMode = !this.selectionMode;
-    if (!this.selectionMode) this.selected.clear();
+
+    if (!this.selectionMode) {
+      this.selected.clear();
+    }
 
     this.render();
     return this.selectionMode;
@@ -441,8 +527,11 @@ export class GoGallery {
   toggleSelected(id) {
     if (this.busy) return false;
 
-    if (this.selected.has(id)) this.selected.delete(id);
-    else this.selected.add(id);
+    if (this.selected.has(id)) {
+      this.selected.delete(id);
+    } else {
+      this.selected.add(id);
+    }
 
     this.render();
     return true;
@@ -451,9 +540,13 @@ export class GoGallery {
   selectAll() {
     if (this.busy) return false;
 
-    this.getVisibleItems().forEach(item => this.selected.add(item.id));
+    this.getVisibleItems().forEach(item => {
+      this.selected.add(item.id);
+    });
+
     this.selectionMode = true;
     this.render();
+
     return true;
   }
 
@@ -462,13 +555,21 @@ export class GoGallery {
 
     this.selected.clear();
     this.render();
+
     return true;
   }
 
   selectByNumber(number, type = null) {
-    const item = this.getVisibleItems(type)[Number(number) - 1];
+    const index = Number(number) - 1;
+    const item = this.getVisibleItems(type)[index];
 
-    if (!item || this.busy) return false;
+    if (
+      !Number.isInteger(index) ||
+      !item ||
+      this.busy
+    ) {
+      return false;
+    }
 
     this.selected.add(item.id);
     this.selectionMode = true;
@@ -478,9 +579,81 @@ export class GoGallery {
     return item.id;
   }
 
+  selectByNumbers(numbers, type = null) {
+    if (!Array.isArray(numbers) || this.busy) {
+      return false;
+    }
+
+    const visible = this.getVisibleItems(type);
+    const indexes = [...new Set(numbers.map(Number))];
+
+    if (
+      !indexes.length ||
+      indexes.some(number =>
+        !Number.isInteger(number) ||
+        number < 1 ||
+        number > visible.length
+      )
+    ) {
+      throw new Error(
+        "One or more media numbers are unavailable."
+      );
+    }
+
+    const ids = indexes.map(number =>
+      visible[number - 1].id
+    );
+
+    for (const id of ids) {
+      this.selected.add(id);
+    }
+
+    this.selectionMode = true;
+    this.render();
+
+    this.setStatus(
+      `${ids.length} media item(s) selected`
+    );
+
+    return ids;
+  }
+
+  selectRange(start, end, type = null) {
+    const first = Number(start);
+    const last = Number(end);
+
+    if (
+      !Number.isInteger(first) ||
+      !Number.isInteger(last) ||
+      first < 1 ||
+      last < first ||
+      last - first + 1 > 1000
+    ) {
+      throw new Error(
+        "Invalid media selection range."
+      );
+    }
+
+    const numbers = [];
+
+    for (
+      let number = first;
+      number <= last;
+      number++
+    ) {
+      numbers.push(number);
+    }
+
+    return this.selectByNumbers(numbers, type);
+  }
+
   async openByNumber(number, type = null) {
-    const item = this.getVisibleItems(type)[Number(number) - 1];
-    if (!item) return false;
+    const index = Number(number) - 1;
+    const item = this.getVisibleItems(type)[index];
+
+    if (!Number.isInteger(index) || !item) {
+      return false;
+    }
 
     await this.openItem(item.id);
     return true;
@@ -488,7 +661,10 @@ export class GoGallery {
 
   async openSelected() {
     const items = this.getSelectedItems();
-    if (items.length !== 1) return false;
+
+    if (items.length !== 1) {
+      return false;
+    }
 
     await this.openItem(items[0].id);
     return true;
@@ -504,9 +680,16 @@ export class GoGallery {
 
     if (!panel) return false;
 
+    const multiplier =
+      direction === "up" ? -1 : 1;
+
+    const distance = Math.max(
+      100,
+      panel.clientHeight * Number(amount || 0.75)
+    );
+
     panel.scrollBy({
-      top: (direction === "up" ? -1 : 1) *
-        Math.max(100, panel.clientHeight * Number(amount || 0.75)),
+      top: multiplier * distance,
       behavior: "smooth"
     });
 
@@ -518,13 +701,19 @@ export class GoGallery {
   async load() {
     this.items = await goStorage.getAll();
 
-    const valid = new Set(this.items.map(item => item.id));
+    const valid = new Set(
+      this.items.map(item => item.id)
+    );
+
     for (const id of this.selected) {
-      if (!valid.has(id)) this.selected.delete(id);
+      if (!valid.has(id)) {
+        this.selected.delete(id);
+      }
     }
 
     this.cleanupURLs();
     this.render();
+
     return this.items;
   }
 
@@ -572,15 +761,22 @@ export class GoGallery {
 
   createMediaCard(item, number) {
     const card = this.createButton(
-      "", "gallery-item",
+      "",
+      "gallery-item",
       () => this.selectionMode
         ? this.toggleSelected(item.id)
-        : this.openItem(item.id).catch(error => this.report(error))
+        : this.openItem(item.id)
+          .catch(error => this.report(error))
     );
 
     card.dataset.mediaId = String(item.id);
     card.dataset.type = item.type;
-    card.classList.toggle("selected", this.selected.has(item.id));
+
+    card.classList.toggle(
+      "selected",
+      this.selected.has(item.id)
+    );
+
     card.setAttribute(
       "aria-label",
       `${item.type} ${number}: ${item.name || "Untitled"}`
@@ -592,13 +788,19 @@ export class GoGallery {
 
     const label = document.createElement("span");
     label.className = "gallery-label";
-    label.textContent = item.type === "video"
-      ? "▶ Video"
-      : item.type === "audio"
-        ? "♫ Voice Note"
-        : "Photo";
 
-    card.append(this.createPreview(item), numberLabel, label);
+    label.textContent =
+      item.type === "video"
+        ? "▶ Video"
+        : item.type === "audio"
+          ? "♫ Voice Note"
+          : "Photo";
+
+    card.append(
+      this.createPreview(item),
+      numberLabel,
+      label
+    );
 
     if (item.favorite) {
       const star = document.createElement("span");
@@ -629,9 +831,12 @@ export class GoGallery {
     }
 
     if (this.viewMode === "grid") {
-      items.forEach((item, index) =>
-        this.container.append(this.createMediaCard(item, index + 1))
-      );
+      items.forEach((item, index) => {
+        this.container.append(
+          this.createMediaCard(item, index + 1)
+        );
+      });
+
       return;
     }
 
@@ -639,8 +844,15 @@ export class GoGallery {
 
     items.forEach((item, index) => {
       const date = this.getDateKey(item);
-      if (!groups.has(date)) groups.set(date, []);
-      groups.get(date).push({ item, number: index + 1 });
+
+      if (!groups.has(date)) {
+        groups.set(date, []);
+      }
+
+      groups.get(date).push({
+        item,
+        number: index + 1
+      });
     });
 
     for (const [date, group] of groups) {
@@ -655,7 +867,12 @@ export class GoGallery {
       grid.className = "gallery-date-grid";
 
       for (const entry of group) {
-        grid.append(this.createMediaCard(entry.item, entry.number));
+        grid.append(
+          this.createMediaCard(
+            entry.item,
+            entry.number
+          )
+        );
       }
 
       section.append(heading, grid);
@@ -666,15 +883,19 @@ export class GoGallery {
   /* CONFIRMED DELETION */
 
   notifyPending() {
-    this.onPendingDeleteChange?.(Boolean(this.pendingDelete?.length));
+    this.onPendingDeleteChange?.(
+      Boolean(this.pendingDelete?.length)
+    );
   }
 
   clearDeletePrompt() {
     clearTimeout(this.confirmationTimer);
     this.confirmationTimer = null;
+
     this.confirmationElement?.remove();
     this.confirmationElement = null;
     this.pendingDelete = null;
+
     this.notifyPending();
   }
 
@@ -703,12 +924,15 @@ export class GoGallery {
       : `Permanently delete ${valid.length} files?`;
 
     const yes = this.createButton(
-      "Yes, Delete", "go-delete-btn",
-      () => this.confirmPendingDelete().catch(error => this.report(error))
+      "Yes, Delete",
+      "go-delete-btn",
+      () => this.confirmPendingDelete()
+        .catch(error => this.report(error))
     );
 
     const no = this.createButton(
-      "No, Keep", "go-gallery-action",
+      "No, Keep",
+      "go-gallery-action",
       () => this.cancelPendingDelete()
     );
 
@@ -717,6 +941,7 @@ export class GoGallery {
     document.body.append(overlay);
 
     this.confirmationElement = overlay;
+
     this.confirmationTimer = setTimeout(
       () => this.cancelPendingDelete(),
       this.confirmationTimeout
@@ -727,19 +952,29 @@ export class GoGallery {
   }
 
   async confirmPendingDelete() {
-    if (!this.pendingDelete || this.busy) return false;
+    if (!this.pendingDelete || this.busy) {
+      return false;
+    }
 
     const ids = [...this.pendingDelete];
+
     this.clearDeletePrompt();
     this.busy = true;
 
     try {
       await GoOrganizer.deleteMany(ids);
-      ids.forEach(id => this.selected.delete(id));
+
+      ids.forEach(id => {
+        this.selected.delete(id);
+      });
 
       this.closeViewer();
       await this.load();
-      this.setStatus(`${ids.length} file(s) deleted`);
+
+      this.setStatus(
+        `${ids.length} file(s) deleted`
+      );
+
       return true;
     } finally {
       this.busy = false;
@@ -774,7 +1009,10 @@ export class GoGallery {
     link.click();
     link.remove();
 
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    setTimeout(
+      () => URL.revokeObjectURL(url),
+      60000
+    );
   }
 
   async downloadSelected() {
@@ -805,46 +1043,106 @@ export class GoGallery {
       return;
     }
 
-    await navigator.share({ files, title: "Go Camera Media" });
+    await navigator.share({
+      files,
+      title: "Go Camera Media"
+    });
   }
 
-  /* STUDIO HANDOFF */
+  /* GO TIME STUDIO HANDOFF */
 
-  async editItem(id) {
-    const item = await goStorage.get(id);
-
-    if (!item || !(item.blob instanceof Blob)) {
-      throw new Error("Media unavailable for editing.");
+  async editItems(ids = []) {
+    if (!Array.isArray(ids) || !ids.length) {
+      throw new Error(
+        "Select photos or videos to edit."
+      );
     }
 
-    if (!["photo", "video"].includes(item.type)) {
-      throw new Error("Only photos and videos can be edited.");
+    const uniqueIds = [...new Set(ids)];
+    const items = [];
+
+    for (const id of uniqueIds) {
+      const item = await goStorage.get(id);
+
+      if (!item || !(item.blob instanceof Blob)) {
+        throw new Error(
+          "One or more selected media files are unavailable."
+        );
+      }
+
+      items.push(item);
     }
+
+    const types = new Set(
+      items.map(item => item.type)
+    );
+
+    if (types.size !== 1) {
+      throw new Error(
+        "Select photos or videos, not both, for one editing session."
+      );
+    }
+
+    const type = items[0].type;
+
+    if (!["photo", "video"].includes(type)) {
+      throw new Error(
+        "Only photos and videos can be edited."
+      );
+    }
+
+    const maximum =
+      type === "photo"
+        ? MAX_EDIT_PHOTOS
+        : MAX_EDIT_VIDEOS;
+
+    if (items.length > maximum) {
+      throw new Error(
+        type === "photo"
+          ? "Go Time Studio supports up to 4 photos per session."
+          : "Go Time Studio supports up to 2 videos per session."
+      );
+    }
+
+    /*
+     * Store media identifiers only.
+     * Original media remains in Go Camera storage.
+     */
+
+    const handoff = {
+      version: 2,
+      type,
+      ids: items.map(item => item.id),
+      names: items.map(item => item.name || "")
+    };
 
     sessionStorage.setItem(
       STUDIO_MEDIA_KEY,
-      JSON.stringify({
-        id: item.id,
-        type: item.type,
-        name: item.name || ""
-      })
+      JSON.stringify(handoff)
     );
 
     window.location.href = STUDIO_PATH;
+
     return true;
   }
 
-  async editSelected() {
-    const items = this.getSelectedItems().filter(item =>
-      ["photo", "video"].includes(item.type)
-    );
+  async editItem(id) {
+    return this.editItems([id]);
+  }
 
-    if (items.length !== 1) {
-      this.setStatus("Select one photo or video to edit.");
+  async editSelected() {
+    const items = this.getSelectedItems();
+
+    if (!items.length) {
+      this.setStatus(
+        "Select photos or videos to edit."
+      );
       return false;
     }
 
-    return this.editItem(items[0].id);
+    return this.editItems(
+      items.map(item => item.id)
+    );
   }
 
   /* FULL-SCREEN VIEWER */
@@ -862,7 +1160,8 @@ export class GoGallery {
     viewer.className = "go-media-viewer";
 
     const close = this.createButton(
-      "✕ Close", "go-viewer-close",
+      "✕ Close",
+      "go-viewer-close",
       () => this.closeViewer()
     );
 
@@ -877,7 +1176,10 @@ export class GoGallery {
     media.src = this.viewerURL;
     media.className = "go-media-full";
 
-    if (item.type === "video" || item.type === "audio") {
+    if (
+      item.type === "video" ||
+      item.type === "audio"
+    ) {
       media.controls = true;
       media.muted = false;
       media.preload = "metadata";
@@ -892,38 +1194,52 @@ export class GoGallery {
     actions.className = "go-media-actions";
 
     const favorite = this.createButton(
-      item.favorite ? "★ Unfavorite" : "☆ Favorite",
+      item.favorite
+        ? "★ Unfavorite"
+        : "☆ Favorite",
       "go-gallery-action",
       async () => {
-        const updated = await GoOrganizer.toggleFavorite(item.id);
+        const updated =
+          await GoOrganizer.toggleFavorite(item.id);
+
         item.favorite = updated.favorite;
-        favorite.textContent = item.favorite
-          ? "★ Unfavorite"
-          : "☆ Favorite";
+
+        favorite.textContent =
+          item.favorite
+            ? "★ Unfavorite"
+            : "☆ Favorite";
+
         await this.load();
       }
     );
 
     const download = this.createButton(
-      "Download", "go-gallery-action",
+      "Download",
+      "go-gallery-action",
       () => this.downloadItem(item)
     );
 
     const remove = this.createButton(
-      "Delete", "go-delete-btn",
+      "Delete",
+      "go-delete-btn",
       () => this.requestDelete([item.id])
     );
 
     actions.append(favorite, download);
 
     if (["photo", "video"].includes(item.type)) {
-      actions.append(this.createButton(
-        "✎ Edit in Studio", "go-gallery-action go-edit-btn",
-        () => this.editItem(item.id).catch(error => this.report(error))
-      ));
+      actions.append(
+        this.createButton(
+          "✎ Edit in Studio",
+          "go-gallery-action go-edit-btn",
+          () => this.editItem(item.id)
+            .catch(error => this.report(error))
+        )
+      );
     }
 
     actions.append(remove);
+
     viewer.append(close, media, actions);
     document.body.append(viewer);
 
@@ -938,7 +1254,8 @@ export class GoGallery {
   }
 
   closeViewer() {
-    this.viewer?.querySelectorAll("audio, video")
+    this.viewer
+      ?.querySelectorAll("audio, video")
       .forEach(media => media.pause());
 
     this.viewer?.remove();
@@ -961,6 +1278,7 @@ export class GoGallery {
     this.navigation?.remove();
     this.viewToolbar?.remove();
     this.toolbar?.remove();
+
     this.container?.replaceChildren();
   }
 }
