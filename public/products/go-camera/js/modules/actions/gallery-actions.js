@@ -3,16 +3,25 @@
  * Go Time Software
  *
  * JSON-driven Gallery actions.
- * Uses existing Gallery, Storage and Organizer modules.
+ *
+ * Supports:
+ * - Photo and video selection
+ * - Numbered media navigation
+ * - Grid and date views
+ * - Gallery scrolling
+ * - Category filtering
+ * - Studio editing
+ * - Favorites
+ * - Downloads and sharing
+ * - Confirmed deletion
  *
  * No hardcoded spoken phrases.
- * No additional modules.
  */
 
 import { goStorage } from "../storage.js";
 import { GoOrganizer } from "../organizer.js";
 
-export function createGalleryActions(context) {
+export function createGalleryActions(context = {}) {
   const {
     gallery,
     showGallery,
@@ -22,10 +31,31 @@ export function createGalleryActions(context) {
 
   let activeId = null;
 
-  /* ACTIVE MEDIA */
+  /* HELPERS */
+
+  function requireGallery() {
+    if (!gallery) {
+      throw new Error("Gallery unavailable.");
+    }
+
+    return gallery;
+  }
+
+  function notify(text) {
+    if (typeof message === "function") {
+      message(text);
+    }
+
+    gallery?.setStatus?.(text);
+  }
 
   function getActiveId() {
-    return activeId || [...gallery.selected][0] || null;
+    return (
+      gallery?.viewerItemId ||
+      activeId ||
+      [...(gallery?.selected || [])][0] ||
+      null
+    );
   }
 
   function setActiveId(id) {
@@ -36,134 +66,197 @@ export function createGalleryActions(context) {
     const id = getActiveId();
 
     if (!id) {
-      throw new Error("Select or open a media file first.");
+      throw new Error(
+        "Select or open a media file first."
+      );
     }
 
     return id;
   }
 
-  /* MEDIA HELPERS */
-
-  function getItems() {
-    return Array.isArray(gallery.items)
-      ? gallery.items
-      : [];
-  }
-
   async function ensureItems() {
-    if (!getItems().length) {
+    requireGallery();
+
+    if (!Array.isArray(gallery.items) ||
+        !gallery.items.length) {
       await refreshGallery();
     }
 
-    return getItems();
+    return gallery.items;
   }
 
-  function photoItems(items) {
-    return items.filter(item => item.type === "photo");
+  function getVisibleItems(type = null) {
+    return requireGallery().getVisibleItems(type);
   }
 
-  function resolvePhoto(items, index) {
-    const photos = photoItems(items);
-    const number = Number(index);
+  function resolveByNumber(number, type = null) {
+    const index = Number(number) - 1;
+    const items = getVisibleItems(type);
 
     if (
-      !Number.isInteger(number) ||
-      number < 1 ||
-      number > photos.length
+      !Number.isInteger(index) ||
+      index < 0 ||
+      index >= items.length
     ) {
-      throw new Error("Photo number is out of range.");
+      throw new Error(
+        `${type || "Media"} number is out of range.`
+      );
     }
 
-    return photos[number - 1];
+    return items[index];
   }
 
-  function selectedPhotoIds(items) {
-    const photoIds = new Set(
-      photoItems(items).map(item => item.id)
+  function getCommandNumber(command = {}) {
+    return (
+      command.index ??
+      command.number ??
+      command.position ??
+      null
     );
-
-    return [...gallery.selected].filter(id =>
-      photoIds.has(id)
-    );
   }
 
-  function getSelectedIds() {
-    return [...gallery.selected];
+  function getSelectedIds(type = null) {
+    const selected = gallery.getSelectedItems();
+
+    return selected
+      .filter(item => !type || item.type === type)
+      .map(item => item.id);
   }
 
-  /* SELECTION */
+  function selectItem(item) {
+    requireGallery();
 
-  function selectId(id) {
-    if (!gallery.selectionMode) {
-      gallery.toggleSelectionMode();
-    }
+    gallery.selected.add(item.id);
+    gallery.selectionMode = true;
 
-    gallery.selected.add(id);
-    setActiveId(id);
+    setActiveId(item.id);
     gallery.render();
+
+    notify(`${item.type} selected`);
+    return item;
   }
 
-  function deselectId(id) {
-    gallery.selected.delete(id);
+  function deselectItem(item) {
+    gallery.selected.delete(item.id);
 
-    if (activeId === id) {
+    if (activeId === item.id) {
       activeId = null;
     }
 
     gallery.render();
-  }
-
-  /* VIEWER */
-
-  async function openItem(item) {
-    gallery.closeViewer();
-    setActiveId(item.id);
-
-    await gallery.openItem(item.id);
-
     return item;
   }
 
-  async function navigate(direction, photosOnly = false) {
-    const items = await ensureItems();
+  async function openItem(item) {
+    await gallery.openItem(item.id);
+    setActiveId(item.id);
+    return item;
+  }
 
-    const list = photosOnly
-      ? photoItems(items)
-      : items;
+  async function navigate(direction, type = null) {
+    await ensureItems();
 
-    if (!list.length) {
+    const items = getVisibleItems(type);
+
+    if (!items.length) {
       throw new Error(
-        photosOnly ? "No photos found." : "Gallery is empty."
+        "No matching Gallery media found."
       );
     }
 
-    const current = list.findIndex(
+    const currentIndex = items.findIndex(
       item => item.id === getActiveId()
     );
 
-    const next = current < 0
-      ? 0
-      : (current + direction + list.length) % list.length;
+    const nextIndex =
+      currentIndex < 0
+        ? 0
+        : (
+            currentIndex +
+            direction +
+            items.length
+          ) % items.length;
 
-    return openItem(list[next]);
+    return openItem(items[nextIndex]);
   }
-
-  /* SHARED DELETE */
 
   function requestDeletion(ids) {
     if (!ids.length) {
-      throw new Error("No media selected for deletion.");
+      throw new Error(
+        "No media selected for deletion."
+      );
     }
 
     return gallery.requestDelete(ids);
   }
 
+  async function openGalleryView(
+    filter = "all",
+    viewMode = "grid"
+  ) {
+    await showGallery(true, filter);
+    gallery.setViewMode(viewMode);
+    return true;
+  }
+
   /* ACTION HANDLERS */
 
   return {
+    /* GALLERY OPENING */
+
     async openGallery(command = {}) {
-      await showGallery(true, command.filter || "all");
+      await showGallery(
+        true,
+        command.filter || "all"
+      );
+
+      return true;
     },
+
+    async showAllMediaGrid() {
+      await openGalleryView("all", "grid");
+      gallery.setCategoryFilter("all");
+      return true;
+    },
+
+    async showGalleryByDate() {
+      return openGalleryView("all", "date");
+    },
+
+    async showPhotosByDate() {
+      return openGalleryView("photo", "date");
+    },
+
+    async showVideosByDate() {
+      return openGalleryView("video", "date");
+    },
+
+    async showPhotosGrid() {
+      return openGalleryView("photo", "grid");
+    },
+
+    async showVideosGrid() {
+      return openGalleryView("video", "grid");
+    },
+
+    /* SCROLLING */
+
+    async scrollGallery(command = {}) {
+      return gallery.scrollGallery(
+        command.direction || "down",
+        Number(command.amount) || 0.75
+      );
+    },
+
+    async scrollGalleryUp() {
+      return gallery.scrollGallery("up");
+    },
+
+    async scrollGalleryDown() {
+      return gallery.scrollGallery("down");
+    },
+
+    /* MEDIA NAVIGATION */
 
     async nextMedia() {
       return navigate(1);
@@ -174,28 +267,68 @@ export function createGalleryActions(context) {
     },
 
     async nextPhoto() {
-      return navigate(1, true);
+      return navigate(1, "photo");
     },
 
     async previousPhoto() {
-      return navigate(-1, true);
+      return navigate(-1, "photo");
     },
 
-    async viewPhoto(command = {}) {
-      const items = await ensureItems();
-      const item = resolvePhoto(items, command.index);
+    async nextVideo() {
+      return navigate(1, "video");
+    },
 
-      return openItem(item);
+    async previousVideo() {
+      return navigate(-1, "video");
+    },
+
+    /* OPEN NUMBERED MEDIA */
+
+    async viewPhoto(command = {}) {
+      await ensureItems();
+
+      return openItem(
+        resolveByNumber(
+          getCommandNumber(command),
+          "photo"
+        )
+      );
+    },
+
+    async viewVideo(command = {}) {
+      await ensureItems();
+
+      return openItem(
+        resolveByNumber(
+          getCommandNumber(command),
+          "video"
+        )
+      );
+    },
+
+    async openMediaByNumber(command = {}) {
+      await ensureItems();
+
+      return openItem(
+        resolveByNumber(
+          getCommandNumber(command),
+          command.type || null
+        )
+      );
     },
 
     async openSelectedMedia() {
-      const items = await ensureItems();
-      const id = requireActiveId();
+      await ensureItems();
 
-      const item = items.find(entry => entry.id === id);
+      const id = requireActiveId();
+      const item = gallery.items.find(
+        entry => entry.id === id
+      );
 
       if (!item) {
-        throw new Error("Selected media was not found.");
+        throw new Error(
+          "Selected media not found."
+        );
       }
 
       return openItem(item);
@@ -207,109 +340,154 @@ export function createGalleryActions(context) {
       return true;
     },
 
+    /* SELECT PHOTO */
+
     async selectPhoto(command = {}) {
-      const items = await ensureItems();
-      const item = resolvePhoto(items, command.index);
+      await ensureItems();
 
-      selectId(item.id);
-
-      message(`Photo ${command.index} selected`);
-      return item;
+      return selectItem(
+        resolveByNumber(
+          getCommandNumber(command),
+          "photo"
+        )
+      );
     },
 
     async deselectPhoto(command = {}) {
-      const items = await ensureItems();
-      const item = resolvePhoto(items, command.index);
+      await ensureItems();
 
-      deselectId(item.id);
+      return deselectItem(
+        resolveByNumber(
+          getCommandNumber(command),
+          "photo"
+        )
+      );
+    },
 
-      message(`Photo ${command.index} deselected`);
-      return item;
+    /* SELECT VIDEO */
+
+    async selectVideo(command = {}) {
+      await ensureItems();
+
+      return selectItem(
+        resolveByNumber(
+          getCommandNumber(command),
+          "video"
+        )
+      );
+    },
+
+    async deselectVideo(command = {}) {
+      await ensureItems();
+
+      return deselectItem(
+        resolveByNumber(
+          getCommandNumber(command),
+          "video"
+        )
+      );
+    },
+
+    /* SELECT ANY MEDIA */
+
+    async selectMedia(command = {}) {
+      await ensureItems();
+
+      return selectItem(
+        resolveByNumber(
+          getCommandNumber(command),
+          command.type || null
+        )
+      );
     },
 
     async selectAllPhotos() {
-      const items = await ensureItems();
-      const photos = photoItems(items);
+      await ensureItems();
 
-      if (!gallery.selectionMode) {
-        gallery.toggleSelectionMode();
-      }
+      const items = getVisibleItems("photo");
 
-      for (const item of photos) {
+      gallery.selectionMode = true;
+
+      for (const item of items) {
         gallery.selected.add(item.id);
       }
 
       gallery.render();
 
-      message(`${photos.length} photos selected`);
-      return photos;
+      notify(`${items.length} photos selected`);
+      return items;
+    },
+
+    async selectAllVideos() {
+      await ensureItems();
+
+      const items = getVisibleItems("video");
+
+      gallery.selectionMode = true;
+
+      for (const item of items) {
+        gallery.selected.add(item.id);
+      }
+
+      gallery.render();
+
+      notify(`${items.length} videos selected`);
+      return items;
+    },
+
+    async selectAllMedia() {
+      await ensureItems();
+      return gallery.selectAll();
     },
 
     async clearPhotoSelection() {
       gallery.clearSelection();
       setActiveId(null);
-
-      message("Photo selection cleared");
+      notify("Photo selection cleared");
       return true;
     },
 
+    async clearMediaSelection() {
+      gallery.clearSelection();
+      setActiveId(null);
+      notify("Selection cleared");
+      return true;
+    },
+
+    /* DELETION */
+
     async deletePhoto(command = {}) {
-      const items = await ensureItems();
-      const item = resolvePhoto(items, command.index);
+      await ensureItems();
+
+      const item = resolveByNumber(
+        getCommandNumber(command),
+        "photo"
+      );
+
+      return requestDeletion([item.id]);
+    },
+
+    async deleteVideo(command = {}) {
+      await ensureItems();
+
+      const item = resolveByNumber(
+        getCommandNumber(command),
+        "video"
+      );
 
       return requestDeletion([item.id]);
     },
 
     async deleteSelectedPhotos() {
-      const items = await ensureItems();
-      const ids = selectedPhotoIds(items);
-
-      return requestDeletion(ids);
-    },
-
-    async favoriteSelected() {
-      await GoOrganizer.setFavorite(requireActiveId(), true);
-      await refreshGallery();
-
-      message("Added to favorites");
-      return true;
-    },
-
-    async unfavoriteSelected() {
-      await GoOrganizer.setFavorite(requireActiveId(), false);
-      await refreshGallery();
-
-      message("Removed from favorites");
-      return true;
-    },
-
-    async favoriteSelectedMedia(command = {}) {
-      const ids = getSelectedIds();
-
-      if (!ids.length) {
-        throw new Error("Select media first.");
-      }
-
-      const enabled = command.enabledValue !== false;
-
-      await GoOrganizer.favoriteMany(ids, enabled);
-      await refreshGallery();
-
-      message(
-        enabled
-          ? `${ids.length} items added to favorites`
-          : `${ids.length} items removed from favorites`
+      return requestDeletion(
+        getSelectedIds("photo")
       );
-
-      return true;
     },
 
-    async downloadSelectedMedia() {
-      return gallery.downloadSelected();
-    },
-
-    async shareSelectedMedia() {
-      return gallery.shareSelected();
+    async deleteSelectedVideos() {
+      return requestDeletion(
+        getSelectedIds("video")
+      );
     },
 
     async deleteSelected() {
@@ -319,7 +497,9 @@ export function createGalleryActions(context) {
         return requestDeletion(ids);
       }
 
-      return requestDeletion([requireActiveId()]);
+      return requestDeletion([
+        requireActiveId()
+      ]);
     },
 
     async confirmPendingAction() {
@@ -330,18 +510,144 @@ export function createGalleryActions(context) {
       return gallery.cancelPendingDelete();
     },
 
-    async showMediaDetails() {
-      const item = await goStorage.get(requireActiveId());
+    /* STUDIO */
 
-      if (!item) {
-        throw new Error("Media not found.");
+    async editSelectedMedia() {
+      await ensureItems();
+
+      const id = requireActiveId();
+      return gallery.editItem(id);
+    },
+
+    async editPhoto(command = {}) {
+      await ensureItems();
+
+      const number = getCommandNumber(command);
+
+      if (number !== null) {
+        const item = resolveByNumber(
+          number,
+          "photo"
+        );
+
+        return gallery.editItem(item.id);
       }
 
-      message(
-        `${item.name}, ${item.category}, ${item.createdAt}`
+      return gallery.editItem(
+        requireActiveId()
+      );
+    },
+
+    async editVideo(command = {}) {
+      await ensureItems();
+
+      const number = getCommandNumber(command);
+
+      if (number !== null) {
+        const item = resolveByNumber(
+          number,
+          "video"
+        );
+
+        return gallery.editItem(item.id);
+      }
+
+      return gallery.editItem(
+        requireActiveId()
+      );
+    },
+
+    /* CATEGORY FILTERING */
+
+    async showGalleryCategory(command = {}) {
+      const category = String(
+        command.category ||
+        command.name ||
+        ""
+      ).trim();
+
+      if (!category) {
+        throw new Error(
+          "Category name required."
+        );
+      }
+
+      await showGallery(true);
+      gallery.setCategoryFilter(category);
+
+      return true;
+    },
+
+    /* FAVORITES */
+
+    async favoriteSelected() {
+      await GoOrganizer.setFavorite(
+        requireActiveId(),
+        true
       );
 
-      return item;
-    }
-  };
-}
+      await refreshGallery();
+
+      notify("Added to favorites");
+      return true;
+    },
+
+    async unfavoriteSelected() {
+      await GoOrganizer.setFavorite(
+        requireActiveId(),
+        false
+      );
+
+      await refreshGallery();
+
+      notify("Removed from favorites");
+      return true;
+    },
+
+    async favoriteSelectedMedia(command = {}) {
+      const ids = getSelectedIds();
+
+      if (!ids.length) {
+        throw new Error(
+          "Select media first."
+        );
+      }
+
+      const enabled =
+        command.enabledValue !== false;
+
+      await GoOrganizer.favoriteMany(
+        ids,
+        enabled
+      );
+
+      await refreshGallery();
+
+      notify(
+        enabled
+          ? `${ids.length} items added to favorites`
+          : `${ids.length} items removed from favorites`
+      );
+
+      return true;
+    },
+
+    /* DOWNLOAD AND SHARING */
+
+    async downloadSelectedMedia() {
+      return gallery.downloadSelected();
+    },
+
+    async shareSelectedMedia() {
+      return gallery.shareSelected();
+    },
+
+    /* MEDIA DETAILS */
+
+    async showMediaDetails() {
+      const item = await goStorage.get(
+        requireActiveId()
+      );
+
+      if (!item) {
+        throw
