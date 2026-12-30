@@ -1,0 +1,75 @@
+{
+  "id": "categories",
+  "name": "Go Camera Category Commands",
+  "version": 1,
+  "commands": [
+    {
+      "id": "create-category",
+      "action": "createCategory",
+      "phrases": [
+        "create category {name}",
+        "add category {name}",
+        "make category {name}",
+        "new category {name}"
+      ],
+      "parameters": {
+        "name": "string"
+      }
+    },
+    {
+      "id": "rename-category",
+      "action": "renameMediaCategory",
+      "phrases": [
+        "rename category {oldName} to {newName}"
+      ],
+      "parameters": {
+        "oldName": "string",
+        "newName": "string"
+      }
+    },
+    {
+      "id": "delete-category",
+      "action": "deleteMediaCategory",
+      "phrases": [
+        "delete category {name}",
+        "remove category {name}"
+      ],
+      "parameters": {
+        "name": "string"
+      }
+    },
+    {
+      "id": "show-category",
+      "action": "showMediaCategory",
+      "phrases": [
+        "show category {name}",
+        "open category {name}",
+        "show {name} photos and videos"
+      ],
+      "parameters": {
+        "name": "string"
+      }
+    },
+    {
+      "id": "assign-category",
+      "action": "assignMediaCategory",
+      "phrases": [
+        "move selected to {name}",
+        "categorize selected as {name}",
+        "put selected in {name}"
+      ],
+      "parameters": {
+        "name": "string"
+      }
+    },
+    {
+      "id": "list-categories",
+      "action": "listMediaCategories",
+      "phrases": [
+        "show categories",
+        "list categories",
+        "what categories do I have"
+      ]
+    }
+  ]
+}
