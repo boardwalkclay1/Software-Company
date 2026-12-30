@@ -1,7 +1,7 @@
 {
   "module": "photos",
-  "version": 2,
-  "description": "Go Camera photo capture, camera mode switching, photo selection, Gallery management, and editing voice commands.",
+  "version": 3,
+  "description": "Go Camera photo capture, mode switching, numbered Gallery selection, multi-selection, deletion, and Go Time Studio editing.",
   "commands": [
     {
       "id": "take-photo",
@@ -202,6 +202,47 @@
       "enabled": true
     },
     {
+      "id": "select-photo-numbers",
+      "action": "selectPhotoNumbers",
+      "phrases": [
+        "select photos {numbers}",
+        "select pictures {numbers}",
+        "select photo numbers {numbers}",
+        "choose photos {numbers}"
+      ],
+      "parameters": {
+        "numbers": {
+          "type": "number-list",
+          "min": 1,
+          "max": 1000
+        }
+      },
+      "enabled": true
+    },
+    {
+      "id": "select-photo-range",
+      "action": "selectPhotoRange",
+      "phrases": [
+        "select photos {start} through {end}",
+        "select pictures {start} through {end}",
+        "select photos {start} to {end}",
+        "select photo numbers {start} through {end}"
+      ],
+      "parameters": {
+        "start": {
+          "type": "integer",
+          "min": 1,
+          "max": 1000
+        },
+        "end": {
+          "type": "integer",
+          "min": 1,
+          "max": 1000
+        }
+      },
+      "enabled": true
+    },
+    {
       "id": "select-all-photos",
       "action": "selectAllPhotos",
       "phrases": [
@@ -271,6 +312,19 @@
       "enabled": true
     },
     {
+      "id": "edit-selected-photos",
+      "action": "editSelectedPhotos",
+      "maxItems": 4,
+      "phrases": [
+        "edit selected photos",
+        "edit these pictures together",
+        "open selected photos in studio",
+        "send selected photos to editor",
+        "edit my selected pictures"
+      ],
+      "enabled": true
+    },
+    {
       "id": "view-photo",
       "action": "viewPhoto",
       "phrases": [
@@ -286,6 +340,27 @@
           "max": 1000
         }
       },
+      "enabled": true
+    },
+    {
+      "id": "show-photos-by-date",
+      "action": "showPhotosByDate",
+      "phrases": [
+        "show photos by date",
+        "organize photos by date",
+        "group my photos by date",
+        "sort pictures by date"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "show-photos-grid",
+      "action": "showPhotosGrid",
+      "phrases": [
+        "show photo grid",
+        "show all photos in grid",
+        "display photo thumbnails"
+      ],
       "enabled": true
     },
     {
