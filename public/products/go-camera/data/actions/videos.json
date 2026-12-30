@@ -1,6 +1,6 @@
 {
   "module": "videos",
-  "version": 4,
+  "version": 5,
   "actions": {
     "playSelectedVideo": {
       "handler": "playSelectedVideo",
@@ -53,6 +53,9 @@
       "handler": "openVideoEditor",
       "requiresSelection": true,
       "mediaType": "video",
+      "limits": {
+        "maxVideos": 2
+      },
       "feedback": {
         "start": "processing",
         "complete": "idle",
@@ -140,6 +143,133 @@
     },
     "resumeDualVideo": {
       "handler": "resumeDualVideo",
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "selectVideo": {
+      "handler": "selectVideo",
+      "mediaType": "video",
+      "requiresSelection": false,
+      "parameters": {
+        "index": "number"
+      },
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "deselectVideo": {
+      "handler": "deselectVideo",
+      "mediaType": "video",
+      "requiresSelection": true,
+      "parameters": {
+        "index": "number"
+      },
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "selectVideoNumbers": {
+      "handler": "selectVideoNumbers",
+      "mediaType": "video",
+      "requiresSelection": false,
+      "parameters": {
+        "numbers": "number-list"
+      },
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "selectVideoRange": {
+      "handler": "selectVideoRange",
+      "mediaType": "video",
+      "requiresSelection": false,
+      "parameters": {
+        "start": "number",
+        "end": "number"
+      },
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "selectAllVideos": {
+      "handler": "selectAllVideos",
+      "mediaType": "video",
+      "requiresSelection": false,
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "deleteVideo": {
+      "handler": "deleteVideo",
+      "mediaType": "video",
+      "requiresSelection": false,
+      "parameters": {
+        "index": "number"
+      },
+      "requiresConfirmation": true,
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "deleteSelectedVideos": {
+      "handler": "deleteSelectedVideos",
+      "mediaType": "video",
+      "requiresSelection": true,
+      "requiresConfirmation": true,
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "editSelectedVideos": {
+      "handler": "editSelectedVideos",
+      "mediaType": "video",
+      "requiresSelection": true,
+      "limits": {
+        "maxVideos": 2
+      },
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "viewVideo": {
+      "handler": "viewVideo",
+      "mediaType": "video",
+      "requiresSelection": false,
+      "parameters": {
+        "index": "number"
+      },
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "showVideosByDate": {
+      "handler": "showVideosByDate",
+      "mediaType": "video",
+      "requiresSelection": false,
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "showVideosGrid": {
+      "handler": "showVideosGrid",
+      "mediaType": "video",
+      "requiresSelection": false,
       "feedback": {
         "complete": "idle",
         "error": "error"
