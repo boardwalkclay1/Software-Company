@@ -2,24 +2,47 @@
  * GO TIME STUDIO - ACTION DISPATCHER
  * Go Time Software
  *
- * Routes action identifiers to editor handlers.
- * Ready for future JSON command/action loading.
- *
- * No hardcoded spoken phrases.
+ * Registers JavaScript handlers.
+ * Validates JSON action definitions.
+ * Executes actions from UI or voice.
  */
+
+import { createEditingActions } from "./editing-actions.js";
+import { createPhotoActions } from "./photo-actions.js";
+import { createVideoActions } from "./video-actions.js";
+import { createLayersActions } from "./layers-actions.js";
+import { createTimelineActions } from "./timeline-actions.js";
+import { createAudioActions } from "./audio-actions.js";
+import { createExportActions } from "./export-actions.js";
+import { createNavigationActions } from "./navigation-actions.js";
 
 export function createStudioDispatcher({
   editor,
+  tools,
+  video,
+  crop,
+  rotate,
+  adjustments,
+  clips,
+  timeline,
+  audio,
+  videoExporter,
+  project,
+  refreshLayers,
+  exportCurrentMedia,
+  toolsPanel,
+  layersPanel,
+  timelinePanel,
   onError = console.error
 } = {}) {
   if (!editor) {
-    throw new Error(
-      "Studio dispatcher requires an editor."
-    );
+    throw new Error("Studio editor required.");
   }
 
   const handlers = new Map();
   const running = new Set();
+
+  let registry = null;
 
   function register(name, handler) {
     if (
@@ -28,7 +51,7 @@ export function createStudioDispatcher({
       typeof handler !== "function"
     ) {
       throw new Error(
-        "Invalid studio action registration."
+        "Invalid action registration."
       );
     }
 
@@ -41,50 +64,133 @@ export function createStudioDispatcher({
     }
   }
 
-  async function dispatch(command, context = {}) {
-    const action =
+  const modules = [
+    createEditingActions({
+      editor,
+      tools,
+      refreshLayers
+    }),
+
+    createPhotoActions({
+      editor,
+      crop,
+      rotate,
+      adjustments
+    }),
+
+    createVideoActions({
+      editor,
+      video,
+      clips
+    }),
+
+    createLayersActions({
+      editor,
+      refreshLayers
+    }),
+
+    createTimelineActions({
+      editor,
+      video,
+      timeline
+    }),
+
+    createAudioActions({
+      editor,
+      video,
+      audio
+    }),
+
+    createExportActions({
+      editor,
+      videoExporter,
+      project
+    }),
+
+    createNavigationActions({
+      toolsPanel,
+      layersPanel,
+      timelinePanel
+    })
+  ];
+
+  for (const actions of modules) {
+    registerMany(actions);
+  }
+
+  function setRegistry(value) {
+    if (
+      !value ||
+      typeof value.getAction !== "function"
+    ) {
+      throw new Error(
+        "Invalid Studio action registry."
+      );
+    }
+
+    registry = value;
+  }
+
+  function resolveAction(command) {
+    const actionId =
       typeof command === "string"
         ? command
         : command?.action;
 
-    if (!action || !handlers.has(action)) {
+    if (!actionId) {
+      throw new Error("Action identifier required.");
+    }
+
+    if (registry) {
+      const definition = registry.getAction(actionId);
+
+      if (!definition) {
+        throw new Error(
+          `Action not defined in JSON: ${actionId}`
+        );
+      }
+
+      return definition.handler;
+    }
+
+    return actionId;
+  }
+
+  async function dispatch(command, context = {}) {
+    const name = resolveAction(command);
+    const handler = handlers.get(name);
+
+    if (!handler) {
       throw new Error(
-        `Studio action not registered: ${action}`
+        `Action handler unavailable: ${name}`
       );
     }
 
-    if (running.has(action)) {
+    if (running.has(name)) {
       return null;
     }
 
-    running.add(action);
+    running.add(name);
 
     try {
-      return await handlers.get(action)(
-        command,
-        context
-      );
-    } catch (error) {
-      if (typeof onError === "function") {
-        onError(error);
-      }
+      const payload =
+        typeof command === "string"
+          ? { action: name }
+          : { ...command, action: name };
 
+      return await handler(payload, context);
+    } catch (error) {
+      onError?.(error);
       throw error;
     } finally {
-      running.delete(action);
+      running.delete(name);
     }
   }
-
-  registerMany({
-    undo: () => editor.undo(),
-    redo: () => editor.redo(),
-    exportPhoto: () => editor.exportPhoto(),
-    renderLayers: () => editor.renderLayers()
-  });
 
   return {
     register,
     registerMany,
+    setRegistry,
     dispatch,
     hasAction: name => handlers.has(name),
     getActions: () => [...handlers.keys()],
