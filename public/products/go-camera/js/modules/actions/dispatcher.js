@@ -6,7 +6,7 @@
  * Routes JSON command actions to handlers.
  *
  * Gallery owns shared deletion actions.
- * Photos own numbered photo selection.
+ * Photos own photo capture and numbered selection.
  * Videos own numbered video selection.
  * Settings owns menu, settings and zoom actions.
  *
@@ -29,7 +29,7 @@ const handlers = new Map();
 const actionGroups = new Map();
 const runningActions = new Set();
 
-/* PROTECTED ACTION GROUPS */
+/* PROTECTED ACTION OWNERS */
 
 const GALLERY_DELETE_ACTIONS = new Set([
   "deleteSelected",
@@ -37,7 +37,9 @@ const GALLERY_DELETE_ACTIONS = new Set([
   "cancelPendingAction"
 ]);
 
-const PHOTO_SELECTION_ACTIONS = new Set([
+const PHOTO_ACTIONS = new Set([
+  "takePhoto",
+  "takePhotos",
   "selectPhotoNumbers",
   "selectPhotoRange"
 ]);
@@ -106,7 +108,7 @@ function getProtectedOwner(name) {
     return "gallery";
   }
 
-  if (PHOTO_SELECTION_ACTIONS.has(name)) {
+  if (PHOTO_ACTIONS.has(name)) {
     return "photos";
   }
 
@@ -147,11 +149,6 @@ export function registerActions(
     const existingGroup = actionGroups.get(name);
     const protectedOwner = getProtectedOwner(name);
 
-    /*
-     * Protected actions can only be registered
-     * by their designated feature module.
-     */
-
     if (
       protectedOwner &&
       moduleName !== protectedOwner
@@ -163,10 +160,6 @@ export function registerActions(
 
       continue;
     }
-
-    /*
-     * Report ordinary action name collisions.
-     */
 
     if (handlers.has(name)) {
       console.info(
@@ -237,8 +230,8 @@ export function initializeActions(context = {}) {
     }
 
     /*
-     * Connect Gallery pending deletion state
-     * to voice confirmation mode.
+     * Gallery deletion confirmation is shared
+     * with the voice engine.
      */
 
     if (context.gallery) {
@@ -253,6 +246,28 @@ export function initializeActions(context = {}) {
     initialized = true;
 
     syncVoiceConfirmation();
+
+    /*
+     * Report required action registration.
+     */
+
+    for (const name of [
+      "takePhoto",
+      "takePhotos",
+      "selectPhotoNumbers",
+      "selectPhotoRange",
+      "selectVideoNumbers",
+      "selectVideoRange",
+      "deleteSelected",
+      "confirmPendingAction",
+      "cancelPendingAction"
+    ]) {
+      if (!handlers.has(name)) {
+        console.warn(
+          `[Go Camera] Required action not registered: ${name}`
+        );
+      }
+    }
 
     console.info(
       `[Go Camera] ${handlers.size} actions registered`
@@ -320,11 +335,6 @@ export async function dispatchAction(
 
   syncVoiceConfirmation();
 
-  /*
-   * Confirmation commands only execute when
-   * Gallery has a pending deletion.
-   */
-
   if (
     (
       action === "confirmPendingAction" ||
@@ -339,10 +349,6 @@ export async function dispatchAction(
     return false;
   }
 
-  /*
-   * Prevent duplicate execution of the same action.
-   */
-
   if (runningActions.has(action)) {
     console.warn(
       `[Go Camera] Action already running: ${action}`
@@ -354,9 +360,7 @@ export async function dispatchAction(
   runningActions.add(action);
 
   try {
-    const result = await handler(command, context);
-
-    return result;
+    return await handler(command, context);
 
   } catch (error) {
     console.error(
