@@ -1,0 +1,37 @@
+{
+  "id": "categories",
+  "name": "Go Camera Category Actions",
+  "version": 1,
+  "actions": [
+    {
+      "id": "createCategory",
+      "handler": "createCategory",
+      "description": "Create a new user-defined media category."
+    },
+    {
+      "id": "renameMediaCategory",
+      "handler": "renameMediaCategory",
+      "description": "Rename a media category."
+    },
+    {
+      "id": "deleteMediaCategory",
+      "handler": "deleteMediaCategory",
+      "description": "Delete a user-defined category."
+    },
+    {
+      "id": "showMediaCategory",
+      "handler": "showMediaCategory",
+      "description": "Filter Gallery to a category."
+    },
+    {
+      "id": "assignMediaCategory",
+      "handler": "assignMediaCategory",
+      "description": "Assign selected media to a category."
+    },
+    {
+      "id": "listMediaCategories",
+      "handler": "listMediaCategories",
+      "description": "Display available categories."
+    }
+  ]
+}
