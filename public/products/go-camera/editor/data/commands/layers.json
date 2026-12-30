@@ -1,0 +1,58 @@
+{
+  "id": "layers",
+  "version": 1,
+  "commands": [
+    {
+      "id": "new-layer",
+      "action": "addLayer",
+      "phrases": [
+        "new layer",
+        "add layer",
+        "create layer"
+      ]
+    },
+    {
+      "id": "delete-layer",
+      "action": "removeLayer",
+      "phrases": [
+        "delete layer",
+        "remove selected layer"
+      ]
+    },
+    {
+      "id": "duplicate-layer",
+      "action": "duplicateLayer",
+      "phrases": [
+        "duplicate layer",
+        "copy selected layer"
+      ]
+    },
+    {
+      "id": "hide-layer",
+      "action": "hideLayer",
+      "phrases": [
+        "hide layer",
+        "hide selected layer"
+      ]
+    },
+    {
+      "id": "show-layer",
+      "action": "showLayer",
+      "phrases": [
+        "show layer",
+        "show selected layer"
+      ]
+    },
+    {
+      "id": "layer-opacity",
+      "action": "setLayerOpacity",
+      "phrases": [
+        "set layer opacity to {value}",
+        "layer opacity {value}"
+      ],
+      "parameters": {
+        "value": "number"
+      }
+    }
+  ]
+}
