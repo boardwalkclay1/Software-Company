@@ -239,7 +239,7 @@
     <h1>Go Camera</h1>
     <p class="subtitle">
       Your guide to hands-free photography, video recording,
-      voice commands, Gallery management, and media organization.
+      voice commands, Gallery management, and Go Time Studio.
     </p>
   </header>
 
@@ -260,13 +260,14 @@
         <li>Launch Go Camera.</li>
         <li>Allow camera and microphone permissions when prompted.</li>
         <li>Wait for the splash screen to finish.</li>
-        <li>The live camera preview opens.</li>
+        <li>The live camera preview opens automatically.</li>
         <li>Use voice commands or available camera controls.</li>
       </ol>
 
       <div class="note">
         Go Camera does not automatically start recording
         video or voice notes when the app opens.
+        There is no second Tap to Open screen.
       </div>
     </section>
 
@@ -363,42 +364,91 @@
 
       <p>
         The Gallery provides access to your saved photos,
-        videos, and other supported media.
+        videos, voice notes, and favorites.
       </p>
+
+      <h3>Gallery Views</h3>
+
+      <ol class="steps">
+        <li>Open the Gallery.</li>
+        <li>Choose All, Photos, Videos, Voice Notes, or Favorites.</li>
+        <li>Choose Grid to display media together.</li>
+        <li>Choose By Date to group media by capture date.</li>
+        <li>Use the category dropdown to filter media by category.</li>
+      </ol>
+
+      <span class="command">"Show photos by date"</span>
+      <span class="command">"Show videos by date"</span>
+
+      <div class="note">
+        Gallery categories are managed separately from
+        the Gallery display module.
+      </div>
     </section>
 
     <section data-guide>
-      <h2>7. Selecting Photos</h2>
+      <h2>7. Selecting Photos and Videos</h2>
+
+      <p>
+        Gallery selection supports individual files,
+        multiple numbered files, and numbered ranges.
+      </p>
+
+      <h3>Photo Selection Commands</h3>
 
       <span class="command">"Select photo 1"</span>
-      <span class="command">"Select photo 3"</span>
+      <span class="command">"Select photos 1, 3, and 5"</span>
+      <span class="command">"Select photos 2 through 6"</span>
       <span class="command">"Select all photos"</span>
-      <span class="command">"Deselect photo 1"</span>
+
+      <h3>Video Selection Commands</h3>
+
+      <span class="command">"Select video 1"</span>
+      <span class="command">"Select videos 1 and 3"</span>
+      <span class="command">"Select videos 2 through 4"</span>
+
+      <h3>Selection Controls</h3>
+
+      <ol class="steps">
+        <li>Open the Gallery.</li>
+        <li>Choose Select to enter selection mode.</li>
+        <li>Tap media items to select or deselect them.</li>
+        <li>Use Select All to select visible files.</li>
+        <li>Use Clear to remove the current selection.</li>
+        <li>Choose Done to exit selection mode.</li>
+      </ol>
+
       <span class="command">"Clear selection"</span>
 
       <p>
         Selected media uses a yellow highlight.
-        You can select multiple photos before deleting them.
+        You can select multiple files for Gallery operations.
       </p>
+
+      <div class="note">
+        The Gallery allows larger selections for organization.
+        Go Time Studio has separate limits for editing sessions.
+      </div>
     </section>
 
     <section data-guide>
       <h2>8. Deleting Photos and Videos</h2>
 
       <p>
-        Deletion is designed as a two-step voice confirmation
-        process to prevent accidental removal.
+        Deletion uses a confirmation step to prevent
+        accidental removal.
       </p>
 
       <ol class="steps">
         <li>Select a photo, video, or group of files.</li>
-        <li>Say "Delete selected" or another supported delete command.</li>
+        <li>Choose Delete or use a supported delete voice command.</li>
         <li>Go Camera asks whether to permanently delete the files.</li>
-        <li>Say "Yes" to confirm or "No" to cancel.</li>
+        <li>Choose Yes, Delete to confirm or No, Keep to cancel.</li>
       </ol>
 
       <h3>Voice Confirmation Commands</h3>
 
+      <span class="command">"Delete selected"</span>
       <span class="command">"Yes"</span>
       <span class="command">"Confirm delete"</span>
       <span class="command">"No"</span>
@@ -447,9 +497,8 @@
 
       <div class="note">
         This example is only a demonstration.
-        It does not delete any actual files.
-        The real Gallery must use the voice confirmation
-        handlers instead of a browser OK popup.
+        It does not delete actual files.
+        The real Gallery uses its own confirmation controls.
       </div>
     </section>
 
@@ -480,25 +529,88 @@
 
       <p>
         Favorites help organize media you want to find quickly.
+        You can also open a Gallery item and use its Favorite button.
       </p>
     </section>
 
     <section data-guide>
-      <h2>11. Photo Editing</h2>
+      <h2>11. Editing in Go Time Studio</h2>
+
+      <p>
+        Go Time Studio is a separate editing workspace.
+        You can send selected photos or videos from
+        Go Camera Gallery into an editing session.
+      </p>
+
+      <h3>Photo Editing</h3>
 
       <span class="command">"Edit photo"</span>
       <span class="command">"Edit this picture"</span>
+      <span class="command">"Edit selected photos"</span>
       <span class="command">"Open photo editor"</span>
 
-      <p>
-        Select or open a photo before requesting editing.
-        The editor must be connected to the corresponding
-        action handler for these commands to work.
-      </p>
+      <h3>Video Editing</h3>
+
+      <span class="command">"Edit video"</span>
+      <span class="command">"Edit selected videos"</span>
+      <span class="command">"Open video editor"</span>
+
+      <h3>Editing Session Limits</h3>
+
+      <ul>
+        <li><strong>Photos:</strong> Up to 4 photos in one session.</li>
+        <li><strong>Videos:</strong> Up to 2 videos in one session.</li>
+        <li><strong>Mixed media:</strong> Photos and videos cannot be combined in one editing session.</li>
+        <li><strong>Voice notes:</strong> Not supported for Studio editing through this handoff.</li>
+      </ul>
+
+      <h3>Send Media to Studio</h3>
+
+      <ol class="steps">
+        <li>Open the Gallery.</li>
+        <li>Choose Select.</li>
+        <li>Select up to 4 photos or 2 videos.</li>
+        <li>Choose Edit in Studio.</li>
+        <li>Go Camera passes the selected media references to Studio.</li>
+        <li>Studio must load those media files to begin editing.</li>
+      </ol>
+
+      <div class="note">
+        Go Camera passes media IDs rather than replacing
+        the original files. Studio must have its Gallery
+        storage handoff connected to open the selected media.
+      </div>
     </section>
 
     <section data-guide>
-      <h2>12. Voice Notes</h2>
+      <h2>12. Downloading and Sharing</h2>
+
+      <h3>Download Media</h3>
+
+      <ol class="steps">
+        <li>Open the Gallery.</li>
+        <li>Choose Select and select the files you want.</li>
+        <li>Choose Download.</li>
+        <li>Your browser handles the file downloads.</li>
+      </ol>
+
+      <h3>Share Media</h3>
+
+      <ol class="steps">
+        <li>Select the files you want to share.</li>
+        <li>Choose Share.</li>
+        <li>If supported, your device opens its sharing options.</li>
+        <li>Choose the destination.</li>
+      </ol>
+
+      <div class="note">
+        File sharing depends on browser and device support.
+        If sharing is unavailable, use Download.
+      </div>
+    </section>
+
+    <section data-guide>
+      <h2>13. Voice Notes</h2>
 
       <ol class="steps">
         <li>Open the voice-note controls.</li>
@@ -515,7 +627,7 @@
     </section>
 
     <section data-guide>
-      <h2>13. Returning to the Camera</h2>
+      <h2>14. Returning to the Camera</h2>
 
       <span class="command">"Back to camera"</span>
       <span class="command">"Return to camera"</span>
@@ -523,18 +635,19 @@
       <span class="command">"Show live camera"</span>
 
       <p>
-        These commands close the Gallery view and return
-        to the live camera preview.
+        These commands are intended to close the Gallery
+        and return to the live camera preview.
+        You can also use the Gallery close control.
       </p>
     </section>
 
     <section data-guide>
-      <h2>14. Troubleshooting</h2>
+      <h2>15. Troubleshooting</h2>
 
       <h3>Camera does not open</h3>
       <ul>
         <li>Check browser camera permissions.</li>
-        <li>Make sure the page is using HTTPS or an allowed local development origin.</li>
+        <li>Make sure the page uses HTTPS or an allowed local development origin.</li>
         <li>Close other applications using the camera if necessary.</li>
       </ul>
 
@@ -542,63 +655,13 @@
       <ul>
         <li>Check microphone permissions.</li>
         <li>Confirm voice recognition is enabled.</li>
-        <li>Try a shorter command from this guide.</li>
-        <li>Check whether your browser supports the voice recognition feature.</li>
+        <li>Try a shorter supported command.</li>
+        <li>Check whether the browser supports voice recognition.</li>
       </ul>
 
-      <h3>Deletion still shows an OK popup</h3>
-      <p>
-        An existing JavaScript handler may still call
-        <code>window.confirm()</code>. The Gallery and
-        navigation deletion handlers must both use the
-        pending voice-confirmation system.
-      </p>
-
-      <h3>Some voice commands are recognized but do nothing</h3>
-      <p>
-        Check that the command action name matches a registered
-        handler and that its required feature is implemented.
-      </p>
-    </section>
-
-  </main>
-
-  <footer>
-    Go Camera &copy; Go Time Software
-    <p>Hands-Free Capture &bull; Voice Navigation &bull; Media Management</p>
-  </footer>
-
-  <script>
-    "use strict";
-
-    const searchInput = document.getElementById("guideSearch");
-    const sections = document.querySelectorAll("[data-guide]");
-
-    searchInput.addEventListener("input", () => {
-      const query = searchInput.value.toLowerCase().trim();
-
-      sections.forEach(section => {
-        const content = section.textContent.toLowerCase();
-
-        section.classList.toggle(
-          "guide-hidden",
-          Boolean(query) && !content.includes(query)
-        );
-      });
-    });
-
-    const demoResult = document.getElementById("demoResult");
-
-    document.getElementById("demoYes").addEventListener("click", () => {
-      demoResult.textContent =
-        "Demo: Deletion confirmed. No real files were removed.";
-    });
-
-    document.getElementById("demoNo").addEventListener("click", () => {
-      demoResult.textContent =
-        "Demo: Deletion canceled. The file was kept.";
-    });
-  </script>
-
-</body>
-</html>
+      <h3>Studio opens without selected media</h3>
+      <ul>
+        <li>Make sure the media is still available in Gallery storage.</li>
+        <li>Check that the Studio startup code reads the media handoff.</li>
+        <li>Check that Studio can retrieve the selected media IDs.</li>
+        <li>Keep photo
