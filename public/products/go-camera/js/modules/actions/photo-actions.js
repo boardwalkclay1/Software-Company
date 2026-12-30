@@ -2,10 +2,10 @@
  * GO CAMERA - PHOTO ACTIONS
  * Go Time Software
  *
- * JSON-driven photo selection, deletion,
- * Gallery navigation and Studio handoff.
+ * JSON-driven photo capture, selection,
+ * deletion, Gallery views and Studio handoff.
  *
- * Optional Studio editing support:
+ * Optional Studio editing:
  * crop, rotation and adjustments.
  *
  * No hardcoded spoken phrases.
@@ -15,6 +15,10 @@ const MAX_EDIT_PHOTOS = 4;
 const MAX_SELECTION_RANGE = 1000;
 
 export function createPhotoActions({
+  camera,
+  burst,
+  ensureCamera,
+  saveCapture,
   editor,
   gallery,
   crop,
@@ -68,6 +72,48 @@ export function createPhotoActions({
     }
 
     return module[method].bind(module);
+  }
+
+  /* PHOTO CAPTURE */
+
+  async function capturePhoto() {
+    if (!camera) {
+      throw new Error("Camera unavailable.");
+    }
+
+    if (camera.recording) {
+      throw new Error(
+        "Stop video recording before taking a photo."
+      );
+    }
+
+    if (typeof ensureCamera === "function") {
+      await ensureCamera();
+    }
+
+    if (typeof camera.takePhoto !== "function") {
+      throw new Error(
+        "Photo capture is unavailable."
+      );
+    }
+
+    if (typeof saveCapture !== "function") {
+      throw new Error(
+        "Photo storage connection is unavailable."
+      );
+    }
+
+    const blob = await camera.takePhoto();
+
+    if (!(blob instanceof Blob)) {
+      throw new Error(
+        "Camera did not return a valid photo."
+      );
+    }
+
+    await saveCapture(blob, "photo");
+
+    return blob;
   }
 
   /* GALLERY DATA */
@@ -263,6 +309,12 @@ export function createPhotoActions({
   /* ACTION HANDLERS */
 
   return {
+
+    /* PHOTO CAPTURE */
+
+    async takePhoto() {
+      return capturePhoto();
+    },
 
     /* SINGLE PHOTO SELECTION */
 
@@ -491,19 +543,4 @@ export function createPhotoActions({
       );
     },
 
-    setSaturation(command = {}) {
-      requirePhoto();
-
-      return editor.setAdjustment(
-        "saturation",
-        Number(command.value)
-      );
-    },
-
-    resetAdjustments() {
-      requirePhoto();
-
-      return editor.resetAdjustments();
-    }
-  };
-}
+    setSaturation(command =
