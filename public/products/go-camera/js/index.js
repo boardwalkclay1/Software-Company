@@ -114,21 +114,10 @@ async function openStudio() {
   }
 
   try {
-    /*
-     * Selected Gallery media takes priority.
-     * gallery.editSelected() validates media type,
-     * count, and availability.
-     */
-
     if (gallery.selected.size > 0) {
       await ensureStorage();
       return await gallery.editSelected();
     }
-
-    /*
-     * If the full-screen Gallery viewer is open,
-     * send that single item to Studio.
-     */
 
     if (gallery.viewerItemId != null) {
       await ensureStorage();
@@ -141,11 +130,6 @@ async function openStudio() {
         return await gallery.editItem(item.id);
       }
     }
-
-    /*
-     * No Gallery selection.
-     * Open Studio without a media handoff.
-     */
 
     sessionStorage.removeItem("go-time-studio-media");
 
@@ -458,11 +442,6 @@ const context = {
 
   openStudio,
 
-  /*
-   * Gallery Studio operations are exposed
-   * to the existing JSON action modules.
-   */
-
   editGalleryItem: id =>
     gallery.editItem(id),
 
@@ -667,4 +646,275 @@ $("captureBtn")?.addEventListener(
     const action = camera.recording
       ? "stopRecording"
       : mode === "video"
-        ? "start
+        ? "startRecording"
+        : "takePhoto";
+
+    dispatchAction(
+      { action },
+      context
+    ).catch(report);
+  }
+);
+
+/* CAMERA MODE BUTTONS */
+
+document.querySelectorAll(".mode-btn").forEach(button => {
+  button.addEventListener("click", () => {
+    try {
+      setMode(button.dataset.mode);
+    } catch (error) {
+      report(error);
+    }
+  });
+});
+
+/* GALLERY BUTTONS */
+
+$("galleryBtn")?.addEventListener(
+  "click",
+  () => {
+    showGallery(true).catch(report);
+  }
+);
+
+$("closeGalleryBtn")?.addEventListener(
+  "click",
+  () => {
+    showGallery(false).catch(report);
+  }
+);
+
+document.querySelectorAll(".filter-btn").forEach(button => {
+  button.addEventListener("click", () => {
+    gallery.setFilter(
+      button.dataset.filter
+    );
+  });
+});
+
+/* VOICE CONTROLS */
+
+$("voiceBtn")?.addEventListener(
+  "click",
+  () => {
+    try {
+      if (voiceNotes.isRecording()) {
+        throw new Error(
+          "Stop the voice note first."
+        );
+      }
+
+      const enabled = voice.toggle();
+
+      settings = updateSettings("voice", {
+        enabled
+      });
+
+      voiceStarted = enabled;
+
+      updateStatus();
+
+    } catch (error) {
+      report(error);
+    }
+  }
+);
+
+/* VOICE NOTES */
+
+$("startVoiceNoteBtn")?.addEventListener(
+  "click",
+  () => {
+    voice.stop();
+    voiceStarted = false;
+
+    voiceNotes.start().catch(report);
+  }
+);
+
+$("stopVoiceNoteBtn")?.addEventListener(
+  "click",
+  () => {
+    voiceNotes.stop().catch(report);
+  }
+);
+
+/* CAMERA QUICK CONTROLS */
+
+$("flashBtn")?.addEventListener(
+  "click",
+  () => {
+    dispatchAction({
+      action: "setTorch",
+      enabledValue: !camera.torchEnabled
+    }, context).catch(report);
+  }
+);
+
+$("switchCameraBtn")?.addEventListener(
+  "click",
+  () => {
+    dispatchAction({
+      action: "switchCamera"
+    }, context)
+      .then(() => {
+        if (menu) {
+          menu.refresh();
+        }
+      })
+      .catch(report);
+  }
+);
+
+$("audioBtn")?.addEventListener(
+  "click",
+  () => {
+    dispatchAction({
+      action: "setAudio",
+      enabledValue: !camera.audioEnabled
+    }, context).catch(report);
+  }
+);
+
+/* SPLASH SETTING */
+
+$("splashSetting")?.addEventListener(
+  "change",
+  event => {
+    setSplashEnabled(
+      event.target.checked
+    );
+
+    message(
+      event.target.checked
+        ? "Splash screen enabled"
+        : "Splash screen disabled"
+    );
+  }
+);
+
+/* CATEGORY CREATION */
+
+$("addCategoryBtn")?.addEventListener(
+  "click",
+  () => {
+    try {
+      const input = $("newCategoryInput");
+
+      if (!input) {
+        return;
+      }
+
+      const name = input.value.trim();
+
+      addCategory(name);
+
+      settings = updateSettings("metadata", {
+        category: name
+      });
+
+      input.value = "";
+
+      if (menu) {
+        menu.refresh();
+      }
+
+    } catch (error) {
+      report(error);
+    }
+  }
+);
+
+/* COMMAND SETTINGS */
+
+$("saveCommandsBtn")?.addEventListener(
+  "click",
+  () => {
+    try {
+      commands = saveCommands(commands);
+
+      voice.setCommands(commands);
+
+      message("Commands saved");
+
+    } catch (error) {
+      report(error);
+    }
+  }
+);
+
+$("resetCommandsBtn")?.addEventListener(
+  "click",
+  () => {
+    try {
+      commands = resetCommands();
+
+      voice.setCommands(commands);
+
+      message("Commands reset");
+
+    } catch (error) {
+      report(error);
+    }
+  }
+);
+
+/* SPLASH */
+
+const splash = new GoSplash({
+  onEnter: async () => {
+    await requestCameraAndMicrophone();
+    updateStatus();
+  }
+});
+
+/* STARTUP */
+
+async function initialize() {
+  camera.audioEnabled = true;
+
+  initializeMenu();
+
+  if ($("splashSetting")) {
+    $("splashSetting").checked =
+      isSplashEnabled();
+  }
+
+  if ($("audioSetting")) {
+    $("audioSetting").checked = true;
+  }
+
+  settings = getSettings();
+
+  setControls(false);
+  ghost.idle();
+
+  try {
+    await splash.start();
+
+    if (menu) {
+      menu.refresh();
+    }
+
+    startVoiceCommands();
+
+  } catch (error) {
+    report(error);
+  }
+
+  try {
+    await refreshGallery();
+
+  } catch (error) {
+    console.error(
+      "[Go Camera] Gallery initialization failed:",
+      error
+    );
+
+    message("Gallery unavailable.");
+  }
+}
+
+/* START APPLICATION */
+
+initialize().catch(report);
