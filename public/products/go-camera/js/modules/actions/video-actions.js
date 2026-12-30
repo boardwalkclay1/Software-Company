@@ -2,439 +2,531 @@
  * GO CAMERA - VIDEO ACTIONS
  * Go Time Software
  *
- * Single video actions module.
+ * JSON-driven video selection, deletion,
+ * Gallery navigation and Studio handoff.
  *
- * Features:
- * - Gallery video playback
- * - Pause, restart and seek
- * - Mini video player
- * - Dual side-by-side video playback
- * - Live camera background
- * - Playback while recording
+ * Optional Studio editing support:
+ * playback, splitting, trimming and speed.
  *
- * No additional imports.
+ * No hardcoded spoken phrases.
  */
 
-export function createVideoActions(context) {
-  const {
-    message,
-    gallery,
-    showGallery,
-    showSettings,
-    setControls,
-    ensureCamera
-  } = context;
+const MAX_EDIT_VIDEOS = 2;
+const MAX_SELECTION_RANGE = 1000;
 
-  const storage = context.goStorage || context.storage;
+export function createVideoActions({
+  editor,
+  video,
+  clips,
+  gallery,
+  onStatus = null,
+  message = null,
+  refreshGallery = null
+} = {}) {
 
-  let overlay = null;
-  let overlayURLs = [];
-  let overlayVideos = [];
+  /* STATUS */
 
-  /* UTILITIES */
-
-  function notify(text) {
-    if (typeof message === "function") {
+  function status(text) {
+    if (typeof onStatus === "function") {
+      onStatus(text);
+    } else if (typeof message === "function") {
       message(text);
     }
+
+    gallery?.setStatus?.(text);
   }
 
-  function getVideo() {
-    const video = gallery?.viewer?.querySelector("video") ||
-      document.querySelector(
-        ".go-media-viewer:not(.go-comparison-viewer) video"
+  /* VALIDATION */
+
+  function requireVideo() {
+    if (
+      !editor ||
+      typeof editor.getMediaType !== "function" ||
+      editor.getMediaType() !== "video"
+    ) {
+      throw new Error("Import a video first.");
+    }
+  }
+
+  function requireGallery() {
+    if (!gallery) {
+      throw new Error("Gallery unavailable.");
+    }
+
+    return gallery;
+  }
+
+  function requireMethod(module, method) {
+    if (
+      !module ||
+      typeof module[method] !== "function"
+    ) {
+      throw new Error(
+        `Video feature unavailable: ${method}`
       );
-
-    if (!video) {
-      throw new Error("Open a video in Go Gallery first.");
     }
 
-    return video;
+    return module[method].bind(module);
   }
 
-  function getOverlayVideos() {
-    return overlayVideos.filter(video => video.isConnected);
-  }
+  /* GALLERY DATA */
 
-  function releaseOverlayURLs() {
-    overlayURLs.forEach(url => {
-      URL.revokeObjectURL(url);
-    });
+  async function ensureVideos() {
+    requireGallery();
 
-    overlayURLs = [];
-  }
-
-  function closeOverlay() {
-    overlayVideos.forEach(video => {
-      video.pause();
-      video.removeAttribute("src");
-      video.load();
-    });
-
-    overlayVideos = [];
-
-    if (overlay) {
-      overlay.remove();
-      overlay = null;
+    if (
+      !Array.isArray(gallery.items) ||
+      !gallery.items.length
+    ) {
+      if (typeof refreshGallery === "function") {
+        await refreshGallery();
+      } else {
+        await gallery.load();
+      }
     }
 
-    releaseOverlayURLs();
+    return gallery.getVisibleItems("video");
   }
 
-  function byNewest(a, b) {
-    return new Date(b.createdAt || 0).getTime() -
-      new Date(a.createdAt || 0).getTime();
+  function getVisibleVideos() {
+    return requireGallery().getVisibleItems("video");
   }
 
-  async function getRecentVideos(count = 1) {
-    if (!storage || typeof storage.getAll !== "function") {
-      throw new Error("Go Camera storage is unavailable.");
+  function getVideoByNumber(value) {
+    const number = Number(value);
+    const videos = getVisibleVideos();
+
+    if (
+      !Number.isInteger(number) ||
+      number < 1 ||
+      number > videos.length
+    ) {
+      throw new Error("Video number is out of range.");
     }
 
-    const items = await storage.getAll();
+    return videos[number - 1];
+  }
 
-    return items
-      .filter(item =>
-        item.type === "video" &&
-        item.blob instanceof Blob
+  function getCommandNumber(command = {}) {
+    return (
+      command.index ??
+      command.number ??
+      command.position ??
+      null
+    );
+  }
+
+  /* NUMBER PARSING */
+
+  function parseNumberList(value) {
+    if (Array.isArray(value)) {
+      const numbers = value.map(Number);
+
+      if (
+        !numbers.length ||
+        numbers.some(number =>
+          !Number.isInteger(number) ||
+          number < 1
+        )
+      ) {
+        throw new Error("Invalid video number list.");
+      }
+
+      return [...new Set(numbers)];
+    }
+
+    const text = String(value ?? "")
+      .toLowerCase()
+      .replace(/\band\b/g, ",")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    const numbers = text
+      .split(/[,\s]+/)
+      .filter(Boolean)
+      .map(Number);
+
+    if (
+      !numbers.length ||
+      numbers.some(number =>
+        !Number.isInteger(number) ||
+        number < 1
       )
-      .sort(byNewest)
-      .slice(0, Math.min(Math.max(1, count), 2));
+    ) {
+      throw new Error("Invalid video number list.");
+    }
+
+    return [...new Set(numbers)];
   }
 
-  /* CAMERA BACKGROUND */
+  /* VIDEO SELECTION */
 
-  async function prepareCamera() {
-    if (typeof showGallery === "function") {
-      await showGallery(false);
-    }
+  function selectNumbers(numbers) {
+    requireGallery();
 
-    if (typeof showSettings === "function") {
-      showSettings(false);
-    }
+    const videos = getVisibleVideos();
+    const selected = [];
 
-    if (typeof setControls === "function") {
-      setControls(false);
-    }
+    for (const number of numbers) {
+      const videoItem = videos[number - 1];
 
-    if (typeof ensureCamera === "function") {
-      await ensureCamera();
-    }
-  }
-
-  /* OVERLAY CONTAINER */
-
-  function createOverlay(count) {
-    const container = document.createElement("div");
-
-    container.id = "goVideoOverlay";
-    container.className = count === 2
-      ? "go-video-overlay go-video-dual"
-      : "go-video-overlay go-video-mini";
-
-    container.setAttribute(
-      "aria-label",
-      count === 2
-        ? "Two video players"
-        : "Mini video player"
-    );
-
-    Object.assign(container.style, {
-      position: "fixed",
-      right: "12px",
-      bottom: "max(80px, env(safe-area-inset-bottom))",
-      zIndex: "80",
-      display: "grid",
-      gridTemplateColumns: count === 2
-        ? "repeat(2, minmax(0, 1fr))"
-        : "minmax(0, 1fr)",
-      gap: "8px",
-      width: count === 2
-        ? "min(94vw, 560px)"
-        : "min(42vw, 240px)",
-      maxWidth: "100%",
-      padding: "8px",
-      border: "1px solid rgba(255,204,0,0.45)",
-      borderRadius: "16px",
-      background: "rgba(0,0,0,0.92)",
-      boxShadow: "0 0 20px rgba(0,0,0,0.6)",
-      boxSizing: "border-box"
-    });
-
-    return container;
-  }
-
-  function createPlayer(item, index) {
-    const wrapper = document.createElement("div");
-
-    Object.assign(wrapper.style, {
-      minWidth: "0",
-      overflow: "hidden",
-      borderRadius: "11px",
-      background: "#101010"
-    });
-
-    const header = document.createElement("div");
-
-    Object.assign(header.style, {
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "space-between",
-      gap: "5px",
-      padding: "5px 7px",
-      color: "#ffcc00",
-      fontSize: "11px"
-    });
-
-    const label = document.createElement("span");
-    label.textContent = index === 0
-      ? "Latest video"
-      : "Previous video";
-
-    const close = document.createElement("button");
-    close.type = "button";
-    close.textContent = "×";
-    close.setAttribute("aria-label", "Close video player");
-
-    Object.assign(close.style, {
-      border: "none",
-      background: "transparent",
-      color: "#ffffff",
-      fontSize: "20px",
-      cursor: "pointer"
-    });
-
-    const video = document.createElement("video");
-
-    const url = URL.createObjectURL(item.blob);
-    overlayURLs.push(url);
-
-    video.src = url;
-    video.controls = true;
-    video.muted = true;
-    video.playsInline = true;
-    video.preload = "metadata";
-
-    Object.assign(video.style, {
-      display: "block",
-      width: "100%",
-      aspectRatio: "16 / 9",
-      objectFit: "contain",
-      background: "#000000"
-    });
-
-    close.addEventListener("click", () => {
-      video.pause();
-      video.removeAttribute("src");
-      video.load();
-
-      const playerIndex = overlayVideos.indexOf(video);
-
-      if (playerIndex !== -1) {
-        overlayVideos.splice(playerIndex, 1);
+      if (!videoItem) {
+        throw new Error(
+          `Video ${number} is unavailable.`
+        );
       }
 
-      wrapper.remove();
+      selected.push(videoItem.id);
+    }
 
-      if (!getOverlayVideos().length) {
-        closeOverlay();
-      }
-    });
+    gallery.selectionMode = true;
 
-    header.append(label, close);
-    wrapper.append(header, video);
+    for (const id of selected) {
+      gallery.selected.add(id);
+    }
 
-    overlayVideos.push(video);
+    gallery.render();
 
-    return wrapper;
+    status(`${selected.length} videos selected`);
+
+    return selected;
   }
 
-  /* MINI AND DUAL PLAYBACK */
+  function selectRange(start, end) {
+    const first = Number(start);
+    const last = Number(end);
 
-  async function openVideoOverlay(count) {
-    const requested = count === 2 ? 2 : 1;
-
-    const items = await getRecentVideos(requested);
-
-    if (!items.length) {
-      notify("No saved videos available.");
-      return;
+    if (
+      !Number.isInteger(first) ||
+      !Number.isInteger(last) ||
+      first < 1 ||
+      last < first ||
+      last - first + 1 > MAX_SELECTION_RANGE
+    ) {
+      throw new Error("Invalid video selection range.");
     }
 
-    if (requested === 2 && items.length < 2) {
-      notify("Two saved videos are needed.");
-      return;
+    const numbers = [];
+
+    for (
+      let number = first;
+      number <= last;
+      number++
+    ) {
+      numbers.push(number);
     }
 
-    await prepareCamera();
+    return selectNumbers(numbers);
+  }
 
-    closeOverlay();
+  function getSelectedVideos() {
+    return requireGallery()
+      .getSelectedItems()
+      .filter(item => item.type === "video");
+  }
 
-    overlay = createOverlay(requested);
+  function requestVideoDeletion(ids) {
+    if (!ids.length) {
+      throw new Error("No videos selected.");
+    }
 
-    items.forEach((item, index) => {
-      overlay.append(createPlayer(item, index));
-    });
+    return requireGallery().requestDelete(ids);
+  }
 
-    document.body.append(overlay);
+  /* STUDIO HANDOFF */
 
-    const results = await Promise.allSettled(
-      overlayVideos.map(video => video.play())
-    );
+  async function editSelectedVideos() {
+    const videos = getSelectedVideos();
 
-    const failed = results.some(result =>
-      result.status === "rejected"
-    );
+    if (!videos.length) {
+      throw new Error("Select videos first.");
+    }
 
-    if (failed) {
-      notify(
-        "Video players opened. Press Play if automatic playback is blocked."
-      );
-    } else {
-      notify(
-        requested === 2
-          ? "Two videos playing"
-          : "Mini video playing"
+    if (videos.length > MAX_EDIT_VIDEOS) {
+      throw new Error(
+        "Go Time Studio supports up to 2 videos per session."
       );
     }
 
-    return items;
+    if (typeof gallery.editItems !== "function") {
+      throw new Error(
+        "Multi-video Studio handoff is unavailable."
+      );
+    }
+
+    return gallery.editItems(
+      videos.map(item => item.id)
+    );
   }
 
-  /* PLAYBACK ACTIONS */
+  /* ACTION HANDLERS */
 
   return {
-    async playSelectedVideo() {
-      const video = getVideo();
 
-      await video.play();
-      notify("Video playing");
+    /* SINGLE VIDEO SELECTION */
+
+    async selectVideo(command = {}) {
+      await ensureVideos();
+
+      const number = getCommandNumber(command);
+
+      return selectNumbers([Number(number)]);
     },
 
-    async pauseSelectedVideo() {
-      getVideo().pause();
-      notify("Video paused");
+    async deselectVideo(command = {}) {
+      await ensureVideos();
+
+      const number = getCommandNumber(command);
+      const item = getVideoByNumber(number);
+
+      gallery.selected.delete(item.id);
+      gallery.render();
+
+      status(`Video ${number} deselected`);
+
+      return true;
     },
 
-    async restartSelectedVideo() {
-      const video = getVideo();
+    /* MULTIPLE VIDEO SELECTION */
 
-      video.currentTime = 0;
-      await video.play();
+    async selectVideoNumbers(command = {}) {
+      await ensureVideos();
 
-      notify("Video restarted");
+      const value =
+        command.numbers ??
+        command.indices ??
+        command.indexes ??
+        command.numberList ??
+        command.number ??
+        command.index;
+
+      return selectNumbers(
+        parseNumberList(value)
+      );
     },
 
-    async seekVideo(command = {}) {
-      const video = getVideo();
-      const seconds = Number(command.seconds ?? 10);
+    /* VIDEO RANGE SELECTION */
 
-      if (!Number.isFinite(seconds)) {
-        throw new Error("Invalid video seek time.");
+    async selectVideoRange(command = {}) {
+      await ensureVideos();
+
+      const start =
+        command.start ??
+        command.from ??
+        command.first;
+
+      const end =
+        command.end ??
+        command.to ??
+        command.last;
+
+      return selectRange(start, end);
+    },
+
+    /* SELECT ALL VIDEOS */
+
+    async selectAllVideos() {
+      await ensureVideos();
+
+      const videos = getVisibleVideos();
+
+      gallery.selectionMode = true;
+
+      for (const item of videos) {
+        gallery.selected.add(item.id);
       }
 
-      const duration = Number.isFinite(video.duration)
-        ? video.duration
-        : Math.max(0, video.currentTime + seconds);
+      gallery.render();
 
-      video.currentTime = Math.max(
-        0,
-        Math.min(
-          duration,
-          video.currentTime + seconds
-        )
+      status(`${videos.length} videos selected`);
+
+      return videos;
+    },
+
+    /* CLEAR VIDEO SELECTION */
+
+    async clearVideoSelection() {
+      await ensureVideos();
+
+      const videos = getVisibleVideos();
+      const ids = new Set(
+        videos.map(item => item.id)
       );
 
-      notify("Video position updated");
+      for (const id of gallery.selected) {
+        if (ids.has(id)) {
+          gallery.selected.delete(id);
+        }
+      }
+
+      gallery.render();
+
+      status("Video selection cleared");
+
+      return true;
     },
+
+    /* DELETE SINGLE VIDEO */
+
+    async deleteVideo(command = {}) {
+      await ensureVideos();
+
+      const item = getVideoByNumber(
+        getCommandNumber(command)
+      );
+
+      return requestVideoDeletion([item.id]);
+    },
+
+    /* DELETE SELECTED VIDEOS */
+
+    async deleteSelectedVideos() {
+      await ensureVideos();
+
+      return requestVideoDeletion(
+        getSelectedVideos().map(item => item.id)
+      );
+    },
+
+    /* VIEW VIDEO */
+
+    async viewVideo(command = {}) {
+      await ensureVideos();
+
+      const item = getVideoByNumber(
+        getCommandNumber(command)
+      );
+
+      return gallery.openItem(item.id);
+    },
+
+    /* DATE VIEW */
+
+    async showVideosByDate() {
+      await ensureVideos();
+
+      return gallery.showVideosByDate();
+    },
+
+    /* GRID VIEW */
+
+    async showVideosGrid() {
+      await ensureVideos();
+
+      gallery.setFilter("video");
+
+      return gallery.setViewMode("grid");
+    },
+
+    /* OPEN VIDEO EDITOR */
 
     async openVideoEditor() {
-      throw new Error(
-        "Video editor is not connected yet."
-      );
-    },
+      await ensureVideos();
 
-    /* RETURN TO LIVE CAMERA */
+      const videos = getSelectedVideos();
 
-    async openCamera() {
-      closeOverlay();
-
-      await prepareCamera();
-
-      notify("Live camera ready");
-    },
-
-    /* SINGLE MINI VIDEO */
-
-    async openMiniVideo() {
-      return openVideoOverlay(1);
-    },
-
-    async closeMiniVideo() {
-      closeOverlay();
-      notify("Mini video closed");
-    },
-
-    async pauseMiniVideo() {
-      const videos = getOverlayVideos();
-
-      if (!videos.length) {
-        throw new Error("No mini video is open.");
+      if (videos.length) {
+        return editSelectedVideos();
       }
 
-      videos.forEach(video => video.pause());
-      notify("Mini video paused");
-    },
+      const currentId = gallery.viewerItemId;
 
-    async resumeMiniVideo() {
-      const videos = getOverlayVideos();
+      if (currentId != null) {
+        const item = gallery.items.find(
+          entry => entry.id === currentId
+        );
 
-      if (!videos.length) {
-        throw new Error("No mini video is open.");
+        if (item?.type === "video") {
+          return gallery.editItem(currentId);
+        }
       }
 
-      await Promise.all(
-        videos.map(video => video.play())
-      );
-
-      notify("Mini video playing");
+      throw new Error("Select a video to edit.");
     },
 
-    /* TWO VIDEO PLAYERS */
+    /* EDIT SELECTED VIDEOS */
 
-    async openDualVideo() {
-      return openVideoOverlay(2);
+    async editSelectedVideos() {
+      await ensureVideos();
+
+      return editSelectedVideos();
     },
 
-    async closeDualVideo() {
-      closeOverlay();
-      notify("Dual video players closed");
-    },
+    /* VIDEO PLAYBACK */
 
-    async pauseDualVideo() {
-      const videos = getOverlayVideos();
+    async playVideo() {
+      requireVideo();
 
-      if (!videos.length) {
-        throw new Error("No video overlays are open.");
+      if (!video) {
+        throw new Error("Video preview unavailable.");
       }
 
-      videos.forEach(video => video.pause());
-
-      notify("Video playback paused");
+      await video.play();
+      return true;
     },
 
-    async resumeDualVideo() {
-      const videos = getOverlayVideos();
+    pauseVideo() {
+      requireVideo();
 
-      if (!videos.length) {
-        throw new Error("No video overlays are open.");
+      video.pause();
+      return true;
+    },
+
+    stopVideo() {
+      requireVideo();
+
+      video.pause();
+      video.currentTime = 0;
+
+      return true;
+    },
+
+    /* VIDEO CLIP EDITING */
+
+    splitClip(command = {}) {
+      requireVideo();
+
+      return requireMethod(
+        clips,
+        "split"
+      )(command);
+    },
+
+    trimClipStart(command = {}) {
+      requireVideo();
+
+      return requireMethod(
+        clips,
+        "trimStart"
+      )(command);
+    },
+
+    trimClipEnd(command = {}) {
+      requireVideo();
+
+      return requireMethod(
+        clips,
+        "trimEnd"
+      )(command);
+    },
+
+    setVideoSpeed(command = {}) {
+      requireVideo();
+
+      const speed = Number(command.value);
+
+      if (
+        !Number.isFinite(speed) ||
+        speed <= 0 ||
+        speed > 16
+      ) {
+        throw new Error(
+          "Video speed must be greater than 0 and no more than 16."
+        );
       }
 
-      await Promise.all(
-        videos.map(video => video.play())
-      );
-
-      notify("Video playback resumed");
+      video.playbackRate = speed;
+      return speed;
     }
   };
 }
