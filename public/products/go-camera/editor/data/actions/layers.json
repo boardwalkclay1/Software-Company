@@ -1,0 +1,37 @@
+{
+  "id": "layers",
+  "name": "Go Time Studio Layer Actions",
+  "version": 1,
+  "actions": [
+    {
+      "id": "addLayer",
+      "handler": "addLayer",
+      "description": "Create a new editable layer."
+    },
+    {
+      "id": "removeLayer",
+      "handler": "removeLayer",
+      "description": "Remove the selected layer."
+    },
+    {
+      "id": "duplicateLayer",
+      "handler": "duplicateLayer",
+      "description": "Duplicate the selected layer."
+    },
+    {
+      "id": "hideLayer",
+      "handler": "hideLayer",
+      "description": "Hide the selected layer."
+    },
+    {
+      "id": "showLayer",
+      "handler": "showLayer",
+      "description": "Show the selected layer."
+    },
+    {
+      "id": "setLayerOpacity",
+      "handler": "setLayerOpacity",
+      "description": "Set the selected layer opacity."
+    }
+  ]
+}
