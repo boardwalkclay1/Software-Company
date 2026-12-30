@@ -1,0 +1,53 @@
+{
+  "id": "timeline",
+  "version": 1,
+  "commands": [
+    {
+      "id": "timeline-start",
+      "action": "goToTimelineStart",
+      "phrases": [
+        "go to beginning",
+        "timeline start",
+        "go to start"
+      ]
+    },
+    {
+      "id": "timeline-end",
+      "action": "goToTimelineEnd",
+      "phrases": [
+        "go to end",
+        "timeline end"
+      ]
+    },
+    {
+      "id": "timeline-forward",
+      "action": "seekForward",
+      "phrases": [
+        "forward {seconds} seconds",
+        "skip ahead {seconds} seconds"
+      ],
+      "parameters": {
+        "seconds": "number"
+      }
+    },
+    {
+      "id": "timeline-backward",
+      "action": "seekBackward",
+      "phrases": [
+        "back {seconds} seconds",
+        "rewind {seconds} seconds"
+      ],
+      "parameters": {
+        "seconds": "number"
+      }
+    },
+    {
+      "id": "zoom-timeline",
+      "action": "zoomTimeline",
+      "phrases": [
+        "zoom timeline in",
+        "zoom timeline out"
+      ]
+    }
+  ]
+}
