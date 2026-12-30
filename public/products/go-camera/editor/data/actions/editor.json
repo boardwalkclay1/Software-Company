@@ -1,0 +1,27 @@
+{
+  "id": "editing",
+  "name": "Go Time Studio Editing Actions",
+  "version": 1,
+  "actions": [
+    {
+      "id": "undo",
+      "handler": "undo",
+      "description": "Undo the previous editing change."
+    },
+    {
+      "id": "redo",
+      "handler": "redo",
+      "description": "Restore the last undone editing change."
+    },
+    {
+      "id": "exportPhoto",
+      "handler": "exportPhoto",
+      "description": "Export the current photo as PNG."
+    },
+    {
+      "id": "renderLayers",
+      "handler": "renderLayers",
+      "description": "Render the current photo layers."
+    }
+  ]
+}
