@@ -1,149 +1,53 @@
 /**
- * GO TIME STUDIO - VOICE CONTROLLER
+ * GO TIME STUDIO - EDITING ACTIONS
  * Go Time Software
  *
- * Browser speech recognition.
- * Spoken phrases are loaded from JSON.
- *
- * Does not start recording automatically.
+ * Shared photo/video editing actions.
  */
 
-import {
-  loadStudioCommands,
-  matchStudioCommand
-} from "./commands.js";
-
-export function createStudioVoice({
-  onCommand,
-  onStatus = null,
-  onTranscript = null,
-  onError = console.error,
-  language = "en-US"
+export function createEditingActions({
+  editor,
+  tools,
+  refreshLayers,
+  exportCurrentMedia
 } = {}) {
-  const Recognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
-
-  let recognition = null;
-  let commands = [];
-  let enabled = false;
-
-  function status(text) {
-    if (typeof onStatus === "function") {
-      onStatus(text);
-    }
-  }
-
-  async function initialize() {
-    commands = await loadStudioCommands();
-
-    status(
-      `${commands.length} voice phrases loaded`
-    );
-
-    return commands;
-  }
-
-  function isSupported() {
-    return Boolean(Recognition);
-  }
-
-  function start() {
-    if (!Recognition) {
-      throw new Error(
-        "Speech recognition is unavailable."
-      );
-    }
-
-    if (enabled) return;
-
-    recognition = new Recognition();
-    recognition.lang = language;
-    recognition.continuous = true;
-    recognition.interimResults = false;
-
-    recognition.onresult = event => {
-      for (
-        let i = event.resultIndex;
-        i < event.results.length;
-        i++
-      ) {
-        if (!event.results[i].isFinal) continue;
-
-        const transcript =
-          event.results[i][0].transcript.trim();
-
-        if (typeof onTranscript === "function") {
-          onTranscript(transcript);
-        }
-
-        const command = matchStudioCommand(
-          transcript,
-          commands
-        );
-
-        if (
-          command &&
-          typeof onCommand === "function"
-        ) {
-          Promise.resolve(onCommand(command))
-            .catch(onError);
-        }
-      }
-    };
-
-    recognition.onerror = event => {
-      if (typeof onError === "function") {
-        onError(
-          new Error(
-            `Speech recognition: ${event.error}`
-          )
-        );
-      }
-
-      if (
-        event.error === "not-allowed" ||
-        event.error === "service-not-allowed"
-      ) {
-        enabled = false;
-      }
-    };
-
-    recognition.onend = () => {
-      if (!enabled) return;
-
-      try {
-        recognition.start();
-      } catch (error) {
-        enabled = false;
-        onError(error);
-      }
-    };
-
-    enabled = true;
-    recognition.start();
-
-    status("Voice commands listening");
-  }
-
-  function stop() {
-    enabled = false;
-
-    if (recognition) {
-      recognition.onend = null;
-      recognition.abort();
-      recognition = null;
-    }
-
-    status("Voice commands stopped");
-  }
-
   return {
-    initialize,
-    start,
-    stop,
-    isSupported,
-    isEnabled: () => enabled,
-    getCommands: () => [...commands]
+    undo: () => {
+      const result = editor.undo();
+      refreshLayers?.();
+      return result;
+    },
+
+    redo: () => {
+      const result = editor.redo();
+      refreshLayers?.();
+      return result;
+    },
+
+    renderLayers: () => {
+      editor.renderLayers();
+      refreshLayers?.();
+      return true;
+    },
+
+    selectTool: command => {
+      const tool = command?.tool;
+
+      if (!tool) {
+        throw new Error(
+          "A tool name is required."
+        );
+      }
+
+      return tools.selectTool(tool);
+    },
+
+    exportPhoto: () => {
+      if (typeof exportCurrentMedia === "function") {
+        return exportCurrentMedia();
+      }
+
+      return editor.exportPhoto();
+    }
   };
 }
