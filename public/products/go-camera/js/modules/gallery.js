@@ -6,13 +6,17 @@
  * Uses Storage, Organizer and Comparison modules.
  *
  * Photos, videos, audio, favorites, selection,
- * full-screen playback, downloads, sharing
- * and voice-compatible deletion confirmation.
+ * full-screen playback, downloads, sharing,
+ * voice-compatible deletion confirmation,
+ * and Go Time Studio editing.
  */
 
 import { goStorage } from "./storage.js";
 import { GoOrganizer } from "./organizer.js";
 import { GoGalleryComparison } from "./gallery-comparison.js";
+
+const STUDIO_PATH = "/products/go-camera/editor/";
+const STUDIO_MEDIA_KEY = "go-time-studio-media";
 
 export class GoGallery {
   constructor(container) {
@@ -580,6 +584,39 @@ export class GoGallery {
     });
   }
 
+  /* GO TIME STUDIO */
+
+  async editItem(id) {
+    const item = await goStorage.get(id);
+
+    if (!item || !(item.blob instanceof Blob)) {
+      throw new Error("Media file unavailable for editing.");
+    }
+
+    if (item.type !== "photo" && item.type !== "video") {
+      throw new Error("Only photos and videos can be edited.");
+    }
+
+    /*
+     * Store the selected media identifier.
+     * The Studio can retrieve the Blob from
+     * the shared Go Camera IndexedDB storage.
+     */
+
+    sessionStorage.setItem(
+      STUDIO_MEDIA_KEY,
+      JSON.stringify({
+        id: item.id,
+        type: item.type,
+        name: item.name || ""
+      })
+    );
+
+    window.location.href = STUDIO_PATH;
+
+    return true;
+  }
+
   /* FULL-SCREEN VIEWER */
 
   async openItem(id) {
@@ -647,7 +684,24 @@ export class GoGallery {
       () => this.requestDelete([item.id])
     );
 
-    actions.append(favorite, download, remove);
+    actions.append(favorite, download);
+
+    /*
+     * Show Edit only for photos and videos.
+     */
+
+    if (item.type === "photo" || item.type === "video") {
+      const edit = this.createButton(
+        "✎ Edit in Studio",
+        "go-gallery-action go-edit-btn",
+        () => this.editItem(item.id).catch(error => this.report(error))
+      );
+
+      actions.append(edit);
+    }
+
+    actions.append(remove);
+
     viewer.append(close, media, actions);
     document.body.append(viewer);
 
@@ -685,3 +739,4 @@ export class GoGallery {
     this.container?.replaceChildren();
   }
 }
+``
