@@ -1,6 +1,6 @@
 {
   "module": "videos",
-  "version": 4,
+  "version": 5,
   "commands": [
     {
       "id": "show-videos",
@@ -270,6 +270,138 @@
         "resume both videos",
         "continue both clips",
         "start both video players"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "select-video-number",
+      "action": "selectVideo",
+      "phrases": [
+        "select video {index}",
+        "select recording {index}",
+        "choose video {index}",
+        "highlight video {index}"
+      ],
+      "parameters": {
+        "index": "number"
+      },
+      "enabled": true
+    },
+    {
+      "id": "deselect-video-number",
+      "action": "deselectVideo",
+      "phrases": [
+        "deselect video {index}",
+        "unselect video {index}",
+        "remove video {index} from selection"
+      ],
+      "parameters": {
+        "index": "number"
+      },
+      "enabled": true
+    },
+    {
+      "id": "select-video-numbers",
+      "action": "selectVideoNumbers",
+      "phrases": [
+        "select videos {numbers}",
+        "select video numbers {numbers}",
+        "choose videos {numbers}"
+      ],
+      "parameters": {
+        "numbers": "number-list"
+      },
+      "enabled": true
+    },
+    {
+      "id": "select-video-range",
+      "action": "selectVideoRange",
+      "phrases": [
+        "select videos {start} through {end}",
+        "select videos {start} to {end}",
+        "select video numbers {start} through {end}"
+      ],
+      "parameters": {
+        "start": "number",
+        "end": "number"
+      },
+      "enabled": true
+    },
+    {
+      "id": "select-all-videos",
+      "action": "selectAllVideos",
+      "phrases": [
+        "select all videos",
+        "select every video",
+        "highlight all recordings"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "delete-video-number",
+      "action": "deleteVideo",
+      "phrases": [
+        "delete video {index}",
+        "remove video {index}",
+        "delete recording {index}"
+      ],
+      "parameters": {
+        "index": "number"
+      },
+      "enabled": true
+    },
+    {
+      "id": "delete-selected-videos",
+      "action": "deleteSelectedVideos",
+      "phrases": [
+        "delete selected videos",
+        "delete these videos",
+        "remove selected recordings"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "edit-selected-videos",
+      "action": "editSelectedVideos",
+      "maxItems": 2,
+      "phrases": [
+        "edit selected videos",
+        "edit these videos together",
+        "open selected videos in studio",
+        "send selected videos to editor"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "view-video-number",
+      "action": "viewVideo",
+      "phrases": [
+        "open video {index}",
+        "view video {index}",
+        "play video number {index}"
+      ],
+      "parameters": {
+        "index": "number"
+      },
+      "enabled": true
+    },
+    {
+      "id": "show-videos-by-date",
+      "action": "showVideosByDate",
+      "phrases": [
+        "show videos by date",
+        "organize videos by date",
+        "group my videos by date"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "show-videos-grid",
+      "action": "showVideosGrid",
+      "phrases": [
+        "show video grid",
+        "show all videos in grid",
+        "display video thumbnails"
       ],
       "enabled": true
     }
