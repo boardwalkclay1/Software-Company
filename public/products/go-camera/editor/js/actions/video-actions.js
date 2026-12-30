@@ -1,18 +1,12 @@
 /**
- * GO TIME STUDIO - VIDEO ACTIONS
+ * GO CAMERA - VIDEO ACTIONS
  * Go Time Software
  *
- * Video editing and Gallery action handlers.
+ * JSON-driven video selection, deletion,
+ * Gallery navigation and Studio handoff.
  *
- * Supports:
- * - Video playback
- * - Clip splitting and trimming
- * - Playback speed
- * - Numbered video selection
- * - Multiple-number selection
- * - Video number ranges
- * - Confirmed deletion
- * - Up to 2 videos per Studio session
+ * Optional Studio editing support:
+ * playback, splitting, trimming and speed.
  *
  * No hardcoded spoken phrases.
  */
@@ -25,13 +19,18 @@ export function createVideoActions({
   video,
   clips,
   gallery,
-  onStatus = null
+  onStatus = null,
+  message = null,
+  refreshGallery = null
 } = {}) {
+
   /* STATUS */
 
   function status(text) {
     if (typeof onStatus === "function") {
       onStatus(text);
+    } else if (typeof message === "function") {
+      message(text);
     }
 
     gallery?.setStatus?.(text);
@@ -40,7 +39,11 @@ export function createVideoActions({
   /* VALIDATION */
 
   function requireVideo() {
-    if (!editor || editor.getMediaType() !== "video") {
+    if (
+      !editor ||
+      typeof editor.getMediaType !== "function" ||
+      editor.getMediaType() !== "video"
+    ) {
       throw new Error("Import a video first.");
     }
   }
@@ -54,7 +57,10 @@ export function createVideoActions({
   }
 
   function requireMethod(module, method) {
-    if (!module || typeof module[method] !== "function") {
+    if (
+      !module ||
+      typeof module[method] !== "function"
+    ) {
       throw new Error(
         `Video feature unavailable: ${method}`
       );
@@ -63,7 +69,24 @@ export function createVideoActions({
     return module[method].bind(module);
   }
 
-  /* VIDEO NUMBERING */
+  /* GALLERY DATA */
+
+  async function ensureVideos() {
+    requireGallery();
+
+    if (
+      !Array.isArray(gallery.items) ||
+      !gallery.items.length
+    ) {
+      if (typeof refreshGallery === "function") {
+        await refreshGallery();
+      } else {
+        await gallery.load();
+      }
+    }
+
+    return gallery.getVisibleItems("video");
+  }
 
   function getVisibleVideos() {
     return requireGallery().getVisibleItems("video");
@@ -84,12 +107,35 @@ export function createVideoActions({
     return videos[number - 1];
   }
 
+  function getCommandNumber(command = {}) {
+    return (
+      command.index ??
+      command.number ??
+      command.position ??
+      null
+    );
+  }
+
+  /* NUMBER PARSING */
+
   function parseNumberList(value) {
     if (Array.isArray(value)) {
-      return value.map(Number);
+      const numbers = value.map(Number);
+
+      if (
+        !numbers.length ||
+        numbers.some(number =>
+          !Number.isInteger(number) ||
+          number < 1
+        )
+      ) {
+        throw new Error("Invalid video number list.");
+      }
+
+      return [...new Set(numbers)];
     }
 
-    const text = String(value || "")
+    const text = String(value ?? "")
       .toLowerCase()
       .replace(/\band\b/g, ",")
       .replace(/\s+/g, " ")
@@ -113,7 +159,11 @@ export function createVideoActions({
     return [...new Set(numbers)];
   }
 
+  /* VIDEO SELECTION */
+
   function selectNumbers(numbers) {
+    requireGallery();
+
     const videos = getVisibleVideos();
     const selected = [];
 
@@ -158,50 +208,21 @@ export function createVideoActions({
 
     const numbers = [];
 
-    for (let number = first; number <= last; number++) {
+    for (
+      let number = first;
+      number <= last;
+      number++
+    ) {
       numbers.push(number);
     }
 
     return selectNumbers(numbers);
   }
 
-  /* GALLERY VIDEO ACTIONS */
-
-  function selectVideo(command = {}) {
-    return selectNumbers([Number(command.index)]);
-  }
-
-  function deselectVideo(command = {}) {
-    const item = getVideoByNumber(command.index);
-
-    gallery.selected.delete(item.id);
-    gallery.render();
-
-    status(`Video ${command.index} deselected`);
-
-    return true;
-  }
-
-  function selectAllVideos() {
-    const videos = getVisibleVideos();
-
-    gallery.selectionMode = true;
-
-    for (const item of videos) {
-      gallery.selected.add(item.id);
-    }
-
-    gallery.render();
-
-    status(`${videos.length} videos selected`);
-
-    return videos;
-  }
-
   function getSelectedVideos() {
-    return requireGallery().getSelectedItems().filter(
-      item => item.type === "video"
-    );
+    return requireGallery()
+      .getSelectedItems()
+      .filter(item => item.type === "video");
   }
 
   function requestVideoDeletion(ids) {
@@ -209,7 +230,7 @@ export function createVideoActions({
       throw new Error("No videos selected.");
     }
 
-    return gallery.requestDelete(ids);
+    return requireGallery().requestDelete(ids);
   }
 
   /* STUDIO HANDOFF */
@@ -229,7 +250,7 @@ export function createVideoActions({
 
     if (typeof gallery.editItems !== "function") {
       throw new Error(
-        "Multi-video Studio handoff is not connected yet."
+        "Multi-video Studio handoff is unavailable."
       );
     }
 
@@ -241,79 +262,199 @@ export function createVideoActions({
   /* ACTION HANDLERS */
 
   return {
-    /* GALLERY SELECTION */
 
-    selectVideo,
+    /* SINGLE VIDEO SELECTION */
 
-    deselectVideo,
+    async selectVideo(command = {}) {
+      await ensureVideos();
 
-    selectVideoNumbers: command =>
-      selectNumbers(
-        parseNumberList(command.numbers)
-      ),
+      const number = getCommandNumber(command);
 
-    selectVideoRange: command =>
-      selectRange(
-        command.start,
-        command.end
-      ),
-
-    selectAllVideos,
-
-    /* GALLERY DELETION */
-
-    deleteVideo: command => {
-      const item = getVideoByNumber(command.index);
-
-      return requestVideoDeletion([
-        item.id
-      ]);
+      return selectNumbers([Number(number)]);
     },
 
-    deleteSelectedVideos: () =>
-      requestVideoDeletion(
+    async deselectVideo(command = {}) {
+      await ensureVideos();
+
+      const number = getCommandNumber(command);
+      const item = getVideoByNumber(number);
+
+      gallery.selected.delete(item.id);
+      gallery.render();
+
+      status(`Video ${number} deselected`);
+
+      return true;
+    },
+
+    /* MULTIPLE VIDEO SELECTION */
+
+    async selectVideoNumbers(command = {}) {
+      await ensureVideos();
+
+      const value =
+        command.numbers ??
+        command.indices ??
+        command.indexes ??
+        command.numberList ??
+        command.number ??
+        command.index;
+
+      return selectNumbers(
+        parseNumberList(value)
+      );
+    },
+
+    /* VIDEO RANGE SELECTION */
+
+    async selectVideoRange(command = {}) {
+      await ensureVideos();
+
+      const start =
+        command.start ??
+        command.from ??
+        command.first;
+
+      const end =
+        command.end ??
+        command.to ??
+        command.last;
+
+      return selectRange(start, end);
+    },
+
+    /* SELECT ALL VIDEOS */
+
+    async selectAllVideos() {
+      await ensureVideos();
+
+      const videos = getVisibleVideos();
+
+      gallery.selectionMode = true;
+
+      for (const item of videos) {
+        gallery.selected.add(item.id);
+      }
+
+      gallery.render();
+
+      status(`${videos.length} videos selected`);
+
+      return videos;
+    },
+
+    /* CLEAR VIDEO SELECTION */
+
+    async clearVideoSelection() {
+      await ensureVideos();
+
+      const videos = getVisibleVideos();
+      const ids = new Set(
+        videos.map(item => item.id)
+      );
+
+      for (const id of gallery.selected) {
+        if (ids.has(id)) {
+          gallery.selected.delete(id);
+        }
+      }
+
+      gallery.render();
+
+      status("Video selection cleared");
+
+      return true;
+    },
+
+    /* DELETE SINGLE VIDEO */
+
+    async deleteVideo(command = {}) {
+      await ensureVideos();
+
+      const item = getVideoByNumber(
+        getCommandNumber(command)
+      );
+
+      return requestVideoDeletion([item.id]);
+    },
+
+    /* DELETE SELECTED VIDEOS */
+
+    async deleteSelectedVideos() {
+      await ensureVideos();
+
+      return requestVideoDeletion(
         getSelectedVideos().map(item => item.id)
-      ),
+      );
+    },
 
-    /* GALLERY VIEWING */
+    /* VIEW VIDEO */
 
-    viewVideo: command => {
-      const item = getVideoByNumber(command.index);
+    async viewVideo(command = {}) {
+      await ensureVideos();
+
+      const item = getVideoByNumber(
+        getCommandNumber(command)
+      );
 
       return gallery.openItem(item.id);
     },
 
-    showVideosByDate: () =>
-      requireGallery().showVideosByDate(),
+    /* DATE VIEW */
 
-    showVideosGrid: () => {
+    async showVideosByDate() {
+      await ensureVideos();
+
+      return gallery.showVideosByDate();
+    },
+
+    /* GRID VIEW */
+
+    async showVideosGrid() {
+      await ensureVideos();
+
       gallery.setFilter("video");
+
       return gallery.setViewMode("grid");
     },
 
-    /* STUDIO */
+    /* OPEN VIDEO EDITOR */
 
-    openVideoEditor: () => {
+    async openVideoEditor() {
+      await ensureVideos();
+
       const videos = getSelectedVideos();
 
       if (videos.length) {
         return editSelectedVideos();
       }
 
-      const currentId = gallery?.viewerItemId;
+      const currentId = gallery.viewerItemId;
 
-      if (currentId) {
-        return gallery.editItem(currentId);
+      if (currentId != null) {
+        const item = gallery.items.find(
+          entry => entry.id === currentId
+        );
+
+        if (item?.type === "video") {
+          return gallery.editItem(currentId);
+        }
       }
 
       throw new Error("Select a video to edit.");
     },
 
-    editSelectedVideos,
+    /* EDIT SELECTED VIDEOS */
+
+    async editSelectedVideos() {
+      await ensureVideos();
+
+      return editSelectedVideos();
+    },
 
     /* VIDEO PLAYBACK */
 
-    playVideo: async () => {
+    async playVideo() {
       requireVideo();
 
       if (!video) {
@@ -324,14 +465,14 @@ export function createVideoActions({
       return true;
     },
 
-    pauseVideo: () => {
+    pauseVideo() {
       requireVideo();
 
       video.pause();
       return true;
     },
 
-    stopVideo: () => {
+    stopVideo() {
       requireVideo();
 
       video.pause();
@@ -342,7 +483,7 @@ export function createVideoActions({
 
     /* VIDEO CLIP EDITING */
 
-    splitClip: command => {
+    splitClip(command = {}) {
       requireVideo();
 
       return requireMethod(
@@ -351,7 +492,7 @@ export function createVideoActions({
       )(command);
     },
 
-    trimClipStart: command => {
+    trimClipStart(command = {}) {
       requireVideo();
 
       return requireMethod(
@@ -360,7 +501,7 @@ export function createVideoActions({
       )(command);
     },
 
-    trimClipEnd: command => {
+    trimClipEnd(command = {}) {
       requireVideo();
 
       return requireMethod(
@@ -369,7 +510,7 @@ export function createVideoActions({
       )(command);
     },
 
-    setVideoSpeed: command => {
+    setVideoSpeed(command = {}) {
       requireVideo();
 
       const speed = Number(command.value);
