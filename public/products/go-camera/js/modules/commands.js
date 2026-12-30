@@ -2,17 +2,21 @@
  * GO CAMERA - COMMAND REGISTRY
  * Go Time Software
  *
- * JSON-driven command registration.
- * No hardcoded spoken commands.
+ * JSON-driven command registration and matching.
  *
- * Preserves:
+ * Supports:
  * - Existing module manifest
  * - Built-in commands
  * - User customizations
  * - Custom commands
- * - Dynamic voice parser separation
+ * - Fixed spoken phrases
+ * - Parameterized spoken phrases
+ * - Numbered media selection
+ * - Multiple-number selection
+ * - Number ranges
  *
  * No additional imports.
+ * No hardcoded spoken commands.
  */
 
 const BASE_PATH = "/products/go-camera/data/commands/";
@@ -33,7 +37,7 @@ function normalize(text) {
   return String(text || "")
     .toLowerCase()
     .replace(/[-–—]/g, " ")
-    .replace(/[^\w\s{}]/g, " ")
+    .replace(/[^\w\s{},]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -165,21 +169,8 @@ function mergeCommands(base, saved) {
       return clone(command);
     }
 
-    /*
-     * Saved commands may come from older versions.
-     *
-     * Preserve user-disabled commands.
-     * Preserve intentional custom phrase edits.
-     * Include new default phrases when the saved
-     * list is an older subset of the defaults.
-     */
-
     const defaultPhrases = [...command.phrases];
     const savedPhrases = [...custom.phrases];
-
-    const savedNormalized = new Set(
-      savedPhrases.map(normalize)
-    );
 
     const defaultNormalized = new Set(
       defaultPhrases.map(normalize)
@@ -189,18 +180,9 @@ function mergeCommands(base, saved) {
       phrase => defaultNormalized.has(normalize(phrase))
     );
 
-    let phrases;
-
-    if (savedAreOldDefaults) {
-      phrases = [...defaultPhrases];
-    } else {
-      phrases = [...savedPhrases];
-
-      /*
-       * Keep user-authored phrases intact.
-       * New defaults can be restored explicitly.
-       */
-    }
+    let phrases = savedAreOldDefaults
+      ? [...defaultPhrases]
+      : [...savedPhrases];
 
     phrases = phrases.filter(
       (phrase, index, array) =>
@@ -244,11 +226,6 @@ function deduplicateCommands(items) {
 
     const key = commandKey(command);
 
-    /*
-     * IDs are unique within their module.
-     * Different modules may use the same ID.
-     */
-
     if (ids.has(key)) {
       console.warn(
         `[Go Camera] Duplicate command: ${key}`
@@ -266,11 +243,6 @@ function deduplicateCommands(items) {
 
       if (!normalized) continue;
 
-      /*
-       * Dynamic phrases remain available to
-       * voiceparcer.js.
-       */
-
       if (phrase.includes("{")) {
         if (
           !unique.some(existing =>
@@ -282,13 +254,6 @@ function deduplicateCommands(items) {
 
         continue;
       }
-
-      /*
-       * An identical spoken phrase can only
-       * belong to one fixed command.
-       *
-       * Manifest order determines priority.
-       */
 
       if (phrases.has(normalized)) {
         const owner = phrases.get(normalized);
@@ -313,6 +278,178 @@ function deduplicateCommands(items) {
   }
 
   return result;
+}
+
+/* NUMBER PARSING */
+
+const NUMBER_WORDS = {
+  zero: 0,
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+  eleven: 11,
+  twelve: 12,
+  thirteen: 13,
+  fourteen: 14,
+  fifteen: 15,
+  sixteen: 16,
+  seventeen: 17,
+  eighteen: 18,
+  nineteen: 19,
+  twenty: 20
+};
+
+function parseNumber(value) {
+  const text = String(value || "")
+    .toLowerCase()
+    .trim();
+
+  if (/^\d+$/.test(text)) {
+    return Number(text);
+  }
+
+  if (
+    Object.prototype.hasOwnProperty.call(
+      NUMBER_WORDS,
+      text
+    )
+  ) {
+    return NUMBER_WORDS[text];
+  }
+
+  return null;
+}
+
+function parseNumberList(value) {
+  const text = String(value || "")
+    .toLowerCase()
+    .replace(/\band\b/g, ",")
+    .replace(/[,]+/g, " ")
+    .trim();
+
+  const parts = text.split(/\s+/).filter(Boolean);
+  const numbers = [];
+
+  for (const part of parts) {
+    const number = parseNumber(part);
+
+    if (
+      number === null ||
+      !Number.isInteger(number) ||
+      number < 1
+    ) {
+      return null;
+    }
+
+    numbers.push(number);
+  }
+
+  return numbers.length
+    ? [...new Set(numbers)]
+    : null;
+}
+
+/* PARAMETERIZED PHRASE MATCHING */
+
+function escapeRegex(value) {
+  return String(value)
+    .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function buildPhrasePattern(phrase) {
+  const tokens = [];
+  const placeholder = /\{([a-zA-Z]+)\}/g;
+
+  let pattern = "^";
+  let lastIndex = 0;
+  let match;
+
+  while ((match = placeholder.exec(phrase)) !== null) {
+    const literal = phrase.slice(lastIndex, match.index);
+
+    pattern += escapeRegex(normalize(literal))
+      .replace(/\s+/g, "\\s+");
+
+    if (literal && /\s$/.test(literal)) {
+      pattern += "\\s*";
+    }
+
+    const name = match[1].toLowerCase();
+    tokens.push(name);
+
+    if (name === "numbers") {
+      pattern += "(.+?)";
+    } else {
+      pattern += "([a-z0-9]+)";
+    }
+
+    lastIndex = match.index + match[0].length;
+  }
+
+  const tail = phrase.slice(lastIndex);
+
+  pattern += escapeRegex(normalize(tail))
+    .replace(/\s+/g, "\\s+");
+
+  return {
+    regex: new RegExp(pattern + "$", "i"),
+    tokens
+  };
+}
+
+function matchParameterizedPhrase(spoken, phrase) {
+  if (!phrase.includes("{")) {
+    return null;
+  }
+
+  const { regex, tokens } = buildPhrasePattern(phrase);
+  const match = spoken.match(regex);
+
+  if (!match) return null;
+
+  const parameters = {};
+
+  for (let index = 0; index < tokens.length; index++) {
+    const name = tokens[index];
+    const raw = match[index + 1];
+
+    if (name === "numbers") {
+      const numbers = parseNumberList(raw);
+
+      if (!numbers) return null;
+
+      parameters.numbers = numbers;
+      continue;
+    }
+
+    if (
+      ["number", "count", "start", "end", "index"]
+        .includes(name)
+    ) {
+      const number = parseNumber(raw);
+
+      if (number === null) return null;
+
+      parameters[name] = number;
+
+      if (name === "number") {
+        parameters.index = number;
+      }
+
+      continue;
+    }
+
+    parameters[name] = raw;
+  }
+
+  return parameters;
 }
 
 /* INITIALIZE */
@@ -416,6 +553,10 @@ export function matchCommand(transcript, list = commands) {
 
   if (!spoken) return null;
 
+  /*
+   * Fixed phrases take priority.
+   */
+
   for (const command of list) {
     if (command.enabled === false) continue;
 
@@ -425,6 +566,30 @@ export function matchCommand(transcript, list = commands) {
       if (normalize(phrase) === spoken) {
         return clone(command);
       }
+    }
+  }
+
+  /*
+   * Parameterized phrases are matched next.
+   */
+
+  for (const command of list) {
+    if (command.enabled === false) continue;
+
+    for (const phrase of command.phrases) {
+      if (!phrase.includes("{")) continue;
+
+      const parameters = matchParameterizedPhrase(
+        spoken,
+        phrase
+      );
+
+      if (!parameters) continue;
+
+      return {
+        ...clone(command),
+        ...parameters
+      };
     }
   }
 
@@ -484,7 +649,9 @@ export function addCommand(command) {
       item.id === command.id
     )
   ) {
-    throw new Error("Custom command ID already exists.");
+    throw new Error(
+      "Custom command ID already exists."
+    );
   }
 
   updated.push({
