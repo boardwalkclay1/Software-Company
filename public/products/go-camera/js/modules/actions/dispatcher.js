@@ -5,17 +5,10 @@
  * Registers feature action modules.
  * Routes JSON command actions to handlers.
  *
- * Supports:
- * - Camera actions
- * - Recording actions
- * - Photo actions
- * - Video actions
- * - Gallery actions
- * - Navigation actions
- * - Sharing actions
- * - Metadata actions
- * - Settings and zoom actions
- * - Shared Gallery deletion confirmation
+ * Gallery owns shared deletion actions.
+ * Photos own numbered photo selection.
+ * Videos own numbered video selection.
+ * Settings owns menu, settings and zoom actions.
  *
  * No hardcoded spoken phrases.
  */
@@ -38,9 +31,20 @@ const runningActions = new Set();
 
 /* PROTECTED ACTION GROUPS */
 
-const SHARED_CONFIRM_ACTIONS = new Set([
+const GALLERY_DELETE_ACTIONS = new Set([
+  "deleteSelected",
   "confirmPendingAction",
   "cancelPendingAction"
+]);
+
+const PHOTO_SELECTION_ACTIONS = new Set([
+  "selectPhotoNumbers",
+  "selectPhotoRange"
+]);
+
+const VIDEO_SELECTION_ACTIONS = new Set([
+  "selectVideoNumbers",
+  "selectVideoRange"
 ]);
 
 const SETTINGS_ACTIONS = new Set([
@@ -95,6 +99,28 @@ function syncVoiceConfirmation() {
   return pending;
 }
 
+/* ACTION OWNERSHIP */
+
+function getProtectedOwner(name) {
+  if (GALLERY_DELETE_ACTIONS.has(name)) {
+    return "gallery";
+  }
+
+  if (PHOTO_SELECTION_ACTIONS.has(name)) {
+    return "photos";
+  }
+
+  if (VIDEO_SELECTION_ACTIONS.has(name)) {
+    return "videos";
+  }
+
+  if (SETTINGS_ACTIONS.has(name)) {
+    return "settings";
+  }
+
+  return null;
+}
+
 /* REGISTER ACTIONS */
 
 export function registerActions(
@@ -119,49 +145,33 @@ export function registerActions(
     }
 
     const existingGroup = actionGroups.get(name);
+    const protectedOwner = getProtectedOwner(name);
 
     /*
-     * Gallery owns shared deletion confirmation.
-     * Other modules cannot replace its handlers.
+     * Protected actions can only be registered
+     * by their designated feature module.
      */
 
     if (
-      SHARED_CONFIRM_ACTIONS.has(name) &&
-      existingGroup === "gallery" &&
-      moduleName !== "gallery"
+      protectedOwner &&
+      moduleName !== protectedOwner
     ) {
+      console.info(
+        `[Go Camera] Skipped ${name} from ${moduleName}; ` +
+        `owned by ${protectedOwner}`
+      );
+
       continue;
     }
 
     /*
-     * Settings owns menu, settings, and zoom actions.
-     * Other modules cannot replace these once registered.
+     * Report ordinary action name collisions.
      */
-
-    if (
-      SETTINGS_ACTIONS.has(name) &&
-      existingGroup === "settings" &&
-      moduleName !== "settings"
-    ) {
-      continue;
-    }
-
-    /*
-     * Settings receives priority when it registers
-     * one of its designated actions.
-     */
-
-    if (
-      SETTINGS_ACTIONS.has(name) &&
-      moduleName !== "settings" &&
-      existingGroup === "settings"
-    ) {
-      continue;
-    }
 
     if (handlers.has(name)) {
       console.info(
-        `[Go Camera] Action ${name} reassigned from ${existingGroup} to ${moduleName}`
+        `[Go Camera] Action ${name} reassigned ` +
+        `from ${existingGroup} to ${moduleName}`
       );
     }
 
@@ -316,7 +326,10 @@ export async function dispatchAction(
    */
 
   if (
-    SHARED_CONFIRM_ACTIONS.has(action) &&
+    (
+      action === "confirmPendingAction" ||
+      action === "cancelPendingAction"
+    ) &&
     !hasGalleryPendingDeletion()
   ) {
     console.info(
