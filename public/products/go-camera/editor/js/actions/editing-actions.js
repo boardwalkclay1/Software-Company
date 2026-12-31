@@ -39,7 +39,10 @@ export function createEditingActions({
         );
       }
 
-      return tools.selectTool(tool);
+      if (!tools.selectTool(tool)) {
+        throw new Error(`Tool unavailable: ${tool}`);
+      }
+      return true;
     },
 
     exportPhoto: () => {

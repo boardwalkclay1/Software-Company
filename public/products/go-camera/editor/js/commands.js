@@ -7,12 +7,15 @@
  * No hardcoded spoken commands.
  */
 
+import { GoMediaManager } from "../../js/modules/media-manager.js";
+
 const BASE_PATH = "/products/go-camera/editor/data/commands/";
 
 function normalize(text) {
   return String(text || "")
     .toLowerCase()
-    .replace(/[.,!?;:]/g, "")
+    .replace(/[!?;:,]/g, "")
+    .replace(/(?<!\d)\.|\.(?!\d)/g, "")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -23,7 +26,7 @@ function escapeRegex(value) {
 
 function compilePhrase(phrase) {
   const parameters = [];
-  const parts = String(phrase).split(/(\{[a-zA-Z]\w*\})/g);
+  const parts = normalize(phrase).split(/(\{[a-zA-Z]\w*\})/g);
 
   const pattern = parts.map(part => {
     const match = /^\{([a-zA-Z]\w*)\}$/.exec(part);
@@ -33,7 +36,7 @@ function compilePhrase(phrase) {
       return "(.+?)";
     }
 
-    return escapeRegex(normalize(part));
+    return escapeRegex(part);
   }).join("");
 
   return {
@@ -44,7 +47,10 @@ function compilePhrase(phrase) {
 
 function convertParameter(value, type) {
   if (type === "number") {
-    const number = Number(value);
+    const text = value.trim();
+    const number = /^\d+(?:\.\d+)?$/.test(text)
+      ? Number(text)
+      : text === "zero" ? 0 : GoMediaManager.prototype.parseNumber(text);
 
     if (!Number.isFinite(number)) {
       return null;
@@ -127,7 +133,11 @@ export function matchStudioCommand(
 
     if (!match) continue;
 
-    const values = {};
+    const values = Object.fromEntries(
+      Object.entries(command.parameterTypes).filter(([name]) =>
+        !command.parameters.includes(name)
+      )
+    );
     let valid = true;
 
     command.parameters.forEach((name, index) => {

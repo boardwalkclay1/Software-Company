@@ -74,14 +74,7 @@ export function createTimelineActions({
 
     zoomTimeline: command => {
       requireVideo();
-
-      if (typeof timeline?.zoom !== "function") {
-        throw new Error(
-          "Timeline zoom is not implemented yet."
-        );
-      }
-
-      return timeline.zoom(command);
+      throw new Error("Timeline zoom is not connected to the display yet.");
     }
   };
 }

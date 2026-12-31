@@ -61,6 +61,7 @@ export function createStudioEditor({
   };
 
   let filter = "none";
+  let rotation = 0;
 
   /* STATUS */
 
@@ -91,7 +92,8 @@ export function createStudioEditor({
       height: canvas.height,
       layers: layers.serialize(),
       adjustments: { ...adjustments },
-      filter
+      filter,
+      rotation
     };
   }
 
@@ -121,6 +123,7 @@ export function createStudioEditor({
     };
 
     filter = snapshot.filter || "none";
+    rotation = snapshot.rotation || 0;
 
     renderLayers();
     return true;
@@ -165,6 +168,7 @@ export function createStudioEditor({
     };
 
     filter = "none";
+    rotation = 0;
 
     context.clearRect(
       0,
@@ -199,6 +203,11 @@ export function createStudioEditor({
         `saturate(${adjustments.saturation}%)`,
         filter
       ].join(" ");
+
+      if (rotation === 90) context.translate(canvas.width, 0);
+      if (rotation === 180) context.translate(canvas.width, canvas.height);
+      if (rotation === 270) context.translate(0, canvas.height);
+      context.rotate(rotation * Math.PI / 180);
 
       for (const layer of layers.getLayers()) {
         if (!layer.visible) continue;
@@ -480,6 +489,18 @@ export function createStudioEditor({
     return filter;
   }
 
+  function rotatePhoto(direction) {
+    if (mediaType !== "photo") throw new Error("Open a photo first.");
+    if (direction !== "left" && direction !== "right") {
+      throw new Error("Choose left or right rotation.");
+    }
+    rotation = (rotation + (direction === "left" ? 270 : 90)) % 360;
+    [canvas.width, canvas.height] = [canvas.height, canvas.width];
+    commit();
+    renderLayers();
+    return rotation;
+  }
+
   /* UNDO / REDO */
 
   function undo() {
@@ -554,6 +575,7 @@ export function createStudioEditor({
     setAdjustment,
     resetAdjustments,
     setFilter,
+    rotatePhoto,
 
     commit,
     undo,

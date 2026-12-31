@@ -17,6 +17,7 @@ export function createStudioVoice({
   onCommand,
   onStatus = null,
   onTranscript = null,
+  onStateChange = null,
   onError = console.error,
   language = "en-US"
 } = {}) {
@@ -82,6 +83,8 @@ export function createStudioVoice({
           commands
         );
 
+        if (!command) status(`Command not recognized: ${transcript}`);
+
         if (
           command &&
           typeof onCommand === "function"
@@ -106,6 +109,7 @@ export function createStudioVoice({
         event.error === "service-not-allowed"
       ) {
         enabled = false;
+        onStateChange?.(false);
       }
     };
 
@@ -116,18 +120,21 @@ export function createStudioVoice({
         recognition.start();
       } catch (error) {
         enabled = false;
+        onStateChange?.(false);
         onError(error);
       }
     };
 
-    enabled = true;
     recognition.start();
+    enabled = true;
+    onStateChange?.(true);
 
     status("Voice commands listening");
   }
 
   function stop() {
     enabled = false;
+    onStateChange?.(false);
 
     if (recognition) {
       recognition.onend = null;

@@ -8,5 +8,9 @@
       "handler": "openToolsPanel",
       "description": "Show the editing tools panel."
     },
-    {
-      "id":
+    { "id": "openLayersPanel", "handler": "openLayersPanel" },
+    { "id": "openTimelinePanel", "handler": "openTimelinePanel" },
+    { "id": "closeActivePanel", "handler": "closeActivePanel" },
+    { "id": "returnToCamera", "handler": "returnToCamera" }
+  ]
+}
