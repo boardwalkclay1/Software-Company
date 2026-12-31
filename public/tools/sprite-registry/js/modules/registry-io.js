@@ -99,4 +99,65 @@ async function importRegistry(event) {
 
   try {
     if (file.size > 5 * 1024 * 1024) {
-      throw new Error("JSON file
+      throw new Error("JSON file must be 5 MB or smaller.");
+    }
+
+    const data = JSON.parse(await file.text());
+    const entries = Array.isArray(data)
+      ? data
+      : Array.isArray(data.assets) ? data.assets : [data];
+
+    if (!entries.every(entry => entry && entry.id)) {
+      throw new Error("This file is not a sprite registry.");
+    }
+
+    for (const entry of entries) {
+      const asset = normalizeAsset(entry);
+      const index = state.assets.findIndex(a => a.id === asset.id);
+
+      if (index >= 0) {
+        state.assets[index] = asset;
+      } else if (state.assets.length < MAX_ASSETS) {
+        state.assets.push(asset);
+      }
+
+      state.selectedId = asset.id;
+    }
+
+    state.animationIndex = 0;
+    state.frame = 0;
+    setPlaying(false);
+    persist();
+    refresh.run();
+    notify(`${entries.length} asset(s) imported.`);
+  } catch (error) {
+    notify(`Import failed: ${error.message}`);
+  } finally {
+    event.target.value = "";
+  }
+}
+
+function clearRegistry() {
+  if (!state.assets.length || !confirm("Remove every asset from the registry?")) {
+    return;
+  }
+
+  state.assets = [];
+  state.images.clear();
+  state.selectedId = null;
+  setPlaying(false);
+  persist();
+  refresh.run();
+  notify("Registry cleared.");
+}
+
+export function initRegistryIO() {
+  $("exportRegistry").addEventListener("click", exportRegistry);
+  $("exportAsset").addEventListener("click", exportSelected);
+  $("importRegistry").addEventListener("change", importRegistry);
+  $("clearRegistry").addEventListener("click", clearRegistry);
+  $("saveProject").addEventListener("click", () => {
+    if (persist()) notify("Project saved in this browser.");
+  });
+}
+

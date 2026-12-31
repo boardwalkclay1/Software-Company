@@ -32,9 +32,9 @@ const CONFIG = Object.freeze({
 
     The path is relative to the website root.
     Example:
-    /img/logos/go-time-logo.png
+    /assets/img/logos/go-time-logo.png
   */
-  logoPath: "/img/logos/go-time-logo.png",
+  logoPath: "/assets/img/logos/go-time-logo.png",
 
   routes: Object.freeze({
     home: "./index.html",

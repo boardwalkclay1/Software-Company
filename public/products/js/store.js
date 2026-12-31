@@ -1,4 +1,4 @@
-const STORE_DATA_URL = "./data/products.json";
+const STORE_DATA_URL = "/products/data/products.json";
 
 document.addEventListener("DOMContentLoaded", initializeStore);
 

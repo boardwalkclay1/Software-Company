@@ -41,35 +41,6 @@
 
   <!-- MAIN APPLICATION -->
   <script type="module" src="/js/index.js"></script>
-
-  <!-- SHARED CATALOG -->
-  <script type="module">
-    import {
-      initializeScrollingCards
-    } from "/js/shared/scrolling-cards.js";
-
-    function initializeShowcases() {
-      initializeScrollingCards({
-        selector: "#homeToolsCatalog",
-        type: "tools"
-      });
-
-      initializeScrollingCards({
-        selector: "#homeProductsCatalog",
-        type: "products"
-      });
-    }
-
-    if (document.readyState === "loading") {
-      document.addEventListener(
-        "DOMContentLoaded",
-        initializeShowcases,
-        { once: true }
-      );
-    } else {
-      initializeShowcases();
-    }
-  </script>
 </head>
 
 <body class="theme-dark">
@@ -168,6 +139,10 @@
           <a class="secondary-action" href="#products">
             Explore Our Products
           </a>
+
+          <a class="secondary-action" href="/demo.html">
+            Try Live Demos
+          </a>
         </div>
 
       </div>
@@ -225,15 +200,10 @@
               Learn About App Development
             </a>
 
-            <a class="primary-action" href="/pages/forms/app-request.html">
-              Request &amp; Pay for an App
+            <a class="primary-action" href="/pages/contact.html?type=App">
+              Request an App
             </a>
           </div>
-
-          <p class="small-note">
-            Project requests and payment processing will be
-            connected through the Go Time Forms system.
-          </p>
         </article>
 
         <article class="build-choice-card">
@@ -296,7 +266,7 @@
         </p>
       </div>
 
-      <div id="serviceGrid" class="service-grid"></div>
+      <div id="serviceGrid" class="gt-drop-stack"></div>
     </section>
 
     <!-- ========================================
@@ -319,13 +289,12 @@
 
       <div
         id="homeToolsCatalog"
-        class="gt-catalog-container"
-        data-gotime-catalog="tools"
+        class="gt-drop-stack"
         aria-label="Go Time tools catalog"
       ></div>
 
       <div class="bubble-links">
-        <a class="bubble-link" href="/tools/index.html">
+        <a class="bubble-link" href="/landing.html#tools">
           Explore All Go Time Tools →
         </a>
       </div>
@@ -352,7 +321,7 @@
         </p>
       </div>
 
-      <div id="portfolioGrid" class="portfolio-grid"></div>
+      <div id="portfolioGrid" class="gt-drop-stack"></div>
 
     </section>
 
@@ -368,29 +337,21 @@
         <h2>Our Digital Products</h2>
 
         <p>
-          Discover our portable storefront, communication
-          platform and QR-powered digital menu solutions.
-          Explore each product and its current demonstration.
+          Storefronts, digital menus, creative apps and
+          communication tools. Open a category to explore
+          each product and its current demonstration.
         </p>
       </div>
 
       <div
         id="homeProductsCatalog"
-        class="gt-catalog-container"
-        data-gotime-catalog="products"
+        class="gt-drop-stack"
         aria-label="Go Time products catalog"
       ></div>
 
-      <!-- PRESERVED FOR EXISTING PRODUCT JS -->
-      <div id="productGrid" class="product-grid"></div>
-
       <div class="bubble-links">
-        <a class="bubble-link" href="/products/index.html">
+        <a class="bubble-link" href="/landing.html#products">
           Explore All Go Time Products →
-        </a>
-
-        <a class="bubble-link" href="/pages/app-store.html">
-          Browse Go Time Apps →
         </a>
       </div>
 
@@ -414,7 +375,7 @@
         </p>
       </div>
 
-      <div id="opportunityGrid" class="opportunity-grid"></div>
+      <div id="opportunityGrid" class="gt-drop-stack"></div>
 
     </section>
 
@@ -439,7 +400,7 @@
         </p>
 
         <div class="hero-actions">
-          <a class="primary-action" href="/pages/forms/app-request.html">
+          <a class="primary-action" href="/pages/contact.html">
             Start a Project
           </a>
 
@@ -487,7 +448,7 @@
         </p>
 
         <div class="bubble-links">
-          <a class="bubble-link" href="/tools/index.html">
+          <a class="bubble-link" href="/landing.html#tools">
             Tools
           </a>
 
@@ -512,4 +473,11 @@
       </span>
 
       <span>
-        Designed, Developed &amp; Engineered by Go
+        Designed, Developed &amp; Engineered by Go Time Software
+      </span>
+    </div>
+
+  </footer>
+
+</body>
+</html>

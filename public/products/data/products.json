@@ -1,0 +1,53 @@
+{
+  "products": [
+    {
+      "id": "go-store",
+      "name": "Go-Store",
+      "tagline": "Your Store. Your Go-Zone. Anywhere.",
+      "description": "Bring your products directly to the people around you with a portable, customizable storefront.",
+      "purchaseDescription": "A portable digital storefront for local customers.",
+      "page": "go-store/index.html",
+      "price": null,
+      "available": false,
+      "payhipCheckoutUrl": "",
+      "features": [
+        {
+          "title": "Portable Storefront",
+          "description": "Create your own Go-Zone wherever you set up."
+        },
+        {
+          "title": "Product Catalog",
+          "description": "Customers browse your products on their own phones."
+        },
+        {
+          "title": "Customer Orders",
+          "description": "Customers select quantities and submit their orders."
+        }
+      ]
+    },
+    {
+      "id": "qr-menu",
+      "name": "QR Menu",
+      "tagline": "Scan. Browse. Order.",
+      "description": "Digital menus for restaurants, cafes, food trucks and vendors.",
+      "page": "qr-menu/index.html",
+      "price": null
+    },
+    {
+      "id": "go-camera",
+      "name": "Go Camera",
+      "tagline": "Capture the moment hands-free.",
+      "description": "Take photos and videos with voice commands.",
+      "page": "go-camera/pages/landing.html",
+      "price": null
+    },
+    {
+      "id": "go-time-connect",
+      "name": "Go Time Connect",
+      "tagline": "In development.",
+      "description": "Messaging, calls and contacts for connected teams.",
+      "page": "go-time-connect/index.html",
+      "price": null
+    }
+  ]
+}

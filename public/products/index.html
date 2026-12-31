@@ -392,7 +392,7 @@
       const page = product.page ||
         (product.id === "go-store" ? "go-store.html" : "");
 
-      if (/^[a-z0-9-]+\.html$/i.test(page)) {
+      if (/^[a-z0-9-]+(\/[a-z0-9-]+)*\.html$/i.test(page)) {
         link.href = "/products/" + page;
       } else {
         link.removeAttribute("href");

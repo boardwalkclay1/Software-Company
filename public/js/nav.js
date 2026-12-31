@@ -72,7 +72,7 @@ export const GO_TIME_NAV_LINKS = [
   },
   {
     label: "Developer Tools",
-    href: "/pages/tools.html",
+    href: "/landing.html#tools",
     group: "Services"
   },
   {
@@ -94,29 +94,29 @@ export const GO_TIME_NAV_LINKS = [
   // CUSTOM PROJECT REQUESTS
   {
     label: "Request Custom App",
-    href: "/pages/forms/app-request.html",
+    href: "/pages/contact.html?type=App",
     group: "Project Requests"
   },
   {
     label: "Request Website",
-    href: "/pages/forms/website-request.html",
+    href: "/pages/contact.html?type=Website",
     group: "Project Requests"
   },
   {
     label: "Request Automation",
-    href: "/pages/forms/automation-request.html",
+    href: "/pages/contact.html?type=Automation",
     group: "Project Requests"
   },
   {
     label: "Request Integration",
-    href: "/pages/forms/integration-request.html",
+    href: "/pages/contact.html?type=Integration",
     group: "Project Requests"
   },
 
   // PRODUCTS
   {
     label: "Go Time App Store",
-    href: "/pages/app-store.html",
+    href: "/landing.html#products",
     group: "Products"
   },
   {
@@ -143,12 +143,12 @@ export const GO_TIME_NAV_LINKS = [
   },
   {
     label: "Sales Application",
-    href: "/pages/forms/sales-application.html",
+    href: "/pages/contact.html?type=Sales",
     group: "Opportunities"
   },
   {
     label: "Employment Application",
-    href: "/pages/forms/employment-application.html",
+    href: "/pages/contact.html?type=Employment",
     group: "Opportunities"
   }
 ];
@@ -203,20 +203,16 @@ export function initGoTimeNav(options = {}) {
   --------------------------------------------------------
   */
 
-  groups.forEach((group, groupIndex) => {
-    if (groupIndex > 0) {
-      const divider = document.createElement("div");
-      divider.className = "nav-divider";
-      divider.setAttribute("role", "separator");
+  groups.forEach(group => {
+    const section = document.createElement("details");
+    section.className = "nav-group";
 
-      linksContainer.appendChild(divider);
-    }
-
-    const heading = document.createElement("span");
+    const heading = document.createElement("summary");
     heading.className = "nav-group-label";
     heading.textContent = group;
 
-    linksContainer.appendChild(heading);
+    section.appendChild(heading);
+    linksContainer.appendChild(section);
 
     links
       .filter(link => link.group === group)
@@ -237,9 +233,16 @@ export function initGoTimeNav(options = {}) {
           anchor.classList.add("current-page");
         }
 
-        linksContainer.appendChild(anchor);
+        section.appendChild(anchor);
       });
   });
+
+  // Start with the current page's group open, otherwise the first.
+  const current =
+    linksContainer.querySelector(".current-page")?.parentElement ||
+    linksContainer.querySelector("details");
+
+  if (current) current.open = true;
 
   /*
   --------------------------------------------------------
@@ -319,7 +322,9 @@ export function initGoTimeNav(options = {}) {
     if (event.key === "Tab") {
       const focusable = [
         closeButton,
-        ...linksContainer.querySelectorAll("a[href]")
+        ...linksContainer.querySelectorAll(
+          "summary, details[open] > a[href]"
+        )
       ];
 
       const first = focusable[0];
