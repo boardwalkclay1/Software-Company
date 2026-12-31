@@ -114,6 +114,14 @@ export function createGalleryActions(context = {}) {
     return item;
   }
 
+  /* Prefer the card showing that number; otherwise count within the type. */
+  function viewTarget(value, type = null) {
+    const number = requireManager().parseNumber(value);
+    const card = requireGallery().getVisibleItems()[number - 1];
+
+    return type && card?.type === type ? card : itemAt(number, type);
+  }
+
   async function navigate(direction, type = null) {
     await ensureItems();
 
@@ -360,21 +368,31 @@ export function createGalleryActions(context = {}) {
 
     async viewPhoto(command = {}) {
       await ensureItems();
-      return openItem(itemAt(commandNumber(command), "photo"));
+      return openItem(viewTarget(commandNumber(command), "photo"));
     },
 
     async viewVideo(command = {}) {
       await ensureItems();
-      return openItem(itemAt(commandNumber(command), "video"));
+      return openItem(viewTarget(commandNumber(command), "video"));
     },
 
     async openMediaByNumber(command = {}) {
       await ensureItems();
 
-      return openItem(
-        itemAt(commandNumber(command), command.type || null)
+      const item = await openItem(
+        viewTarget(commandNumber(command), command.type || null)
       );
+
+      if (item.type === "audio") {
+        await gallery.viewer?.querySelector("audio")?.play().catch(() => {
+          notify("Tap play to hear this voice note.");
+        });
+      }
+
+      return item;
     },
+
+    openVoiceNotes: () => openView("audio", "grid"),
 
     async openSelectedMedia() {
       await ensureItems();

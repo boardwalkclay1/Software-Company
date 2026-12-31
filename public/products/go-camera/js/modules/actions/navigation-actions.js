@@ -194,13 +194,30 @@ export function createNavigationActions(context) {
     },
 
     async playSelectedVideo() {
-      const video = getViewerMedia();
+      if (!getViewerMedia()) {
+        const item =
+          getSelected().find(entry => entry.type === "video") ||
+          (await getMedia("video"))[0];
 
-      if (!video) {
-        throw new Error("No video is open.");
+        if (!item) {
+          throw new Error("No saved videos to play.");
+        }
+
+        await openItem(item);
       }
 
-      await video.play();
+      const video = getViewerMedia();
+
+      try {
+        await video.play();
+      } catch (error) {
+        if (error.name !== "NotAllowedError") throw error;
+
+        /* Browsers block unmuted playback without a tap. */
+        video.muted = true;
+        await video.play();
+        message("Playing muted. Tap the speaker for sound.");
+      }
     },
 
     async pauseSelectedVideo() {

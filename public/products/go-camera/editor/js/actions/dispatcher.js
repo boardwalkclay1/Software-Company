@@ -15,18 +15,16 @@ import { createTimelineActions } from "./timeline-actions.js";
 import { createAudioActions } from "./audio-actions.js";
 import { createExportActions } from "./export-actions.js";
 import { createNavigationActions } from "./navigation-actions.js";
+import { createTextActions } from "./text-actions.js";
+import { createGalleryActions } from "./gallery-actions.js";
 
 export function createStudioDispatcher({
   editor,
   tools,
+  picker,
   video,
-  crop,
-  rotate,
-  adjustments,
-  clips,
   timeline,
   audio,
-  videoExporter,
   project,
   refreshLayers,
   exportCurrentMedia,
@@ -73,15 +71,23 @@ export function createStudioDispatcher({
 
     createPhotoActions({
       editor,
-      crop,
-      rotate,
-      adjustments
+      tools
+    }),
+
+    createTextActions({
+      editor,
+      tools
+    }),
+
+    createGalleryActions({
+      picker
     }),
 
     createVideoActions({
       editor,
       video,
-      clips
+      picker,
+      tools
     }),
 
     createLayersActions({
@@ -103,7 +109,6 @@ export function createStudioDispatcher({
 
     createExportActions({
       editor,
-      videoExporter,
       project,
       exportCurrentMedia
     }),

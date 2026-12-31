@@ -1,78 +1,32 @@
 {
   "id": "photo",
-  "version": 1,
+  "version": 2,
   "commands": [
-    {
-      "id": "crop-photo",
-      "action": "cropPhoto",
-      "phrases": [
-        "crop photo",
-        "crop image",
-        "start cropping"
-      ]
-    },
-    {
-      "id": "rotate-left",
-      "action": "rotatePhoto",
-      "phrases": [
-        "rotate photo left",
-        "rotate left"
-      ],
-      "parameters": {
-        "direction": "left"
-      }
-    },
-    {
-      "id": "rotate-right",
-      "action": "rotatePhoto",
-      "phrases": [
-        "rotate photo right",
-        "rotate right"
-      ],
-      "parameters": {
-        "direction": "right"
-      }
-    },
-    {
-      "id": "brightness",
-      "action": "setBrightness",
-      "phrases": [
-        "set brightness to {value}",
-        "brightness {value}"
-      ],
-      "parameters": {
-        "value": "number"
-      }
-    },
-    {
-      "id": "contrast",
-      "action": "setContrast",
-      "phrases": [
-        "set contrast to {value}",
-        "contrast {value}"
-      ],
-      "parameters": {
-        "value": "number"
-      }
-    },
-    {
-      "id": "saturation",
-      "action": "setSaturation",
-      "phrases": [
-        "set saturation to {value}",
-        "saturation {value}"
-      ],
-      "parameters": {
-        "value": "number"
-      }
-    },
-    {
-      "id": "reset-adjustments",
-      "action": "resetAdjustments",
-      "phrases": [
-        "reset adjustments",
-        "restore original colors"
-      ]
-    }
+    { "id": "crop-photo", "action": "cropPhoto", "phrases": ["crop", "crop photo", "crop image", "crop video", "start cropping"] },
+    { "id": "apply-crop", "action": "applyCrop", "phrases": ["apply crop", "confirm crop", "done cropping"] },
+    { "id": "cancel-crop", "action": "cancelCrop", "phrases": ["cancel crop", "stop cropping"] },
+    { "id": "reset-crop", "action": "resetCrop", "phrases": ["remove crop", "reset crop", "uncrop"] },
+    { "id": "crop-free", "action": "cropShape", "phrases": ["crop freeform", "free crop"], "parameters": { "shape": "free" } },
+    { "id": "crop-square", "action": "cropShape", "phrases": ["crop square", "square crop"], "parameters": { "shape": "square" } },
+    { "id": "crop-portrait", "action": "cropShape", "phrases": ["crop portrait", "portrait crop"], "parameters": { "shape": "portrait" } },
+    { "id": "crop-story", "action": "cropShape", "phrases": ["crop story", "crop vertical"], "parameters": { "shape": "story" } },
+    { "id": "crop-wide", "action": "cropShape", "phrases": ["crop wide", "crop widescreen"], "parameters": { "shape": "wide" } },
+    { "id": "crop-classic", "action": "cropShape", "phrases": ["crop classic"], "parameters": { "shape": "classic" } },
+
+    { "id": "rotate-left", "action": "rotatePhoto", "phrases": ["rotate left", "rotate photo left", "rotate video left"], "parameters": { "direction": "left" } },
+    { "id": "rotate-right", "action": "rotatePhoto", "phrases": ["rotate right", "rotate photo right", "rotate video right"], "parameters": { "direction": "right" } },
+
+    { "id": "brightness", "action": "setBrightness", "phrases": ["set brightness to {value}", "brightness {value}"], "parameters": { "value": "number" } },
+    { "id": "contrast", "action": "setContrast", "phrases": ["set contrast to {value}", "contrast {value}"], "parameters": { "value": "number" } },
+    { "id": "saturation", "action": "setSaturation", "phrases": ["set saturation to {value}", "saturation {value}"], "parameters": { "value": "number" } },
+    { "id": "hue", "action": "setHue", "phrases": ["set hue to {value}", "hue {value}"], "parameters": { "value": "number" } },
+    { "id": "blur", "action": "setBlur", "phrases": ["set blur to {value}", "blur {value}"], "parameters": { "value": "number" } },
+    { "id": "reset-adjustments", "action": "resetAdjustments", "phrases": ["reset adjustments", "restore original colors"] },
+
+    { "id": "next-filter", "action": "nextFilter", "phrases": ["next filter"] },
+    { "id": "previous-filter", "action": "previousFilter", "phrases": ["previous filter", "last filter"] },
+    { "id": "remove-filter", "action": "removeFilter", "phrases": ["remove filter", "no filter", "clear filter"] },
+    { "id": "black-and-white", "action": "applyFilter", "phrases": ["black and white", "make it black and white"], "parameters": { "filter": "grayscale" } },
+    { "id": "apply-filter", "action": "applyFilter", "phrases": ["apply {filter} filter", "use {filter} filter", "apply filter {filter}", "filter {filter}"], "parameters": { "filter": "string" } }
   ]
 }

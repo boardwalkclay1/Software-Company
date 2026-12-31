@@ -1,0 +1,19 @@
+{
+  "id": "text",
+  "version": 1,
+  "commands": [
+    { "id": "add-default-text", "action": "addText", "phrases": ["add text", "new text"] },
+    { "id": "add-text", "action": "addText", "phrases": ["add text {text}", "write {text}", "type {text}"], "parameters": { "text": "string" } },
+    { "id": "edit-text", "action": "editText", "phrases": ["change text to {text}", "edit text {text}"], "parameters": { "text": "string" } },
+    { "id": "text-bigger", "action": "textBigger", "phrases": ["bigger text", "text bigger", "make text bigger"] },
+    { "id": "text-smaller", "action": "textSmaller", "phrases": ["smaller text", "text smaller", "make text smaller"] },
+    { "id": "text-bold", "action": "toggleBold", "phrases": ["bold text", "make text bold"] },
+    { "id": "text-italic", "action": "toggleItalic", "phrases": ["italic text", "make text italic"] },
+    { "id": "text-outline", "action": "toggleOutline", "phrases": ["text outline", "outline text"] },
+    { "id": "text-background", "action": "toggleTextBackground", "phrases": ["text background"] },
+    { "id": "delete-text", "action": "deleteText", "phrases": ["delete text", "remove text"] },
+    { "id": "move-text", "action": "moveText", "phrases": ["move text to {position}", "move text to the {position}", "move text {position}"], "parameters": { "position": "string" } },
+    { "id": "text-font", "action": "setFont", "phrases": ["change font to {font}", "set font to {font}", "use {font} font", "font {font}"], "parameters": { "font": "string" } },
+    { "id": "text-color", "action": "setTextColor", "phrases": ["text color {color}", "set text color to {color}", "make text {color}"], "parameters": { "color": "string" } }
+  ]
+}

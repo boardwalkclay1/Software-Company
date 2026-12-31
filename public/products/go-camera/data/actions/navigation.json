@@ -236,4 +236,18 @@
         "mode": "voice",
         "fallback": "touch",
         "prompt": "Do you want to permanently delete these files?",
-        "confirm
+        "confirmAction": "confirmPendingAction",
+        "cancelAction": "cancelPendingAction",
+        "timeoutSeconds": 20,
+        "highlightPendingColor": "red",
+        "cancelRestoresSelection": true,
+        "clearAfterExecution": true
+      },
+      "feedback": {
+        "start": "processing",
+        "complete": "idle",
+        "error": "error"
+      }
+    }
+  }
+}

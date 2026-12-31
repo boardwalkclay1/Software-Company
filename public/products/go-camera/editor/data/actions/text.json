@@ -1,0 +1,19 @@
+{
+  "id": "text",
+  "name": "Go Time Studio Text Actions",
+  "version": 1,
+  "actions": [
+    { "id": "addText", "handler": "addText", "description": "Add text." },
+    { "id": "editText", "handler": "editText", "description": "Replace the selected text." },
+    { "id": "setFont", "handler": "setFont", "description": "Change the text font." },
+    { "id": "setTextColor", "handler": "setTextColor", "description": "Change the text colour." },
+    { "id": "textBigger", "handler": "textBigger", "description": "Enlarge the text." },
+    { "id": "textSmaller", "handler": "textSmaller", "description": "Shrink the text." },
+    { "id": "toggleBold", "handler": "toggleBold", "description": "Toggle bold." },
+    { "id": "toggleItalic", "handler": "toggleItalic", "description": "Toggle italic." },
+    { "id": "toggleOutline", "handler": "toggleOutline", "description": "Toggle the text outline." },
+    { "id": "toggleTextBackground", "handler": "toggleTextBackground", "description": "Toggle the text background." },
+    { "id": "moveText", "handler": "moveText", "description": "Move the text." },
+    { "id": "deleteText", "handler": "deleteText", "description": "Delete the selected text." }
+  ]
+}

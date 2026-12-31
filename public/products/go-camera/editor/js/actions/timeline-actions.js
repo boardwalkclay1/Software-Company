@@ -5,76 +5,23 @@
  * Controls video playhead and timeline zoom.
  */
 
-export function createTimelineActions({
-  editor,
-  video,
-  timeline
-} = {}) {
-  function requireVideo() {
-    if (editor?.getMediaType() !== "video") {
-      throw new Error("Import a video first.");
+export function createTimelineActions({ editor, video, timeline } = {}) {
+  function skip(seconds, direction) {
+    const amount = Number(seconds);
+
+    if (!Number.isFinite(amount) || amount < 0) {
+      throw new Error("Invalid seek duration.");
     }
 
-    if (!video) {
-      throw new Error("Video preview unavailable.");
-    }
-  }
-
-  function seek(time) {
-    requireVideo();
-
-    const duration = Number.isFinite(video.duration)
-      ? video.duration
-      : 0;
-
-    video.currentTime = Math.max(
-      0,
-      Math.min(duration, time)
-    );
-
-    return video.currentTime;
+    return editor.seek(video.currentTime + amount * direction);
   }
 
   return {
-    goToTimelineStart: () => seek(0),
-
-    goToTimelineEnd: () => {
-      requireVideo();
-
-      return seek(
-        Number.isFinite(video.duration)
-          ? video.duration
-          : 0
-      );
-    },
-
-    seekForward: command => {
-      requireVideo();
-
-      const seconds = Number(command.seconds);
-
-      if (!Number.isFinite(seconds) || seconds < 0) {
-        throw new Error("Invalid seek duration.");
-      }
-
-      return seek(video.currentTime + seconds);
-    },
-
-    seekBackward: command => {
-      requireVideo();
-
-      const seconds = Number(command.seconds);
-
-      if (!Number.isFinite(seconds) || seconds < 0) {
-        throw new Error("Invalid seek duration.");
-      }
-
-      return seek(video.currentTime - seconds);
-    },
-
-    zoomTimeline: command => {
-      requireVideo();
-      throw new Error("Timeline zoom is not connected to the display yet.");
-    }
+    goToTimelineStart: () => editor.seek(editor.getSegments()[0]?.start ?? 0),
+    goToTimelineEnd: () => editor.seek(editor.getSegments().at(-1)?.end ?? 0),
+    seekForward: command => skip(command.seconds, 1),
+    seekBackward: command => skip(command.seconds, -1),
+    seekTo: command => editor.seek(command.seconds),
+    zoomTimeline: command => timeline.zoom(String(command.direction).toLowerCase())
   };
 }

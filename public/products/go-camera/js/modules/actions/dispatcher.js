@@ -595,7 +595,13 @@ function validateRequirements(action, definition) {
       );
     }
 
-    const selected = gallery.getSelectedItems();
+    let selected = gallery.getSelectedItems();
+
+    if (!selected.length && gallery.viewerItemId != null) {
+      selected = (gallery.items || []).filter(
+        item => item.id === gallery.viewerItemId
+      );
+    }
 
     if (!selected.length) {
       throw new Error(

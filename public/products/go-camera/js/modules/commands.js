@@ -327,6 +327,22 @@ function parseNumber(value) {
   return null;
 }
 
+/* How speech engines often mishear a number spoken after "view". */
+const VIEW_HOMOPHONES = { won: 1, to: 2, too: 2, for: 4, ate: 8 };
+
+/* "twenty one" -> "21" so it fits a single placeholder. */
+function joinCompoundNumbers(text) {
+  const tens = ["twenty", "thirty", "forty", "fifty",
+    "sixty", "seventy", "eighty", "ninety"];
+  const units = Object.keys(NUMBER_WORDS).slice(1, 10);
+
+  return text.replace(
+    new RegExp(`\\b(${tens.join("|")})(?: (${units.join("|")}))?\\b`, "g"),
+    (match, ten, unit) =>
+      String((tens.indexOf(ten) + 2) * 10 + (NUMBER_WORDS[unit] || 0))
+  );
+}
+
 function parseNumberList(value) {
   const text = String(value || "")
     .toLowerCase()
@@ -433,7 +449,8 @@ function matchParameterizedPhrase(spoken, phrase) {
       ["number", "count", "start", "end", "index"]
         .includes(name)
     ) {
-      const number = parseNumber(raw);
+      const number = parseNumber(raw) ??
+        (/^view\b/i.test(phrase) ? VIEW_HOMOPHONES[raw] ?? null : null);
 
       if (number === null) return null;
 
@@ -580,7 +597,7 @@ export function matchCommand(transcript, list = commands) {
       if (!phrase.includes("{")) continue;
 
       const parameters = matchParameterizedPhrase(
-        spoken,
+        joinCompoundNumbers(spoken),
         phrase
       );
 

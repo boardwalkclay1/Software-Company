@@ -8,58 +8,35 @@
 
 import { createStudioEditor } from "./editor.js";
 import { createStudioTools } from "./tools.js";
+import { createStudioPanels } from "./panels.js";
+import { createGalleryPicker } from "./gallery-picker.js";
 import { createStudioDispatcher } from "./actions/dispatcher.js";
 import { loadStudioActionRegistry } from "./actions/registry.js";
 import { createStudioVoice } from "./voice.js";
 import { createVoiceActionBridge } from "./actions/voice-actions.js";
-
-import { createVideoPreview } from "./preview.js";
-import { createTimelineEngine } from "./timeline.js";
-import { createClipEngine } from "./clips.js";
 import { createAudioEngine } from "./audio.js";
-import { FILTER_PRESETS } from "./filters.js";
 import { goStorage } from "../../js/modules/storage.js";
 
 const $ = id => document.getElementById(id);
 
-const elements = {
-  importBtn: $("importBtn"),
-  emptyImportBtn: $("emptyImportBtn"),
-  mediaInput: $("mediaInput"),
-  galleryBtn: $("galleryBtn"),
-  galleryPicker: $("galleryPicker"),
-  gallerySelect: $("gallerySelect"),
-  openGalleryMedia: $("openGalleryMedia"),
-  closeGallery: $("closeGallery"),
-  voiceBtn: $("voiceBtn"),
+const elements = Object.fromEntries([
+  "importBtn", "emptyImportBtn", "mediaInput", "galleryBtn", "galleryPicker",
+  "galleryGrid", "galleryFilter", "galleryPlayer", "closeGallery", "voiceBtn",
+  "emptyState", "photoCanvas", "videoPreview", "transport", "playBtn",
+  "seekSlider", "timeLabel", "mediaTypeLabel", "studioStatus", "timelinePanel",
+  "timelineTracks", "timelineDuration", "layersSection", "layersPanel",
+  "propertiesPanel", "toolList", "undoBtn", "redoBtn", "exportBtn"
+].map(id => [id, $(id)]));
 
-  emptyState: $("emptyState"),
-  photoCanvas: $("photoCanvas"),
-  videoPreview: $("videoPreview"),
+const canvas = elements.photoCanvas;
+const video = elements.videoPreview;
 
-  mediaTypeLabel: $("mediaTypeLabel"),
-  studioStatus: $("studioStatus"),
-
-  timelinePanel: $("timelinePanel"),
-  timelineTracks: $("timelineTracks"),
-  timelineDuration: $("timelineDuration"),
-
-  layersPanel: $("layersPanel"),
-  propertiesPanel: $("propertiesPanel"),
-  toolList: $("toolList"),
-
-  undoBtn: $("undoBtn"),
-  redoBtn: $("redoBtn"),
-  exportBtn: $("exportBtn")
-};
-
-let currentMediaType = null;
 let voice = null;
 let voiceBridge = null;
-let actionRegistry = null;
-let galleryItems = [];
 let mediaGeneration = 0;
-let metadataHandler = null;
+let timelineZoom = 1;
+let playhead = null;
+let drag = null;
 
 function setStatus(text) {
   elements.studioStatus.textContent = text;
@@ -73,166 +50,89 @@ function report(error) {
 /* EDITOR */
 
 const editor = createStudioEditor({
-  canvas: elements.photoCanvas,
-  video: elements.videoPreview,
+  canvas,
+  video,
   onStatus: setStatus,
   onHistoryChange: state => {
     elements.undoBtn.disabled = !state.canUndo;
     elements.redoBtn.disabled = !state.canRedo;
-  }
+  },
+  onChange: handleChange,
+  onPlayback: updatePlayback
 });
 
-/* VIDEO ENGINES */
-
-const timeline = createTimelineEngine();
-
-const clips = createClipEngine({
-  onChange: refreshTimeline
-});
-
-const preview = createVideoPreview({
-  video: elements.videoPreview,
-  onStatus: setStatus,
-  onTimeChange: ({ currentTime, duration }) => {
-    timeline.setDuration(duration);
-    timeline.seek(currentTime);
-    updateTimelineLabel(currentTime, duration);
-  }
-});
-
-const audio = createAudioEngine({
-  video: elements.videoPreview
-});
-
-/* TOOL MANAGER */
+const audio = createAudioEngine({ video });
 
 const tools = createStudioTools({
   container: elements.toolList,
   propertiesPanel: elements.propertiesPanel,
-  getMediaType: () => currentMediaType,
-  onSelect: showToolProperties
+  getMediaType: () => editor.getMediaType(),
+  onSelect: tool => {
+    if (tool.id !== "crop") editor.cancelCrop();
+    else if (editor.getMediaType() && !editor.getCropDraft()) editor.startCrop();
+    panels.render(tool);
+  }
 });
 
-/* UI */
+const panels = createStudioPanels({
+  panel: elements.propertiesPanel,
+  editor,
+  audio,
+  video,
+  report
+});
 
-function showEmptyState() {
-  elements.emptyState.hidden = false;
-  elements.photoCanvas.hidden = true;
-  elements.videoPreview.hidden = true;
-  elements.timelinePanel.hidden = true;
+const picker = createGalleryPicker({
+  root: elements.galleryPicker,
+  grid: elements.galleryGrid,
+  filterSelect: elements.galleryFilter,
+  closeButton: elements.closeGallery,
+  player: elements.galleryPlayer,
+  storage: goStorage,
+  onOpen: openGalleryItem,
+  onStatus: setStatus,
+  onError: report
+});
 
-  elements.mediaTypeLabel.textContent = "No media loaded";
-  elements.exportBtn.disabled = true;
-
-  tools.refresh();
+function activeTool() {
+  return tools.getAvailableTools().find(tool => tool.id === tools.getActiveTool());
 }
 
-function showPhotoWorkspace() {
-  elements.emptyState.hidden = true;
-  elements.photoCanvas.hidden = false;
-  elements.videoPreview.hidden = true;
-  elements.timelinePanel.hidden = true;
-
-  elements.mediaTypeLabel.textContent = "Photo Editing";
-  elements.exportBtn.disabled = false;
-
-  tools.refresh();
-  tools.selectTool("select");
-}
-
-function showVideoWorkspace() {
-  elements.emptyState.hidden = true;
-  elements.photoCanvas.hidden = true;
-  elements.videoPreview.hidden = false;
-  elements.timelinePanel.hidden = false;
-
-  elements.mediaTypeLabel.textContent = "Video preview (editing and export unavailable)";
-  elements.exportBtn.disabled = true;
-
-  tools.refresh();
-  tools.selectTool("select");
-}
-
-/* PROPERTIES */
-
-function showToolProperties(tool) {
-  const panel = elements.propertiesPanel;
-  panel.replaceChildren();
-
-  const heading = document.createElement("h3");
-  heading.textContent = tool.label;
-  panel.append(heading);
-
-  if (tool.id === "adjust" && currentMediaType === "photo") {
-    for (const name of ["brightness", "contrast", "saturation"]) {
-      const label = document.createElement("label");
-      label.textContent = name;
-
-      const slider = document.createElement("input");
-      slider.type = "range";
-      slider.min = "0";
-      slider.max = "200";
-      slider.value = String(editor.getState().adjustments[name]);
-
-      slider.addEventListener("change", () => {
-        try { editor.setAdjustment(name, Number(slider.value)); }
-        catch (error) { report(error); }
-      });
-
-      label.append(slider);
-      panel.append(label);
-    }
-  } else if (tool.id === "rotate" && currentMediaType === "photo") {
-    for (const direction of ["left", "right"]) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = `Rotate ${direction}`;
-      button.addEventListener("click", () => {
-        dispatcher.dispatch({ action: "rotatePhoto", direction }).catch(report);
-      });
-      panel.append(button);
-    }
-  } else if (tool.id === "filters" && currentMediaType === "photo") {
-    const select = document.createElement("select");
-    select.setAttribute("aria-label", "Photo filter");
-    for (const [id, preset] of Object.entries(FILTER_PRESETS)) {
-      const option = document.createElement("option");
-      option.value = id;
-      option.textContent = preset.label;
-      select.append(option);
-    }
-    select.value = Object.keys(FILTER_PRESETS).find(id =>
-      FILTER_PRESETS[id].filter === editor.getState().filter
-    ) || "original";
-    select.addEventListener("change", () => {
-      try { editor.setFilter(FILTER_PRESETS[select.value].filter); }
-      catch (error) { report(error); }
-    });
-    panel.append(select);
-  } else if (tool.id === "audio" && currentMediaType === "video") {
-    const slider = document.createElement("input");
-    slider.type = "range";
-    slider.min = "0";
-    slider.max = "100";
-    slider.value = "100";
-
-    slider.addEventListener("input", () => {
-      audio.setVolume(Number(slider.value));
-    });
-
-    panel.append(slider);
-  } else {
-    const text = document.createElement("p");
-    text.textContent = "Select an available editing operation.";
-    panel.append(text);
+function handleChange() {
+  if (tools.getActiveTool() === "crop" && !editor.getCropDraft()) {
+    tools.selectTool("select");
+  } else if (!panels.isQuiet()) {
+    panels.render(activeTool());
   }
+
+  refreshLayers();
+  refreshTimeline();
 }
 
-/* LAYERS */
+/* WORKSPACE */
+
+function showWorkspace() {
+  const type = editor.getMediaType();
+
+  elements.emptyState.hidden = Boolean(type);
+  canvas.hidden = !type;
+  elements.transport.hidden = type !== "video";
+  elements.timelinePanel.hidden = type !== "video";
+  elements.layersSection.hidden = type === "video";
+  elements.exportBtn.disabled = !type;
+  elements.mediaTypeLabel.textContent = type
+    ? type === "photo" ? "Photo Editing" : "Video Editing"
+    : "No media loaded";
+
+  tools.refresh();
+  tools.selectTool("select");
+  refreshLayers();
+  refreshTimeline();
+  updatePlayback();
+}
 
 function refreshLayers() {
   elements.layersPanel.replaceChildren();
-
   const items = editor.layers.getLayers();
 
   if (!items.length) {
@@ -244,7 +144,7 @@ function refreshLayers() {
     const row = document.createElement("button");
     row.type = "button";
     row.className = "studio-layer";
-    row.textContent = layer.name;
+    row.textContent = layer.visible ? layer.name : `${layer.name} (hidden)`;
     row.setAttribute("aria-pressed", String(editor.layers.getActiveLayer()?.id === layer.id));
     row.addEventListener("click", () => {
       editor.layers.selectLayer(layer.id);
@@ -254,129 +154,190 @@ function refreshLayers() {
   }
 }
 
-/* TIMELINE */
+/* TRANSPORT AND TIMELINE */
 
 function formatTime(seconds) {
-  const safe = Number.isFinite(seconds)
-    ? Math.floor(seconds)
-    : 0;
-
-  return (
-    String(Math.floor(safe / 60)).padStart(2, "0") +
-    ":" +
-    String(safe % 60).padStart(2, "0")
-  );
-}
-
-function updateTimelineLabel(current, duration) {
-  elements.timelineDuration.textContent =
-    `${formatTime(current)} / ${formatTime(duration)}`;
+  const safe = Number.isFinite(seconds) ? seconds : 0;
+  const minutes = String(Math.floor(safe / 60)).padStart(2, "0");
+  return `${minutes}:${(safe % 60).toFixed(1).padStart(4, "0")}`;
 }
 
 function refreshTimeline() {
   elements.timelineTracks.replaceChildren();
+  playhead = null;
+  if (editor.getMediaType() !== "video") return;
 
-  for (const clip of clips.getClips()) {
-    const row = document.createElement("div");
-    row.className = "studio-clip";
-    row.textContent =
-      `${clip.name} (${formatTime(clip.start)} - ${formatTime(clip.end)})`;
+  const duration = editor.getDuration();
+  const track = document.createElement("div");
+  track.className = "timeline-track";
+  track.style.width = `${timelineZoom * 100}%`;
 
-    row.addEventListener("click", () => {
-      clips.selectClip(clip.id);
-    });
+  editor.getSegments().forEach((segment, index) => {
+    const block = document.createElement("div");
+    block.className = "timeline-segment";
+    block.style.left = `${segment.start / duration * 100}%`;
+    block.style.width = `${(segment.end - segment.start) / duration * 100}%`;
+    block.textContent = `${index + 1}`;
+    block.title = `Clip ${index + 1}: ${formatTime(segment.start)} – ${formatTime(segment.end)}`;
+    track.append(block);
+  });
 
-    elements.timelineTracks.append(row);
-  }
+  playhead = document.createElement("div");
+  playhead.className = "timeline-playhead";
+  track.append(playhead);
+
+  track.addEventListener("click", event => {
+    const rect = track.getBoundingClientRect();
+    try { editor.seek((event.clientX - rect.left) / rect.width * duration); }
+    catch (error) { report(error); }
+  });
+
+  elements.timelineTracks.append(track);
+  updatePlayback();
 }
+
+function updatePlayback() {
+  if (editor.getMediaType() !== "video") return;
+
+  const duration = editor.getDuration();
+  const time = video.currentTime;
+  const label = `${formatTime(time)} / ${formatTime(duration)}`;
+
+  elements.playBtn.textContent = video.paused ? "▶ Play" : "❚❚ Pause";
+  elements.seekSlider.max = String(duration);
+  elements.seekSlider.value = String(time);
+  elements.timeLabel.textContent = label;
+  elements.timelineDuration.textContent = `${editor.getSegments().length} clip(s) · ${label}`;
+  if (playhead) playhead.style.left = `${time / duration * 100}%`;
+}
+
+function zoomTimeline(direction) {
+  const step = /out|smaller|less/.test(direction) ? 0.5 : 2;
+  timelineZoom = Math.max(1, Math.min(8, timelineZoom * step));
+  refreshTimeline();
+  return timelineZoom;
+}
+
+elements.playBtn.addEventListener("click", () => {
+  Promise.resolve()
+    .then(() => video.paused ? editor.play() : editor.pause())
+    .catch(report);
+});
+
+elements.seekSlider.addEventListener("input", () => {
+  try { editor.seek(Number(elements.seekSlider.value)); }
+  catch (error) { report(error); }
+});
+
+/* DRAGGING CROP AND TEXT ON THE CANVAS */
+
+/** Pointer position in canvas pixels, allowing for object-fit letterboxing. */
+function canvasPoint(event) {
+  const rect = canvas.getBoundingClientRect();
+  const scale = Math.min(rect.width / canvas.width, rect.height / canvas.height);
+
+  return {
+    x: (event.clientX - rect.left - (rect.width - canvas.width * scale) / 2) / scale,
+    y: (event.clientY - rect.top - (rect.height - canvas.height * scale) / 2) / scale,
+    scale
+  };
+}
+
+canvas.addEventListener("pointerdown", event => {
+  if (!editor.getMediaType() || editor.isExporting()) return;
+
+  const point = canvasPoint(event);
+  const crop = editor.getCropDraft();
+
+  if (crop) {
+    const reach = 28 / point.scale;
+    const near = (x, y) => Math.hypot(point.x - x * canvas.width, point.y - y * canvas.height) < reach;
+    const corner = [
+      ["nw", crop.x, crop.y],
+      ["ne", crop.x + crop.w, crop.y],
+      ["sw", crop.x, crop.y + crop.h],
+      ["se", crop.x + crop.w, crop.y + crop.h]
+    ].find(([, x, y]) => near(x, y));
+
+    drag = { crop, mode: corner?.[0] ?? "move", start: point };
+  } else {
+    const item = editor.textAt(point.x, point.y);
+    if (!item) return;
+
+    editor.selectText(item.id);
+    tools.selectTool("text");
+    drag = { item, start: point, moved: false };
+  }
+
+  canvas.setPointerCapture(event.pointerId);
+  event.preventDefault();
+});
+
+canvas.addEventListener("pointermove", event => {
+  if (!drag) return;
+
+  const point = canvasPoint(event);
+  const dx = (point.x - drag.start.x) / canvas.width;
+  const dy = (point.y - drag.start.y) / canvas.height;
+
+  if (drag.crop) {
+    editor.dragCrop(drag.crop, drag.mode, dx, dy);
+    return;
+  }
+
+  drag.moved = true;
+  editor.updateText({
+    x: Math.max(0, Math.min(1, drag.item.x + dx)),
+    y: Math.max(0, Math.min(1, drag.item.y + dy))
+  }, { preview: true });
+});
+
+function endDrag() {
+  if (drag?.moved) editor.commit();
+  drag = null;
+}
+
+canvas.addEventListener("pointerup", endDrag);
+canvas.addEventListener("pointercancel", endDrag);
 
 /* IMPORT */
 
-async function importMedia(file, options = {}) {
+async function importMedia(file) {
   if (!file) return false;
-  if (currentMediaType && !window.confirm(
+  if (editor.isExporting()) throw new Error("Wait for the export to finish.");
+  if (editor.history.canUndo() && !window.confirm(
     "Opening another item will replace your current edits. Continue?"
   )) return false;
 
+  const type = file.type.split("/")[0];
+  if (type !== "image" && type !== "video") throw new Error("Unsupported media file.");
+
   const generation = ++mediaGeneration;
-  if (metadataHandler) {
-    elements.videoPreview.removeEventListener("loadedmetadata", metadataHandler);
-    metadataHandler = null;
+  setStatus(`Loading ${file.name}…`);
+
+  try {
+    const loaded = type === "image"
+      ? await editor.loadPhoto(file)
+      : await editor.loadVideo(file);
+    if (!loaded || generation !== mediaGeneration) return false;
+  } catch (error) {
+    if (generation === mediaGeneration) showWorkspace();
+    throw error;
   }
 
-  if (file.type.startsWith("image/")) {
-    const loaded = await editor.loadPhoto(file, options);
-    if (!loaded || generation !== mediaGeneration) return;
-
-    currentMediaType = "photo";
-    clips.clear();
-    timeline.reset();
-
-    showPhotoWorkspace();
-    refreshLayers();
-
-  } else if (file.type.startsWith("video/")) {
-    metadataHandler = () => {
-      metadataHandler = null;
-      if (generation === mediaGeneration && Number.isFinite(elements.videoPreview.duration) &&
-          elements.videoPreview.duration > 0) {
-        clips.clear();
-        clips.addClip({
-          sourceId: "video-source",
-          name: file.name,
-          start: 0,
-          end: elements.videoPreview.duration
-        });
-      }
-    };
-    elements.videoPreview.addEventListener("loadedmetadata", metadataHandler, { once: true });
-    editor.loadVideo(file, options);
-    currentMediaType = "video";
-    clips.clear();
-    timeline.reset();
-    showVideoWorkspace();
-    refreshLayers();
-
-  } else {
-    throw new Error("Unsupported media file.");
-  }
-
+  timelineZoom = 1;
+  showWorkspace();
   setStatus(`Loaded: ${file.name}`);
   return true;
 }
 
-async function refreshGallery() {
-  galleryItems = (await goStorage.getAll()).filter(item =>
-    ["photo", "video"].includes(item.type) && item.blob instanceof Blob
-  );
-  elements.gallerySelect.replaceChildren();
-  for (const item of galleryItems) {
-    const option = document.createElement("option");
-    option.value = item.id;
-    option.textContent = `${item.name || "Untitled"} (${item.type})`;
-    elements.gallerySelect.append(option);
-  }
-  elements.openGalleryMedia.disabled = !galleryItems.length;
-  if (!galleryItems.length) setStatus("No saved photos or videos in Go Camera.");
-}
-
-async function openGalleryItem(id) {
-  const item = await goStorage.get(id);
-  if (!item || !(item.blob instanceof Blob) || !["photo", "video"].includes(item.type)) {
-    throw new Error("The selected gallery item is unavailable.");
-  }
+async function openGalleryItem(item) {
   const type = item.blob.type || (item.type === "photo" ? "image/jpeg" : "video/webm");
-  const file = new File([item.blob], item.name || `go-camera-${item.type}`, { type });
-  return importMedia(file, { galleryMediaId: item.id });
+  return importMedia(new File([item.blob], item.name || `go-camera-${item.type}`, { type }));
 }
 
 elements.galleryBtn.addEventListener("click", () => {
-  elements.galleryPicker.hidden = false;
-  refreshGallery().catch(report);
-});
-elements.closeGallery.addEventListener("click", () => { elements.galleryPicker.hidden = true; });
-elements.openGalleryMedia.addEventListener("click", () => {
-  openGalleryItem(elements.gallerySelect.value).catch(report);
+  picker.open().catch(report);
 });
 
 function openFilePicker() {
@@ -388,53 +349,46 @@ elements.emptyImportBtn.addEventListener("click", openFilePicker);
 
 elements.mediaInput.addEventListener("change", event => {
   const file = event.target.files?.[0];
-
   importMedia(file).catch(report);
-
   event.target.value = "";
 });
 
 /* EXPORT */
 
 async function exportCurrentMedia() {
-  if (currentMediaType !== "photo") {
-    throw new Error(
-      "Video compositor and export are not connected yet."
-    );
+  const type = editor.getMediaType();
+  if (!type) throw new Error("Open a photo or video first.");
+
+  elements.exportBtn.disabled = true;
+
+  try {
+    const blob = type === "photo" ? await editor.exportPhoto() : await editor.exportVideo();
+    const extension = type === "photo" ? "png" : blob.type.includes("mp4") ? "mp4" : "webm";
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = `go-time-${type}.${extension}`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+    setStatus(`${type === "photo" ? "Photo" : "Video"} exported.`);
+    return blob;
+  } finally {
+    elements.exportBtn.disabled = !editor.getMediaType();
+    render();
   }
+}
 
-  const blob = await editor.exportPhoto();
-  const url = URL.createObjectURL(blob);
-
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "go-time-photo.png";
-
-  document.body.append(link);
-  link.click();
-  link.remove();
-
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
-
-  setStatus("Photo exported.");
+function render() {
+  editor.render();
+  updatePlayback();
 }
 
 elements.exportBtn.addEventListener("click", () => {
   exportCurrentMedia().catch(report);
-});
-
-/* UNDO / REDO */
-
-elements.undoBtn.addEventListener("click", () => {
-  dispatcher.dispatch("undo")
-    .then(refreshLayers)
-    .catch(report);
-});
-
-elements.redoBtn.addEventListener("click", () => {
-  dispatcher.dispatch("redo")
-    .then(refreshLayers)
-    .catch(report);
 });
 
 /* DISPATCHER */
@@ -442,9 +396,9 @@ elements.redoBtn.addEventListener("click", () => {
 const dispatcher = createStudioDispatcher({
   editor,
   tools,
-  video: elements.videoPreview,
-  clips,
-  timeline,
+  picker,
+  video,
+  timeline: { zoom: zoomTimeline },
   audio,
   refreshLayers,
   exportCurrentMedia,
@@ -454,26 +408,36 @@ const dispatcher = createStudioDispatcher({
   onError: report
 });
 
+/* UNDO / REDO */
+
+elements.undoBtn.addEventListener("click", () => {
+  dispatcher.dispatch("undo").catch(report);
+});
+
+elements.redoBtn.addEventListener("click", () => {
+  dispatcher.dispatch("redo").catch(report);
+});
+
 /* JSON AND VOICE */
 
 async function initializeVoice() {
-  actionRegistry = await loadStudioActionRegistry();
-  dispatcher.setRegistry(actionRegistry);
+  const registry = await loadStudioActionRegistry();
+  dispatcher.setRegistry(registry);
 
   voiceBridge = createVoiceActionBridge({
     dispatcher,
-    registry: actionRegistry,
+    registry,
     onStatus: setStatus,
-    onStateChange: listening => {
-      elements.voiceBtn.textContent = listening ? "Stop Voice" : "Start Voice";
-      elements.voiceBtn.setAttribute("aria-pressed", String(listening));
-    },
     onError: report
   });
 
   voice = createStudioVoice({
     onCommand: command => voiceBridge.execute(command),
     onStatus: setStatus,
+    onStateChange: listening => {
+      elements.voiceBtn.textContent = listening ? "Stop Voice" : "Start Voice";
+      elements.voiceBtn.setAttribute("aria-pressed", String(listening));
+    },
     onTranscript: transcript =>
       console.info("[Go Time Studio] Heard:", transcript),
     onError: report
@@ -497,7 +461,7 @@ elements.voiceBtn.addEventListener("click", () => {
 
 window.addEventListener("pagehide", () => {
   voice?.stop();
-  preview.destroy();
+  picker.destroy();
   audio.destroy();
   editor.destroy();
 });
@@ -505,7 +469,7 @@ window.addEventListener("pagehide", () => {
 /* STARTUP */
 
 async function initialize() {
-  showEmptyState();
+  showWorkspace();
 
   let voiceError = null;
   try {
@@ -521,12 +485,13 @@ async function initialize() {
     if (!Array.isArray(handoff.ids) || !handoff.ids.length) {
       throw new Error("Invalid Go Camera gallery selection.");
     }
-    await refreshGallery();
-    const opened = await openGalleryItem(handoff.ids[0]);
-    if (opened) sessionStorage.removeItem("go-time-studio-media");
+    const item = await goStorage.get(handoff.ids[0]);
+    if (!item?.blob) throw new Error("The selected gallery item is unavailable.");
+
+    if (await openGalleryItem(item)) sessionStorage.removeItem("go-time-studio-media");
     if (handoff.ids.length > 1) {
-      elements.galleryPicker.hidden = false;
-      setStatus("Opened the first item. Use the gallery to open another; the editor handles one item at a time.");
+      await picker.open();
+      setStatus("Opened the first item. Say “view” and a number to open another.");
     }
   } else {
     setStatus(voiceError

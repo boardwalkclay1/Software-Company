@@ -8,8 +8,7 @@
 export function createEditingActions({
   editor,
   tools,
-  refreshLayers,
-  exportCurrentMedia
+  refreshLayers
 } = {}) {
   return {
     undo: () => {
@@ -43,14 +42,6 @@ export function createEditingActions({
         throw new Error(`Tool unavailable: ${tool}`);
       }
       return true;
-    },
-
-    exportPhoto: () => {
-      if (typeof exportCurrentMedia === "function") {
-        return exportCurrentMedia();
-      }
-
-      return editor.exportPhoto();
     }
   };
 }

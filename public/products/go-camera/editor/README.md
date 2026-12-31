@@ -1,24 +1,39 @@
 # Go Time Studio
 
 Open a photo or video with **Import Media**, or choose **Open Gallery** to open
-media saved by Go Camera in the same browser and site. The editor works on one
-item at a time; opening another replaces the current workspace. Original gallery
-files are not changed. Export downloads the edited photo as a PNG.
+media saved by Go Camera in the same browser and site. Gallery items are
+numbered; say “view 2” to open a photo, video or voice note. The editor works on
+one item at a time; opening another replaces the current workspace. Original
+gallery files are not changed.
 
-For photos, use Rotate, Adjust, Filters, layers, and Undo/Redo. Select a layer in
-the Layers panel before using layer voice commands. Video playback, seeking,
-speed, and volume controls affect the preview only. Video clip editing, video
-export, project export, crop, and text editing are not connected yet.
+Photos and videos support crop, rotate, text (fonts, colors, drag to move),
+filters, adjustments and Undo/Redo. Videos can also be split, trimmed and have
+clips deleted. Export downloads a PNG, or re-records the kept clips as a video.
+
+Limitations:
+
+- Video export runs in real time; keep the tab visible.
+- Safari/iOS does not support canvas filters, so filters and adjustments may not
+  appear there.
+- Zoom and fade affect the preview only.
+
+| Area | Example phrases |
+| --- | --- |
+| Gallery | open gallery, show videos, view 3, close gallery |
+| Video | play video, pause, split, split at 2 seconds, delete clip 2, trim start here, reset clips |
+| Crop | crop square, crop wide, apply crop, cancel crop, remove crop |
+| Text | add text hello, bigger text, change font to bebas, text color red, move text to top |
+| Filters | black and white, apply noir filter, next filter, set brightness to 120 |
+| General | switch to filters, undo, redo, export photo, export video |
 
 Choose **Start Voice** and allow microphone access to use voice commands. Speech
 recognition requires a supported browser and a secure context (HTTPS or
 localhost); availability depends on the browser and its speech service. Choose
-**Stop Voice** to stop listening. For example, say “rotate left”, “set brightness
-to one hundred twenty”, “undo”, or “export photo”. The command phrases and action
-definitions are in `data/commands` and `data/actions`.
+**Stop Voice** to stop listening. The command phrases and action definitions are
+in `data/commands` and `data/actions`.
 
-Run the focused command tests from the repository root with:
+Run the tests from the repository root with:
 
 ```sh
-node --test public/products/go-camera/editor/tests/commands.test.js
+node --test public/products/go-camera/editor/tests/*.test.js
 ```

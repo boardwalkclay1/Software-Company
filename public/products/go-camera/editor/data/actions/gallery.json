@@ -1,0 +1,10 @@
+{
+  "id": "gallery",
+  "name": "Go Time Studio Gallery Actions",
+  "version": 1,
+  "actions": [
+    { "id": "openStudioGallery", "handler": "openStudioGallery", "description": "Open saved media." },
+    { "id": "closeStudioGallery", "handler": "closeStudioGallery", "description": "Close saved media." },
+    { "id": "viewMedia", "handler": "viewMedia", "description": "Open a saved item by number." }
+  ]
+}
