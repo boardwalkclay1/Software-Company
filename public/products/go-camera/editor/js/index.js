@@ -13,6 +13,7 @@ import { createGalleryPicker } from "./gallery-picker.js";
 import { createStudioDispatcher } from "./actions/dispatcher.js";
 import { loadStudioActionRegistry } from "./actions/registry.js";
 import { createStudioVoice } from "./voice.js";
+import { shouldResumeVoice, setVoicePreference } from "./voice-preferences.js";
 import { createVoiceActionBridge } from "./actions/voice-actions.js";
 import { createAudioEngine } from "./audio.js";
 import { goStorage } from "../../js/modules/storage.js";
@@ -444,9 +445,14 @@ async function initializeVoice() {
   });
 
   await voice.initialize();
-  elements.voiceBtn.disabled = !voice.isSupported();
   if (!voice.isSupported()) {
     elements.voiceBtn.title = "Speech recognition is not supported by this browser.";
+    return;
+  }
+  try {
+    if (await shouldResumeVoice()) voice.start();
+  } finally {
+    elements.voiceBtn.disabled = false;
   }
 }
 
@@ -454,6 +460,7 @@ elements.voiceBtn.addEventListener("click", () => {
   try {
     if (voice.isEnabled()) voice.stop();
     else voice.start();
+    setVoicePreference(voice.isEnabled());
   } catch (error) { report(error); }
 });
 
@@ -496,7 +503,9 @@ async function initialize() {
   } else {
     setStatus(voiceError
       ? `Voice setup failed: ${voiceError.message}`
-      : voice.isSupported() ? "Go Time Studio ready." : "Ready. Voice recognition is unavailable in this browser.");
+      : voice.isEnabled() ? "Go Time Studio ready. Voice commands listening."
+        : voice.isSupported() ? "Go Time Studio ready. Use Start Voice to enable commands."
+          : "Ready. Voice recognition is unavailable in this browser.");
   }
 }
 

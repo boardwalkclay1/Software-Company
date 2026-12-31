@@ -26,11 +26,13 @@ Limitations:
 | Filters | black and white, apply noir filter, next filter, set brightness to 120 |
 | General | switch to filters, undo, redo, export photo, export video |
 
-Choose **Start Voice** and allow microphone access to use voice commands. Speech
-recognition requires a supported browser and a secure context (HTTPS or
-localhost); availability depends on the browser and its speech service. Choose
-**Stop Voice** to stop listening. The command phrases and action definitions are
-in `data/commands` and `data/actions`.
+If voice commands are enabled in Go Camera, Studio resumes them when microphone
+access has already been granted. Use **Start Voice** or **Stop Voice** to change
+the shared preference. Camera and microphone permissions are managed by the
+browser; it may ask again if access expires or is revoked. Speech recognition
+requires a supported browser, a secure context (HTTPS or localhost), and may
+need a network connection. The command phrases and action definitions are in
+`data/commands` and `data/actions`.
 
 Run the tests from the repository root with:
 

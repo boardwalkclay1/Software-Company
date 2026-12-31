@@ -31,7 +31,7 @@ export const DEFAULT_SETTINGS = {
   },
 
   voice: {
-    enabled: false,
+    enabled: true,
     language: "en-US",
     showTranscript: true,
     announceCommands: false

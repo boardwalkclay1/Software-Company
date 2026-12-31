@@ -5,7 +5,7 @@
  * Browser speech recognition.
  * Spoken phrases are loaded from JSON.
  *
- * Does not start recording automatically.
+ * Voice commands do not record media.
  */
 
 import {
@@ -28,6 +28,8 @@ export function createStudioVoice({
   let recognition = null;
   let commands = [];
   let enabled = false;
+  let restartTimer = null;
+  let restartDelay = 750;
 
   function status(text) {
     if (typeof onStatus === "function") {
@@ -85,28 +87,33 @@ export function createStudioVoice({
 
         if (!command) status(`Command not recognized: ${transcript}`);
 
-        if (
-          command &&
-          typeof onCommand === "function"
-        ) {
-          Promise.resolve(onCommand(command))
-            .catch(onError);
+        if (command && typeof onCommand === "function") {
+          Promise.resolve().then(() => onCommand(command)).catch(onError);
         }
       }
     };
 
     recognition.onerror = event => {
+      if (event.error === "no-speech" || event.error === "aborted") return;
+
       if (typeof onError === "function") {
+        const messages = {
+          "not-allowed": "Microphone or speech recognition permission denied. Check your browser settings.",
+          "service-not-allowed": "Speech recognition is blocked or unavailable in this browser.",
+          "audio-capture": "Microphone unavailable. Check your device and browser settings.",
+          "network": "Speech recognition needs a network connection."
+        };
         onError(
           new Error(
-            `Speech recognition: ${event.error}`
+            messages[event.error] || `Speech recognition: ${event.error}`
           )
         );
       }
 
       if (
         event.error === "not-allowed" ||
-        event.error === "service-not-allowed"
+        event.error === "service-not-allowed" ||
+        event.error === "audio-capture"
       ) {
         enabled = false;
         onStateChange?.(false);
@@ -116,15 +123,21 @@ export function createStudioVoice({
     recognition.onend = () => {
       if (!enabled) return;
 
-      try {
-        recognition.start();
-      } catch (error) {
-        enabled = false;
-        onStateChange?.(false);
-        onError(error);
-      }
+      restartTimer = setTimeout(() => {
+        restartTimer = null;
+        if (!enabled) return;
+        try {
+          recognition.start();
+        } catch (error) {
+          enabled = false;
+          onStateChange?.(false);
+          onError(error);
+        }
+      }, restartDelay);
+      restartDelay = Math.min(restartDelay * 2, 10000);
     };
 
+    recognition.onstart = () => { restartDelay = 750; };
     recognition.start();
     enabled = true;
     onStateChange?.(true);
@@ -134,6 +147,8 @@ export function createStudioVoice({
 
   function stop() {
     enabled = false;
+    clearTimeout(restartTimer);
+    restartTimer = null;
     onStateChange?.(false);
 
     if (recognition) {

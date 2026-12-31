@@ -204,17 +204,13 @@ async function requestCameraAndMicrophone() {
     );
   }
 
-  const permissionStream =
-    await navigator.mediaDevices.getUserMedia({
-      video: true,
-      audio: true
-    });
-
-  permissionStream.getTracks().forEach(track => {
-    track.stop();
-  });
-
-  return ensureCamera();
+  const stream = await ensureCamera();
+  try {
+    sessionStorage.setItem("go-camera-media-access", "granted");
+  } catch (error) {
+    console.warn("[Go Camera] Could not remember this session:", error);
+  }
+  return stream;
 }
 
 /* CAMERA MODE */
@@ -523,14 +519,15 @@ function startVoiceCommands() {
     return;
   }
 
+  if (!settings.voice.enabled) {
+    message("Camera ready. Voice commands are off.");
+    return;
+  }
+
   try {
     voice.start();
 
     voiceStarted = true;
-
-    settings = updateSettings("voice", {
-      enabled: true
-    });
 
     updateStatus();
 

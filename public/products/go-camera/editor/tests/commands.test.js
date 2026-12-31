@@ -77,9 +77,61 @@ test("voice controller dispatches recognized commands and stops listening", asyn
     resultIndex: 0,
     results: [{ 0: { transcript: "rotate left" }, isFinal: true }]
   });
+  await Promise.resolve();
   assert.equal(heard[0].direction, "left");
   voice.stop();
   assert.equal(recognition.aborted, true);
   assert.deepEqual(states, [true, false]);
+  delete globalThis.window;
+});
+
+test("voice ignores routine speech errors and stops on microphone denial", () => {
+  let recognition;
+  class Recognition {
+    constructor() { recognition = this; }
+    start() {}
+    abort() {}
+  }
+  globalThis.window = { SpeechRecognition: Recognition };
+  const errors = [];
+  const states = [];
+  const voice = createStudioVoice({
+    onError: error => errors.push(error.message),
+    onStateChange: state => states.push(state)
+  });
+  voice.start();
+  recognition.onerror({ error: "no-speech" });
+  recognition.onerror({ error: "aborted" });
+  assert.equal(voice.isEnabled(), true);
+  assert.deepEqual(errors, []);
+  recognition.onerror({ error: "not-allowed" });
+  assert.equal(voice.isEnabled(), false);
+  assert.match(errors[0], /permission denied/i);
+  assert.deepEqual(states, [true, false]);
+  delete globalThis.window;
+});
+
+test("synchronous voice command errors reach the error handler", async () => {
+  let recognition;
+  class Recognition {
+    constructor() { recognition = this; }
+    start() {}
+    abort() {}
+  }
+  globalThis.window = { SpeechRecognition: Recognition };
+  const errors = [];
+  const voice = createStudioVoice({
+    onCommand: () => { throw new Error("command failed"); },
+    onError: error => errors.push(error.message)
+  });
+  await voice.initialize();
+  voice.start();
+  recognition.onresult({
+    resultIndex: 0,
+    results: [{ 0: { transcript: "rotate left" }, isFinal: true }]
+  });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(errors, ["command failed"]);
+  voice.stop();
   delete globalThis.window;
 });
