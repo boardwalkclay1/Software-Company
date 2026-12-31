@@ -21,6 +21,9 @@ import { GoCamera } from "./modules/camera.js";
 import { GoRecorder } from "./modules/recorder.js";
 import { GoBurst } from "./modules/burst.js";
 import { GoVoice } from "./modules/voice.js";
+import { createCommandBook } from "./modules/command-book.js";
+import { createPhotoshoot } from "./modules/photoshoot.js";
+import { enterFullscreen, exitFullscreen, toggleFullscreen } from "./modules/fullscreen.js";
 import { GoVoiceNotes } from "./modules/voice-notes.js";
 import { GoGallery } from "./modules/gallery.js";
 import { goStorage } from "./modules/storage.js";
@@ -45,7 +48,9 @@ import {
 
 import {
   initializeActions,
-  dispatchAction
+  dispatchAction,
+  hasAction,
+  registerActions
 } from "/products/go-camera/js/modules/actions/dispatcher.js";
 
 import {
@@ -456,6 +461,25 @@ const context = {
 };
 
 initializeActions(context);
+const photoshoot = createPhotoshoot({ ensureCamera, camera, recorder, saveCapture, message, report });
+registerActions({
+  openPhotoshootSetup: () => photoshoot.open(),
+  startPhotoshoot: () => photoshoot.start(),
+  cancelPhotoshoot: () => photoshoot.cancel(),
+  setPhotoshootStep: command => photoshoot.setStep(command.number, command.type),
+  setPhotoshootInterval: command => photoshoot.setTiming("interval", command.number),
+  setPhotoshootDuration: command => photoshoot.setTiming("duration", command.number),
+  enterFullscreen,
+  exitFullscreen
+}, "photoshoot");
+createCommandBook(() => getCommands()
+  .filter(command => hasAction(command.action) || command.action === "stopListening")
+  .map(command => ({
+    ...command,
+    unavailable: command.action === "setCameraMode" && command.mode && command.mode !== "standard"
+  })));
+$("photoshootSetupBtn").addEventListener("click", () => photoshoot.open());
+$("fullscreenBtn").addEventListener("click", () => toggleFullscreen().catch(report));
 
 /* VOICE */
 

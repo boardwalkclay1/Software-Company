@@ -3,6 +3,16 @@
   "version": 1,
   "commands": [
     {
+      "id": "fullscreen",
+      "action": "enterFullscreen",
+      "phrases": ["fullscreen", "full screen", "enter fullscreen"]
+    },
+    {
+      "id": "exit-fullscreen",
+      "action": "exitFullscreen",
+      "phrases": ["exit fullscreen", "exit full screen"]
+    },
+    {
       "id": "open-tools",
       "action": "openToolsPanel",
       "phrases": [

@@ -26,6 +26,16 @@ Limitations:
 | Filters | black and white, apply noir filter, next filter, set brightness to 120 |
 | General | switch to filters, undo, redo, export photo, export video |
 
+Use the book button to browse and search the available commands. The camera's
+Photoshoot setup configures five photo or video steps, a pause between steps,
+and video duration; the default is five photos with five-second pauses.
+Say “photoshoot” to start or “cancel photoshoot” to stop. For example, say
+“set photoshoot step two to video” or “set photoshoot interval to ten seconds”.
+Cinema, portrait, slow-motion and other advanced camera modes are not implemented.
+Command phrases currently require English; recognition depends on browser support.
+Fullscreen may require tapping its button because browsers restrict voice-initiated
+fullscreen.
+
 If voice commands are enabled in Go Camera, Studio resumes them when microphone
 access has already been granted. Use **Start Voice** or **Stop Voice** to change
 the shared preference. Camera and microphone permissions are managed by the

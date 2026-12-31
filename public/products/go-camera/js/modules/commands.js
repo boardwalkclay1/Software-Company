@@ -390,11 +390,14 @@ function buildPhrasePattern(phrase) {
   while ((match = placeholder.exec(phrase)) !== null) {
     const literal = phrase.slice(lastIndex, match.index);
 
+    if (lastIndex > 0 && /^\s/.test(literal)) {
+      pattern += "\\s+";
+    }
     pattern += escapeRegex(normalize(literal))
       .replace(/\s+/g, "\\s+");
 
     if (literal && /\s$/.test(literal)) {
-      pattern += "\\s*";
+      pattern += "\\s+";
     }
 
     const name = match[1].toLowerCase();
@@ -411,6 +414,9 @@ function buildPhrasePattern(phrase) {
 
   const tail = phrase.slice(lastIndex);
 
+  if (lastIndex > 0 && /^\s/.test(tail)) {
+    pattern += "\\s+";
+  }
   pattern += escapeRegex(normalize(tail))
     .replace(/\s+/g, "\\s+");
 

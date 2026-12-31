@@ -566,6 +566,10 @@ export function createCameraActions(context) {
 
       requireStopped();
 
+      if (next !== "standard") {
+        throw new Error(`${next} mode is not implemented yet.`);
+      }
+
       state.mode = next;
       notify(`${next} mode selected`);
 

@@ -418,6 +418,46 @@
       "action": "resetCamera",
       "phrases": ["reset camera", "restore camera defaults"],
       "enabled": true
+    },
+    {
+      "id": "photoshoot-setup",
+      "action": "openPhotoshootSetup",
+      "phrases": ["photoshoot setup", "configure photoshoot", "set up photoshoot"]
+    },
+    {
+      "id": "photoshoot-start",
+      "action": "startPhotoshoot",
+      "phrases": ["photoshoot", "start photoshoot", "start photo shoot"]
+    },
+    {
+      "id": "photoshoot-cancel",
+      "action": "cancelPhotoshoot",
+      "phrases": ["cancel photoshoot", "stop photoshoot", "cancel photo shoot"]
+    },
+    {
+      "id": "photoshoot-step",
+      "action": "setPhotoshootStep",
+      "phrases": ["set photoshoot step {number} to {type}", "photoshoot step {number} {type}"]
+    },
+    {
+      "id": "photoshoot-interval",
+      "action": "setPhotoshootInterval",
+      "phrases": ["set photoshoot interval to {number} seconds"]
+    },
+    {
+      "id": "photoshoot-duration",
+      "action": "setPhotoshootDuration",
+      "phrases": ["set photoshoot video duration to {number} seconds"]
+    },
+    {
+      "id": "fullscreen-enter",
+      "action": "enterFullscreen",
+      "phrases": ["fullscreen", "enter fullscreen", "full screen", "enter full screen"]
+    },
+    {
+      "id": "fullscreen-exit",
+      "action": "exitFullscreen",
+      "phrases": ["exit fullscreen", "exit full screen", "leave fullscreen"]
     }
   ]
 }

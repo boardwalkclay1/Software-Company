@@ -13,6 +13,8 @@ import { createGalleryPicker } from "./gallery-picker.js";
 import { createStudioDispatcher } from "./actions/dispatcher.js";
 import { loadStudioActionRegistry } from "./actions/registry.js";
 import { createStudioVoice } from "./voice.js";
+import { createCommandBook } from "../../js/modules/command-book.js";
+import { toggleFullscreen } from "../../js/modules/fullscreen.js";
 import { shouldResumeVoice, setVoicePreference } from "./voice-preferences.js";
 import { createVoiceActionBridge } from "./actions/voice-actions.js";
 import { createAudioEngine } from "./audio.js";
@@ -47,6 +49,7 @@ function report(error) {
   console.error("[Go Time Studio]", error);
   setStatus(error?.message || String(error));
 }
+$("fullscreenBtn").addEventListener("click", () => toggleFullscreen().catch(report));
 
 /* EDITOR */
 
@@ -445,6 +448,17 @@ async function initializeVoice() {
   });
 
   await voice.initialize();
+  createCommandBook(() => {
+    const groups = new Map();
+    for (const command of voice.getCommands()) {
+      const definition = registry.getAction(command.action);
+      if (!definition || !dispatcher.hasAction(definition.handler)) continue;
+      const key = `${command.module}:${command.id}`;
+      if (!groups.has(key)) groups.set(key, { module: command.module, action: command.action, phrases: [] });
+      groups.get(key).phrases.push(command.phrase);
+    }
+    return [...groups.values()];
+  });
   if (!voice.isSupported()) {
     elements.voiceBtn.title = "Speech recognition is not supported by this browser.";
     return;

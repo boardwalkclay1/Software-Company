@@ -42,12 +42,12 @@ export class GoVoice {
     this.onError = options.onError || (() => {});
 
     this.restartTimer = null;
-    this.restartDelay = 750;
+    this.restartDelay = 350;
     this.maxRestartDelay = 10000;
 
     this.lastCommand = "";
     this.lastCommandTime = 0;
-    this.cooldown = 1200;
+    this.cooldown = 700;
 
     this.confirmationPending = false;
 
@@ -69,7 +69,7 @@ export class GoVoice {
     this.recognition.onstart = () => {
       this.starting = false;
       this.listening = true;
-      this.restartDelay = 750;
+      this.restartDelay = 350;
       this.onStatus("listening");
     };
 

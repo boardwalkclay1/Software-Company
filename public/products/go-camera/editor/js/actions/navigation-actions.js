@@ -4,6 +4,7 @@
  *
  * Opens panels and returns to Go Camera.
  */
+import { enterFullscreen, exitFullscreen } from "../../../js/modules/fullscreen.js";
 
 export function createNavigationActions({
   toolsPanel,
@@ -22,6 +23,8 @@ export function createNavigationActions({
   }
 
   return {
+    enterFullscreen,
+    exitFullscreen,
     openToolsPanel: () =>
       showPanel(toolsPanel, "tools"),
 
