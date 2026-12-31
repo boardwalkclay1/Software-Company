@@ -1,23 +1,65 @@
-<!DOCTYPE html>
+    <div><!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Go Time Background Remover</title>
- <link rel="stylesheet" href="./css/style.css">
-<script type="module" src="./js/app.js"></script>
+
+  <meta name="theme-color" content="#0b0f17">
+  <meta
+    name="description"
+    content="Go Time Background Remover Studio. Remove image backgrounds, process folders of images, and export transparent PNG files."
+  >
+
+  <title>Go Time Background Remover Studio</title>
+
+  <link rel="icon" type="image/png" href="/assets/img/go-time-logo.png">
+  <link rel="apple-touch-icon" href="/assets/img/go-time-logo.png">
+
+  <link rel="stylesheet" href="./css/style.css">
+
+  <script type="module" src="./js/app.js"></script>
+
+  <script type="module">
+    import { initBulkBackground } from "./js/modules/bulk-background.js";
+
+    if (document.readyState === "loading") {
+      document.addEventListener(
+        "DOMContentLoaded",
+        initBulkBackground,
+        { once: true }
+      );
+    } else {
+      initBulkBackground();
+    }
+  </script>
 </head>
+
 <body>
+
+  <!-- ========================================
+       HEADER
+  ======================================== -->
+
   <header class="topbar">
     <div>
       <span class="eyebrow">GO TIME TOOLS</span>
       <h1>Background Remover Studio</h1>
-      <p>Remove backgrounds, refine images and export transparent PNGs.</p>
+
+      <p>
+        Remove backgrounds, refine individual images,
+        or process entire folders of images.
+      </p>
     </div>
-    <span class="version">V1.0</span>
+
+    <span class="version">V1.1</span>
   </header>
 
   <main class="workspace">
+
+    <!-- ========================================
+         SINGLE IMAGE WORKSPACE
+    ======================================== -->
+
     <section class="panel">
       <div class="section-heading">
         <h2>Image Workspace</h2>
@@ -29,42 +71,87 @@
         <strong>Choose an image</strong>
         <small>PNG, JPG or WebP</small>
       </label>
-      <input id="imageUpload" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+
+      <input
+        id="imageUpload"
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        hidden
+      >
 
       <div class="button-row">
-        <button id="pickColor">Pick Background Color</button>
-        <button id="resetImage">Reset Image</button>
+        <button id="pickColor" type="button">
+          Pick Background Color
+        </button>
+
+        <button id="resetImage" type="button">
+          Reset Image
+        </button>
       </div>
 
       <h3>Removal Settings</h3>
 
-      <label class="control">
+      <label class="control" for="tolerance">
         Color tolerance
         <output id="toleranceValue">55</output>
-        <input id="tolerance" type="range" min="0" max="255" value="55">
+        <input
+          id="tolerance"
+          type="range"
+          min="0"
+          max="255"
+          value="55"
+        >
       </label>
 
-      <label class="control">
+      <label class="control" for="softness">
         Edge softness
         <output id="softnessValue">25</output>
-        <input id="softness" type="range" min="0" max="100" value="25">
+        <input
+          id="softness"
+          type="range"
+          min="0"
+          max="100"
+          value="25"
+        >
       </label>
 
-      <label class="control">
+      <label class="control" for="removeColor">
         Background color
-        <input id="removeColor" type="color" value="#ffffff">
+        <input
+          id="removeColor"
+          type="color"
+          value="#ffffff"
+        >
       </label>
 
       <label class="check-row">
-        <input id="connectedOnly" type="checkbox" checked>
+        <input
+          id="connectedOnly"
+          type="checkbox"
+          checked
+        >
         Remove only background connected to image edges
       </label>
 
-      <button id="removeBackground" class="primary wide">
+      <button
+        id="removeBackground"
+        class="primary wide"
+        type="button"
+      >
         Remove Background
       </button>
-      <p id="status" class="status" role="status" aria-live="polite"></p>
+
+      <p
+        id="status"
+        class="status"
+        role="status"
+        aria-live="polite"
+      ></p>
     </section>
+
+    <!-- ========================================
+         LIVE EDITOR
+    ======================================== -->
 
     <section class="panel editor-panel">
       <div class="section-heading">
@@ -73,13 +160,25 @@
       </div>
 
       <div class="preview-tabs">
-        <button id="beforeView">Before</button>
-        <button id="afterView" class="active">After</button>
+        <button id="beforeView" type="button">
+          Before
+        </button>
+
+        <button
+          id="afterView"
+          class="active"
+          type="button"
+        >
+          After
+        </button>
       </div>
 
       <div class="canvas-container">
         <canvas id="editorCanvas"></canvas>
-        <p id="emptyMessage">Upload an image to begin editing.</p>
+
+        <p id="emptyMessage">
+          Upload an image to begin editing.
+        </p>
       </div>
 
       <div class="section-heading">
@@ -87,20 +186,145 @@
       </div>
 
       <div class="button-row">
-        <button data-preview="checker">Transparent</button>
-        <button data-preview="white">White</button>
-        <button data-preview="black">Black</button>
+        <button type="button" data-preview="checker">
+          Transparent
+        </button>
+
+        <button type="button" data-preview="white">
+          White
+        </button>
+
+        <button type="button" data-preview="black">
+          Black
+        </button>
       </div>
 
       <div class="button-row">
-        <button id="downloadPNG" class="primary">Download PNG</button>
+        <button
+          id="downloadPNG"
+          class="primary"
+          type="button"
+        >
+          Download PNG
+        </button>
       </div>
     </section>
+
+    <!-- ========================================
+         BULK FOLDER PROCESSOR
+    ======================================== -->
+
+    <section class="panel bulk-background-panel">
+      <div class="section-heading">
+        <h2>Bulk Background Remover</h2>
+        <span>Folder Processing</span>
+      </div>
+
+      <p>
+        Select an entire folder of images, including nested
+        subfolders. Apply the background removal settings
+        above to every supported image.
+      </p>
+
+      <label class="upload-zone" for="bulkFolderUpload">
+        <span class="upload-icon">+</span>
+        <strong>Select an Image Folder</strong>
+        <small>
+          PNG, JPG and WebP files, including subfolders
+        </small>
+      </label>
+
+      <input
+        id="bulkFolderUpload"
+        type="file"
+        webkitdirectory
+        multiple
+        accept="image/png,image/jpeg,image/webp"
+        hidden
+      >
+
+      <h3>Export Settings</h3>
+
+      <label class="control" for="bulkNamingMode">
+        Output Filename Format
+      </label>
+
+      <select id="bulkNamingMode">
+        <option value="same">
+          Keep Original Filename
+        </option>
+
+        <option value="suffix" selected>
+          Add -removed to Filename
+        </option>
+
+        <option value="increment">
+          Increment Filename Number
+        </option>
+      </select>
+
+      <div class="tool-list">
+        <div class="tool-item">
+          <strong>Nested Folder Support</strong>
+          <small>
+            Preserves subfolder organization in the output folder.
+          </small>
+        </div>
+
+        <div class="tool-item">
+          <strong>Automatic Image Detection</strong>
+          <small>
+            Processes PNG, JPG and WebP files and skips other formats.
+          </small>
+        </div>
+
+        <div class="tool-item">
+          <strong>Batch Processing</strong>
+          <small>
+            Processes images in groups of ten.
+          </small>
+        </div>
+
+        <div class="tool-item">
+          <strong>PNG Export</strong>
+          <small>
+            Saves processed images with transparency.
+          </small>
+        </div>
+      </div>
+
+      <p class="status">
+        Select a source folder, then choose a destination folder
+        when prompted. Use a separate destination to protect
+        your original images.
+      </p>
+
+      <button
+        id="processBulkFolder"
+        class="primary wide"
+        type="button"
+      >
+        Process and Save Folder
+      </button>
+
+      <p
+        id="bulkStatus"
+        class="status"
+        role="status"
+        aria-live="polite"
+      >
+        No folder selected.
+      </p>
+    </section>
+
+    <!-- ========================================
+         EDITING TOOLS
+    ======================================== -->
 
     <section class="panel">
       <div class="section-heading">
         <h2>Editing Tools</h2>
-        <span>Expandable</span>
+        <span>Modular Features</span>
       </div>
 
       <div class="tool-list">
@@ -108,28 +332,40 @@
           <strong>Color Background Removal</strong>
           <small>Available now</small>
         </div>
+
+        <div class="tool-item">
+          <strong>Bulk Folder Processing</strong>
+          <small>Available in compatible browsers</small>
+        </div>
+
+        <div class="tool-item">
+          <strong>Automatic Filename Numbering</strong>
+          <small>Available with bulk processing</small>
+        </div>
+
         <div class="tool-item">
           <strong>AI Subject Detection</strong>
           <small>Future module</small>
         </div>
+
         <div class="tool-item">
-          <strong>Erase & Restore Brushes</strong>
+          <strong>Erase &amp; Restore Brushes</strong>
           <small>Future module</small>
         </div>
+
         <div class="tool-item">
           <strong>Image Layers</strong>
           <small>Future module</small>
         </div>
+
         <div class="tool-item">
           <strong>Background Replacement</strong>
           <small>Future module</small>
         </div>
-        <div class="tool-item">
-          <strong>Batch Processing</strong>
-          <small>Future module</small>
-        </div>
       </div>
     </section>
+
   </main>
+
 </body>
 </html>
