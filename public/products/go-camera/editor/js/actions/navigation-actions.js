@@ -51,3 +51,6 @@ export function createNavigationActions({
     returnToCamera: () => {
       window.location.href =
         "/products/go-camera/index.html";
+    }
+  };
+}

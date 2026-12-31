@@ -66,9 +66,14 @@ export function createVoiceActionBridge({
 
       status(`Running: ${handler}`);
 
-      const result = await dispatcher.dispatch({
-        ...command,
-        action: handler
-      });
+      const result = await dispatcher.dispatch(command);
+      status(`Completed: ${command.transcript || handler}`);
+      return result;
+    } catch (error) {
+      onError?.(error);
+      throw error;
+    }
+  }
 
-      status(`Completed
+  return { execute };
+}

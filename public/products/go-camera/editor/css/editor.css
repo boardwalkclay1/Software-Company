@@ -56,6 +56,25 @@ a:focus-visible {
   display: none !important;
 }
 
+.gallery-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  background: var(--surface);
+}
+
+.gallery-picker select {
+  max-width: 100%;
+}
+
+.studio-layer {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+
 /* MAIN APP */
 
 .studio-app {

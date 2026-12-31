@@ -23,7 +23,7 @@ export const STUDIO_TOOLS = [
     id: "rotate",
     label: "Rotate",
     modes: ["photo"],
-    enabled: false
+    enabled: true
   },
   {
     id: "text",

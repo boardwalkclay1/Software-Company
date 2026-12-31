@@ -8,7 +8,8 @@
 export function createExportActions({
   editor,
   videoExporter,
-  project
+  project,
+  exportCurrentMedia
 } = {}) {
   return {
     exportPhoto: async () => {
@@ -16,7 +17,10 @@ export function createExportActions({
         throw new Error("Open a photo first.");
       }
 
-      return editor.exportPhoto();
+      if (typeof exportCurrentMedia !== "function") {
+        throw new Error("Photo export is unavailable.");
+      }
+      return exportCurrentMedia();
     },
 
     exportVideo: async command => {

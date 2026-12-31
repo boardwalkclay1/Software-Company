@@ -35,4 +35,9 @@
       ]
     },
     {
-      "id": "return-camera
+      "id": "return-camera",
+      "action": "returnToCamera",
+      "phrases": ["return to camera", "open camera"]
+    }
+  ]
+}

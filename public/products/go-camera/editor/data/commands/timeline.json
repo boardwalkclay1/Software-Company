@@ -44,10 +44,7 @@
     {
       "id": "zoom-timeline",
       "action": "zoomTimeline",
-      "phrases": [
-        "zoom timeline in",
-        "zoom timeline out"
-      ]
+      "phrases": ["zoom timeline {direction}"]
     }
   ]
 }

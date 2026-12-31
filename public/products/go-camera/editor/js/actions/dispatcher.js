@@ -104,7 +104,8 @@ export function createStudioDispatcher({
     createExportActions({
       editor,
       videoExporter,
-      project
+      project,
+      exportCurrentMedia
     }),
 
     createNavigationActions({
@@ -167,7 +168,7 @@ export function createStudioDispatcher({
     }
 
     if (running.has(name)) {
-      return null;
+      throw new Error(`Action is already running: ${name}`);
     }
 
     running.add(name);

@@ -39,6 +39,9 @@
           Import Media
         </button>
 
+        <button id="galleryBtn" type="button">Open Gallery</button>
+        <button id="voiceBtn" type="button" aria-pressed="false" disabled>Start Voice</button>
+
         <button id="undoBtn" type="button" disabled>
           Undo
         </button>
@@ -52,6 +55,14 @@
         </button>
       </div>
     </header>
+
+    <section id="galleryPicker" class="gallery-picker" aria-label="Go Camera gallery" hidden>
+      <label for="gallerySelect">Saved Go Camera media</label>
+      <select id="gallerySelect"></select>
+      <button id="openGalleryMedia" type="button">Open selected</button>
+      <button id="closeGallery" type="button">Close</button>
+      <span>Opening another item replaces the current workspace. Originals are unchanged.</span>
+    </section>
 
     <!-- MAIN WORKSPACE -->
 
