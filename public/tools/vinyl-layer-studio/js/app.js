@@ -526,4 +526,12 @@ $("exportCombinedBtn").addEventListener(
   combinedExport
 );
 
-$("exportCombinedSideBtn").add
+$("exportCombinedSideBtn").addEventListener(
+  "click",
+  combinedExport
+);
+
+$("exportLayersBtn").addEventListener(
+  "click",
+  individualExport
+);

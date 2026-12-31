@@ -113,3 +113,8 @@ export function createMaskEngine() {
     createMask,
     getMask,
     removeMask,
+    applyMask,
+    paintMask,
+    clear
+  };
+}

@@ -10,26 +10,38 @@ All application logic lives in /modules/.
 ========================================
 */
 
-import { initCore } from "./modules/core.js";
+import { initCore, state, selectedAsset, persist, refresh } from "./modules/core.js";
 import { initAssets } from "./modules/assets.js";
 import { initAnimations } from "./modules/animations.js";
-import { initCanvas } from "./modules/canvas.js";
+import { initCanvas, renderCanvas, animationLoop } from "./modules/canvas.js";
 import { initRegistryIO } from "./modules/registry-io.js";
-import { initDragDrop } from "./modules/drag-drop.js";
-import { initValidator } from "./modules/validator.js";
+import { initDragDrop } from "./modules/drag-and-drop.js";
 import { initAnchorEditor } from "./modules/anchor-editor.js";
 import { initBulkImport } from "./modules/bulk-import.js";
 
 function initialize() {
-  initCore();
+  const anchorEditor = initAnchorEditor({
+    getAsset: selectedAsset,
+    onChange(anchor) {
+      Object.assign(selectedAsset(), anchor);
+      persist();
+      refresh.run();
+    }
+  });
+  anchorEditor?.setEnabled(true);
+
   initAssets();
   initAnimations();
-  initCanvas();
+  initCanvas(anchorEditor);
   initRegistryIO();
   initDragDrop();
-  initValidator();
-  initAnchorEditor();
   initBulkImport();
+  initCore();
+
+  // Redraws the canvas every frame and advances playback.
+  state.lastTime = 0;
+  renderCanvas();
+  requestAnimationFrame(animationLoop);
 }
 
 if (document.readyState === "loading") {

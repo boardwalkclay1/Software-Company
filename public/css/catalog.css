@@ -1,0 +1,346 @@
+/* ==========================================================
+   GO TIME SOFTWARE
+   DROPDOWNS, LISTS, LANDING PAGE AND DEMO PAGE
+   ========================================================== */
+
+/* DROPDOWNS */
+
+/* HOMEPAGE: shorter sections */
+
+.gt-drop-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+#services,
+#tools,
+#portfolio,
+#products,
+#opportunities,
+#build-options,
+#contact {
+  padding-top: 44px;
+  padding-bottom: 44px;
+}
+
+.section .bubble-links {
+  margin-top: 18px;
+}
+
+.footer-columns .gt-drop + .gt-drop {
+  margin-top: 0;
+}
+
+.footer-columns {
+  align-items: start;
+}
+
+.footer-link {
+  display: block;
+  padding: 7px 0;
+  color: #aeb7c4;
+}
+
+/* MENU DROPDOWNS */
+
+.nav-group {
+  flex-shrink: 0;
+  border-bottom: 1px solid rgba(255,255,255,.15);
+}
+
+summary.nav-group-label {
+  margin: 0;
+  padding: 16px 10px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.nav-group[open] {
+  padding-bottom: 10px;
+}
+
+.gt-drop {
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 14px;
+  background: rgba(10,15,24,.86);
+  text-align: left;
+  overflow: hidden;
+}
+
+.gt-drop + .gt-drop {
+  margin-top: 12px;
+}
+
+.gt-drop-stack > .gt-drop {
+  margin-top: 0;
+}
+
+.gt-drop > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 14px 18px;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 750;
+  color: #f4f5f7;
+}
+
+.gt-drop > summary::-webkit-details-marker {
+  display: none;
+}
+
+.gt-drop > summary::after {
+  content: "▾";
+  margin-left: auto;
+  color: #ffd35c;
+  transition: transform .2s;
+}
+
+.gt-drop[open] > summary::after {
+  transform: rotate(180deg);
+}
+
+.gt-drop[open] > summary {
+  border-bottom: 1px solid rgba(255,255,255,.12);
+}
+
+.gt-drop-meta {
+  padding: 1px 10px;
+  border-radius: 99px;
+  background: rgba(255,211,92,.14);
+  color: #ffd35c;
+  font-size: 12px;
+}
+
+.gt-drop-body {
+  padding: 16px 18px;
+}
+
+.gt-drop-body > :first-child {
+  margin-top: 0;
+}
+
+.gt-drop-body > :last-child {
+  margin-bottom: 0;
+}
+
+.gt-drop-body iframe {
+  width: 100%;
+  height: 320px;
+  border: 0;
+  border-radius: 10px;
+}
+
+/* LISTS */
+
+ul.gt-list,
+ol.gt-list,
+.dropdown-content ul {
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: gt;
+  text-align: left;
+}
+
+.gt-list li,
+.dropdown-content li {
+  position: relative;
+  margin: 0;
+  padding: 9px 0 9px 30px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  color: #d4d8de;
+}
+
+.gt-list li:last-child,
+.dropdown-content li:last-child {
+  border-bottom: 0;
+}
+
+.gt-list li::before,
+.dropdown-content li::before {
+  content: "✓";
+  position: absolute;
+  left: 4px;
+  color: #ffd35c;
+  font-weight: 800;
+}
+
+ol.gt-list li::before {
+  counter-increment: gt;
+  content: counter(gt);
+}
+
+/* TOOL AND PRODUCT ROWS */
+
+.gt-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%,260px), 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gt-item {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 12px;
+  background: rgba(27,35,48,.7);
+}
+
+.gt-item h3 {
+  margin: 0;
+  color: #f4f5f7;
+  font-size: 17px;
+}
+
+.gt-item p {
+  flex: 1;
+  margin: 8px 0 14px;
+  color: #aeb7c4;
+  font-size: 14px;
+}
+
+.gt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.gt-btn {
+  display: inline-block;
+  padding: 9px 18px;
+  border: 1px solid #ffd35c;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #ffd35c, #ff9d27);
+  color: #05070b;
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+  text-shadow: none;
+}
+
+.gt-btn.secondary {
+  border-color: rgba(255,255,255,.3);
+  background: transparent;
+  color: #f4f5f7;
+}
+
+/* LANDING AND DEMO PAGES */
+
+.gt-showcase {
+  margin: 0;
+  min-height: 100vh;
+  font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  line-height: 1.6;
+  color: #f4f5f7;
+  background: #080b11;
+}
+
+.gt-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  padding: 16px 22px;
+  border-bottom: 1px solid rgba(255,255,255,.15);
+  font-weight: 700;
+}
+
+.gt-topbar a {
+  color: #f4f5f7;
+  text-decoration: none;
+}
+
+.gt-topbar a:first-child {
+  margin-right: auto;
+  color: #ffd35c;
+}
+
+.gt-main {
+  box-sizing: border-box;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 18px 60px;
+}
+
+.gt-hero {
+  padding: 36px 0;
+  text-align: center;
+}
+
+.gt-hero h1 {
+  margin: 8px 0;
+  font-size: clamp(32px,7vw,56px);
+  line-height: 1.1;
+}
+
+.gt-hero .gt-actions {
+  justify-content: center;
+}
+
+.gt-eyebrow {
+  color: #ffd35c;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.gt-panel {
+  margin-top: 36px;
+}
+
+.gt-panel > .gt-btn {
+  margin: 0 10px 10px 0;
+}
+
+.gt-note {
+  padding: 12px 16px;
+  border-left: 4px solid #ff9d27;
+  background: rgba(255,157,39,.1);
+}
+
+.gt-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.gt-picker select {
+  max-width: 420px;
+  padding: 11px;
+  border: 1px solid rgba(255,255,255,.3);
+  border-radius: 10px;
+  background: #101722;
+  color: #f4f5f7;
+  font: inherit;
+}
+
+.gt-demo-title {
+  margin: 20px 0 10px;
+}
+
+.gt-main > .gt-actions {
+  margin: 14px 0;
+}
+
+.gt-frame {
+  width: 100%;
+  height: 80vh;
+  min-height: 520px;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 14px;
+  background: #fff;
+}

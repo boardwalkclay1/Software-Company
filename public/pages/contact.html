@@ -177,11 +177,44 @@
         <option value="Drone">Custom Drone Build</option>
         <option value="RC Vehicle">RC Vehicle Build</option>
         <option value="Guide App">Personalized Guide App</option>
+        <option value="Automation">Business Automation</option>
+        <option value="Integration">Custom Integration</option>
+        <option value="Sales">Sales Application</option>
+        <option value="Employment">Employment Application</option>
       </select>
     </div>
 
     <!-- FORMS -->
     <div id="formsContainer">
+
+      <form class="contact-form hidden" data-type="Automation">
+        <input placeholder="Your Name" required />
+        <input placeholder="Your Email" required />
+        <textarea placeholder="What should be automated?"></textarea>
+        <button class="btn-primary">Submit Automation Request</button>
+      </form>
+
+      <form class="contact-form hidden" data-type="Integration">
+        <input placeholder="Your Name" required />
+        <input placeholder="Your Email" required />
+        <textarea placeholder="Which systems should be connected?"></textarea>
+        <button class="btn-primary">Submit Integration Request</button>
+      </form>
+
+      <form class="contact-form hidden" data-type="Sales">
+        <input placeholder="Your Name" required />
+        <input placeholder="Your Email" required />
+        <input placeholder="City / Area" />
+        <textarea placeholder="Your sales experience"></textarea>
+        <button class="btn-primary">Submit Sales Application</button>
+      </form>
+
+      <form class="contact-form hidden" data-type="Employment">
+        <input placeholder="Your Name" required />
+        <input placeholder="Your Email" required />
+        <textarea placeholder="Your skills and experience"></textarea>
+        <button class="btn-primary">Submit Application</button>
+      </form>
 
       <!-- Each form stays the same — mailto logic handles sending -->
       <form class="contact-form hidden" data-type="Website">
@@ -304,6 +337,12 @@
         if (form) form.classList.remove("hidden");
       });
 
+      const requested = new URLSearchParams(location.search).get("type");
+      if ([...selector.options].some(o => o.value === requested)) {
+        selector.value = requested;
+        selector.dispatchEvent(new Event("change"));
+      }
+
       forms.forEach(form => {
         form.addEventListener("submit", (e) => {
           e.preventDefault();
@@ -316,9 +355,9 @@
             body += `${label}: ${i.value}\n`;
           });
 
-          const mailto = `mailto:boardwalkclay1@gmail.com
-            ?subject=${encodeURIComponent("New Project Request")}
-            &body=${encodeURIComponent(body)}`;
+          const mailto = `mailto:boardwalkclay1@gmail.com` +
+            `?subject=${encodeURIComponent(`New ${form.dataset.type} Request`)}` +
+            `&body=${encodeURIComponent(body)}`;
 
           window.location.href = mailto;
         });

@@ -605,7 +605,7 @@ function renderAll() {
 
 function initializeLogo() {
   // Replace with the actual shared Go Time logo URL.
-  const logoPath = "/img/logos/go-time-logo.png";
+  const logoPath = "/assets/img/logos/go-time-logo.png";
 
   document.querySelectorAll("[data-gt-logo]").forEach(image => {
     const fallback = image.parentElement.querySelector(

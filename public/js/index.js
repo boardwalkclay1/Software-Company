@@ -16,7 +16,7 @@ Responsibilities:
 - Initialize reusable fullscreen navigation
 - Render services and project links
 - Render portfolio previews
-- Render Pocket Store and QR Menu with photos
+- Render tool and product dropdowns
 - Render sales and employment opportunities
 - Render footer navigation
 - Reveal sections on scroll
@@ -29,6 +29,7 @@ Future:
 */
 
 import { initGoTimeNav } from "./nav.js";
+import { renderCatalog, dropdown, list } from "./shared/catalog.js";
 
 /* =====================================================
    SERVICES
@@ -55,7 +56,7 @@ const services = [
       },
       {
         label: "Request Website",
-        href: "/pages/forms/website-request.html"
+        href: "/pages/contact.html?type=Website"
       }
     ]
   },
@@ -79,7 +80,7 @@ const services = [
       },
       {
         label: "Request App",
-        href: "/pages/forms/app-request.html"
+        href: "/pages/contact.html?type=App"
       }
     ]
   },
@@ -99,7 +100,7 @@ const services = [
     links: [
       {
         label: "Request Automation",
-        href: "/pages/forms/automation-request.html"
+        href: "/pages/contact.html?type=Automation"
       }
     ]
   },
@@ -119,7 +120,7 @@ const services = [
     links: [
       {
         label: "Request Integration",
-        href: "/pages/forms/integration-request.html"
+        href: "/pages/contact.html?type=Integration"
       }
     ]
   },
@@ -143,7 +144,7 @@ const services = [
       },
       {
         label: "Discuss Project",
-        href: "/pages/forms/integration-request.html"
+        href: "/pages/contact.html?type=Integration"
       }
     ]
   },
@@ -205,64 +206,6 @@ const portfolio = [
 ];
 
 /* =====================================================
-   FEATURED GO TIME PRODUCTS
-
-   Product images:
-   /assets/img/products/pocket-store.png
-   /assets/img/products/qr-menu.png
-
-   The images are displayed inside matching frames.
-   If an image is missing, the product icon appears.
-===================================================== */
-
-const products = [
-  {
-    image: "/assets/img/products/pocket-store.png",
-    icon: "🛍️",
-    title: "Go Time Pocket Store",
-    description:
-      "A portable digital storefront designed around local Wi-Fi access, allowing vendors to showcase products and interact with nearby customers.",
-    details: [
-      "Portable customer storefront",
-      "Local Wi-Fi product catalog",
-      "QR code display",
-      "Owner configuration and product management"
-    ],
-    status: "Prototype",
-    links: [
-      {
-        label: "Explore Pocket Store",
-        href: "/products/go-store/pocket-page/index.html"
-      }
-    ]
-  },
-  {
-    image: "/assets/img/products/qr-menu.png",
-    icon: "▦",
-    title: "Go Time QR Menu",
-    description:
-      "A digital menu platform for restaurants, cafes, food trucks and vendors, with an interactive demonstration of both the customer and owner experience.",
-    details: [
-      "Mobile-friendly digital menus",
-      "Menu and product management",
-      "QR code sharing workflow",
-      "Interactive customer and owner demo"
-    ],
-    status: "In Development",
-    links: [
-      {
-        label: "Explore QR Menu",
-        href: "/products/qr-menu/index.html"
-      },
-      {
-        label: "Try Interactive Demo",
-        href: "/products/qr-menu/pages/demo.html"
-      }
-    ]
-  }
-];
-
-/* =====================================================
    SALES & EMPLOYMENT OPPORTUNITIES
 ===================================================== */
 
@@ -281,7 +224,7 @@ const opportunities = [
     note:
       "Compensation and eligibility details will be provided through the program.",
     label: "Apply for Sales",
-    href: "/pages/forms/sales-application.html"
+    href: "/pages/contact.html?type=Sales"
   },
   {
     icon: "💼",
@@ -299,7 +242,7 @@ const opportunities = [
     note:
       "Submitting an application does not guarantee an available position.",
     label: "Submit Application",
-    href: "/pages/forms/employment-application.html"
+    href: "/pages/contact.html?type=Employment"
   }
 ];
 
@@ -320,16 +263,16 @@ const footerGroups = [
   {
     title: "Services",
     links: [
-      ["Custom App", "/pages/forms/app-request.html"],
-      ["Website Development", "/pages/forms/website-request.html"],
-      ["Automation", "/pages/forms/automation-request.html"],
-      ["Integration", "/pages/forms/integration-request.html"]
+      ["Custom App", "/pages/contact.html?type=App"],
+      ["Website Development", "/pages/contact.html?type=Website"],
+      ["Automation", "/pages/contact.html?type=Automation"],
+      ["Integration", "/pages/contact.html?type=Integration"]
     ]
   },
   {
     title: "Products",
     links: [
-      ["App Store", "/pages/app-store.html"],
+      ["App Store", "/landing.html#products"],
       ["QR Menu", "/products/qr-menu/index.html"],
       ["Pocket Store", "/products/go-store/pocket-page/index.html"]
     ]
@@ -337,8 +280,8 @@ const footerGroups = [
   {
     title: "Opportunities",
     links: [
-      ["Sales", "/pages/forms/sales-application.html"],
-      ["Careers", "/pages/forms/employment-application.html"]
+      ["Sales", "/pages/contact.html?type=Sales"],
+      ["Careers", "/pages/contact.html?type=Employment"]
     ]
   }
 ];
@@ -365,35 +308,6 @@ function makeLink(label, href, className = "bubble-link") {
   return link;
 }
 
-function makeList(items) {
-  const list = document.createElement("ul");
-
-  items.forEach(text => {
-    list.appendChild(
-      element("li", "", text)
-    );
-  });
-
-  return list;
-}
-
-function makeDetails(summaryText, items, note = "") {
-  const details = element("details", "service-dropdown");
-  const summary = element("summary", "", summaryText);
-  const content = element("div", "dropdown-content");
-
-  content.appendChild(makeList(items));
-
-  if (note) {
-    content.appendChild(
-      element("p", "", note)
-    );
-  }
-
-  details.append(summary, content);
-
-  return details;
-}
 
 /* =====================================================
    RENDER SERVICE CARDS
@@ -407,37 +321,23 @@ function renderServices() {
   const fragment = document.createDocumentFragment();
 
   services.forEach(service => {
-    const card = element("article", "service-card");
-
-    card.appendChild(
-      element("div", "service-icon", service.icon)
-    );
-
-    card.appendChild(
-      element("h3", "", service.title)
-    );
-
-    card.appendChild(
-      element("p", "", service.description)
-    );
-
-    card.appendChild(
-      makeDetails(
-        "What's Included?",
-        service.details
-      )
-    );
-
-    const actions = element("div", "service-actions");
+    const actions = element("div", "gt-actions");
 
     service.links.forEach(link => {
       actions.appendChild(
-        makeLink(link.label, link.href)
+        makeLink(link.label, link.href, "gt-btn")
       );
     });
 
-    card.appendChild(actions);
-    fragment.appendChild(card);
+    fragment.appendChild(
+      dropdown(
+        `${service.icon} ${service.title}`,
+        "",
+        element("p", "", service.description),
+        list(service.details),
+        actions
+      )
+    );
   });
 
   container.replaceChildren(fragment);
@@ -455,20 +355,6 @@ function renderPortfolio() {
   const fragment = document.createDocumentFragment();
 
   portfolio.forEach(project => {
-    const card = element("article", "preview-card");
-
-    card.appendChild(
-      element("div", "portfolio-label", project.label)
-    );
-
-    card.appendChild(
-      element("h3", "stone-text", project.title)
-    );
-
-    card.appendChild(
-      element("p", "stone-text", project.description)
-    );
-
     const iframe = document.createElement("iframe");
 
     iframe.src = project.url;
@@ -476,13 +362,12 @@ function renderPortfolio() {
     iframe.loading = "lazy";
     iframe.referrerPolicy = "strict-origin-when-cross-origin";
 
-    card.appendChild(iframe);
-
-    const actions = element("div", "portfolio-actions");
+    const actions = element("div", "gt-actions");
 
     const external = makeLink(
       `Open ${project.type}`,
-      project.url
+      project.url,
+      "gt-btn"
     );
 
     external.target = "_blank";
@@ -493,113 +378,22 @@ function renderPortfolio() {
     actions.appendChild(
       makeLink(
         project.moreLabel,
-        project.more
+        project.more,
+        "gt-btn secondary"
       )
     );
 
-    card.appendChild(actions);
-
-    const details = element("details", "portfolio-details");
-
-    details.appendChild(
-      element("summary", "", "Project Description")
-    );
-
-    details.appendChild(
-      element("p", "stone-text", project.details)
-    );
-
-    card.appendChild(details);
-    fragment.appendChild(card);
-  });
-
-  container.replaceChildren(fragment);
-}
-
-/* =====================================================
-   RENDER PRODUCT CARDS WITH PHOTOS
-===================================================== */
-
-function renderProducts() {
-  const container = document.getElementById("productGrid");
-
-  if (!container) return;
-
-  const fragment = document.createDocumentFragment();
-
-  products.forEach(product => {
-    const card = element("article", "product-card");
-
-    /*
-    --------------------------------------------
-    PRODUCT IMAGE
-    --------------------------------------------
-    */
-
-    const photo = element("div", "product-photo");
-    const image = document.createElement("img");
-
-    image.alt = `${product.title} product preview`;
-    image.loading = "lazy";
-    image.decoding = "async";
-
-    image.onerror = () => {
-      photo.replaceChildren(
-        element(
-          "div",
-          "product-photo-fallback",
-          product.icon
-        )
-      );
-    };
-
-    image.src = product.image;
-
-    photo.appendChild(image);
-    card.appendChild(photo);
-
-    /*
-    --------------------------------------------
-    PRODUCT INFORMATION
-    --------------------------------------------
-    */
-
-    card.appendChild(
-      element("h3", "", product.title)
-    );
-
-    card.appendChild(
-      element("p", "", product.description)
-    );
-
-    card.appendChild(
-      makeList(product.details)
-    );
-
-    card.appendChild(
-      element(
-        "span",
-        "product-status",
-        product.status
+    // A lazy iframe inside a closed dropdown does not load until opened.
+    fragment.appendChild(
+      dropdown(
+        project.title,
+        "",
+        element("p", "portfolio-label", project.label),
+        element("p", "", project.details),
+        iframe,
+        actions
       )
     );
-
-    /*
-    --------------------------------------------
-    PRODUCT LINKS
-    --------------------------------------------
-    */
-
-    const actions = element("div", "product-actions");
-
-    product.links.forEach(link => {
-      actions.appendChild(
-        makeLink(link.label, link.href)
-      );
-    });
-
-    card.appendChild(actions);
-    fragment.appendChild(card);
   });
 
   container.replaceChildren(fragment);
@@ -617,37 +411,16 @@ function renderOpportunities() {
   const fragment = document.createDocumentFragment();
 
   opportunities.forEach(opportunity => {
-    const card = element("article", "opportunity-card");
-
-    card.appendChild(
-      element("div", "service-icon", opportunity.icon)
-    );
-
-    card.appendChild(
-      element("h3", "", opportunity.title)
-    );
-
-    card.appendChild(
-      element("p", "", opportunity.description)
-    );
-
-    card.appendChild(
-      makeDetails(
-        "Learn About This Opportunity",
-        opportunity.details,
-        opportunity.note
+    fragment.appendChild(
+      dropdown(
+        `${opportunity.icon} ${opportunity.title}`,
+        "",
+        element("p", "", opportunity.description),
+        list(opportunity.details),
+        element("p", "small-note", opportunity.note),
+        makeLink(opportunity.label, opportunity.href, "gt-btn")
       )
     );
-
-    card.appendChild(
-      makeLink(
-        opportunity.label,
-        opportunity.href,
-        "primary-action"
-      )
-    );
-
-    fragment.appendChild(card);
   });
 
   container.replaceChildren(fragment);
@@ -665,19 +438,13 @@ function renderFooter() {
   const fragment = document.createDocumentFragment();
 
   footerGroups.forEach(group => {
-    const column = element("div", "footer-column");
-
-    column.appendChild(
-      element("h4", "", group.title)
+    fragment.appendChild(
+      dropdown(
+        group.title,
+        "",
+        ...group.links.map(([label, href]) => makeLink(label, href, "footer-link"))
+      )
     );
-
-    group.links.forEach(([label, href]) => {
-      column.appendChild(
-        makeLink(label, href, "")
-      );
-    });
-
-    fragment.appendChild(column);
   });
 
   container.replaceChildren(fragment);
@@ -734,7 +501,8 @@ function initialize() {
   // Homepage content
   renderServices();
   renderPortfolio();
-  renderProducts();
+  renderCatalog(document.getElementById("homeToolsCatalog"), "tools");
+  renderCatalog(document.getElementById("homeProductsCatalog"), "products");
   renderOpportunities();
   renderFooter();
 

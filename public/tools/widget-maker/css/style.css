@@ -286,7 +286,7 @@ button:disabled {
   min-height: 450px;
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: flex-start;
   padding: 25px;
   overflow: auto;
   background-color: #141b27;

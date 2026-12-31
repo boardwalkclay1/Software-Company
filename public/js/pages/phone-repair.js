@@ -5,17 +5,17 @@ const screenPrices = {
   13: 230,
   14: 260,
   15: 270,
-  15pm: 330,
+  "15pm": 330,
   16: 280,
-  16pm: 360,
-  17pm: 459
+  "16pm": 360,
+  "17pm": 459
 };
 
 // BATTERY PRICE (120 base + 50 convenience)
 const batteryPrice = 170;
 
 // IMAGES
-const imgPath = "public/assets/img/phone/";
+const imgPath = "/assets/img/phone/";
 
 const images = {
   screen: {
