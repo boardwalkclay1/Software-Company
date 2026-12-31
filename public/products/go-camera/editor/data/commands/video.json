@@ -1,66 +1,20 @@
 {
   "id": "video",
-  "version": 1,
+  "version": 2,
   "commands": [
-    {
-      "id": "play-video",
-      "action": "playVideo",
-      "phrases": [
-        "play video",
-        "play preview"
-      ]
-    },
-    {
-      "id": "pause-video",
-      "action": "pauseVideo",
-      "phrases": [
-        "pause video",
-        "pause preview"
-      ]
-    },
-    {
-      "id": "stop-video",
-      "action": "stopVideo",
-      "phrases": [
-        "stop video",
-        "stop playback"
-      ]
-    },
-    {
-      "id": "split-clip",
-      "action": "splitClip",
-      "phrases": [
-        "split clip",
-        "split here",
-        "cut clip here"
-      ]
-    },
-    {
-      "id": "trim-start",
-      "action": "trimClipStart",
-      "phrases": [
-        "trim start here",
-        "set clip start here"
-      ]
-    },
-    {
-      "id": "trim-end",
-      "action": "trimClipEnd",
-      "phrases": [
-        "trim end here",
-        "set clip end here"
-      ]
-    },
-    {
-      "id": "video-speed",
-      "action": "setVideoSpeed",
-      "phrases": [
-        "set video speed to {value}",
-        "video speed {value}"
-      ],
-      "parameters": {
-        "value": "number"
-      }
-    }
+    { "id": "play-video", "action": "playVideo", "phrases": ["play", "play video", "play the video", "play my video", "start video", "play preview"] },
+    { "id": "play-clip", "action": "playClip", "phrases": ["play clip {number}"], "parameters": { "number": "number" } },
+    { "id": "pause-video", "action": "pauseVideo", "phrases": ["pause", "pause video", "pause the video", "pause preview"] },
+    { "id": "stop-video", "action": "stopVideo", "phrases": ["stop video", "stop the video", "stop playback"] },
+    { "id": "split-clip", "action": "splitClip", "phrases": ["split", "split clip", "split video", "split here", "cut here", "cut clip here"] },
+    { "id": "split-at", "action": "splitClip", "phrases": ["split at {seconds} seconds", "split video at {seconds} seconds"], "parameters": { "seconds": "number" } },
+    { "id": "delete-clip", "action": "deleteClip", "phrases": ["delete clip", "delete this clip", "remove clip", "remove this clip"] },
+    { "id": "delete-clip-number", "action": "deleteClip", "phrases": ["delete clip {number}", "remove clip {number}"], "parameters": { "number": "number" } },
+    { "id": "trim-start", "action": "trimClipStart", "phrases": ["trim start here", "set clip start here"] },
+    { "id": "trim-end", "action": "trimClipEnd", "phrases": ["trim end here", "set clip end here"] },
+    { "id": "reset-clips", "action": "resetClips", "phrases": ["reset clips", "restore original video", "undo all cuts"] },
+    { "id": "slow-motion", "action": "setVideoSpeed", "phrases": ["slow motion"], "parameters": { "value": 0.5 } },
+    { "id": "normal-speed", "action": "setVideoSpeed", "phrases": ["normal speed"], "parameters": { "value": 1 } },
+    { "id": "video-speed", "action": "setVideoSpeed", "phrases": ["set video speed to {value}", "video speed {value}"], "parameters": { "value": "number" } }
   ]
 }

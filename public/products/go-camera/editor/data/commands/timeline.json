@@ -42,9 +42,16 @@
       }
     },
     {
+      "id": "seek-to",
+      "action": "seekTo",
+      "phrases": ["go to {seconds} seconds", "seek to {seconds} seconds"],
+      "parameters": { "seconds": "number" }
+    },
+    {
       "id": "zoom-timeline",
       "action": "zoomTimeline",
-      "phrases": ["zoom timeline {direction}"]
+      "phrases": ["zoom timeline {direction}"],
+      "parameters": { "direction": "string" }
     }
   ]
 }

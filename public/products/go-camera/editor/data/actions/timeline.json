@@ -24,6 +24,11 @@
       "description": "Move backward by a specified number of seconds."
     },
     {
+      "id": "seekTo",
+      "handler": "seekTo",
+      "description": "Move the playhead to a time."
+    },
+    {
       "id": "zoomTimeline",
       "handler": "zoomTimeline",
       "description": "Increase or decrease the timeline zoom level."

@@ -4,6 +4,46 @@
   "description": "Go Camera gallery browsing, filtering, full-screen viewing, selection, favorites, downloads, sharing, and voice-confirmed deletion.",
   "commands": [
     {
+      "id": "view-number",
+      "action": "openMediaByNumber",
+      "phrases": [
+        "view {index}",
+        "view number {index}",
+        "view item {index}",
+        "open number {index}"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "view-voice-note",
+      "action": "openMediaByNumber",
+      "type": "audio",
+      "phrases": [
+        "view voice note {index}",
+        "view voice note number {index}",
+        "open voice note {index}",
+        "play voice note {index}"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "view-video-numbered",
+      "action": "viewVideo",
+      "phrases": [
+        "play video {index}",
+        "view video number {index}"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "view-photo-numbered",
+      "action": "viewPhoto",
+      "phrases": [
+        "view photo number {index}"
+      ],
+      "enabled": true
+    },
+    {
       "id": "show-all",
       "action": "openGallery",
       "filter": "all",

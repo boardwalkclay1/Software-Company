@@ -13,12 +13,14 @@ const BASE_PATH = "/products/go-camera/editor/data/commands/";
 
 function normalize(text) {
   return String(text || "")
-    .toLowerCase()
     .replace(/[!?;:,]/g, "")
     .replace(/(?<!\d)\.|\.(?!\d)/g, "")
     .replace(/\s+/g, " ")
     .trim();
 }
+
+/* How speech engines often mishear a number spoken after "view". */
+const VIEW_HOMOPHONES = { won: 1, to: 2, too: 2, for: 4, ate: 8 };
 
 function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -141,10 +143,12 @@ export function matchStudioCommand(
     let valid = true;
 
     command.parameters.forEach((name, index) => {
-      const value = convertParameter(
-        match[index + 1],
-        command.parameterTypes[name]
-      );
+      const type = command.parameterTypes[name];
+      let value = convertParameter(match[index + 1], type);
+
+      if (value === null && type === "number" && /^view\b/.test(command.phrase)) {
+        value = VIEW_HOMOPHONES[match[index + 1].toLowerCase()] ?? null;
+      }
 
       if (value === null) {
         valid = false;

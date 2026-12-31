@@ -1,37 +1,23 @@
 {
   "id": "photo",
-  "name": "Go Time Studio Photo Actions",
-  "version": 1,
+  "name": "Go Time Studio Picture Actions",
+  "version": 2,
   "actions": [
-    {
-      "id": "cropPhoto",
-      "handler": "cropPhoto",
-      "description": "Activate the photo crop tool."
-    },
-    {
-      "id": "rotatePhoto",
-      "handler": "rotatePhoto",
-      "description": "Rotate the active photo left or right."
-    },
-    {
-      "id": "setBrightness",
-      "handler": "setBrightness",
-      "description": "Set the photo brightness."
-    },
-    {
-      "id": "setContrast",
-      "handler": "setContrast",
-      "description": "Set the photo contrast."
-    },
-    {
-      "id": "setSaturation",
-      "handler": "setSaturation",
-      "description": "Set the photo saturation."
-    },
-    {
-      "id": "resetAdjustments",
-      "handler": "resetAdjustments",
-      "description": "Reset photo color adjustments."
-    }
+    { "id": "cropPhoto", "handler": "cropPhoto", "description": "Start cropping the photo or video." },
+    { "id": "cropShape", "handler": "cropShape", "description": "Choose a crop shape." },
+    { "id": "applyCrop", "handler": "applyCrop", "description": "Apply the crop selection." },
+    { "id": "cancelCrop", "handler": "cancelCrop", "description": "Discard the crop selection." },
+    { "id": "resetCrop", "handler": "resetCrop", "description": "Remove the crop." },
+    { "id": "rotatePhoto", "handler": "rotatePhoto", "description": "Rotate left or right." },
+    { "id": "setBrightness", "handler": "setBrightness", "description": "Set brightness." },
+    { "id": "setContrast", "handler": "setContrast", "description": "Set contrast." },
+    { "id": "setSaturation", "handler": "setSaturation", "description": "Set saturation." },
+    { "id": "setHue", "handler": "setHue", "description": "Shift the colour hue." },
+    { "id": "setBlur", "handler": "setBlur", "description": "Set blur." },
+    { "id": "resetAdjustments", "handler": "resetAdjustments", "description": "Reset color adjustments." },
+    { "id": "applyFilter", "handler": "applyFilter", "description": "Apply a named filter." },
+    { "id": "nextFilter", "handler": "nextFilter", "description": "Switch to the next filter." },
+    { "id": "previousFilter", "handler": "previousFilter", "description": "Switch to the previous filter." },
+    { "id": "removeFilter", "handler": "removeFilter", "description": "Remove the filter." }
   ]
 }

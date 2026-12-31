@@ -14,33 +14,39 @@ export const STUDIO_TOOLS = [
     enabled: true
   },
   {
+    id: "split",
+    label: "Split / Trim",
+    modes: ["video"],
+    enabled: true
+  },
+  {
     id: "crop",
     label: "Crop",
-    modes: ["photo"],
-    enabled: false
+    modes: ["photo", "video"],
+    enabled: true
   },
   {
     id: "rotate",
     label: "Rotate",
-    modes: ["photo"],
+    modes: ["photo", "video"],
     enabled: true
   },
   {
     id: "text",
     label: "Text",
     modes: ["photo", "video"],
-    enabled: false
+    enabled: true
   },
   {
     id: "adjust",
     label: "Adjust",
-    modes: ["photo"],
+    modes: ["photo", "video"],
     enabled: true
   },
   {
     id: "filters",
     label: "Filters",
-    modes: ["photo"],
+    modes: ["photo", "video"],
     enabled: true
   },
   {

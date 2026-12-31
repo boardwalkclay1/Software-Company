@@ -1,42 +1,17 @@
 {
   "id": "video",
   "name": "Go Time Studio Video Actions",
-  "version": 1,
+  "version": 2,
   "actions": [
-    {
-      "id": "playVideo",
-      "handler": "playVideo",
-      "description": "Play the video preview."
-    },
-    {
-      "id": "pauseVideo",
-      "handler": "pauseVideo",
-      "description": "Pause the video preview."
-    },
-    {
-      "id": "stopVideo",
-      "handler": "stopVideo",
-      "description": "Stop playback and return to the beginning."
-    },
-    {
-      "id": "splitClip",
-      "handler": "splitClip",
-      "description": "Split the selected clip at the playhead."
-    },
-    {
-      "id": "trimClipStart",
-      "handler": "trimClipStart",
-      "description": "Set the selected clip's start trim point."
-    },
-    {
-      "id": "trimClipEnd",
-      "handler": "trimClipEnd",
-      "description": "Set the selected clip's end trim point."
-    },
-    {
-      "id": "setVideoSpeed",
-      "handler": "setVideoSpeed",
-      "description": "Change the selected video's playback speed."
-    }
+    { "id": "playVideo", "handler": "playVideo", "description": "Play the open or newest saved video." },
+    { "id": "playClip", "handler": "playClip", "description": "Play from a numbered clip." },
+    { "id": "pauseVideo", "handler": "pauseVideo", "description": "Pause the video." },
+    { "id": "stopVideo", "handler": "stopVideo", "description": "Stop and return to the beginning." },
+    { "id": "splitClip", "handler": "splitClip", "description": "Split the clip at the playhead or a given time." },
+    { "id": "deleteClip", "handler": "deleteClip", "description": "Delete a clip." },
+    { "id": "trimClipStart", "handler": "trimClipStart", "description": "Set the clip start at the playhead." },
+    { "id": "trimClipEnd", "handler": "trimClipEnd", "description": "Set the clip end at the playhead." },
+    { "id": "resetClips", "handler": "resetClips", "description": "Restore the original video." },
+    { "id": "setVideoSpeed", "handler": "setVideoSpeed", "description": "Change playback speed." }
   ]
 }

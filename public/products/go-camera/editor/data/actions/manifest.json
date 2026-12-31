@@ -5,8 +5,18 @@
   "basePath": "/products/go-camera/editor/data/actions/",
   "modules": [
     {
+      "id": "gallery",
+      "file": "gallery.json",
+      "enabled": true
+    },
+    {
       "id": "editing",
       "file": "editing.json",
+      "enabled": true
+    },
+    {
+      "id": "text",
+      "file": "text.json",
       "enabled": true
     },
     {

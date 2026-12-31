@@ -57,11 +57,19 @@
     </header>
 
     <section id="galleryPicker" class="gallery-picker" aria-label="Go Camera gallery" hidden>
-      <label for="gallerySelect">Saved Go Camera media</label>
-      <select id="gallerySelect"></select>
-      <button id="openGalleryMedia" type="button">Open selected</button>
-      <button id="closeGallery" type="button">Close</button>
-      <span>Opening another item replaces the current workspace. Originals are unchanged.</span>
+      <div class="gallery-bar">
+        <label for="galleryFilter">Saved Go Camera media</label>
+        <select id="galleryFilter">
+          <option value="all">Everything</option>
+          <option value="photo">Photos</option>
+          <option value="video">Videos</option>
+          <option value="audio">Voice Notes</option>
+        </select>
+        <span>Say “view” and a number. Originals are never changed.</span>
+        <button id="closeGallery" type="button">Close</button>
+      </div>
+      <audio id="galleryPlayer" controls hidden></audio>
+      <div id="galleryGrid" class="gallery-grid"></div>
     </section>
 
     <!-- MAIN WORKSPACE -->
@@ -132,14 +140,20 @@
             aria-label="Photo editing canvas"
           ></canvas>
 
+          <!-- Frames are drawn onto the canvas; kept rendered off-screen for iOS. -->
           <video
             id="videoPreview"
-            controls
+            class="source-video"
             playsinline
-            hidden
-            aria-label="Video editing preview"
+            aria-hidden="true"
           ></video>
 
+        </div>
+
+        <div id="transport" class="transport" hidden>
+          <button id="playBtn" type="button">▶ Play</button>
+          <input id="seekSlider" type="range" min="0" max="0" step="0.01" value="0" aria-label="Seek video">
+          <span id="timeLabel">00:00.0 / 00:00.0</span>
         </div>
 
         <div class="stage-status">
@@ -160,10 +174,12 @@
           <p>Select a tool to see its settings.</p>
         </div>
 
-        <h2>Layers</h2>
+        <div id="layersSection">
+          <h2>Layers</h2>
 
-        <div id="layersPanel">
-          <p>No layers yet.</p>
+          <div id="layersPanel">
+            <p>No layers yet.</p>
+          </div>
         </div>
       </aside>
 

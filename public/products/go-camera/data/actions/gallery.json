@@ -22,6 +22,20 @@
     "confirmationTimeoutSeconds": 20
   },
   "actions": {
+    "openMediaByNumber": {
+      "handler": "openMediaByNumber",
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
+    "openVoiceNotes": {
+      "handler": "openVoiceNotes",
+      "feedback": {
+        "complete": "idle",
+        "error": "error"
+      }
+    },
     "openGallery": {
       "handler": "openGallery",
       "defaults": {
