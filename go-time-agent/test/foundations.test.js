@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { train, generate } from "../src/model.js";
-import { buildSite } from "../../public/tools/go-time-website-maker/site.js";
+import { buildSite, normalizeDraft } from "../../public/tools/go-time-website-maker/site.js";
 import { buildProject, previewProject } from "../../public/tools/real-app-maker/project.js";
 import { zipFiles } from "../../public/tools/real-app-maker/zip.js";
 
@@ -14,12 +14,28 @@ test("the model trains from provided text and generates using learned transition
 });
 
 test("website export escapes content and rejects invalid colors", () => {
-  const html = buildSite({ name: "<script>", headline: '"hello"', about: "A & B", email: "hello@example.com", color: "red;}</style><script>" });
+  const html = buildSite({ name: "<script>", headline: '"hello"', about: "A & B", email: "hello@example.com", color: "#d72b2b" });
   assert.match(html, /&lt;script&gt;/);
   assert.doesNotMatch(html, /<script>/);
   assert.match(html, /A &amp; B/);
-  assert.match(html, /color:#d72b2b/);
+  assert.match(html, /solid #d72b2b/);
   assert.match(html, /mailto:hello%40example.com/);
+  assert.throws(() => buildSite({ color: "red;}</style><script>" }), /Invalid color/);
+});
+
+test("website layouts preserve old drafts and render optional services and contact button safely", () => {
+  const old = normalizeDraft({ name: "Old shop", headline: "Welcome", about: "About", email: "", color: "#112233" });
+  assert.equal(old.layout, "classic");
+  assert.equal(old.name, "Old shop");
+  const html = buildSite({ ...old, layout: "modern", intro: "<hello>", services: "Design\n<script>bad</script>\n\nBuild", servicesHeading: "What we do", buttonText: "Say hello", email: "hi@example.com" });
+  assert.match(html, /class="modern"/);
+  assert.match(html, /&lt;hello&gt;/);
+  assert.match(html, /<li>&lt;script&gt;bad&lt;\/script&gt;<\/li>/);
+  assert.match(html, /href="#contact">Say hello/);
+  assert.doesNotMatch(buildSite(old), /class="services"/);
+  assert.doesNotMatch(buildSite(old), /class="button"/);
+  assert.throws(() => normalizeDraft({ layout: "unknown" }), /Invalid layout/);
+  assert.throws(() => normalizeDraft({ name: 7 }), /Invalid name/);
 });
 
 test("app export includes the chosen feature and escapes user input", () => {

@@ -12,17 +12,29 @@
   <main>
     <section>
       <h1>Build your website</h1>
-      <p>Create a simple one-page site, preview it, and download the HTML. Drafts stay in this browser.</p>
+      <p>Choose a layout, edit your content, preview your site, and download the HTML.</p>
       <form id="editor">
+        <label>Layout
+          <select name="layout">
+            <option value="classic">Classic</option>
+            <option value="modern">Modern</option>
+            <option value="bold">Bold</option>
+          </select>
+        </label>
         <label>Business name <input name="name" maxlength="100" required></label>
         <label>Headline <input name="headline" maxlength="160" required></label>
+        <label>Introduction <textarea name="intro" rows="3" maxlength="500" placeholder="A short introduction for your visitors"></textarea></label>
         <label>About your business <textarea name="about" rows="5" maxlength="3000" required></textarea></label>
+        <label>Services heading <input name="servicesHeading" maxlength="100" placeholder="Our services"></label>
+        <label>Services <textarea name="services" rows="4" maxlength="1200" placeholder="One service per line, up to six"></textarea></label>
+        <label>Contact button text <input name="buttonText" maxlength="50" placeholder="Get in touch"></label>
         <label>Contact email <input name="email" type="email" maxlength="254"></label>
         <label>Accent color <input name="color" type="color" value="#d72b2b"></label>
-        <div class="actions"><button type="submit">Save draft</button><button type="button" id="download">Download website</button></div>
+        <div class="actions"><button type="submit">Save draft</button><button type="button" id="download">Download website</button><button type="button" id="export-draft">Download draft</button></div>
+        <label>Open a saved draft <input id="import-draft" type="file" accept=".json,application/json"></label>
       </form>
       <p id="status" role="status" aria-live="polite"></p>
-      <p class="note">This early version does not publish sites, sell domains, or save to an account. Export a copy before clearing browser data.</p>
+      <p class="note">Drafts are saved only in this browser. Download a draft backup to edit it on another device or after clearing browser data. Publishing, domains, and accounts are not yet available.</p>
     </section>
     <section class="preview"><h2>Live preview</h2><iframe id="preview" title="Website preview" sandbox=""></iframe></section>
   </main>
