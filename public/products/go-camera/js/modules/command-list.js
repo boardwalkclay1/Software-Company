@@ -1,99 +1,104 @@
+
 /**
- * Go Camera
- * command-list.js
+ * Go Camera - Command List
+ * Read-only command directory and browser.
  *
- * Categorized voice command directory.
- * Reads command JSON files without registering,
- * executing, or modifying their actions.
+ * Does not register, execute, or modify commands.
  */
 
-const DEFAULT_CATEGORIES = [
-  "Camera",
-  "Photos",
-  "Videos",
-  "Gallery",
-  "Editing",
-  "Audio",
-  "Navigation",
-  "Settings",
-  "Help",
-  "General"
+const COMMAND_FILES = [
+  "camera.json",
+  "categories.json",
+  "gallery.json",
+  "ghost-icon.json",
+  "manifest.json",
+  "navigation.json",
+  "photos.json",
+  "recording.json",
+  "settings.json",
+  "videos.json",
+  "voice-notes.json"
 ];
+
+const CATEGORY_NAMES = {
+  camera: "Camera",
+  categories: "Categories",
+  gallery: "Gallery & Editing",
+  "ghost-icon": "Ghost Icon",
+  manifest: "Manifest",
+  navigation: "Navigation",
+  photos: "Photos",
+  recording: "Recording",
+  settings: "Settings",
+  videos: "Videos",
+  "voice-notes": "Voice Notes"
+};
 
 const CATEGORY_ICONS = {
-  Camera: "📷",
-  Photos: "🖼️",
-  Videos: "🎬",
-  Gallery: "📁",
-  Editing: "✏️",
-  Audio: "🎤",
-  Navigation: "🧭",
-  Settings: "⚙️",
-  Help: "❓",
-  General: "🗣️"
+  camera: "📷",
+  categories: "📚",
+  gallery: "🖼️",
+  "ghost-icon": "👻",
+  manifest: "📋",
+  navigation: "🧭",
+  photos: "📸",
+  recording: "⏺️",
+  settings: "⚙️",
+  videos: "🎬",
+  "voice-notes": "🎙️"
 };
 
-const CATEGORY_KEYWORDS = {
-  Camera: ["camera", "capture", "recording"],
-  Photos: ["photo", "picture", "image"],
-  Videos: ["video", "movie", "clip"],
-  Gallery: ["gallery", "album", "media"],
-  Editing: ["edit", "editor", "studio", "filter"],
-  Audio: ["audio", "sound", "music", "voice"],
-  Navigation: ["navigation", "navigate", "screen"],
-  Settings: ["setting", "configuration", "preferences"],
-  Help: ["help", "support", "tutorial"]
-};
-
-const DEFAULT_COMMAND_FILES = [
-  "camera-commands.json",
-  "photo-commands.json",
-  "video-commands.json",
-  "gallery-commands.json",
-  "editing-commands.json",
-  "audio-commands.json",
-  "navigation-commands.json",
-  "settings-commands.json",
-  "help-commands.json"
+const PHRASE_FIELDS = [
+  "phrases",
+  "phrase",
+  "commands",
+  "command",
+  "utterances",
+  "utterance",
+  "triggers",
+  "trigger",
+  "examples",
+  "synonyms",
+  "aliases",
+  "patterns"
 ];
 
-const clean = value =>
-  String(value ?? "").trim();
+const ACTION_FIELDS = [
+  "action",
+  "actionId",
+  "intent",
+  "handler"
+];
 
-function readableName(value) {
-  return clean(value)
+const SKIP_FIELDS = new Set([
+  "version",
+  "description",
+  "metadata",
+  "updated",
+  "created",
+  "enabled",
+  "priority",
+  "language",
+  "locale",
+  "schema",
+  "notes"
+]);
+
+function clean(value) {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function label(value) {
+  return String(value || "")
     .replace(/\.json$/i, "")
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
     .replace(/[-_]/g, " ")
     .replace(/\b\w/g, letter => letter.toUpperCase());
 }
 
-function inferCategory(filename) {
-  const name = clean(filename).toLowerCase();
-
-  for (const [category, keywords] of Object.entries(
-    CATEGORY_KEYWORDS
-  )) {
-    if (keywords.some(word => name.includes(word))) {
-      return category;
-    }
-  }
-
-  return "General";
-}
-
-function normalizeCategory(value, fallback = "General") {
-  const name = clean(value).toLowerCase();
-
-  return (
-    DEFAULT_CATEGORIES.find(
-      category => category.toLowerCase() === name
-    ) || (value ? readableName(value) : fallback)
-  );
-}
-
-function normalizePhrases(value) {
+function strings(value) {
   if (typeof value === "string") {
-    return [value.trim()].filter(Boolean);
+    return value.trim() ? [value.trim()] : [];
   }
 
   if (!Array.isArray(value)) return [];
@@ -104,210 +109,153 @@ function normalizePhrases(value) {
     .filter(Boolean);
 }
 
+function unique(values) {
+  return [...new Set(values)];
+}
+
 function extractCommands(data, filename) {
-  const fallbackCategory = inferCategory(filename);
-  const results = [];
+  const found = [];
+  const visited = new WeakSet();
 
-  function addCommand(entry, key, category) {
-    if (typeof entry === "string") {
-      results.push({
-        name: readableName(key || entry),
-        phrases: [entry],
-        action: "",
-        description: "",
-        category,
-        source: filename
-      });
-      return;
-    }
+  function add(entry, fallback, path) {
+    const phrases = unique(
+      PHRASE_FIELDS.flatMap(field => strings(entry[field]))
+    );
 
-    if (!entry || typeof entry !== "object") return;
-
-    const phrases = [
-      ...normalizePhrases(entry.phrases),
-      ...normalizePhrases(entry.commands),
-      ...normalizePhrases(entry.examples),
-      ...normalizePhrases(entry.utterances),
-      ...normalizePhrases(entry.triggers),
-      ...normalizePhrases(entry.patterns),
-      ...normalizePhrases(entry.phrase),
-      ...normalizePhrases(entry.command)
-    ];
-
-    const uniquePhrases = [...new Set(phrases)];
-
-    const action =
-      typeof entry.action === "string"
-        ? entry.action
-        : typeof entry.actionId === "string"
-          ? entry.actionId
-          : typeof entry.intent === "string"
-            ? entry.intent
-            : "";
+    const action = ACTION_FIELDS
+      .map(field => clean(entry[field]))
+      .find(Boolean) || "";
 
     const name =
-      entry.label ||
-      entry.title ||
-      entry.name ||
-      entry.id ||
-      key ||
+      clean(entry.label) ||
+      clean(entry.title) ||
+      clean(entry.name) ||
+      clean(entry.id) ||
+      clean(fallback) ||
       action ||
-      uniquePhrases[0];
+      phrases[0] ||
+      "Unnamed Command";
 
-    if (!name && !uniquePhrases.length) return;
-
-    results.push({
-      name: readableName(name),
-      phrases: uniquePhrases,
+    found.push({
+      name: label(name),
+      phrases,
       action,
       description: clean(entry.description || entry.help),
-      category: normalizeCategory(
-        entry.category,
-        category
-      ),
-      source: filename
+      file: filename,
+      path
     });
   }
 
-  function walk(value, category = fallbackCategory) {
+  function walk(value, path = "", fallback = "") {
+    if (!value || typeof value !== "object") return;
+
+    if (visited.has(value)) return;
+    visited.add(value);
+
     if (Array.isArray(value)) {
-      value.forEach(item => {
+      value.forEach((item, index) => {
         if (typeof item === "string") {
-          addCommand(item, item, category);
-        } else {
-          walk(item, category);
+          // Strings in an unknown array are not
+          // automatically assumed to be commands.
+          return;
         }
+
+        walk(item, `${path}[${index}]`, fallback);
       });
       return;
     }
 
-    if (!value || typeof value !== "object") return;
-
-    const commandFields = [
-      "phrases",
-      "phrase",
-      "command",
-      "commands",
-      "examples",
-      "utterances",
-      "triggers",
-      "patterns",
-      "action",
-      "actionId",
-      "intent"
-    ];
-
-    const isCommand = commandFields.some(field =>
-      Object.prototype.hasOwnProperty.call(value, field)
+    const hasPhrases = PHRASE_FIELDS.some(field =>
+      Object.prototype.hasOwnProperty.call(value, field) &&
+      strings(value[field]).length > 0
     );
 
-    const currentCategory = normalizeCategory(
-      value.category,
-      category
+    const hasAction = ACTION_FIELDS.some(field =>
+      typeof value[field] === "string" &&
+      value[field].trim()
     );
 
-    if (isCommand) {
-      addCommand(value, "", currentCategory);
-      return;
+    if (hasPhrases || hasAction) {
+      add(value, fallback, path);
     }
 
     for (const [key, child] of Object.entries(value)) {
-      if (
-        ["version", "description", "metadata", "name"]
-          .includes(key.toLowerCase())
-      ) {
-        continue;
-      }
+      if (SKIP_FIELDS.has(key)) continue;
+      if (PHRASE_FIELDS.includes(key)) continue;
+      if (ACTION_FIELDS.includes(key)) continue;
 
-      if (key === "categories" || key === "groups") {
-        walk(child, currentCategory);
-        continue;
-      }
-
-      if (Array.isArray(child)) {
-        if (
-          child.every(item => typeof item === "string")
-        ) {
-          addCommand({
-            name: key,
-            phrases: child
-          }, key, currentCategory);
-        } else {
-          walk(child, currentCategory);
-        }
-      } else if (
-        child &&
-        typeof child === "object"
-      ) {
-        const hasCommandFields = commandFields.some(
-          field => Object.prototype.hasOwnProperty.call(
-            child,
-            field
-          )
+      if (child && typeof child === "object") {
+        walk(
+          child,
+          path ? `${path}.${key}` : key,
+          key
         );
-
-        if (hasCommandFields) {
-          addCommand(child, key, currentCategory);
-        } else {
-          walk(
-            child,
-            DEFAULT_CATEGORIES.some(
-              item => item.toLowerCase() === key.toLowerCase()
-            )
-              ? normalizeCategory(key)
-              : currentCategory
-          );
-        }
-      } else if (typeof child === "string") {
-        addCommand(child, key, currentCategory);
       }
     }
   }
 
   walk(data);
-  return results;
+
+  const seen = new Set();
+
+  return found.filter(command => {
+    const key = [
+      command.file,
+      command.path,
+      command.action,
+      command.phrases.join("|")
+    ].join("::");
+
+    if (seen.has(key)) return false;
+
+    seen.add(key);
+    return true;
+  });
 }
 
 export class GoCommandList {
   constructor(options = {}) {
-    this.basePath = options.basePath || "./data/commands/";
-    this.files = options.files || DEFAULT_COMMAND_FILES;
-    this.commands = [];
+    this.basePath = options.basePath || "../../data/commands/";
+    this.files = options.files || COMMAND_FILES;
+
+    this.groups = [];
     this.errors = [];
-    this.container = null;
-    this.searchTerm = "";
-    this.selectedCategory = "All";
+    this.searchText = "";
+    this.activeCategory = "all";
+    this.root = null;
   }
 
   async load() {
-    this.commands = [];
+    this.groups = [];
     this.errors = [];
 
     const results = await Promise.all(
       this.files.map(async filename => {
-        const url = new URL(filename, new URL(
-          this.basePath,
-          document.baseURI
-        ));
-
         try {
+          const url = new URL(filename, this.baseURL());
+
           const response = await fetch(url.href, {
-            cache: "no-cache"
+            cache: "no-store"
           });
 
           if (!response.ok) {
             throw new Error(`HTTP ${response.status}`);
           }
 
-          const json = await response.json();
+          const data = await response.json();
 
           return {
+            id: filename.replace(/\.json$/i, ""),
             filename,
-            commands: extractCommands(json, filename)
+            data,
+            commands: extractCommands(data, filename),
+            error: null
           };
         } catch (error) {
           return {
+            id: filename.replace(/\.json$/i, ""),
             filename,
+            data: null,
             commands: [],
             error: error.message
           };
@@ -315,174 +263,200 @@ export class GoCommandList {
       })
     );
 
-    for (const result of results) {
-      this.commands.push(...result.commands);
+    this.groups = results;
 
-      if (result.error) {
-        this.errors.push({
-          file: result.filename,
-          error: result.error
-        });
-      }
-    }
+    this.errors = results
+      .filter(result => result.error)
+      .map(result => ({
+        filename: result.filename,
+        message: result.error
+      }));
 
-    this.commands = this.deduplicate(this.commands);
     this.render();
 
-    return this.commands;
+    return this;
   }
 
-  deduplicate(commands) {
-    const seen = new Set();
-
-    return commands.filter(command => {
-      const key = [
-        command.category,
-        command.name,
-        command.action,
-        command.phrases.join("|")
-      ].join("::").toLowerCase();
-
-      if (seen.has(key)) return false;
-
-      seen.add(key);
-      return true;
-    });
+  baseURL() {
+    return new URL(this.basePath, import.meta.url);
   }
 
-  getCategories() {
-    const categories = [
-      ...new Set(
-        this.commands.map(command => command.category)
+  getCommands() {
+    return this.groups.flatMap(group => group.commands);
+  }
+
+  getStats() {
+    return {
+      files: this.groups.length,
+      loaded: this.groups.filter(group => !group.error).length,
+      commands: this.getCommands().length,
+      failed: this.errors.length
+    };
+  }
+
+  getVisibleGroups() {
+    const query = this.searchText.toLowerCase();
+
+    return this.groups
+      .filter(group =>
+        this.activeCategory === "all" ||
+        group.id === this.activeCategory
       )
-    ];
+      .map(group => ({
+        ...group,
+        commands: group.commands.filter(command => {
+          if (!query) return true;
 
-    return categories.sort((a, b) => {
-      const first = DEFAULT_CATEGORIES.indexOf(a);
-      const second = DEFAULT_CATEGORIES.indexOf(b);
-
-      if (first !== -1 && second !== -1) {
-        return first - second;
-      }
-
-      if (first !== -1) return -1;
-      if (second !== -1) return 1;
-
-      return a.localeCompare(b);
-    });
-  }
-
-  getCommands(category = "All", search = "") {
-    const query = clean(search).toLowerCase();
-
-    return this.commands.filter(command => {
-      if (
-        category !== "All" &&
-        command.category !== category
-      ) {
-        return false;
-      }
-
-      if (!query) return true;
-
-      return [
-        command.name,
-        command.category,
-        command.description,
-        command.action,
-        ...command.phrases
-      ].some(value =>
-        clean(value).toLowerCase().includes(query)
+          return [
+            command.name,
+            command.action,
+            command.description,
+            command.file,
+            ...command.phrases
+          ].some(value =>
+            String(value).toLowerCase().includes(query)
+          );
+        })
+      }))
+      .filter(group =>
+        !query ||
+        group.commands.length > 0 ||
+        group.filename.toLowerCase().includes(query)
       );
-    });
   }
 
-  createElement(tag, className, text) {
-    const element = document.createElement(tag);
+  element(tag, className = "", text = "") {
+    const node = document.createElement(tag);
 
-    if (className) element.className = className;
+    if (className) node.className = className;
+    if (text) node.textContent = text;
 
-    if (text !== undefined) {
-      element.textContent = text;
-    }
-
-    return element;
+    return node;
   }
 
-  createCommandCard(command) {
-    const card = this.createElement(
-      "article",
-      "go-command-card"
-    );
+  createCard(command) {
+    const card = this.element("article", "command-card");
 
-    const heading = this.createElement(
-      "h3",
-      "go-command-name",
-      command.name
+    card.appendChild(
+      this.element("h3", "command-name", command.name)
     );
-
-    card.appendChild(heading);
 
     if (command.description) {
       card.appendChild(
-        this.createElement(
+        this.element(
           "p",
-          "go-command-description",
+          "command-description",
           command.description
         )
       );
     }
 
     if (command.phrases.length) {
-      const phraseList = this.createElement(
-        "div",
-        "go-command-phrases"
-      );
+      const phrases = this.element("div", "command-phrases");
 
       command.phrases.forEach(phrase => {
-        phraseList.appendChild(
-          this.createElement(
-            "span",
-            "go-command-phrase",
-            `"${phrase}"`
-          )
+        phrases.appendChild(
+          this.element("span", "command-phrase", phrase)
         );
       });
 
-      card.appendChild(phraseList);
+      card.appendChild(phrases);
     }
 
     if (command.action) {
       card.appendChild(
-        this.createElement(
-          "small",
-          "go-command-action",
+        this.element(
+          "div",
+          "command-action",
           `Action: ${command.action}`
         )
       );
     }
 
-    card.appendChild(
-      this.createElement(
-        "small",
-        "go-command-source",
-        `Source: ${command.source}`
-      )
-    );
-
     return card;
   }
 
-  mount(target) {
-    this.container =
-      typeof target === "string"
-        ? document.querySelector(target)
-        : target;
+  createGroup(group) {
+    const section = this.element(
+      "section",
+      "command-category"
+    );
 
-    if (!this.container) {
-      throw new Error(
-        "[Go Camera] Command list container not found"
+    const heading = this.element(
+      "div",
+      "category-heading"
+    );
+
+    heading.appendChild(
+      this.element(
+        "h2",
+        "",
+        `${CATEGORY_ICONS[group.id] || "📄"} ` +
+        `${CATEGORY_NAMES[group.id] || label(group.id)}`
+      )
+    );
+
+    heading.appendChild(
+      this.element(
+        "span",
+        "category-count",
+        `${group.commands.length} commands`
+      )
+    );
+
+    section.appendChild(heading);
+
+    section.appendChild(
+      this.element(
+        "div",
+        "category-file",
+        group.filename
+      )
+    );
+
+    if (group.error) {
+      section.appendChild(
+        this.element(
+          "p",
+          "command-error",
+          `Could not load: ${group.error}`
+        )
       );
+
+      return section;
+    }
+
+    if (!group.commands.length) {
+      section.appendChild(
+        this.element(
+          "p",
+          "command-empty",
+          "JSON loaded, but no recognizable command " +
+          "entries were found."
+        )
+      );
+
+      return section;
+    }
+
+    const cards = this.element("div", "command-grid");
+
+    group.commands.forEach(command => {
+      cards.appendChild(this.createCard(command));
+    });
+
+    section.appendChild(cards);
+
+    return section;
+  }
+
+  mount(target) {
+    this.root = typeof target === "string"
+      ? document.querySelector(target)
+      : target;
+
+    if (!this.root) {
+      throw new Error("Command list container not found");
     }
 
     this.render();
@@ -490,308 +464,156 @@ export class GoCommandList {
   }
 
   render() {
-    if (!this.container) return;
+    if (!this.root) return;
 
-    this.container.replaceChildren();
+    this.root.replaceChildren();
 
-    const wrapper = this.createElement(
-      "section",
-      "go-command-directory"
-    );
+    const stats = this.getStats();
 
-    const title = this.createElement(
-      "h2",
-      "go-command-directory-title",
-      "Go Camera Voice Commands"
-    );
+    const summary = this.element("div", "command-summary");
 
-    wrapper.appendChild(title);
+    [
+      ["JSON Files", stats.files],
+      ["Loaded", stats.loaded],
+      ["Commands", stats.commands],
+      ["Errors", stats.failed]
+    ].forEach(([name, value]) => {
+      const box = this.element("div", "stat-box");
 
-    const summary = this.createElement(
-      "p",
-      "go-command-summary",
-      `${this.commands.length} commands across ` +
-      `${this.getCategories().length} categories`
-    );
+      box.appendChild(
+        this.element("strong", "", String(value))
+      );
 
-    wrapper.appendChild(summary);
+      box.appendChild(
+        this.element("span", "", name)
+      );
 
-    const search = this.createElement(
+      summary.appendChild(box);
+    });
+
+    this.root.appendChild(summary);
+
+    const search = this.element(
       "input",
-      "go-command-search"
+      "command-search"
     );
 
     search.type = "search";
-    search.placeholder = "Search voice commands...";
+    search.placeholder = "Search all voice commands...";
+    search.value = this.searchText;
     search.setAttribute(
       "aria-label",
       "Search voice commands"
     );
-    search.value = this.searchTerm;
 
-    wrapper.appendChild(search);
+    search.addEventListener("input", event => {
+      this.searchText = event.target.value;
+      this.renderGroups();
+    });
 
-    const filters = this.createElement(
-      "nav",
-      "go-command-filters"
-    );
+    this.root.appendChild(search);
 
-    filters.setAttribute(
-      "aria-label",
-      "Command categories"
+    const filters = this.element(
+      "div",
+      "command-filters"
     );
 
     const categories = [
-      "All",
-      ...this.getCategories()
+      {
+        id: "all",
+        name: "All Commands"
+      },
+      ...this.groups.map(group => ({
+        id: group.id,
+        name: CATEGORY_NAMES[group.id] || label(group.id)
+      }))
     ];
 
     categories.forEach(category => {
-      const count = category === "All"
-        ? this.commands.length
-        : this.getCommands(category).length;
-
-      const button = this.createElement(
+      const button = this.element(
         "button",
-        "go-command-filter",
-        `${category} (${count})`
+        "filter-button",
+        category.name
       );
 
       button.type = "button";
-      button.setAttribute(
-        "aria-pressed",
-        String(this.selectedCategory === category)
-      );
+
+      if (this.activeCategory === category.id) {
+        button.classList.add("active");
+      }
 
       button.addEventListener("click", () => {
-        this.selectedCategory = category;
+        this.activeCategory = category.id;
         this.render();
       });
 
       filters.appendChild(button);
     });
 
-    wrapper.appendChild(filters);
+    this.root.appendChild(filters);
 
-    const content = this.createElement(
+    this.results = this.element(
       "div",
-      "go-command-content"
+      "command-results"
     );
 
-    const visible = this.getCommands(
-      this.selectedCategory,
-      this.searchTerm
-    );
+    this.root.appendChild(this.results);
 
-    const visibleCategories =
-      this.selectedCategory === "All"
-        ? this.getCategories()
-        : [this.selectedCategory];
+    this.renderGroups();
+  }
 
-    visibleCategories.forEach(category => {
-      const commands = visible.filter(
-        command => command.category === category
-      );
+  renderGroups() {
+    if (!this.results) return;
 
-      if (!commands.length) return;
+    this.results.replaceChildren();
 
-      const section = this.createElement(
-        "section",
-        "go-command-category"
-      );
+    const groups = this.getVisibleGroups();
 
-      const heading = this.createElement(
-        "h2",
-        "go-command-category-title",
-        `${CATEGORY_ICONS[category] || "📋"} ` +
-        `${category} (${commands.length})`
-      );
-
-      section.appendChild(heading);
-
-      const cards = this.createElement(
-        "div",
-        "go-command-cards"
-      );
-
-      commands.forEach(command => {
-        cards.appendChild(
-          this.createCommandCard(command)
-        );
-      });
-
-      section.appendChild(cards);
-      content.appendChild(section);
-    });
-
-    if (!visible.length) {
-      content.appendChild(
-        this.createElement(
+    if (!groups.length) {
+      this.results.appendChild(
+        this.element(
           "p",
-          "go-command-empty",
+          "command-empty",
           "No matching commands found."
         )
       );
+      return;
     }
 
-    wrapper.appendChild(content);
-
-    if (this.errors.length) {
-      const warning = this.createElement(
-        "details",
-        "go-command-errors"
-      );
-
-      warning.appendChild(
-        this.createElement(
-          "summary",
-          "",
-          `${this.errors.length} command JSON files ` +
-          "could not be loaded"
-        )
-      );
-
-      const list = this.createElement("ul");
-
-      this.errors.forEach(error => {
-        list.appendChild(
-          this.createElement(
-            "li",
-            "",
-            `${error.file}: ${error.error}`
-          )
-        );
-      });
-
-      warning.appendChild(list);
-      wrapper.appendChild(warning);
-    }
-
-    this.container.appendChild(wrapper);
-
-    search.addEventListener("input", event => {
-      this.searchTerm = event.target.value;
-
-      const updated = this.getCommands(
-        this.selectedCategory,
-        this.searchTerm
-      );
-
-      const nextContent = this.createElement(
-        "div",
-        "go-command-content"
-      );
-
-      const nextCategories =
-        this.selectedCategory === "All"
-          ? this.getCategories()
-          : [this.selectedCategory];
-
-      nextCategories.forEach(category => {
-        const commands = updated.filter(
-          command => command.category === category
-        );
-
-        if (!commands.length) return;
-
-        const section = this.createElement(
-          "section",
-          "go-command-category"
-        );
-
-        section.appendChild(
-          this.createElement(
-            "h2",
-            "go-command-category-title",
-            `${CATEGORY_ICONS[category] || "📋"} ` +
-            `${category} (${commands.length})`
-          )
-        );
-
-        const cards = this.createElement(
-          "div",
-          "go-command-cards"
-        );
-
-        commands.forEach(command => {
-          cards.appendChild(
-            this.createCommandCard(command)
-          );
-        });
-
-        section.appendChild(cards);
-        nextContent.appendChild(section);
-      });
-
-      if (!updated.length) {
-        nextContent.appendChild(
-          this.createElement(
-            "p",
-            "go-command-empty",
-            "No matching commands found."
-          )
-        );
-      }
-
-      content.replaceWith(nextContent);
-      content.replaceChildren(
-        ...Array.from(nextContent.childNodes).map(
-          node => node.cloneNode(true)
-        )
+    groups.forEach(group => {
+      this.results.appendChild(
+        this.createGroup(group)
       );
     });
   }
 
-  getSummary() {
-    return {
-      totalCommands: this.commands.length,
-      categories: this.getCategories().map(category => ({
-        name: category,
-        count: this.getCommands(category).length
-      })),
-      loadedFiles: [
-        ...new Set(
-          this.commands.map(command => command.source)
-        )
-      ],
-      errors: [...this.errors]
-    };
-  }
-
   printToConsole() {
-    console.group("Go Camera Voice Commands");
-
-    this.getCategories().forEach(category => {
-      console.group(
-        `${category} (${this.getCommands(category).length})`
-      );
+    this.groups.forEach(group => {
+      console.group(group.filename);
 
       console.table(
-        this.getCommands(category).map(command => ({
-          Command: command.name,
+        group.commands.map(command => ({
+          Name: command.name,
           Phrases: command.phrases.join(", "),
-          Action: command.action,
-          JSON: command.source
+          Action: command.action
         }))
       );
 
       console.groupEnd();
     });
-
-    console.groupEnd();
   }
 }
 
 export async function createCommandList(options = {}) {
-  const directory = new GoCommandList(options);
+  const list = new GoCommandList(options);
 
   if (options.container) {
-    directory.mount(options.container);
+    list.mount(options.container);
   }
 
-  await directory.load();
+  await list.load();
 
-  return directory;
+  return list;
 }
 
 export default GoCommandList;
