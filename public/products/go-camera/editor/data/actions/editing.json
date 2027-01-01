@@ -19,6 +19,11 @@
       "description": "Render visible photo layers."
     },
     {
+      "id": "deleteSelection",
+      "handler": "deleteSelection",
+      "description": "Delete the selected text or current clip."
+    },
+    {
       "id": "selectTool",
       "handler": "selectTool",
       "description": "Select an editing tool by identifier."

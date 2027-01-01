@@ -16,6 +16,7 @@ import { matchCommand } from "./commands.js";
 import { parseVoiceCommand } from "./voiceparcer.js";
 import { updateSettings } from "./settings.js";
 import { matchLocalizedCommand } from "./languages.js";
+import { expandWords } from "./two-word.js";
 
 export class GoVoice {
   constructor(options = {}) {
@@ -274,13 +275,15 @@ export class GoVoice {
        * Fall back to the existing voice parser.
        */
 
-      command = matchLocalizedCommand(transcript, this.language, "camera") || matchCommand(
-        transcript,
+      const expanded = expandWords("camera", transcript);
+
+      command = matchLocalizedCommand(expanded, this.language, "camera") || matchCommand(
+        expanded,
         this.commands
       );
 
       if (!command) {
-        command = parseVoiceCommand(transcript);
+        command = parseVoiceCommand(expanded);
       }
 
       if (!command) return false;

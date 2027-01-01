@@ -1,0 +1,29 @@
+{
+  "module": "two-word",
+  "version": 1,
+  "description": "Two-word verb and noun editor commands. These are also the actions users can register their own word pairs for.",
+  "commands": [
+    { "id": "delete-selected-words", "action": "deleteSelection", "phrases": ["delete selected", "delete this"] },
+    { "id": "delete-clip-words", "action": "deleteClip", "phrases": ["delete clip"] },
+    { "id": "delete-text-words", "action": "deleteText", "phrases": ["delete text"] },
+    { "id": "delete-layer-words", "action": "removeLayer", "phrases": ["delete layer"] },
+
+    { "id": "save-work-words", "action": "saveWork", "phrases": ["save work"] },
+    { "id": "save-photo-words", "action": "exportPhoto", "phrases": ["save photo"] },
+    { "id": "save-video-words", "action": "exportVideo", "phrases": ["save video"] },
+    { "id": "save-frame-words", "action": "takeSnapshot", "phrases": ["save frame"] },
+
+    { "id": "open-gallery-words", "action": "openStudioGallery", "phrases": ["open gallery"] },
+    { "id": "open-camera-words", "action": "returnToCamera", "phrases": ["open camera"] },
+    { "id": "open-book-words", "action": "openCommandBook", "phrases": ["open book"] },
+    { "id": "open-crop-words", "action": "cropPhoto", "phrases": ["open crop"] },
+    { "id": "open-text-words", "action": "selectTool", "parameters": { "tool": "text" }, "phrases": ["open text"] },
+    { "id": "open-filters-words", "action": "selectTool", "parameters": { "tool": "filters" }, "phrases": ["open filters"] },
+    { "id": "open-adjust-words", "action": "selectTool", "parameters": { "tool": "adjust" }, "phrases": ["open adjust"] },
+
+    { "id": "take-snapshot-words", "action": "takeSnapshot", "phrases": ["take snapshot", "take photo"] },
+
+    { "id": "record-video-words", "action": "returnToCamera", "phrases": ["record video"] },
+    { "id": "record-note-words", "action": "returnToCamera", "phrases": ["record note"] }
+  ]
+}

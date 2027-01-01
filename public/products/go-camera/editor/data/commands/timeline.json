@@ -48,6 +48,12 @@
       "parameters": { "seconds": "number" }
     },
     {
+      "id": "split-parts",
+      "action": "splitIntoParts",
+      "phrases": ["split into {number} parts", "split clip into {number} parts", "split video into {number} parts"],
+      "parameters": { "number": "number" }
+    },
+    {
       "id": "zoom-timeline",
       "action": "zoomTimeline",
       "phrases": ["zoom timeline {direction}"],

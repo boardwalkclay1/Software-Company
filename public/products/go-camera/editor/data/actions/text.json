@@ -14,6 +14,8 @@
     { "id": "toggleOutline", "handler": "toggleOutline", "description": "Toggle the text outline." },
     { "id": "toggleTextBackground", "handler": "toggleTextBackground", "description": "Toggle the text background." },
     { "id": "moveText", "handler": "moveText", "description": "Move the text." },
-    { "id": "deleteText", "handler": "deleteText", "description": "Delete the selected text." }
+    { "id": "deleteText", "handler": "deleteText", "description": "Delete the selected text." },
+    { "id": "duplicateText", "handler": "duplicateText", "description": "Copy the selected text." },
+    { "id": "applyTextStyle", "handler": "applyTextStyle", "description": "Apply a text style." }
   ]
 }

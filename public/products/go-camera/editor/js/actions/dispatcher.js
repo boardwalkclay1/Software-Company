@@ -28,6 +28,9 @@ export function createStudioDispatcher({
   project,
   refreshLayers,
   exportCurrentMedia,
+  takeSnapshot,
+  openCommandBook,
+  confirmLeave,
   toolsPanel,
   layersPanel,
   timelinePanel,
@@ -110,13 +113,16 @@ export function createStudioDispatcher({
     createExportActions({
       editor,
       project,
-      exportCurrentMedia
+      exportCurrentMedia,
+      takeSnapshot
     }),
 
     createNavigationActions({
       toolsPanel,
       layersPanel,
-      timelinePanel
+      timelinePanel,
+      openCommandBook,
+      confirmLeave
     })
   ];
 

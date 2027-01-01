@@ -18,6 +18,15 @@
     { "id": "applyFilter", "handler": "applyFilter", "description": "Apply a named filter." },
     { "id": "nextFilter", "handler": "nextFilter", "description": "Switch to the next filter." },
     { "id": "previousFilter", "handler": "previousFilter", "description": "Switch to the previous filter." },
-    { "id": "removeFilter", "handler": "removeFilter", "description": "Remove the filter." }
+    { "id": "removeFilter", "handler": "removeFilter", "description": "Remove the filter." },
+    { "id": "flipPhoto", "handler": "flipPhoto", "description": "Mirror the picture." },
+    { "id": "straightenPhoto", "handler": "straightenPhoto", "description": "Straighten by an angle." },
+    { "id": "autoEnhance", "handler": "autoEnhance", "description": "Improve light and colour automatically." },
+    { "id": "setSepia", "handler": "setSepia", "description": "Set sepia." },
+    { "id": "setVignette", "handler": "setVignette", "description": "Set vignette." },
+    { "id": "setFilterStrength", "handler": "setFilterStrength", "description": "Set filter strength." },
+    { "id": "showOriginal", "handler": "showOriginal", "description": "Preview without colour edits." },
+    { "id": "showEdited", "handler": "showEdited", "description": "Return to the edited preview." },
+    { "id": "resetAll", "handler": "resetAll", "description": "Reset every edit." }
   ]
 }

@@ -22,6 +22,7 @@ export function createTimelineActions({ editor, video, timeline } = {}) {
     seekForward: command => skip(command.seconds, 1),
     seekBackward: command => skip(command.seconds, -1),
     seekTo: command => editor.seek(command.seconds),
-    zoomTimeline: command => timeline.zoom(String(command.direction).toLowerCase())
+    zoomTimeline: command => timeline.zoom(String(command.direction).toLowerCase()),
+    splitIntoParts: command => editor.splitIntoParts(command.number)
   };
 }

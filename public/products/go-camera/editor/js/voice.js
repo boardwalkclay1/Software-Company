@@ -13,6 +13,7 @@ import {
   matchStudioCommand
 } from "./commands.js";
 import { matchLocalizedCommand } from "../../js/modules/languages.js";
+import { expandWords } from "../../js/modules/two-word.js";
 
 export function createStudioVoice({
   onCommand,
@@ -81,8 +82,9 @@ export function createStudioVoice({
           onTranscript(transcript);
         }
 
-        const command = matchLocalizedCommand(transcript, language, "studio") || matchStudioCommand(
-          transcript,
+        const expanded = expandWords("studio", transcript);
+        const command = matchLocalizedCommand(expanded, language, "studio") || matchStudioCommand(
+          expanded,
           commands
         );
 

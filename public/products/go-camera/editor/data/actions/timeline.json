@@ -29,6 +29,11 @@
       "description": "Move the playhead to a time."
     },
     {
+      "id": "splitIntoParts",
+      "handler": "splitIntoParts",
+      "description": "Split the current clip into equal parts."
+    },
+    {
       "id": "zoomTimeline",
       "handler": "zoomTimeline",
       "description": "Increase or decrease the timeline zoom level."

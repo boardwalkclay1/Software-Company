@@ -37,6 +37,20 @@
   font: inherit;
 }
 .command-book li { margin: 0 0 10px; line-height: 1.5; }
+.command-book-words { margin: 0 0 14px; }
+.command-book-words summary { cursor: pointer; color: #ffba25; }
+.command-book-words form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-top: 10px; }
+.command-book-words label { display: flex; flex-direction: column; gap: 4px; flex: 1 1 150px; }
+.command-book-words select,
+.command-book-words button {
+  padding: 10px;
+  border: 1px solid #587089;
+  border-radius: 8px;
+  background: #080f1c;
+  color: white;
+  font: inherit;
+}
+.command-book .command-book-words button { float: none; }
 .photoshoot-setup label { display: block; margin: 12px 0; }
 .photoshoot-setup select { margin-left: 8px; padding: 8px; }
 .photoshoot-setup input { width: 85px; }

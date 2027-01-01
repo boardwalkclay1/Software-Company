@@ -13,6 +13,7 @@
     { "id": "openLayersPanel", "handler": "openLayersPanel" },
     { "id": "openTimelinePanel", "handler": "openTimelinePanel" },
     { "id": "closeActivePanel", "handler": "closeActivePanel" },
-    { "id": "returnToCamera", "handler": "returnToCamera" }
+    { "id": "returnToCamera", "handler": "returnToCamera" },
+    { "id": "openCommandBook", "handler": "openCommandBook" }
   ]
 }

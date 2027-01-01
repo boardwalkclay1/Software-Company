@@ -495,13 +495,14 @@ registerActions({
   finishPanorama: () => panorama.finish(),
   cancelPanorama: () => panorama.cancel()
 }, "panorama");
-createCommandBook(() => [...localizedCommands(getSettings().voice.language, "camera"), ...getCommands()]
+const commandBook = createCommandBook(() => [...localizedCommands(getSettings().voice.language, "camera"), ...getCommands()]
   .filter(command => hasAction(command.action) || command.action === "stopListening")
   .map(command => ({
     ...command,
     unavailable: command.action === "setCameraMode" && command.mode &&
       !["standard", "live-cinema", "portrait", "slow-motion"].includes(command.mode)
-  })));
+  })), { scope: "camera" });
+registerActions({ openCommandBook: () => commandBook.open() }, "command-book");
 $("photoshootSetupBtn").addEventListener("click", () => photoshoot.open());
 $("fullscreenBtn").addEventListener("click", () => toggleFullscreen().catch(report));
 $("panoramaBtn").addEventListener("click", () => {
@@ -787,20 +788,47 @@ $("voiceBtn")?.addEventListener(
 
 /* VOICE NOTES */
 
+let resumeVoiceAfterNote = false;
+
+// Recognition pauses while a note records, so commands are not captured in it.
+async function startVoiceNoteCapture() {
+  const resume = voice.enabled;
+  voice.stop();
+  voiceStarted = false;
+
+  try {
+    await voiceNotes.start();
+  } catch (error) {
+    if (resume) {
+      voice.start();
+      voiceStarted = true;
+    }
+    throw error;
+  }
+
+  resumeVoiceAfterNote = resume;
+  message("Recording voice note. Tap Stop Voice Note to save.");
+}
+
+registerActions({ startVoiceNote: startVoiceNoteCapture }, "voice-notes");
+
 $("startVoiceNoteBtn")?.addEventListener(
   "click",
   () => {
-    voice.stop();
-    voiceStarted = false;
-
-    voiceNotes.start().catch(report);
+    startVoiceNoteCapture().catch(report);
   }
 );
 
 $("stopVoiceNoteBtn")?.addEventListener(
   "click",
   () => {
-    voiceNotes.stop().catch(report);
+    voiceNotes.stop().then(() => {
+      if (!resumeVoiceAfterNote) return;
+      resumeVoiceAfterNote = false;
+      voice.start();
+      voiceStarted = true;
+      updateStatus();
+    }).catch(report);
   }
 );
 

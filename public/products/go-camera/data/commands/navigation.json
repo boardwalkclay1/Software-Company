@@ -7,7 +7,6 @@
       "id": "open-camera",
       "action": "openCamera",
       "phrases": [
-        "open camera",
         "back to camera",
         "return to camera",
         "camera mode",
@@ -22,7 +21,6 @@
       "action": "openGallery",
       "filter": "all",
       "phrases": [
-        "open gallery",
         "show gallery",
         "show my media"
       ],

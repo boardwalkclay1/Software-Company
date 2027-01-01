@@ -5,7 +5,7 @@
     {
       "id": "camera-on",
       "action": "startCamera",
-      "phrases": ["open camera", "start camera", "turn camera on"],
+      "phrases": ["start camera", "turn camera on"],
       "enabled": true
     },
     {
@@ -437,7 +437,7 @@
     {
       "id": "panorama-finish",
       "action": "finishPanorama",
-      "phrases": ["finish panorama", "stitch panorama", "save panorama"]
+      "phrases": ["finish panorama", "stitch panorama"]
     },
     {
       "id": "panorama-cancel",

@@ -14,6 +14,16 @@
       "description": "Render and export the edited video."
     },
     {
+      "id": "saveWork",
+      "handler": "saveWork",
+      "description": "Export the open photo or video."
+    },
+    {
+      "id": "takeSnapshot",
+      "handler": "takeSnapshot",
+      "description": "Save the current picture or frame as a PNG."
+    },
+    {
       "id": "exportProject",
       "handler": "exportProject",
       "description": "Save the editable Studio project."
