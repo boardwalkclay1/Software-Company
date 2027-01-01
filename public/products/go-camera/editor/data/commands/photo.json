@@ -3,6 +3,7 @@
   "version": 2,
   "commands": [
     { "id": "crop-photo", "action": "cropPhoto", "phrases": ["crop", "crop photo", "crop image", "crop video", "start cropping"] },
+    { "id": "crop-percent", "action": "adjustCropPercent", "phrases": ["crop {value} percent", "crop by {value} percent"], "parameters": { "value": "number" } },
     { "id": "apply-crop", "action": "applyCrop", "phrases": ["apply crop", "confirm crop", "done cropping"] },
     { "id": "cancel-crop", "action": "cancelCrop", "phrases": ["cancel crop", "stop cropping"] },
     { "id": "reset-crop", "action": "resetCrop", "phrases": ["remove crop", "reset crop", "uncrop"] },

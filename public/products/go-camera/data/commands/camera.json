@@ -24,7 +24,13 @@
       "id": "front-camera",
       "action": "setFacing",
       "facing": "user",
-      "phrases": ["switch to front camera", "front camera", "selfie camera"],
+      "phrases": ["switch to front camera", "front camera", "selfie camera", "selfie mode", "switch to selfie camera"],
+      "enabled": true
+    },
+    {
+      "id": "take-selfie",
+      "action": "takeSelfie",
+      "phrases": ["take selfie", "take a selfie", "capture selfie"],
       "enabled": true
     },
     {

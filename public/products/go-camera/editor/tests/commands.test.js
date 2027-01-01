@@ -6,7 +6,7 @@ import { loadStudioActionRegistry } from "../js/actions/registry.js";
 import { createStudioDispatcher } from "../js/actions/dispatcher.js";
 import { createVoiceActionBridge } from "../js/actions/voice-actions.js";
 import { createLayerManager } from "../js/layers.js";
-import { createStudioVoice } from "../js/voice.js";
+import { createStudioVoice, matchStudioSequence } from "../js/voice.js";
 
 globalThis.fetch = async path => {
   try {
@@ -24,6 +24,54 @@ test("command phrases accept spoken numbers and preserve fixed parameters", asyn
   assert.equal(matchStudioCommand("video speed 0.5", commands).value, 0.5);
   assert.equal(matchStudioCommand("rotate left", commands).direction, "left");
   assert.equal(matchStudioCommand("set volume to bananas", commands), null);
+  assert.equal(matchStudioCommand("crop negative fifty eight percent", commands).value, -58);
+  assert.equal(matchStudioCommand("crop -58 percent", commands).value, -58);
+  assert.equal(matchStudioCommand("brightness 58 percent", commands).value, 58);
+});
+
+test("studio sequences resolve at most four commands while preserving free text", async () => {
+  const commands = await loadStudioCommands();
+  const sequence = input => matchStudioSequence(input, commands);
+  assert.deepEqual(sequence("rotate left and then crop square and apply crop")
+    .map(command => command.action), ["rotatePhoto", "cropShape", "applyCrop"]);
+  assert.equal(sequence("add text Rock and Roll")[0].text, "Rock and Roll");
+  assert.deepEqual(sequence("add text hello and rotate left")
+    .map(command => command.action), ["addText", "rotatePhoto"]);
+  assert.throws(() => sequence("undo then redo then undo then redo then undo"), /four/);
+  assert.equal(sequence("rotate left and unknown command"), null);
+});
+
+test("multi-command voice dispatch awaits each action and stops after failure", async () => {
+  let recognition;
+  class Recognition {
+    constructor() { recognition = this; }
+    start() {}
+    abort() {}
+  }
+  globalThis.window = { SpeechRecognition: Recognition };
+  const calls = [];
+  const errors = [];
+  const voice = createStudioVoice({
+    onCommand: async command => {
+      calls.push(command.action);
+      if (command.action === "cropShape") throw new Error("crop failed");
+    },
+    onError: error => errors.push(error.message)
+  });
+  try {
+    await voice.initialize();
+    voice.start();
+    recognition.onresult({
+      resultIndex: 0,
+      results: [{ 0: { transcript: "rotate left then crop square then apply crop" }, isFinal: true }]
+    });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(calls, ["rotatePhoto", "cropShape"]);
+    assert.deepEqual(errors, ["crop failed"]);
+  } finally {
+    voice.stop();
+    delete globalThis.window;
+  }
 });
 
 test("every configured command resolves to a registered handler", async () => {

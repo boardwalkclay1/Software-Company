@@ -18,6 +18,8 @@
         "view {index}",
         "view number {index}",
         "view item {index}",
+        "show item {index}",
+        "show number {index}",
         "open number {index}"
       ],
       "enabled": true
@@ -29,6 +31,7 @@
       "phrases": [
         "view voice note {index}",
         "view voice note number {index}",
+        "show voice note {index}",
         "open voice note {index}",
         "play voice note {index}"
       ],
@@ -39,7 +42,9 @@
       "action": "viewVideo",
       "phrases": [
         "play video {index}",
-        "view video number {index}"
+        "view video number {index}",
+        "show video {index}",
+        "show video number {index}"
       ],
       "enabled": true
     },
@@ -47,7 +52,10 @@
       "id": "view-photo-numbered",
       "action": "viewPhoto",
       "phrases": [
-        "view photo number {index}"
+        "view photo number {index}",
+        "show photo {index}",
+        "show photo number {index}",
+        "show picture {index}"
       ],
       "enabled": true
     },

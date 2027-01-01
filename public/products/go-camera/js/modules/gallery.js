@@ -14,6 +14,7 @@ import { goStorage } from "./storage.js";
 import { GoOrganizer } from "./organizer.js";
 import { GoGalleryComparison } from "./gallery-comparison.js";
 import { getCategories } from "./categories.js";
+import { getSettings, updateSettings } from "./settings.js";
 
 const STUDIO_PATH = "/products/go-camera/editor/";
 const STUDIO_MEDIA_KEY = "go-time-studio-media";
@@ -30,6 +31,8 @@ export class GoGallery {
     this.filter = "all";
     this.viewMode = "grid";
     this.categoryFilter = "all";
+    this.sortBy = getSettings().gallery.sortBy;
+    if (!["newest", "oldest", "name"].includes(this.sortBy)) this.sortBy = "newest";
     this.recentIds = null;
 
     this.selected = new Set();
@@ -173,10 +176,13 @@ export class GoGallery {
         this.recentIds.indexOf(a.id) -
         this.recentIds.indexOf(b.id)
       );
+    } else if (this.sortBy === "name") {
+      items.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
     } else {
+      const direction = this.sortBy === "oldest" ? 1 : -1;
       items.sort((a, b) =>
-        (this.getItemDate(b)?.getTime() || 0) -
-        (this.getItemDate(a)?.getTime() || 0)
+        direction * ((this.getItemDate(a)?.getTime() || 0) -
+        (this.getItemDate(b)?.getTime() || 0))
       );
     }
 
@@ -272,12 +278,30 @@ export class GoGallery {
 
     bar.append(select);
 
+    const sort = document.createElement("select");
+    sort.className = "go-gallery-category-filter";
+    sort.setAttribute("aria-label", "Sort gallery");
+    for (const [value, label] of [["newest", "Newest first"], ["oldest", "Oldest first"], ["name", "Name"]]) {
+      sort.append(new Option(label, value));
+    }
+    sort.value = this.sortBy;
+    sort.addEventListener("change", () => {
+      try {
+        this.setSortBy(sort.value);
+      } catch (error) {
+        sort.value = this.sortBy;
+        this.report(error);
+      }
+    });
+    bar.append(sort);
+
     if (!bar.isConnected) {
       parent.insertBefore(bar, this.container);
     }
 
     this.viewToolbar = bar;
     this.categorySelect = select;
+    this.sortSelect = sort;
   }
 
   updateNavigation() {
@@ -348,6 +372,17 @@ export class GoGallery {
     this.filter = filter;
     this.recentIds = null;
     this.render();
+  }
+
+  setSortBy(value) {
+    if (!["newest", "oldest", "name"].includes(value)) throw new Error("Invalid gallery sort order.");
+    updateSettings("gallery", { sortBy: value });
+    this.sortBy = value;
+    if (this.sortSelect) this.sortSelect.value = value;
+    const setting = document.getElementById("gallerySortSetting");
+    if (setting) setting.value = value;
+    this.render();
+    return value;
   }
 
   setViewMode(mode) {

@@ -36,8 +36,11 @@ function clone(value) {
 function normalize(text) {
   return String(text || "")
     .toLowerCase()
+    .replace(/(^|\s)-(?=\d)/g, "$1negative ")
+    .replace(/(?<=\d)\.(?=\d)/g, " decimalpoint ")
     .replace(/[-–—]/g, " ")
     .replace(/[^\p{L}\p{N}_\s{},]/gu, " ")
+    .replace(/\s+decimalpoint\s+/g, ".")
     .replace(/\s+/g, " ")
     .trim();
 }

@@ -49,8 +49,13 @@ function compilePhrase(phrase) {
 
 function convertParameter(value, type) {
   if (type === "number") {
-    const text = value.trim();
-    const number = /^\d+(?:\.\d+)?$/.test(text)
+    const text = value.trim().toLowerCase().replace(/\s*(?:percent|%)$/, "").trim();
+    const signed = /^(?:negative|minus)\s+(.+)$/.exec(text);
+    if (signed) {
+      const number = convertParameter(signed[1], type);
+      return number === null ? null : -number;
+    }
+    const number = /^-?\d+(?:\.\d+)?$/.test(text)
       ? Number(text)
       : text === "zero" ? 0 : GoMediaManager.prototype.parseNumber(text);
 

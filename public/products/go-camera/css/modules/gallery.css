@@ -9,13 +9,13 @@
 ========================================= */
 
 :root {
-  --gallery-bg: #000000;
-  --gallery-panel: #151515;
-  --gallery-panel-hover: #242424;
-  --gallery-border: #393939;
-  --gallery-accent: #ffcc00;
-  --gallery-text: #ffffff;
-  --gallery-muted: #aaaaaa;
+  --gallery-bg: #080b12;
+  --gallery-panel: #111b2b;
+  --gallery-panel-hover: #192b40;
+  --gallery-border: rgba(0, 174, 255, 0.3);
+  --gallery-accent: #ffba25;
+  --gallery-text: #f5f8ff;
+  --gallery-muted: #9baac1;
   --gallery-danger: #ff3344;
   --gallery-radius: 16px;
 }
@@ -100,6 +100,23 @@
   overflow-x: auto;
   scrollbar-width: thin;
   -webkit-overflow-scrolling: touch;
+}
+
+.go-gallery-view-toolbar select,
+#gallerySearch {
+  min-height: 42px;
+  padding: 10px 14px;
+  border: 1px solid var(--gallery-border);
+  border-radius: 12px;
+  background: var(--gallery-panel);
+  color: var(--gallery-text);
+  font: inherit;
+}
+
+.go-gallery-view-toolbar select:focus-visible,
+#gallerySearch:focus-visible {
+  outline: 2px solid var(--gallery-accent);
+  outline-offset: 2px;
 }
 
 .go-gallery-tab {

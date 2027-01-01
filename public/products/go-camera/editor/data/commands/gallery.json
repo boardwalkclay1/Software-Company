@@ -7,9 +7,9 @@
     { "id": "show-videos", "action": "openStudioGallery", "phrases": ["show videos", "open videos"], "parameters": { "type": "video" } },
     { "id": "show-voice-notes", "action": "openStudioGallery", "phrases": ["show voice notes", "open voice notes"], "parameters": { "type": "audio" } },
     { "id": "close-gallery", "action": "closeStudioGallery", "phrases": ["close gallery", "hide gallery"] },
-    { "id": "view-voice-note", "action": "viewMedia", "phrases": ["view voice note {number}", "view voice note number {number}", "play voice note {number}", "open voice note {number}"], "parameters": { "number": "number", "type": "audio" } },
-    { "id": "view-video", "action": "viewMedia", "phrases": ["view video {number}", "view video number {number}", "play video {number}", "play video number {number}", "open video {number}"], "parameters": { "number": "number", "type": "video" } },
-    { "id": "view-photo", "action": "viewMedia", "phrases": ["view photo {number}", "view photo number {number}", "view picture {number}", "open photo {number}"], "parameters": { "number": "number", "type": "photo" } },
-    { "id": "view-number", "action": "viewMedia", "phrases": ["view number {number}", "view item {number}", "view {number}", "open number {number}"], "parameters": { "number": "number" } }
+    { "id": "view-voice-note", "action": "viewMedia", "phrases": ["view voice note {number}", "view voice note number {number}", "show voice note {number}", "play voice note {number}", "open voice note {number}"], "parameters": { "number": "number", "type": "audio" } },
+    { "id": "view-video", "action": "viewMedia", "phrases": ["view video {number}", "view video number {number}", "show video {number}", "show video number {number}", "play video {number}", "play video number {number}", "open video {number}"], "parameters": { "number": "number", "type": "video" } },
+    { "id": "view-photo", "action": "viewMedia", "phrases": ["view photo {number}", "view photo number {number}", "view picture {number}", "show photo {number}", "show photo number {number}", "show picture {number}", "open photo {number}"], "parameters": { "number": "number", "type": "photo" } },
+    { "id": "view-number", "action": "viewMedia", "phrases": ["view number {number}", "view item {number}", "view {number}", "show item {number}", "show number {number}", "open number {number}"], "parameters": { "number": "number" } }
   ]
 }

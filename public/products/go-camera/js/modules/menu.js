@@ -75,6 +75,7 @@ export function createMenu({
 
     zoomToggle: getElement("zoomToggle"),
     zoomSlider: getElement("zoomSlider"),
+    zoomValue: getElement("zoomValue"),
 
     timerSetting: getElement("timerSetting"),
     audioSetting: getElement("audioSetting"),
@@ -181,11 +182,11 @@ export function createMenu({
     if (capabilities) {
       slider.min = String(capabilities.min);
       slider.max = String(capabilities.max);
-      slider.step = String(capabilities.step || 0.1);
+      slider.step = String(capabilities.step || 0.01);
       slider.disabled = false;
 
       const settings = getSettings();
-      const savedZoom = Number(settings.camera.zoomLevel);
+      const savedZoom = Number(camera.getVideoTrack()?.getSettings?.().zoom ?? settings.camera.zoomLevel);
 
       const safeZoom = Math.max(
         capabilities.min,
@@ -193,6 +194,7 @@ export function createMenu({
       );
 
       slider.value = String(safeZoom);
+      if (elements.zoomValue) elements.zoomValue.textContent = `${safeZoom.toFixed(2)}×`;
     } else {
       slider.disabled = true;
       slider.title = "Hardware zoom unavailable";
@@ -209,10 +211,11 @@ export function createMenu({
     const level = Number(value);
 
     if (!Number.isFinite(level) || level <= 0) {
-      return;
+      throw new Error("Invalid zoom value.");
     }
 
-    await camera.setZoom(level);
+    const applied = await camera.setZoom(level);
+    if (elements.zoomValue) elements.zoomValue.textContent = `${applied.toFixed(2)}×`;
 
     updateSettings("camera", {
       zoomLevel: level

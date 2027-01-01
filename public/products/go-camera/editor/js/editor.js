@@ -44,6 +44,23 @@ const MIN_CROP = 0.05;
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
+export function resizeCropByPercent(current, value) {
+  const percent = Number(value);
+  if (!Number.isFinite(percent) || percent <= -100 || percent >= 100) {
+    throw new Error("Crop adjustment must be greater than -100 and less than 100 percent.");
+  }
+  const factor = 1 - percent / 100;
+  const w = current.w * factor;
+  const h = current.h * factor;
+  const x = current.x + (current.w - w) / 2;
+  const y = current.y + (current.h - h) / 2;
+  if (w < MIN_CROP || h < MIN_CROP || x < -1e-9 || y < -1e-9 ||
+      x + w > 1 + 1e-9 || y + h > 1 + 1e-9) {
+    throw new Error("That adjustment would move the crop outside the image or make it too small.");
+  }
+  return { x: Math.max(0, x), y: Math.max(0, y), w, h };
+}
+
 const initialAdjustments = () => Object.fromEntries(
   Object.entries(ADJUSTMENTS).map(([name, range]) => [name, range.initial])
 );
@@ -724,6 +741,17 @@ export function createStudioEditor({
     return { ...cropDraft };
   }
 
+  function adjustCropPercent(value) {
+    requireMedia();
+    const current = cropDraft ?? crop ?? FULL_FRAME;
+    const adjusted = resizeCropByPercent(current, value);
+    video.pause();
+    cropDraft = adjusted;
+    render();
+    status("Crop adjusted. Apply crop to keep it.");
+    return { ...cropDraft };
+  }
+
   /** Moves the draft, or drags one corner ("nw", "ne", "sw", "se"). */
   function dragCrop(start, mode, dx, dy) {
     if (!cropDraft) return;
@@ -1189,6 +1217,7 @@ export function createStudioEditor({
 
     startCrop,
     setCropRatio,
+    adjustCropPercent,
     dragCrop,
     applyCrop,
     cancelCrop,
