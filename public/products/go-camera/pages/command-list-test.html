@@ -1,0 +1,307 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <title>Go Camera | Command Directory</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #080b12;
+      color: #f5f7fb;
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 30px 20px;
+      text-align: center;
+      background: linear-gradient(
+        135deg,
+        #101b34,
+        #080b12
+      );
+      border-bottom: 1px solid #26324c;
+    }
+
+    header h1 {
+      margin: 0 0 10px;
+      font-size: 28px;
+    }
+
+    header p {
+      color: #aab7cf;
+      margin: 0;
+    }
+
+    main {
+      width: min(1100px, 100%);
+      margin: 0 auto;
+      padding: 24px 16px 60px;
+    }
+
+    .command-summary {
+      display: grid;
+      grid-template-columns:
+        repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .stat-box {
+      background: #121a2a;
+      border: 1px solid #27334b;
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stat-box strong {
+      font-size: 26px;
+      color: #6bbcff;
+    }
+
+    .stat-box span {
+      font-size: 13px;
+      color: #b0bed5;
+    }
+
+    .command-search {
+      display: block;
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 12px;
+      border: 1px solid #34435e;
+      background: #111827;
+      color: white;
+      font-size: 16px;
+      outline: none;
+      margin-bottom: 20px;
+    }
+
+    .command-search:focus {
+      border-color: #55adff;
+      box-shadow: 0 0 0 2px #55adff22;
+    }
+
+    .command-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+
+    .filter-button {
+      border: 1px solid #34435e;
+      background: #151e30;
+      color: #dce6f7;
+      border-radius: 30px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .filter-button:hover {
+      background: #263b5a;
+    }
+
+    .filter-button.active {
+      background: #087bda;
+      border-color: #42adff;
+      color: white;
+    }
+
+    .command-category {
+      background: #101725;
+      border: 1px solid #25314a;
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .category-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .category-heading h2 {
+      font-size: 20px;
+      margin: 0;
+    }
+
+    .category-count {
+      background: #1b2b43;
+      border-radius: 30px;
+      padding: 7px 12px;
+      color: #a8d8ff;
+      font-size: 12px;
+    }
+
+    .category-file {
+      font-size: 12px;
+      color: #7f91ae;
+      margin: 10px 0 20px;
+    }
+
+    .command-grid {
+      display: grid;
+      grid-template-columns:
+        repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .command-card {
+      background: #172135;
+      border: 1px solid #2b3a55;
+      border-radius: 12px;
+      padding: 16px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .command-name {
+      margin: 0 0 12px;
+      font-size: 16px;
+      color: #ffffff;
+    }
+
+    .command-description {
+      font-size: 13px;
+      color: #b4c1d7;
+      line-height: 1.5;
+    }
+
+    .command-phrases {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 12px 0;
+    }
+
+    .command-phrase {
+      background: #103c63;
+      color: #bce4ff;
+      border: 1px solid #24659b;
+      border-radius: 7px;
+      padding: 7px 9px;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .command-action {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #34415a;
+      font-size: 12px;
+      color: #8bd2ff;
+      overflow-wrap: anywhere;
+    }
+
+    .command-error {
+      color: #ff9292;
+      font-size: 13px;
+    }
+
+    .command-empty {
+      color: #aebbd0;
+      font-size: 14px;
+      padding: 12px 0;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #7789a7;
+      font-size: 12px;
+    }
+
+    @media (max-width: 600px) {
+      header h1 {
+        font-size: 23px;
+      }
+
+      .command-category {
+        padding: 15px;
+      }
+
+      .command-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>🎙️ Go Camera Command Directory</h1>
+    <p>
+      Browse every voice command by category
+    </p>
+  </header>
+
+  <main>
+    <div id="command-list">
+      Loading command JSON files...
+    </div>
+  </main>
+
+  <footer>
+    Go Time Software | Go Camera
+  </footer>
+
+  <script type="module">
+    import {
+      createCommandList
+    } from "./js/modules/commands/command-list.js";
+
+    const container = document.getElementById(
+      "command-list"
+    );
+
+    try {
+      const directory = await createCommandList({
+        container,
+        basePath: "../../../data/commands/"
+      });
+
+      window.goCommandList = directory;
+
+      console.log(
+        "[Go Camera] Command directory loaded",
+        directory.getStats()
+      );
+
+      directory.printToConsole();
+
+    } catch (error) {
+      console.error(
+        "[Go Camera] Command directory failed:",
+        error
+      );
+
+      container.textContent =
+        "Unable to load command directory: " +
+        error.message;
+    }
+  </script>
+
+</body>
+</html>
