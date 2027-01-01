@@ -9,6 +9,7 @@
  * Checks microphone audio before recording.
  * Preserves existing public methods.
  */
+import { renderSlowMotion } from "./slow-motion.js";
 
 export class GoRecorder {
   constructor(camera, options = {}) {
@@ -25,6 +26,8 @@ export class GoRecorder {
 
     this.maxDuration = 3600;
     this.startedAt = null;
+    this.captureMode = "standard";
+    this.onProgress = options.onProgress || (() => {});
   }
 
   /* STATUS */
@@ -102,6 +105,7 @@ export class GoRecorder {
       // Recording begins only after explicit user action.
       await this.camera.startRecording();
 
+      this.captureMode = this.camera.creativeMode || "standard";
       this.startedAt = Date.now();
       this.onStatus("recording");
 
@@ -148,12 +152,22 @@ export class GoRecorder {
     this.timeoutId = null;
 
     try {
-      const blob = await this.camera.stopRecording();
+      let blob = await this.camera.stopRecording();
 
       if (!(blob instanceof Blob) || !blob.size) {
         throw new Error(
           "Recording stopped without valid video data."
         );
+      }
+
+      if (this.captureMode === "slow-motion") {
+        this.onProgress("Rendering slow motion with audio. Keep this tab visible.");
+        try {
+          blob = await renderSlowMotion(blob);
+        } catch (error) {
+          await this.onComplete(blob);
+          throw new Error(`Slow-motion export failed; the original video was saved: ${error.message}`);
+        }
       }
 
       /*
@@ -164,6 +178,9 @@ export class GoRecorder {
       await this.onComplete(blob);
 
       this.onStatus("saved");
+      if (this.captureMode === "live-cinema" && this.camera.processInterrupted) {
+        this.onProgress("Video saved, but frames may be missing because the tab was hidden.");
+      }
       this.startedAt = null;
 
       return blob;

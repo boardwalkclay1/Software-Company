@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { loadStudioCommands, matchStudioCommand } from "../js/commands.js";
 import { loadCommands, matchCommand } from "../../js/modules/commands.js";
 import { splitSegments, removeSegment, trimSegment, indexAt } from "../js/segments.js";
+import { createCameraActions } from "../../js/modules/actions/camera-actions.js";
 
 globalThis.fetch = async path => {
   const data = await readFile(new URL(`../../../..${path}`, import.meta.url), "utf8");
@@ -33,6 +34,11 @@ test("camera voice views numbered media and plays video", async () => {
   assert.equal(matchCommand("view two").index, 2);
   assert.equal(matchCommand("view voice note three").index, 3);
   assert.equal(matchCommand("play video").action, "playSelectedVideo");
+  assert.equal(matchCommand("set photoshoot step two to video").number, 2);
+  assert.equal(matchCommand("set photoshoot step two to video").type, "video");
+  assert.equal(matchCommand("set photoshoot interval to twenty one seconds").number, 21);
+  assert.equal(matchCommand("set photoshoot video duration to five seconds").number, 5);
+  assert.equal(matchCommand("quick filter black and white").filter, "black and white");
 });
 
 test("splitting, deleting and trimming clips keeps source ranges", () => {
@@ -44,4 +50,11 @@ test("splitting, deleting and trimming clips keeps source ranges", () => {
   assert.equal(indexAt(kept, 2), -1);
   assert.deepEqual(trimSegment(kept, 8, "end"), [{ start: 4, end: 8 }]);
   assert.throws(() => removeSegment(kept, 0), /at least one/);
+});
+
+test("unsupported camera modes do not pretend to apply an effect", async () => {
+  const actions = createCameraActions({ camera: { recording: false } });
+  assert.equal(await actions.setCameraMode({ mode: "standard" }), "standard");
+  await assert.rejects(actions.setCameraMode({ mode: "portrait" }), /unavailable/i);
+  await assert.rejects(actions.setCameraMode({ mode: "slow-motion" }), /unavailable/i);
 });

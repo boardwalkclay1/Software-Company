@@ -21,6 +21,12 @@ import { GoCamera } from "./modules/camera.js";
 import { GoRecorder } from "./modules/recorder.js";
 import { GoBurst } from "./modules/burst.js";
 import { GoVoice } from "./modules/voice.js";
+import { createCommandBook } from "./modules/command-book.js";
+import { createPhotoshoot } from "./modules/photoshoot.js";
+import { createQuickEditor } from "./modules/quick-edit.js";
+import { createPanorama } from "./modules/panorama.js";
+import { localizedCommands, populateLanguageSelect } from "./modules/languages.js";
+import { enterFullscreen, exitFullscreen, toggleFullscreen } from "./modules/fullscreen.js";
 import { GoVoiceNotes } from "./modules/voice-notes.js";
 import { GoGallery } from "./modules/gallery.js";
 import { goStorage } from "./modules/storage.js";
@@ -45,7 +51,9 @@ import {
 
 import {
   initializeActions,
-  dispatchAction
+  dispatchAction,
+  hasAction,
+  registerActions
 } from "/products/go-camera/js/modules/actions/dispatcher.js";
 
 import {
@@ -380,6 +388,7 @@ const recorder = new GoRecorder(camera, {
     saveCapture(blob, "video"),
 
   onStatus: updateStatus,
+  onProgress: message,
   onError: report
 });
 
@@ -456,6 +465,56 @@ const context = {
 };
 
 initializeActions(context);
+const photoshoot = createPhotoshoot({ ensureCamera, camera, recorder, saveCapture, message, report });
+const quickEdit = createQuickEditor({ gallery, message });
+const panorama = createPanorama({ camera, ensureCamera, saveCapture, message, report });
+gallery.onQuickEdit = quickEdit.open;
+registerActions({
+  openPhotoshootSetup: () => photoshoot.open(),
+  startPhotoshoot: () => photoshoot.start(),
+  cancelPhotoshoot: () => photoshoot.cancel(),
+  setPhotoshootStep: command => photoshoot.setStep(command.number, command.type),
+  setPhotoshootInterval: command => photoshoot.setTiming("interval", command.number),
+  setPhotoshootDuration: command => photoshoot.setTiming("duration", command.number),
+  enterFullscreen,
+  exitFullscreen
+}, "photoshoot");
+registerActions({
+  openQuickEdit: () => quickEdit.open(),
+  quickRotateLeft: () => quickEdit.rotate("left"),
+  quickRotateRight: () => quickEdit.rotate("right"),
+  quickCropSquare: () => quickEdit.cropSquare(),
+  quickApplyFilter: command => quickEdit.filter(command.filter),
+  quickUndo: () => quickEdit.undo(),
+  quickSave: () => quickEdit.save(),
+  quickClose: () => quickEdit.close()
+}, "quick-edit");
+registerActions({
+  openPanorama: () => panorama.open(),
+  capturePanoramaFrame: () => panorama.capture(),
+  finishPanorama: () => panorama.finish(),
+  cancelPanorama: () => panorama.cancel()
+}, "panorama");
+createCommandBook(() => [...localizedCommands(getSettings().voice.language, "camera"), ...getCommands()]
+  .filter(command => hasAction(command.action) || command.action === "stopListening")
+  .map(command => ({
+    ...command,
+    unavailable: command.action === "setCameraMode" && command.mode &&
+      !["standard", "live-cinema", "portrait", "slow-motion"].includes(command.mode)
+  })));
+$("photoshootSetupBtn").addEventListener("click", () => photoshoot.open());
+$("fullscreenBtn").addEventListener("click", () => toggleFullscreen().catch(report));
+$("panoramaBtn").addEventListener("click", () => {
+  try { panorama.open(); } catch (error) { report(error); }
+});
+for (const [id, mode] of [
+  ["cinemaModeBtn", "live-cinema"],
+  ["portraitModeBtn", "portrait"],
+  ["slowMotionModeBtn", "slow-motion"],
+  ["standardModeBtn", "standard"]
+]) {
+  $(id).addEventListener("click", () => dispatchAction({ action: "setCameraMode", mode }, context).catch(report));
+}
 
 /* VOICE */
 
@@ -491,6 +550,14 @@ const voice = new GoVoice({
 });
 
 context.voice = voice;
+populateLanguageSelect($("voiceLanguage"), settings.voice.language);
+$("voiceLanguage").addEventListener("change", event => {
+  try {
+    settings = updateSettings("voice", { language: event.target.value });
+    voice.setLanguage(settings.voice.language);
+    message("Speech language changed. Basic translated phrases appear in the command book.");
+  } catch (error) { report(error); }
+});
 
 /* GALLERY VOICE CONFIRMATION */
 

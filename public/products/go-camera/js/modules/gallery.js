@@ -1227,6 +1227,17 @@ export class GoGallery {
 
     actions.append(favorite, download);
 
+    if (item.type === "photo") {
+      actions.append(this.createButton(
+        "Quick Edit",
+        "go-gallery-action",
+        () => {
+          if (!this.onQuickEdit) return this.report(new Error("Quick Edit unavailable."));
+          return this.onQuickEdit().catch(error => this.report(error));
+        }
+      ));
+    }
+
     if (["photo", "video"].includes(item.type)) {
       actions.append(
         this.createButton(

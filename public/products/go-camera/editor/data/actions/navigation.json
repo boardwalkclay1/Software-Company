@@ -3,6 +3,8 @@
   "name": "Go Time Studio Navigation Actions",
   "version": 1,
   "actions": [
+    { "id": "enterFullscreen", "handler": "enterFullscreen" },
+    { "id": "exitFullscreen", "handler": "exitFullscreen" },
     {
       "id": "openToolsPanel",
       "handler": "openToolsPanel",

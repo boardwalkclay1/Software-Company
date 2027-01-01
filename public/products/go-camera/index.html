@@ -27,6 +27,7 @@
 
   <!-- SPLASH SCREEN CSS -->
   <link rel="stylesheet" href="./css/modules/splash.css">
+  <link rel="stylesheet" href="./css/modules/command-book.css">
 </head>
 
 <body>
@@ -239,6 +240,13 @@
       <p id="captureHint" aria-live="polite">
         Ready to capture
       </p>
+      <button id="photoshootSetupBtn" class="secondary-button" type="button">Photoshoot setup</button>
+      <button id="fullscreenBtn" class="secondary-button" type="button">Fullscreen</button>
+      <button id="panoramaBtn" class="secondary-button" type="button">Panorama</button>
+      <button id="cinemaModeBtn" class="secondary-button" type="button">Cinema</button>
+      <button id="portraitModeBtn" class="secondary-button" type="button">Portrait</button>
+      <button id="slowMotionModeBtn" class="secondary-button" type="button">Slow motion</button>
+      <button id="standardModeBtn" class="secondary-button" type="button">Standard</button>
 
       <p
         id="voiceTranscript"
@@ -329,6 +337,11 @@
       </div>
 
       <h3>Voice Commands</h3>
+      <label class="setting-line">
+        <span>Speech language</span>
+        <select id="voiceLanguage" aria-label="Speech language"></select>
+      </label>
+      <p class="settings-note">Basic phrases are available in 30 languages. Advanced phrases remain in English; browser language support varies.</p>
 
       <p class="settings-note">
         Edit spoken phrases, enable or disable commands,

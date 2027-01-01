@@ -379,6 +379,14 @@
         "error": "error"
       }
     },
+    "openPhotoshootSetup": { "handler": "openPhotoshootSetup" },
+    "startPhotoshoot": { "handler": "startPhotoshoot" },
+    "cancelPhotoshoot": { "handler": "cancelPhotoshoot" },
+    "setPhotoshootStep": { "handler": "setPhotoshootStep" },
+    "setPhotoshootInterval": { "handler": "setPhotoshootInterval" },
+    "setPhotoshootDuration": { "handler": "setPhotoshootDuration" },
+    "enterFullscreen": { "handler": "enterFullscreen" },
+    "exitFullscreen": { "handler": "exitFullscreen" },
     "resetCamera": {
       "handler": "resetCamera",
       "feedback": {

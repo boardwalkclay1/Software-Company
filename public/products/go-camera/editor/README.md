@@ -26,6 +26,27 @@ Limitations:
 | Filters | black and white, apply noir filter, next filter, set brightness to 120 |
 | General | switch to filters, undo, redo, export photo, export video |
 
+Use the book button to browse and search the available commands. The camera's
+Photoshoot setup configures five photo or video steps, a pause between steps,
+and video duration; the default is five photos with five-second pauses.
+Say “photoshoot” to start or “cancel photoshoot” to stop. For example, say
+“set photoshoot step two to video” or “set photoshoot interval to ten seconds”.
+Cinema mode applies a color grade to photos and videos and needs a visible tab
+while recording. Portrait mode requires browser and camera support for hardware
+background blur. Panorama stitches two to five overlapping photos; it may ask
+you to retake frames if it cannot align them. Quick Edit in the gallery can
+rotate, square-crop, filter and save a separate copy of a photo.
+Slow motion records at 50 fps or faster and then renders video and audio at
+half speed; it requires compatible camera/browser support and a visible tab.
+If rendering fails, the original recording is saved. Photoshoot can include
+slow-motion video steps. Other advanced camera modes remain unimplemented.
+The speech-language selector offers basic camera and editor commands in 30
+languages; open the command book for the exact translated phrases. Most advanced
+phrases are currently English-only. Recognition language availability depends
+on the browser and its speech service.
+Fullscreen may require tapping its button because browsers restrict voice-initiated
+fullscreen.
+
 If voice commands are enabled in Go Camera, Studio resumes them when microphone
 access has already been granted. Use **Start Voice** or **Stop Voice** to change
 the shared preference. Camera and microphone permissions are managed by the
