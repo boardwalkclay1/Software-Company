@@ -40,6 +40,12 @@ The gallery sort menu remembers newest, oldest, or name order on this device;
 the same preference is available in camera settings. Displayed card numbers
 follow the current order and filter.
 
+Open a photo and press **Rename**, or say “rename photo to Family Trip” for the
+open or singly selected photo, or “rename photo 2 to Family Trip” for a numbered
+photo. Renaming changes its saved name, not the image. Go Camera settings also
+offer light, dark and custom colors and an installed font family; these choices
+are saved in the browser and shared with Studio.
+
 The camera's
 Photoshoot setup configures five photo or video steps, a pause between steps,
 and video duration; the default is five photos with five-second pauses.

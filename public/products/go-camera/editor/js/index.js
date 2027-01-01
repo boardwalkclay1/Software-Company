@@ -14,6 +14,7 @@ import { createStudioDispatcher } from "./actions/dispatcher.js";
 import { loadStudioActionRegistry } from "./actions/registry.js";
 import { createStudioVoice } from "./voice.js";
 import { createCommandBook } from "../../js/modules/command-book.js";
+import { initializeAppearance } from "../../js/modules/appearance.js";
 import { toggleFullscreen } from "../../js/modules/fullscreen.js";
 import { localizedCommands, populateLanguageSelect } from "../../js/modules/languages.js";
 import { getSettings, updateSettings } from "../../js/modules/settings.js";
@@ -23,6 +24,7 @@ import { createAudioEngine } from "./audio.js";
 import { goStorage } from "../../js/modules/storage.js";
 
 const $ = id => document.getElementById(id);
+initializeAppearance();
 
 const elements = Object.fromEntries([
   "importBtn", "emptyImportBtn", "mediaInput", "galleryBtn", "galleryPicker",

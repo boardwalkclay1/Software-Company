@@ -22,6 +22,10 @@
     "confirmationTimeoutSeconds": 20
   },
   "actions": {
+    "renamePhoto": {
+      "handler": "renamePhoto",
+      "feedback": { "complete": "idle", "error": "error" }
+    },
     "openMediaByNumber": {
       "handler": "openMediaByNumber",
       "feedback": {

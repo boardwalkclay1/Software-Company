@@ -60,6 +60,10 @@ export const DEFAULT_SETTINGS = {
   appearance: {
     theme: "dark",
     accentColor: "#ffba25",
+    backgroundColor: "#08090b",
+    surfaceColor: "#202226",
+    textColor: "#f2f2f2",
+    fontFamily: "system-ui",
     showQuickControls: true
   }
 };

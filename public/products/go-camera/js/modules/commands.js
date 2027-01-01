@@ -608,6 +608,13 @@ export function matchCommand(transcript, list = commands) {
 
       if (!parameters) continue;
 
+      if (command.action === "renamePhoto" && "name" in parameters) {
+        const { regex, tokens } = buildPhrasePattern(phrase);
+        const original = String(transcript).trim().match(regex);
+        const nameIndex = tokens.indexOf("name");
+        if (original && nameIndex !== -1) parameters.name = original[nameIndex + 1].trim();
+      }
+
       return {
         ...clone(command),
         ...parameters
