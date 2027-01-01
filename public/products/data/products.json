@@ -8,8 +8,6 @@
       "purchaseDescription": "A portable digital storefront for local customers.",
       "page": "go-store/index.html",
       "price": null,
-      "available": false,
-      "payhipCheckoutUrl": "",
       "features": [
         {
           "title": "Portable Storefront",

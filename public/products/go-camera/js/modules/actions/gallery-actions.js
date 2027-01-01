@@ -359,6 +359,8 @@ export function createGalleryActions(context = {}) {
 
     /* NAVIGATION */
 
+    openTimeRewind: () => openView("all", "rewind"),
+    openPlacesInTime: () => openView("all", "places"),
     nextMedia: () => navigate(1),
     previousMedia: () => navigate(-1),
     nextPhoto: () => navigate(1, "photo"),

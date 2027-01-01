@@ -4,7 +4,7 @@ GO TIME | DEVELOPER BRANDING
 Reusable across Go Time applications
 
 Logo:
- /assets/img/logos/go-time-logo.png
+ /assets/img/go-time-logo.png
 
 Attribution:
  Engineered by Go Time
@@ -27,7 +27,7 @@ Attribution:
   height: 38px;
   flex-shrink: 0;
 
-  background-image: url("/assets/img/logos/go-time-logo.png");
+  background-image: url("/assets/img/go-time-logo.png");
   background-repeat: no-repeat;
   background-position: center;
   background-size: contain;
