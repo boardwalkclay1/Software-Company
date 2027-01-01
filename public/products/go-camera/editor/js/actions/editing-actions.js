@@ -29,6 +29,13 @@ export function createEditingActions({
       return true;
     },
 
+    /* Deletes the selected text, otherwise the clip under the playhead. */
+    deleteSelection: () => {
+      if (editor.getSelectedText()) return editor.removeText();
+      if (editor.getMediaType() === "video") return editor.deleteSegment();
+      throw new Error("Nothing to delete. Add text or open a video clip first.");
+    },
+
     selectTool: command => {
       const tool = command?.tool;
 

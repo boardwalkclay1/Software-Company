@@ -1,0 +1,36 @@
+{
+  "module": "two-word",
+  "version": 1,
+  "description": "Two-word verb and noun commands. These are also the actions users can register their own word pairs for.",
+  "commands": [
+    { "id": "delete-photo-words", "action": "deleteSelected", "requiresConfirmation": true, "confirmationMode": "voice", "phrases": ["delete photo"] },
+    { "id": "delete-video-words", "action": "deleteSelected", "requiresConfirmation": true, "confirmationMode": "voice", "phrases": ["delete video"] },
+    { "id": "delete-note-words", "action": "deleteSelected", "requiresConfirmation": true, "confirmationMode": "voice", "phrases": ["delete note"] },
+    { "id": "delete-last-words", "action": "deleteRecentMedia", "mediaType": "photo", "count": 1, "requiresConfirmation": true, "confirmationMode": "voice", "phrases": ["delete last"] },
+
+    { "id": "save-copy-words", "action": "quickSave", "phrases": ["save copy"] },
+    { "id": "save-media-words", "action": "downloadSelectedMedia", "phrases": ["save media"] },
+    { "id": "save-favorite-words", "action": "favoriteSelected", "phrases": ["save favorite"] },
+    { "id": "save-recording-words", "action": "stopRecording", "phrases": ["save recording"] },
+    { "id": "save-panorama-words", "action": "finishPanorama", "phrases": ["save panorama"] },
+
+    { "id": "open-gallery-words", "action": "openGallery", "phrases": ["open gallery"] },
+    { "id": "open-camera-words", "action": "startCamera", "phrases": ["open camera"] },
+    { "id": "open-editor-words", "action": "openPhotoEditor", "phrases": ["open editor"] },
+    { "id": "open-settings-words", "action": "openSettings", "phrases": ["open settings"] },
+    { "id": "open-notes-words", "action": "openVoiceNotes", "phrases": ["open notes"] },
+    { "id": "open-latest-words", "action": "openLatestMedia", "mediaType": "all", "phrases": ["open latest"] },
+    { "id": "open-book-words", "action": "openCommandBook", "phrases": ["open book"] },
+
+    { "id": "take-photo-words", "action": "takePhoto", "phrases": ["take photo", "take picture"] },
+    { "id": "take-burst-words", "action": "takePhotos", "count": 5, "phrases": ["take burst"] },
+    { "id": "take-video-words", "action": "startRecording", "phrases": ["take video"] },
+    { "id": "take-panorama-words", "action": "openPanorama", "phrases": ["take panorama"] },
+    { "id": "take-photoshoot-words", "action": "startPhotoshoot", "phrases": ["take photoshoot"] },
+
+    { "id": "record-video-words", "action": "startRecording", "phrases": ["record video"] },
+    { "id": "record-note-words", "action": "startVoiceNote", "phrases": ["record note"] },
+    { "id": "record-clip-words", "action": "timedRecording", "duration": 10, "phrases": ["record clip"] },
+    { "id": "record-minute-words", "action": "timedRecording", "duration": 60, "phrases": ["record minute"] }
+  ]
+}

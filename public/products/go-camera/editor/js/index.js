@@ -38,6 +38,7 @@ const video = elements.videoPreview;
 
 let voice = null;
 let voiceBridge = null;
+let commandBook = null;
 let mediaGeneration = 0;
 let timelineZoom = 1;
 let playhead = null;
@@ -113,6 +114,13 @@ function handleChange() {
 
   refreshLayers();
   refreshTimeline();
+  refreshQuickBar();
+}
+
+function refreshQuickBar() {
+  const empty = !editor.getMediaType();
+  for (const button of $("quickBar").querySelectorAll("button")) button.disabled = empty;
+  $("compareBtn").setAttribute("aria-pressed", String(editor.isComparing()));
 }
 
 /* WORKSPACE */
@@ -134,7 +142,47 @@ function showWorkspace() {
   tools.selectTool("select");
   refreshLayers();
   refreshTimeline();
+  refreshQuickBar();
   updatePlayback();
+}
+
+function changeLayers(change) {
+  try {
+    change();
+    editor.commit();
+  } catch (error) { report(error); }
+  refreshLayers();
+}
+
+function layerControls(layer) {
+  const controls = document.createElement("div");
+  controls.className = "layer-controls";
+
+  const button = (label, action) => {
+    const control = document.createElement("button");
+    control.type = "button";
+    control.textContent = label;
+    control.setAttribute("aria-label", `${label} ${layer.name}`);
+    control.addEventListener("click", () => changeLayers(action));
+    controls.append(control);
+  };
+  button(layer.visible ? "Hide" : "Show",
+    () => editor.layers.updateLayer(layer.id, { visible: !layer.visible }));
+  button("Duplicate",
+    () => editor.layers.addLayer({ ...layer, name: `${layer.name} copy` }));
+  button("Delete", () => editor.layers.removeLayer(layer.id));
+
+  const opacity = document.createElement("input");
+  opacity.type = "range";
+  opacity.min = "0";
+  opacity.max = "100";
+  opacity.value = String(Math.round(layer.opacity * 100));
+  opacity.setAttribute("aria-label", `${layer.name} opacity`);
+  opacity.addEventListener("change", () => changeLayers(
+    () => editor.layers.updateLayer(layer.id, { opacity: opacity.value / 100 })));
+  controls.append(opacity);
+
+  return controls;
 }
 
 function refreshLayers() {
@@ -156,7 +204,7 @@ function refreshLayers() {
       editor.layers.selectLayer(layer.id);
       refreshLayers();
     });
-    elements.layersPanel.append(row);
+    elements.layersPanel.append(row, layerControls(layer));
   }
 }
 
@@ -359,6 +407,25 @@ elements.mediaInput.addEventListener("change", event => {
   event.target.value = "";
 });
 
+function download(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+async function takeSnapshot() {
+  const blob = await editor.snapshot();
+  download(blob, `go-time-snapshot-${Date.now()}.png`);
+  setStatus("Snapshot saved.");
+  return blob;
+}
+
 /* EXPORT */
 
 async function exportCurrentMedia() {
@@ -370,16 +437,7 @@ async function exportCurrentMedia() {
   try {
     const blob = type === "photo" ? await editor.exportPhoto() : await editor.exportVideo();
     const extension = type === "photo" ? "png" : blob.type.includes("mp4") ? "mp4" : "webm";
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download = `go-time-${type}.${extension}`;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
-
+    download(blob, `go-time-${type}.${extension}`);
     setStatus(`${type === "photo" ? "Photo" : "Video"} exported.`);
     return blob;
   } finally {
@@ -408,20 +466,78 @@ const dispatcher = createStudioDispatcher({
   audio,
   refreshLayers,
   exportCurrentMedia,
+  takeSnapshot,
+  openCommandBook: () => commandBook?.open(),
+  confirmLeave: () => !editor.history.canUndo() ||
+    window.confirm("Leave the editor? Unexported edits will be lost."),
   toolsPanel: document.querySelector(".studio-toolbar"),
   layersPanel: document.querySelector(".studio-properties"),
   timelinePanel: elements.timelinePanel,
   onError: report
 });
 
+/* QUICK ACTIONS AND KEYBOARD */
+
+function runAction(action) {
+  dispatcher.dispatch(action).catch(report);
+}
+
+$("autoEnhanceBtn").addEventListener("click", () => {
+  try { editor.autoEnhance(); }
+  catch (error) { report(error); }
+});
+$("compareBtn").addEventListener("click", () => {
+  try {
+    editor.setCompare(!editor.isComparing());
+    refreshQuickBar();
+  } catch (error) { report(error); }
+});
+$("resetAllBtn").addEventListener("click", () => {
+  try { editor.resetAll(); }
+  catch (error) { report(error); }
+});
+$("snapshotBtn").addEventListener("click", () => takeSnapshot().catch(report));
+
+document.addEventListener("keydown", event => {
+  if (!editor.getMediaType() || editor.isExporting() || !elements.galleryPicker.hidden) return;
+  if (event.target.closest?.("input, select, textarea, dialog")) return;
+
+  const key = event.key.toLowerCase();
+  let action = null;
+
+  if (event.ctrlKey || event.metaKey) {
+    if (key === "z") action = event.shiftKey ? "redo" : "undo";
+    else if (key === "y") action = "redo";
+  } else if (!event.altKey) {
+    if (key === " " && editor.getMediaType() === "video") {
+      // A focused button already handles Space itself.
+      if (event.target.closest?.("button")) return;
+      event.preventDefault();
+      elements.playBtn.click();
+    } else if (key === "s" && editor.getMediaType() === "video") {
+      try { editor.splitAt(); } catch (error) { report(error); }
+    } else if (key === "delete" || key === "backspace") action = "deleteSelection";
+    else if (key === "c") tools.selectTool("crop");
+    else if (key === "t") tools.selectTool("text");
+    else if (key === "enter" && editor.getCropDraft() && !event.target.closest?.("button")) {
+      editor.applyCrop();
+    } else if (key === "escape") tools.selectTool("select");
+  }
+
+  if (action) {
+    event.preventDefault();
+    runAction(action);
+  }
+});
+
 /* UNDO / REDO */
 
 elements.undoBtn.addEventListener("click", () => {
-  dispatcher.dispatch("undo").catch(report);
+  runAction("undo");
 });
 
 elements.redoBtn.addEventListener("click", () => {
-  dispatcher.dispatch("redo").catch(report);
+  runAction("redo");
 });
 
 /* JSON AND VOICE */
@@ -460,7 +576,7 @@ async function initializeVoice() {
       setStatus("Speech language changed. Basic translated phrases appear in the command book.");
     } catch (error) { report(error); }
   });
-  createCommandBook(() => {
+  commandBook = createCommandBook(() => {
     const groups = new Map();
     for (const command of localizedCommands(getSettings().voice.language, "studio")) {
       groups.set(command.id, command);
@@ -473,7 +589,7 @@ async function initializeVoice() {
       groups.get(key).phrases.push(command.phrase);
     }
     return [...groups.values()];
-  });
+  }, { scope: "studio" });
   if (!voice.isSupported()) {
     elements.voiceBtn.title = "Speech recognition is not supported by this browser.";
     return;

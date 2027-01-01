@@ -27,7 +27,16 @@ export const ADJUSTMENTS = {
   contrast: { min: 0, max: 200, initial: 100 },
   saturation: { min: 0, max: 200, initial: 100 },
   hue: { min: -180, max: 180, initial: 0 },
-  blur: { min: 0, max: 20, initial: 0 }
+  blur: { min: 0, max: 20, initial: 0 },
+  sepia: { min: 0, max: 100, initial: 0 },
+  vignette: { min: 0, max: 100, initial: 0 }
+};
+
+export const TEXT_STYLES = {
+  title: { label: "Title", font: "anton", size: 14, color: "#ffffff", bold: false, italic: false, outline: true, background: false, shadow: true, y: 0.16 },
+  caption: { label: "Caption", font: "montserrat", size: 6, color: "#ffffff", bold: true, italic: false, outline: false, background: true, shadow: false, y: 0.86 },
+  subtitle: { label: "Subtitle", font: "oswald", size: 5, color: "#ffe600", bold: false, italic: false, outline: true, background: false, shadow: false, y: 0.92 },
+  neon: { label: "Neon", font: "pacifico", size: 11, color: "#3cf5ff", bold: false, italic: false, outline: false, background: false, shadow: true, y: 0.5 }
 };
 
 const FULL_FRAME = { x: 0, y: 0, w: 1, h: 1 };
@@ -75,11 +84,16 @@ export function createStudioEditor({
   let base = { width: 0, height: 0 };
   let adjustments = initialAdjustments();
   let filter = "original";
+  let filterStrength = 100;
   let rotation = 0;
+  let flipX = false;
+  let flipY = false;
+  let straighten = 0;
   let crop = null;
   let texts = [];
   let segments = [];
 
+  let comparing = false;
   let cropDraft = null;
   let cropRatio = null;
   let selectedTextId = null;
@@ -104,7 +118,11 @@ export function createStudioEditor({
       layers: layers.serialize(),
       adjustments,
       filter,
+      filterStrength,
       rotation,
+      flipX,
+      flipY,
+      straighten,
       crop,
       texts,
       segments
@@ -121,7 +139,7 @@ export function createStudioEditor({
     if (!snapshot || snapshot.mediaType !== mediaType) return false;
 
     layers.restore(snapshot.layers);
-    ({ adjustments, filter, rotation, crop, texts, segments } =
+    ({ adjustments, filter, filterStrength, rotation, flipX, flipY, straighten, crop, texts, segments } =
       structuredClone(snapshot));
 
     cropDraft = null;
@@ -160,28 +178,36 @@ export function createStudioEditor({
   }
 
   function cssFilter(preset = filter, scale = 1) {
-    const { brightness, contrast, saturation, hue, blur } = adjustments;
+    const { brightness, contrast, saturation, hue, blur, sepia } = adjustments;
     const presetFilter = FILTER_PRESETS[preset].filter;
 
     return [
       `brightness(${brightness}%)`,
       `contrast(${contrast}%)`,
       `saturate(${saturation}%)`,
+      sepia ? `sepia(${sepia}%)` : "",
       hue ? `hue-rotate(${hue}deg)` : "",
       blur ? `blur(${(blur * scale).toFixed(2)}px)` : "",
       presetFilter === "none" ? "" : presetFilter
     ].filter(Boolean).join(" ");
   }
 
-  function drawSource(target) {
+  function drawSource(target, alpha = 1) {
     const { width, height } = sourceSize();
     const rotated = frameSize();
+    const angle = straighten * Math.PI / 180;
+    /* Enlarge while straightening so no empty corners appear. */
+    const cover = Math.cos(Math.abs(angle)) + Math.sin(Math.abs(angle)) *
+      Math.max(rotated.width / rotated.height, rotated.height / rotated.width);
 
     target.translate(rotated.width / 2, rotated.height / 2);
+    target.rotate(angle);
+    target.scale(flipX ? -cover : cover, flipY ? -cover : cover);
     target.rotate(rotation * Math.PI / 180);
     target.translate(-width / 2, -height / 2);
 
     if (mediaType === "video") {
+      target.globalAlpha = alpha;
       if (video.readyState >= 2) target.drawImage(video, 0, 0, width, height);
       return;
     }
@@ -190,7 +216,7 @@ export function createStudioEditor({
       const source = resources.get(layer.sourceId);
       if (!layer.visible || !source) continue;
 
-      target.globalAlpha = clamp(Number(layer.opacity) || 0, 0, 1);
+      target.globalAlpha = clamp(Number(layer.opacity) || 0, 0, 1) * alpha;
       target.drawImage(
         source,
         layer.x,
@@ -209,6 +235,7 @@ export function createStudioEditor({
     const top = canvas.height * item.y - lineHeight * lines.length / 2;
 
     context.save();
+    context.globalAlpha = (item.opacity ?? 100) / 100;
     context.font = `${item.italic ? "italic " : ""}${item.bold ? "bold " : ""}` +
       `${size}px ${FONTS[item.font].family}`;
     context.textAlign = "center";
@@ -230,6 +257,12 @@ export function createStudioEditor({
 
     lines.forEach((line, index) => {
       const y = top + lineHeight * (index + 0.5);
+
+      if (item.shadow) {
+        context.shadowColor = "rgba(0, 0, 0, 0.75)";
+        context.shadowBlur = size / 5;
+        context.shadowOffsetY = size / 12;
+      }
 
       if (item.outline) {
         context.lineJoin = "round";
@@ -258,6 +291,18 @@ export function createStudioEditor({
     context.rect(0, 0, canvas.width, canvas.height);
     context.rect(x, y, w, h);
     context.fill("evenodd");
+
+    /* Rule-of-thirds guides. */
+    context.strokeStyle = "rgba(255, 255, 255, 0.5)";
+    context.lineWidth = Math.max(1, handle / 12);
+    context.beginPath();
+    for (const part of [1 / 3, 2 / 3]) {
+      context.moveTo(x + w * part, y);
+      context.lineTo(x + w * part, y + h);
+      context.moveTo(x, y + h * part);
+      context.lineTo(x + w, y + h * part);
+    }
+    context.stroke();
 
     context.strokeStyle = "#ffba25";
     context.lineWidth = handle / 5;
@@ -289,12 +334,35 @@ export function createStudioEditor({
       canvas.height = height;
     }
 
+    const paint = (css, alpha) => {
+      context.save();
+      context.filter = css;
+      context.translate(-region.x * full.width, -region.y * full.height);
+      drawSource(context, alpha);
+      context.restore();
+    };
+
     context.clearRect(0, 0, width, height);
-    context.save();
-    context.filter = cssFilter(filter, width / 1000);
-    context.translate(-region.x * full.width, -region.y * full.height);
-    drawSource(context);
-    context.restore();
+    if (comparing) {
+      paint("none", 1);
+    } else if (filter !== "original" && filterStrength < 100) {
+      paint(cssFilter("original", width / 1000), 1);
+      paint(cssFilter(filter, width / 1000), filterStrength / 100);
+    } else {
+      paint(cssFilter(filter, width / 1000), 1);
+    }
+
+    if (adjustments.vignette && !comparing) {
+      const radius = Math.hypot(width, height) / 2;
+      const shade = context.createRadialGradient(
+        width / 2, height / 2, radius * 0.35,
+        width / 2, height / 2, radius
+      );
+      shade.addColorStop(0, "rgba(0, 0, 0, 0)");
+      shade.addColorStop(1, `rgba(0, 0, 0, ${adjustments.vignette / 100})`);
+      context.fillStyle = shade;
+      context.fillRect(0, 0, width, height);
+    }
 
     textBounds.clear();
     if (cropDraft) drawCropOverlay();
@@ -347,7 +415,12 @@ export function createStudioEditor({
     base = { width: 0, height: 0 };
     adjustments = initialAdjustments();
     filter = "original";
+    filterStrength = 100;
     rotation = 0;
+    flipX = false;
+    flipY = false;
+    straighten = 0;
+    comparing = false;
     crop = null;
     cropDraft = null;
     cropRatio = null;
@@ -485,13 +558,125 @@ export function createStudioEditor({
     return id;
   }
 
+  function setFilterStrength(value, { preview = false } = {}) {
+    requireMedia();
+    if (!Number.isFinite(Number(value))) throw new Error("Choose a strength from 0 to 100.");
+    filterStrength = clamp(Number(value), 0, 100);
+    if (preview) render();
+    else commit();
+    return filterStrength;
+  }
+
+  function flip(axis) {
+    requireMedia();
+    if (axis !== "horizontal" && axis !== "vertical") {
+      throw new Error("Choose horizontal or vertical.");
+    }
+
+    if (axis === "horizontal") flipX = !flipX;
+    else flipY = !flipY;
+    /* Straighten runs outside the mirror, so reflect its angle too. */
+    straighten = -straighten || 0;
+    if (crop) {
+      crop = axis === "horizontal"
+        ? { ...crop, x: 1 - crop.x - crop.w }
+        : { ...crop, y: 1 - crop.y - crop.h };
+    }
+
+    cropDraft = null;
+    commit();
+    status(`Flipped ${axis === "horizontal" ? "left to right" : "top to bottom"}`);
+    return true;
+  }
+
+  function setStraighten(value, { preview = false } = {}) {
+    requireMedia();
+    if (!Number.isFinite(Number(value))) throw new Error("Choose an angle from -45 to 45.");
+    straighten = clamp(Number(value), -45, 45);
+    if (preview) render();
+    else commit();
+    return straighten;
+  }
+
+  /** Temporarily shows the picture without colour edits. Not part of history. */
+  function setCompare(value) {
+    if (!mediaType || exporting) return false;
+    comparing = Boolean(value);
+    render();
+    return comparing;
+  }
+
+  /** Nudges brightness, contrast and saturation from the picture's levels. */
+  function autoEnhance() {
+    requireMedia();
+    const sample = document.createElement("canvas");
+    sample.width = 64;
+    sample.height = 64;
+    const ctx = sample.getContext("2d", { willReadFrequently: true });
+    const full = frameSize();
+    ctx.scale(sample.width / full.width, sample.height / full.height);
+    drawSource(ctx);
+    const { data } = ctx.getImageData(0, 0, sample.width, sample.height);
+
+    let sum = 0;
+    let squares = 0;
+    let count = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (!data[i + 3]) continue;
+      const light = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+      sum += light;
+      squares += light * light;
+      count++;
+    }
+    if (!count) throw new Error("There is no picture to enhance yet.");
+
+    const mean = sum / count;
+    const deviation = Math.sqrt(Math.max(0, squares / count - mean * mean));
+    adjustments = {
+      ...adjustments,
+      brightness: Math.round(clamp(12800 / Math.max(mean, 1), 85, 130)),
+      contrast: Math.round(clamp(6000 / Math.max(deviation, 1), 95, 130)),
+      saturation: 112
+    };
+    commit();
+    status("Auto enhance applied");
+    return { ...adjustments };
+  }
+
+  /** Removes every visual and clip edit. Undo brings them back. */
+  function resetAll() {
+    requireMedia();
+    adjustments = initialAdjustments();
+    filter = "original";
+    filterStrength = 100;
+    rotation = 0;
+    flipX = false;
+    flipY = false;
+    straighten = 0;
+    crop = null;
+    cropDraft = null;
+    cropRatio = null;
+    texts = [];
+    selectedTextId = null;
+    if (mediaType === "video") {
+      segments = createSegments(video.duration);
+      activeSegment = indexFrom(segments, video.currentTime);
+      video.playbackRate = 1;
+    }
+    commit();
+    status("All edits reset");
+    return true;
+  }
+
   function rotatePhoto(direction) {
     requireMedia();
     if (direction !== "left" && direction !== "right") {
       throw new Error("Choose left or right rotation.");
     }
 
-    rotation = (rotation + (direction === "left" ? 270 : 90)) % 360;
+    /* A single mirror reverses the on-screen direction of the source rotation. */
+    const clockwise = (direction === "right") !== (flipX !== flipY);
+    rotation = (rotation + (clockwise ? 90 : 270)) % 360;
 
     if (crop) {
       const { x, y, w, h } = crop;
@@ -635,6 +820,8 @@ export function createStudioEditor({
       italic: false,
       outline: true,
       background: false,
+      shadow: false,
+      opacity: 100,
       ...properties
     };
 
@@ -655,6 +842,7 @@ export function createStudioEditor({
       throw new Error("Unknown text colour.");
     }
     if (next.size !== undefined) next.size = clamp(Number(next.size) || 8, 2, 40);
+    if (next.opacity !== undefined) next.opacity = clamp(Number(next.opacity) || 0, 10, 100);
 
     Object.assign(item, next);
     selectedTextId = item.id;
@@ -662,6 +850,25 @@ export function createStudioEditor({
     else commit();
     if (next.font) loadFont(next.font).then(render);
     return { ...item };
+  }
+
+  function duplicateText() {
+    requireMedia();
+    const item = requireText();
+    return addText({ ...item, id: `text-${textId++}`, y: Math.min(0.95, item.y + 0.1) });
+  }
+
+  /** Restyles the selected text, or adds new text in that style. */
+  function applyTextStyle(name) {
+    requireMedia();
+    const style = TEXT_STYLES[name];
+    if (!style) throw new Error("Unknown text style.");
+    const { label, y, ...properties } = style;
+
+    if (!selectedText()) return addText({ ...properties, y, text: label });
+    const result = updateText(properties);
+    loadFont(properties.font).then(render);
+    return result;
   }
 
   function removeText() {
@@ -798,6 +1005,24 @@ export function createStudioEditor({
     return setSegments(next, `Split into ${next.length} clips`);
   }
 
+  /** Splits the clip under the playhead into equal parts. */
+  function splitIntoParts(count) {
+    requireMedia("video");
+    const parts = Number(count);
+    if (!Number.isInteger(parts) || parts < 2 || parts > 20) {
+      throw new Error("Choose between 2 and 20 parts.");
+    }
+
+    const index = indexAt(segments, video.currentTime);
+    if (index < 0) throw new Error("Move the playhead inside a clip first.");
+    const { start, end } = segments[index];
+    let next = segments;
+    for (let part = 1; part < parts; part++) {
+      next = splitSegments(next, start + (end - start) * part / parts);
+    }
+    return setSegments(next, `Clip ${index + 1} split into ${parts} parts`);
+  }
+
   function deleteSegment(number = null) {
     requireMedia("video");
     const index = number === null ? indexAt(segments, video.currentTime) : Number(number) - 1;
@@ -823,9 +1048,11 @@ export function createStudioEditor({
 
   /* EXPORT */
 
-  function exportPhoto() {
-    requireMedia("photo");
+  /** PNG of exactly what is on screen, for photos or the current video frame. */
+  function snapshot() {
+    requireMedia();
     cancelCrop();
+    comparing = false;
     render();
 
     return new Promise((resolve, reject) => {
@@ -834,6 +1061,11 @@ export function createStudioEditor({
         else reject(new Error("Photo export failed."));
       }, "image/png");
     });
+  }
+
+  function exportPhoto() {
+    requireMedia("photo");
+    return snapshot();
   }
 
   /** Records the edited video in real time, pausing the recorder between clips. */
@@ -849,6 +1081,7 @@ export function createStudioEditor({
     if (!mime) throw new Error("This browser cannot record video.");
 
     cancelCrop();
+    comparing = false;
     video.pause();
     exporting = true;
 
@@ -941,6 +1174,17 @@ export function createStudioEditor({
     setAdjustment,
     resetAdjustments,
     setFilter,
+    setFilterStrength,
+    flip,
+    setStraighten,
+    setCompare,
+    isComparing: () => comparing,
+    autoEnhance,
+    resetAll,
+    duplicateText,
+    applyTextStyle,
+    splitIntoParts,
+    snapshot,
     rotatePhoto,
 
     startCrop,

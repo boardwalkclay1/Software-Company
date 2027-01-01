@@ -81,6 +81,16 @@ export function createTextActions({ editor, tools } = {}) {
       return update(position);
     },
 
-    deleteText: () => editor.removeText()
+    deleteText: () => editor.removeText(),
+    duplicateText: () => {
+      const result = editor.duplicateText();
+      tools?.selectTool("text");
+      return result;
+    },
+    applyTextStyle: command => {
+      const result = editor.applyTextStyle(String(command.style).toLowerCase());
+      tools?.selectTool("text");
+      return result;
+    }
   };
 }

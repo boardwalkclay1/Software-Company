@@ -9,7 +9,9 @@ import { enterFullscreen, exitFullscreen } from "../../../js/modules/fullscreen.
 export function createNavigationActions({
   toolsPanel,
   layersPanel,
-  timelinePanel
+  timelinePanel,
+  openCommandBook,
+  confirmLeave
 } = {}) {
   let activePanel = null;
 
@@ -51,9 +53,13 @@ export function createNavigationActions({
       return true;
     },
 
+    openCommandBook: () => openCommandBook(),
+
     returnToCamera: () => {
+      if (confirmLeave && !confirmLeave()) return false;
       window.location.href =
         "/products/go-camera/index.html";
+      return true;
     }
   };
 }

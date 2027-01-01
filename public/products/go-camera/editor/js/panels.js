@@ -5,7 +5,7 @@
  * Properties panel controls for each tool.
  */
 
-import { ADJUSTMENTS } from "./editor.js";
+import { ADJUSTMENTS, TEXT_STYLES } from "./editor.js";
 import { FILTER_PRESETS } from "./filters.js";
 import { FONTS } from "./fonts.js";
 
@@ -15,7 +15,23 @@ export const CROP_SHAPES = {
   portrait: { label: "Portrait 4:5", ratio: 4 / 5 },
   story: { label: "Story 9:16", ratio: 9 / 16 },
   wide: { label: "Wide 16:9", ratio: 16 / 9 },
-  classic: { label: "Classic 4:3", ratio: 4 / 3 }
+  classic: { label: "Classic 4:3", ratio: 4 / 3 },
+  photo: { label: "Photo 3:2", ratio: 3 / 2 },
+  tall: { label: "Tall 2:3", ratio: 2 / 3 },
+  ultrawide: { label: "Ultrawide 21:9", ratio: 21 / 9 }
+};
+
+const SWATCHES = ["#ffffff", "#000000", "#ffba25", "#ff3b30", "#34c759", "#0a84ff", "#ff2d92"];
+
+const HINTS = {
+  select: "Say “delete selected”, “open filters” or “take snapshot”.",
+  split: "Say “split”, “split into 3 parts” or “delete clip”. Key: S.",
+  crop: "Drag the box or a corner. Enter applies, Esc cancels.",
+  rotate: "Say “rotate left”, “flip photo” or “straighten 5”.",
+  text: "Drag text on the picture to move it. Say “add text hello”.",
+  adjust: "Double-click a slider to reset it. Say “auto enhance”.",
+  filters: "Say “next filter” or “filter strength 60”.",
+  audio: "Say “mute audio” or “fade audio out”."
 };
 
 function element(tag, properties = {}, ...children) {
@@ -63,8 +79,22 @@ export function createStudioPanels({ panel, editor, audio, video, report }) {
   };
 
   const row = (...children) => element("div", { className: "button-row" }, ...children);
+  const heading = textContent => element("h4", { textContent });
 
-  function range(label, { min, max, value, step = 1 }, preview, commit) {
+  function holdToCompare() {
+    const node = element("button", { type: "button", textContent: "Hold to compare" });
+    const show = value => () => run(() => editor.setCompare(value));
+    node.addEventListener("pointerdown", show(true));
+    for (const type of ["pointerup", "pointerleave", "pointercancel", "blur", "keyup"]) {
+      node.addEventListener(type, show(false));
+    }
+    node.addEventListener("keydown", event => {
+      if (event.key === " " || event.key === "Enter") show(true)();
+    });
+    return node;
+  }
+
+  function range(label, { min, max, value, step = 1, reset }, preview, commit) {
     const output = element("output", { textContent: String(value) });
     const input = element("input", { type: "range", min, max, step, value });
     input.addEventListener("input", () => {
@@ -72,6 +102,13 @@ export function createStudioPanels({ panel, editor, audio, video, report }) {
       run(() => preview(Number(input.value)));
     });
     input.addEventListener("change", () => runQuietly(() => commit(Number(input.value))));
+    if (reset !== undefined) {
+      input.addEventListener("dblclick", () => {
+        input.value = reset;
+        output.textContent = input.value;
+        runQuietly(() => commit(reset));
+      });
+    }
     return element("label", { className: "field" },
       element("span", {}, label, " ", output), input);
   }
@@ -83,9 +120,13 @@ export function createStudioPanels({ panel, editor, audio, video, report }) {
 
     adjust(state) {
       return [
-        ...Object.entries(ADJUSTMENTS).map(([name, { min, max }]) => range(
+        row(
+          button("✨ Auto enhance", () => editor.autoEnhance(), "primary-btn"),
+          holdToCompare()
+        ),
+        ...Object.entries(ADJUSTMENTS).map(([name, { min, max, initial }]) => range(
           name,
-          { min, max, value: state.adjustments[name] },
+          { min, max, value: state.adjustments[name], reset: initial },
           value => editor.setAdjustment(name, value, { preview: true }),
           value => editor.setAdjustment(name, value)
         )),
@@ -110,14 +151,40 @@ export function createStudioPanels({ panel, editor, audio, video, report }) {
         editor.drawThumbnail(canvas, id);
       }
 
-      return [field("Filter", dropdown), grid];
+      return [
+        field("Filter", dropdown),
+        range(
+          "Strength",
+          { min: 0, max: 100, value: state.filterStrength, reset: 100 },
+          value => editor.setFilterStrength(value, { preview: true }),
+          value => editor.setFilterStrength(value)
+        ),
+        row(holdToCompare(), button("Remove filter", () => editor.setFilter("original"))),
+        grid
+      ];
     },
 
-    rotate() {
-      return [row(
-        button("⟲ Rotate left", () => editor.rotatePhoto("left")),
-        button("⟳ Rotate right", () => editor.rotatePhoto("right"))
-      )];
+    rotate(state) {
+      return [
+        row(
+          button("⟲ Rotate left", () => editor.rotatePhoto("left")),
+          button("⟳ Rotate right", () => editor.rotatePhoto("right")),
+          button("Turn 180°", () => {
+            editor.rotatePhoto("right");
+            editor.rotatePhoto("right");
+          })
+        ),
+        row(
+          button("⇋ Flip horizontal", () => editor.flip("horizontal")),
+          button("⇵ Flip vertical", () => editor.flip("vertical"))
+        ),
+        range(
+          "Straighten °",
+          { min: -45, max: 45, step: 0.5, value: state.straighten, reset: 0 },
+          value => editor.setStraighten(value, { preview: true }),
+          value => editor.setStraighten(value)
+        )
+      ];
     },
 
     crop() {
@@ -152,7 +219,10 @@ export function createStudioPanels({ panel, editor, audio, video, report }) {
         editor.addText(item ? { y: 0.8 } : { text: input.value.trim() || "Your text" }),
       "primary-btn");
 
-      if (!item) return [field("Text", input), row(add)];
+      const styles = row(...Object.entries(TEXT_STYLES).map(([name, style]) =>
+        button(style.label, () => editor.applyTextStyle(name))));
+
+      if (!item) return [field("Text", input), row(add), heading("Quick styles"), styles];
 
       input.addEventListener("input", () =>
         run(() => editor.updateText({ text: input.value }, { preview: true })));
@@ -175,25 +245,57 @@ export function createStudioPanels({ panel, editor, audio, video, report }) {
       color.addEventListener("change", () =>
         runQuietly(() => editor.updateText({ color: color.value })));
 
-      const toggles = row(...["bold", "italic", "outline", "background"].map(name => {
+      const toggles = row(...["bold", "italic", "outline", "background", "shadow"].map(name => {
         const toggle = button(name, () => editor.updateText({ [name]: !item[name] }), "toggle");
-        toggle.setAttribute("aria-pressed", String(item[name]));
+        toggle.setAttribute("aria-pressed", String(Boolean(item[name])));
         return toggle;
       }));
 
+      const swatches = row(...SWATCHES.map(value => {
+        const swatch = button("", () => editor.updateText({ color: value }), "swatch");
+        swatch.style.background = value;
+        swatch.setAttribute("aria-label", `Text colour ${value}`);
+        swatch.setAttribute("aria-pressed", String(item.color.toLowerCase() === value));
+        return swatch;
+      }));
+
+      const positions = element("div", { className: "position-grid" });
+      for (const [vertical, y] of [["Top", 0.1], ["Middle", 0.5], ["Bottom", 0.9]]) {
+        for (const [horizontal, x, arrow] of [["left", 0.2, "◧"], ["center", 0.5, "▣"], ["right", 0.8, "◨"]]) {
+          const node = button(arrow, () => editor.updateText({ x, y }));
+          node.setAttribute("aria-label", `${vertical} ${horizontal}`);
+          node.title = `${vertical} ${horizontal}`;
+          positions.append(node);
+        }
+      }
+
       return [
         field("Text", input),
+        heading("Quick styles"),
+        styles,
         field("Font", font),
         field("Colour", color),
+        swatches,
         range(
           "Size",
           { min: 2, max: 40, value: item.size },
           size => editor.updateText({ size }, { preview: true }),
           size => editor.updateText({ size })
         ),
+        range(
+          "Opacity",
+          { min: 10, max: 100, value: item.opacity ?? 100, reset: 100 },
+          opacity => editor.updateText({ opacity }, { preview: true }),
+          opacity => editor.updateText({ opacity })
+        ),
         toggles,
-        element("p", { textContent: "Drag text on the picture to move it." }),
-        row(add, button("Delete text", () => editor.removeText()))
+        heading("Position"),
+        positions,
+        row(
+          add,
+          button("Duplicate", () => editor.duplicateText()),
+          button("Delete text", () => editor.removeText())
+        )
       ];
     },
 
@@ -204,17 +306,44 @@ export function createStudioPanels({ panel, editor, audio, video, report }) {
       );
       speed.addEventListener("change", () => { video.playbackRate = Number(speed.value); });
 
+      const parts = select(["2", "3", "4", "5", "10"].map(value => [value, `${value} parts`]), "2");
+
+      const clips = element("ul", { className: "clip-list" });
+      editor.getSegments().forEach((segment, index) => {
+        const remove = button("Delete", () => editor.deleteSegment(index + 1));
+        remove.disabled = editor.getSegments().length === 1;
+        clips.append(element("li", {},
+          element("span", {
+            textContent: `${index + 1}. ${segment.start.toFixed(1)}s – ${segment.end.toFixed(1)}s`
+          }),
+          button("▶", () => editor.playSegment(index + 1)),
+          remove
+        ));
+      });
+
+      const nudge = (label, seconds) => button(label, () => {
+        editor.pause();
+        editor.seek(video.currentTime + seconds);
+      });
+
       return [
-        element("p", { textContent: "Move the playhead on the timeline, then split. Delete the parts you don't want." }),
+        row(
+          nudge("−1s", -1), nudge("−frame", -1 / 30),
+          nudge("+frame", 1 / 30), nudge("+1s", 1)
+        ),
         row(
           button("✂ Split here", () => editor.splitAt(), "primary-btn"),
           button("Delete clip", () => editor.deleteSegment())
         ),
+        field("Split current clip into", parts),
+        row(button("Split equally", () => editor.splitIntoParts(Number(parts.value)))),
         row(
           button("Trim start here", () => editor.trimStartHere()),
           button("Trim end here", () => editor.trimEndHere()),
           button("Restore original", () => editor.resetSegments())
         ),
+        heading("Clips"),
+        clips,
         field("Speed", speed)
       ];
     },
@@ -224,10 +353,18 @@ export function createStudioPanels({ panel, editor, audio, video, report }) {
       return [
         range("Volume", { min: 0, max: 100, value: volume },
           value => audio.setVolume(value), value => audio.setVolume(value)),
-        row(button(video.muted ? "Unmute" : "Mute", () => {
-          video.muted = !video.muted;
+        row(...[25, 50, 100].map(value => button(`${value}%`, () => {
+          audio.setVolume(value);
           render({ id: "audio", label: "Audio" });
-        }))
+        }))),
+        row(
+          button("Fade in", () => audio.fadeIn()),
+          button("Fade out", () => audio.fadeOut()),
+          button(video.muted ? "Unmute" : "Mute", () => {
+            video.muted = !video.muted;
+            render({ id: "audio", label: "Audio" });
+          })
+        )
       ];
     }
   };
@@ -240,7 +377,10 @@ export function createStudioPanels({ panel, editor, audio, video, report }) {
       return;
     }
 
-    panel.append(...(builders[tool.id] ?? builders.select)(editor.getState()));
+    panel.append(
+      ...(builders[tool.id] ?? builders.select)(editor.getState()),
+      element("p", { className: "tool-hint", textContent: HINTS[tool.id] ?? HINTS.select })
+    );
   }
 
   return { render, isQuiet: () => quiet };

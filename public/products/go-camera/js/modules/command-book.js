@@ -1,4 +1,90 @@
-export function createCommandBook(getCommands) {
+import { TWO_WORD_VERBS, getRegisteredWords, registerWords, removeWords } from "./two-word.js";
+
+function createWordRegistration(getCommands, scope) {
+  const section = document.createElement("details");
+  section.className = "command-book-words";
+  const summary = document.createElement("summary");
+  summary.textContent = "Your two-word commands";
+  const form = document.createElement("form");
+
+  const field = (text, control) => {
+    const label = document.createElement("label");
+    label.append(text, control);
+    form.append(label);
+    return control;
+  };
+  const verb = field("First word", document.createElement("select"));
+  verb.append(...TWO_WORD_VERBS.map(value => new Option(value, value)));
+  const word = field("Your second word", document.createElement("input"));
+  word.type = "text";
+  word.required = true;
+  word.autocomplete = "off";
+  const target = field("Does the same as", document.createElement("select"));
+  const add = document.createElement("button");
+  add.textContent = "Register";
+  form.append(add);
+
+  const message = document.createElement("p");
+  message.setAttribute("role", "status");
+  const list = document.createElement("ul");
+  section.append(summary, form, message, list);
+
+  const builtIns = () => getCommands()
+    .filter(command => command.module === "two-word" && !command.unavailable)
+    .flatMap(command => command.phrases);
+
+  function fillTargets() {
+    target.replaceChildren(...builtIns()
+      .filter(phrase => phrase.startsWith(`${verb.value} `))
+      .map(phrase => new Option(phrase, phrase)));
+  }
+
+  function fillList() {
+    list.replaceChildren(...getRegisteredWords(scope).map(entry => {
+      const item = document.createElement("li");
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "Remove";
+      remove.setAttribute("aria-label", `Remove ${entry.phrase}`);
+      remove.addEventListener("click", () => {
+        removeWords(scope, entry.phrase);
+        message.textContent = `Removed “${entry.phrase}”.`;
+        fillList();
+      });
+      item.append(`“${entry.phrase}” → ${entry.target} `, remove);
+      return item;
+    }));
+  }
+
+  verb.addEventListener("change", fillTargets);
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    try {
+      const phrase = registerWords(
+        scope,
+        { verb: verb.value, word: word.value, target: target.value },
+        builtIns(),
+        getCommands().flatMap(command => command.phrases || [])
+      );
+      message.textContent = `Say “${phrase}” to run “${target.value}”.`;
+      word.value = "";
+      fillList();
+    } catch (error) {
+      message.textContent = error.message;
+    }
+  });
+
+  return {
+    element: section,
+    refresh() {
+      message.textContent = "";
+      fillTargets();
+      fillList();
+    }
+  };
+}
+
+export function createCommandBook(getCommands, { scope = "camera" } = {}) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "command-book-button";
@@ -22,7 +108,8 @@ export function createCommandBook(getCommands) {
   search.setAttribute("aria-label", "Search voice commands");
   const results = document.createElement("div");
   results.className = "command-book-results";
-  dialog.append(heading, close, help, search, results);
+  const words = createWordRegistration(getCommands, scope);
+  dialog.append(heading, close, help, words.element, search, results);
   document.body.append(button, dialog);
 
   function render() {
@@ -49,9 +136,9 @@ export function createCommandBook(getCommands) {
       const title = document.createElement("h3");
       title.textContent = "Main commands";
       const list = document.createElement("ul");
-      for (const command of featured) {
+      for (const phrase of new Set(featured.map(command => command.phrases[0]))) {
         const item = document.createElement("li");
-        item.textContent = command.phrases[0];
+        item.textContent = phrase;
         list.append(item);
       }
       section.append(title, list);
@@ -74,8 +161,9 @@ export function createCommandBook(getCommands) {
   }
 
   button.addEventListener("click", () => {
+    words.refresh();
     render();
-    dialog.showModal();
+    if (!dialog.open) dialog.showModal();
     search.focus();
   });
   close.addEventListener("click", () => dialog.close());

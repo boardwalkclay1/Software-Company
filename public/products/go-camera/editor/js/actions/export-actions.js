@@ -8,7 +8,8 @@
 export function createExportActions({
   editor,
   project,
-  exportCurrentMedia
+  exportCurrentMedia,
+  takeSnapshot
 } = {}) {
   function exportType(type) {
     if (editor?.getMediaType() !== type) {
@@ -25,6 +26,8 @@ export function createExportActions({
   return {
     exportPhoto: () => exportType("photo"),
     exportVideo: () => exportType("video"),
+    saveWork: () => exportType(editor?.getMediaType() === "video" ? "video" : "photo"),
+    takeSnapshot: () => takeSnapshot(),
 
     exportProject: async command => {
       if (typeof project?.export !== "function") {

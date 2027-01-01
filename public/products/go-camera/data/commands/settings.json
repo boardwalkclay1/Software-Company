@@ -51,7 +51,6 @@
       "id": "settings-open-settings",
       "action": "openSettings",
       "phrases": [
-        "open settings",
         "show settings",
         "go to settings",
         "camera settings",

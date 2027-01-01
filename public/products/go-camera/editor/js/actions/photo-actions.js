@@ -53,6 +53,19 @@ export function createPhotoActions({ editor, tools } = {}) {
     },
     nextFilter: () => stepFilter(1),
     previousFilter: () => stepFilter(-1),
-    removeFilter: () => editor.setFilter("original")
+    removeFilter: () => editor.setFilter("original"),
+
+    flipPhoto: command => editor.flip(command.direction),
+    straightenPhoto: command => editor.setStraighten(command.value),
+    autoEnhance: () => editor.autoEnhance(),
+    setSepia: adjust("sepia"),
+    setVignette: adjust("vignette"),
+    setFilterStrength: command => editor.setFilterStrength(command.value),
+    showOriginal: () => editor.setCompare(true),
+    showEdited: () => {
+      editor.setCompare(false);
+      return true;
+    },
+    resetAll: () => editor.resetAll()
   };
 }

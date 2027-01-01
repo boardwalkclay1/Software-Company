@@ -55,6 +55,21 @@ requires a supported browser, a secure context (HTTPS or localhost), and may
 need a network connection. The command phrases and action definitions are in
 `data/commands` and `data/actions`.
 
+## Two-word commands
+
+Common actions work as a verb and a noun: **delete**, **save**, **open**,
+**take** and **record** (for example “take photo”, “save work”, “delete clip”).
+In the command book (📖), open **Your two-word commands** to register your own
+pair, such as “delete picture”. A pair can only point to a built-in action of the
+same verb, and is stored in this browser for the camera and editor separately.
+Camera deletions still ask for confirmation.
+
+## Editing shortcuts
+
+The quick bar offers auto enhance, compare original, reset all and snapshot.
+Keys: Space play/pause, S split, Delete removes the selected text or clip, C crop,
+T text, Enter apply crop, Esc select, Ctrl/Cmd+Z undo, Ctrl/Cmd+Y redo.
+
 Run the tests from the repository root with:
 
 ```sh

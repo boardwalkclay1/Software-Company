@@ -5,6 +5,11 @@
   "basePath": "/products/go-camera/data/commands/",
   "modules": [
     {
+      "id": "two-word",
+      "file": "two-word.json",
+      "enabled": true
+    },
+    {
       "id": "camera",
       "file": "camera.json",
       "enabled": true
