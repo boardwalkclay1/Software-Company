@@ -30,6 +30,7 @@ export class GoGallery {
 
     this.filter = "all";
     this.viewMode = "grid";
+    this.smartExpanded = new Set();
     this.categoryFilter = "all";
     this.sortBy = getSettings().gallery.sortBy;
     if (!["newest", "oldest", "name"].includes(this.sortBy)) this.sortBy = "newest";
@@ -124,19 +125,15 @@ export class GoGallery {
   }
 
   getItemDate(item) {
-    const raw =
-      item.createdAt ||
-      item.date ||
-      item.metadata?.createdAt ||
-      item.metadata?.date;
-
-    if (!raw) return null;
-
-    const date = new Date(raw);
-
-    return Number.isNaN(date.getTime())
-      ? null
-      : date;
+    for (const raw of [
+      item.timestamp, item.metadata?.timestamp, item.createdAt,
+      item.metadata?.createdAt, item.date, item.metadata?.date
+    ]) {
+      if (raw == null || raw === "") continue;
+      const date = new Date(raw);
+      if (!Number.isNaN(date.getTime())) return date;
+    }
+    return null;
   }
 
   getDateKey(item) {
@@ -191,7 +188,8 @@ export class GoGallery {
 
   getVisibleItems(type = null) {
     const items = this.getFilteredItems().filter(
-      item => item.blob instanceof Blob
+      item => item.blob instanceof Blob &&
+        (this.viewMode !== "places" || this.getItemLocation(item))
     );
 
     return !type || type === "all"
@@ -203,6 +201,15 @@ export class GoGallery {
     return this.items.filter(item =>
       this.selected.has(item.id)
     );
+  }
+
+  getItemLocation(item) {
+    const location = item.location || item.metadata?.location;
+    const { latitude, longitude } = location || {};
+    return typeof latitude === "number" && Number.isFinite(latitude) &&
+      typeof longitude === "number" && Number.isFinite(longitude) &&
+      Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180
+      ? location : null;
   }
 
   /* NAVIGATION */
@@ -220,11 +227,11 @@ export class GoGallery {
     nav.replaceChildren();
 
     for (const [filter, label] of [
-      ["all", "All"],
-      ["photo", "Photos"],
-      ["video", "Videos"],
-      ["audio", "Voice Notes"],
-      ["favorites", "Favorites"]
+      ["all", "🖼️ All Media"],
+      ["photo", "📸 Photos"],
+      ["video", "🎬 Videos"],
+      ["audio", "🎙️ Voice Notes"],
+      ["favorites", "⭐ Golden Moments"]
     ]) {
       const button = this.createButton(
         label,
@@ -233,6 +240,15 @@ export class GoGallery {
       );
 
       button.dataset.filter = filter;
+      nav.append(button);
+    }
+
+    for (const [mode, label] of [["rewind", "📅 Time Rewind"], ["places", "📍 Places in Time"]]) {
+      const button = this.createButton(label, "go-gallery-tab", () => {
+        this.setFilter("all");
+        this.setViewMode(mode);
+      });
+      button.dataset.smartView = mode;
       nav.append(button);
     }
 
@@ -309,7 +325,7 @@ export class GoGallery {
       ?.querySelectorAll("[data-filter]")
       .forEach(button => {
         const active =
-          button.dataset.filter === this.filter;
+          button.dataset.filter === this.filter && !["rewind", "places"].includes(this.viewMode);
 
         button.classList.toggle("active", active);
         button.setAttribute(
@@ -317,6 +333,11 @@ export class GoGallery {
           String(active)
         );
       });
+    this.navigation?.querySelectorAll("[data-smart-view]").forEach(button => {
+      const active = button.dataset.smartView === this.viewMode;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
   }
 
   updateViewToolbar() {
@@ -371,6 +392,7 @@ export class GoGallery {
   setFilter(filter) {
     this.filter = filter;
     this.recentIds = null;
+    if (["rewind", "places"].includes(this.viewMode)) this.viewMode = "grid";
     this.render();
   }
 
@@ -386,7 +408,7 @@ export class GoGallery {
   }
 
   setViewMode(mode) {
-    if (!["grid", "date"].includes(mode)) {
+    if (!["grid", "date", "rewind", "places"].includes(mode)) {
       throw new Error("Invalid Gallery view.");
     }
 
@@ -816,6 +838,9 @@ export class GoGallery {
       "aria-label",
       `${item.type} ${number}: ${item.name || "Untitled"}`
     );
+    if (this.selectionMode) {
+      card.setAttribute("aria-pressed", String(this.selected.has(item.id)));
+    }
 
     const numberLabel = document.createElement("span");
     numberLabel.className = "gallery-media-number";
@@ -837,6 +862,14 @@ export class GoGallery {
       label
     );
 
+    if (this.selected.has(item.id)) {
+      const check = document.createElement("span");
+      check.className = "gallery-selected-check";
+      check.setAttribute("aria-hidden", "true");
+      check.textContent = "✓";
+      card.append(check);
+    }
+
     if (item.favorite) {
       const star = document.createElement("span");
       star.className = "gallery-favorite-indicator";
@@ -845,6 +878,74 @@ export class GoGallery {
     }
 
     return card;
+  }
+
+  renderSmartView(items) {
+    const groups = new Map();
+    items.forEach((item, index) => {
+      let labels;
+      if (this.viewMode === "rewind") {
+        const date = this.getItemDate(item);
+        if (!date) labels = ["Unknown date"];
+        else {
+          const hour = date.getHours();
+          const period = hour < 5 ? "Late Night (00:00–04:59)" :
+            hour < 12 ? "Morning (05:00–11:59)" :
+            hour < 17 ? "Afternoon (12:00–16:59)" :
+            hour < 21 ? "Evening (17:00–20:59)" : "Late Night (21:00–23:59)";
+          labels = [
+            String(date.getFullYear()),
+            date.toLocaleString(undefined, { month: "long" }),
+            date.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" }),
+            period
+          ];
+        }
+      } else {
+        const location = this.getItemLocation(item);
+        if (!location) return;
+        labels = [`Approximate area ${location.latitude.toFixed(1)}°, ${location.longitude.toFixed(1)}°`];
+      }
+      let node = groups;
+      for (const label of labels) {
+        if (!node.has(label)) node.set(label, { children: new Map(), items: [] });
+        const group = node.get(label);
+        group.items.push({ item, number: index + 1 });
+        node = group.children;
+      }
+    });
+    if (!groups.size) {
+      const empty = document.createElement("p");
+      empty.className = "gallery-empty";
+      empty.textContent = this.viewMode === "places"
+        ? "No location-tagged memories yet. Location is saved only when enabled in settings; disabling it does not remove existing locations."
+        : "No memories saved yet.";
+      this.container.append(empty);
+      return;
+    }
+    const renderGroups = (parent, entries, path = [this.viewMode]) => {
+      for (const [label, group] of entries) {
+        const key = JSON.stringify([...path, label]);
+        const details = document.createElement("details");
+        details.className = "memory-group";
+        details.open = this.smartExpanded.has(key);
+        details.addEventListener("toggle", () => {
+          if (details.open) this.smartExpanded.add(key);
+          else this.smartExpanded.delete(key);
+        });
+        const summary = document.createElement("summary");
+        summary.textContent = `${label} · ${group.items.length}`;
+        details.append(summary);
+        if (group.children.size) renderGroups(details, group.children, [...path, label]);
+        else {
+          const grid = document.createElement("div");
+          grid.className = "gallery-date-grid";
+          for (const entry of group.items) grid.append(this.createMediaCard(entry.item, entry.number));
+          details.append(grid);
+        }
+        parent.append(details);
+      }
+    };
+    renderGroups(this.container, groups);
   }
 
   render() {
@@ -856,6 +957,11 @@ export class GoGallery {
     this.updateToolbar();
 
     const items = this.getVisibleItems();
+
+    if (this.viewMode === "rewind" || this.viewMode === "places") {
+      this.renderSmartView(items);
+      return;
+    }
 
     if (!items.length) {
       const empty = document.createElement("div");

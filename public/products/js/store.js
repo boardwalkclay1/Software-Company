@@ -1,3 +1,5 @@
+import { getPayhipLink } from "/js/shared/payhip.js";
+
 const STORE_DATA_URL = "/products/data/products.json";
 
 document.addEventListener("DOMContentLoaded", initializeStore);
@@ -26,7 +28,7 @@ async function initializeStore() {
       throw new Error("Product not found.");
     }
 
-    renderProduct(product);
+    await renderProduct(product);
   } catch (error) {
     console.error("Go Time Store:", error);
     if (message) {
@@ -41,7 +43,7 @@ function setText(id, value) {
   if (element) element.textContent = value || "";
 }
 
-function renderProduct(product) {
+async function renderProduct(product) {
   document.title = `${product.name} | Go Time`;
 
   setText("product-name", product.name);
@@ -53,7 +55,8 @@ function renderProduct(product) {
   const price = Number(product.price);
   setText(
     "product-price",
-    Number.isFinite(price)
+    product.price !== null && product.price !== undefined &&
+      product.price !== "" && Number.isFinite(price)
       ? new Intl.NumberFormat("en-US", {
           style: "currency",
           currency: "USD"
@@ -62,7 +65,7 @@ function renderProduct(product) {
   );
 
   renderFeatures(product.features || []);
-  configureCheckout(product);
+  await configureCheckout(product);
 }
 
 function renderFeatures(features) {
@@ -86,7 +89,7 @@ function renderFeatures(features) {
   });
 }
 
-function configureCheckout(product) {
+async function configureCheckout(product) {
   const button = document.getElementById("buy-button");
   const message = document.getElementById("purchase-message");
 
@@ -95,27 +98,13 @@ function configureCheckout(product) {
   button.hidden = true;
   button.removeAttribute("href");
 
-  // Use the direct checkout URL from Payhip.
-  const url = product.payhipCheckoutUrl;
-
-  if (!product.available || !url) {
-    if (message) {
-      message.textContent = "Purchasing will be available soon.";
-    }
-    return;
-  }
-
   try {
-    const parsed = new URL(url);
-
-    if (
-      parsed.protocol !== "https:" ||
-      !["payhip.com", "www.payhip.com"].includes(parsed.hostname)
-    ) {
-      throw new Error("Invalid Payhip checkout URL.");
+    const url = await getPayhipLink(product.id);
+    if (!url) {
+      if (message) message.textContent = "Purchasing will be available soon.";
+      return;
     }
-
-    button.href = parsed.href;
+    button.href = url;
     button.textContent = `Buy ${product.name}`;
     button.hidden = false;
 

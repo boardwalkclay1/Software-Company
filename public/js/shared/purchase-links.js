@@ -8,8 +8,9 @@ REUSABLE PURCHASE LINKS
 */
 
 import { getCatalogItem } from "./catalog-data.js";
+import { getPayhipLink } from "./payhip.js";
 
-function createPurchaseElement(item) {
+function createPurchaseElement(item, url) {
   const wrapper = document.createElement("div");
   wrapper.className = "gt-purchase-widget";
 
@@ -22,9 +23,9 @@ function createPurchaseElement(item) {
 
   wrapper.append(title, description);
 
-  if (item.purchaseUrl) {
+  if (url) {
     const button = document.createElement("a");
-    button.href = item.purchaseUrl;
+    button.href = url;
     button.textContent = `Purchase ${item.name}`;
     button.className = "gt-purchase-button";
     button.rel = "noopener noreferrer";
@@ -40,10 +41,10 @@ function createPurchaseElement(item) {
   return wrapper;
 }
 
-export function initializePurchaseLinks() {
-  document.querySelectorAll(
+export async function initializePurchaseLinks(root = document) {
+  await Promise.all([...root.querySelectorAll(
     "[data-gotime-purchase]"
-  ).forEach(container => {
+  )].map(async container => {
     const id = container.dataset.gotimePurchase;
     const item = getCatalogItem(id);
 
@@ -52,14 +53,21 @@ export function initializePurchaseLinks() {
       return;
     }
 
-    container.replaceChildren(createPurchaseElement(item));
-  });
+    container.textContent = "Loading purchase options…";
+    try {
+      const url = await getPayhipLink(id);
+      container.replaceChildren(createPurchaseElement(item, url));
+    } catch (error) {
+      console.error("Purchase configuration:", error);
+      container.textContent = "Purchase options are temporarily unavailable.";
+    }
+  }));
 }
 
 if (document.readyState === "loading") {
   document.addEventListener(
     "DOMContentLoaded",
-    initializePurchaseLinks,
+    () => initializePurchaseLinks(),
     { once: true }
   );
 } else {

@@ -60,6 +60,8 @@ test("rename voice commands preserve spoken names and select only the intended p
   globalThis.localStorage = { getItem: () => null };
   try {
     await loadCommands();
+    assert.equal(matchCommand("open time rewind").action, "openTimeRewind");
+    assert.equal(matchCommand("open places in time").action, "openPlacesInTime");
     const command = matchCommand("Rename photo 2 to Family Trip");
     assert.equal(command.name, "Family Trip");
     assert.equal(command.index, 2);

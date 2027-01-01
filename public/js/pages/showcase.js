@@ -18,6 +18,7 @@ import {
   demoUrl
 } from "../shared/catalog-data.js";
 import { el, link, list, dropdown, renderCatalog } from "../shared/catalog.js";
+import { initializePurchaseLinks } from "../shared/purchase-links.js";
 
 const root = document.getElementById("showcase");
 const id = new URLSearchParams(location.search).get("id");
@@ -85,17 +86,21 @@ function renderLanding() {
 
   if (item.note) nodes.push(el("p", "gt-note", item.note));
 
+  const purchase = el("div");
+  purchase.dataset.gotimePurchase = item.id;
   nodes.push(
     section("Features", list(item.features)),
     section("How it works", list(item.steps, "ol")),
     section(
       "Interested?",
+      purchase,
       link("Contact Go Time", "/pages/contact.html"),
       link("All Tools & Products", "/landing.html", "gt-btn secondary")
     )
   );
 
   root.replaceChildren(...nodes);
+  initializePurchaseLinks(root);
 }
 
 function demoPicker() {

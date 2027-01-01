@@ -5,6 +5,30 @@
 
 /* DROPDOWNS */
 
+.gt-purchase-widget {
+  margin: 16px 0;
+  padding: 18px;
+  border: 1px solid rgba(192, 202, 216, .25);
+  border-radius: 14px;
+  background: #111823;
+}
+
+.gt-purchase-widget p { color: #c1cbd8; }
+.gt-purchase-button {
+  display: inline-block;
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: #ffba25;
+  color: #101010;
+  font-weight: 700;
+  text-decoration: none;
+}
+.gt-purchase-button:focus-visible {
+  outline: 3px solid #8ccfff;
+  outline-offset: 3px;
+}
+.gt-purchase-unavailable { color: #c1cbd8; }
+
 /* HOMEPAGE: shorter sections */
 
 .gt-drop-stack {

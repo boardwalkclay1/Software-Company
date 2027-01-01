@@ -3,6 +3,8 @@
   "version": 2,
   "description": "Go Camera gallery browsing, filtering, full-screen viewing, selection, favorites, downloads, sharing, and voice-confirmed deletion.",
   "commands": [
+    { "id": "time-rewind", "action": "openTimeRewind", "phrases": ["open time rewind", "show time rewind"] },
+    { "id": "places-in-time", "action": "openPlacesInTime", "phrases": ["open places in time", "show places in time"] },
     { "id": "quick-edit", "action": "openQuickEdit", "phrases": ["quick edit", "open quick edit"] },
     { "id": "quick-rotate-left", "action": "quickRotateLeft", "phrases": ["quick rotate left"] },
     { "id": "quick-rotate-right", "action": "quickRotateRight", "phrases": ["quick rotate right"] },
