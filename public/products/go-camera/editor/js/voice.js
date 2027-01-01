@@ -15,6 +15,36 @@ import {
 import { matchLocalizedCommand } from "../../js/modules/languages.js";
 import { expandWords } from "../../js/modules/two-word.js";
 
+export function matchStudioSequence(transcript, commands, language = "en-US") {
+  const match = part => {
+    const expanded = expandWords("studio", part.trim());
+    return matchLocalizedCommand(expanded, language, "studio") || matchStudioCommand(expanded, commands);
+  };
+  const separators = [...transcript.matchAll(/\s+(?:and then|then|and)\s+/gi)];
+  const starts = [0, ...separators.map(item => item.index + item[0].length)];
+  const ends = [...separators.map(item => item.index), transcript.length];
+  const cache = new Map();
+  function resolve(start) {
+    if (start === starts.length) return [];
+    if (cache.has(start)) return cache.get(start);
+    for (let end = start; end < ends.length; end++) {
+      const command = match(transcript.slice(starts[start], ends[end]));
+      if (!command) continue;
+      const rest = resolve(end + 1);
+      if (rest) {
+        const result = [command, ...rest];
+        cache.set(start, result);
+        return result;
+      }
+    }
+    cache.set(start, null);
+    return null;
+  }
+  const result = resolve(0);
+  if (result?.length > 4) throw new Error("Please say no more than four commands at a time.");
+  return result;
+}
+
 export function createStudioVoice({
   onCommand,
   onStatus = null,
@@ -32,6 +62,7 @@ export function createStudioVoice({
   let enabled = false;
   let restartTimer = null;
   let restartDelay = 750;
+  let commandQueue = Promise.resolve();
 
   function status(text) {
     if (typeof onStatus === "function") {
@@ -82,16 +113,17 @@ export function createStudioVoice({
           onTranscript(transcript);
         }
 
-        const expanded = expandWords("studio", transcript);
-        const command = matchLocalizedCommand(expanded, language, "studio") || matchStudioCommand(
-          expanded,
-          commands
-        );
-
-        if (!command) status(`Command not recognized: ${transcript}`);
-
-        if (command && typeof onCommand === "function") {
-          Promise.resolve().then(() => onCommand(command)).catch(onError);
+        try {
+          const sequence = matchStudioSequence(transcript, commands, language);
+          if (!sequence) {
+            status(`Command not recognized: ${transcript}`);
+          } else if (typeof onCommand === "function") {
+            commandQueue = commandQueue.then(async () => {
+              for (const command of sequence) await onCommand(command);
+            }).catch(onError);
+          }
+        } catch (error) {
+          onError(error);
         }
       }
     };

@@ -196,10 +196,13 @@ export function createStudioPanels({ panel, editor, audio, video, report }) {
       );
       dropdown.addEventListener("change", () =>
         run(() => editor.setCropRatio(CROP_SHAPES[dropdown.value].ratio)));
+      const percent = element("input", { type: "number", min: -99, max: 99, step: 0.1, value: 10 });
 
       return [
         field("Shape", dropdown),
         element("p", { textContent: "Drag the box or its corners, then apply." }),
+        field("Resize crop (%)", percent),
+        row(button("Adjust crop", () => editor.adjustCropPercent(Number(percent.value)))),
         row(
           button("Apply crop", () => editor.applyCrop(), "primary-btn"),
           button("Cancel", () => editor.cancelCrop()),

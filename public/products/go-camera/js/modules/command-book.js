@@ -84,12 +84,12 @@ function createWordRegistration(getCommands, scope) {
   };
 }
 
-export function createCommandBook(getCommands, { scope = "camera" } = {}) {
-  const button = document.createElement("button");
+export function createCommandBook(getCommands, { scope = "camera", trigger = null } = {}) {
+  const button = trigger || document.createElement("button");
   button.type = "button";
-  button.className = "command-book-button";
+  if (!trigger) button.className = "command-book-button";
   button.setAttribute("aria-label", "Open voice command book");
-  button.textContent = "📖";
+  if (!trigger) button.textContent = "📖";
 
   const dialog = document.createElement("dialog");
   dialog.className = "command-book";
@@ -106,11 +106,21 @@ export function createCommandBook(getCommands, { scope = "camera" } = {}) {
   search.type = "search";
   search.placeholder = "Search commands";
   search.setAttribute("aria-label", "Search voice commands");
+  const categorySelect = document.createElement("select");
+  categorySelect.setAttribute("aria-label", "Command category");
   const results = document.createElement("div");
   results.className = "command-book-results";
   const words = createWordRegistration(getCommands, scope);
-  dialog.append(heading, close, help, words.element, search, results);
-  document.body.append(button, dialog);
+  dialog.append(heading, close, help, words.element, search, categorySelect, results);
+  if (!trigger) document.body.append(button);
+  document.body.append(dialog);
+
+  function refreshCategories() {
+    const categories = [...new Set(getCommands().filter(command => command.enabled !== false)
+      .map(command => command.module || "other"))].sort();
+    categorySelect.replaceChildren(new Option("All categories", ""),
+      ...categories.map(category => new Option(category.replace(/[-_]/g, " "), category)));
+  }
 
   function render() {
     const query = search.value.trim().toLocaleLowerCase();
@@ -126,14 +136,15 @@ export function createCommandBook(getCommands, { scope = "camera" } = {}) {
       if (command.enabled === false || !command.phrases?.length) continue;
       const category = command.module || "other";
       const phrases = command.phrases.filter(Boolean);
+      if (categorySelect.value && category !== categorySelect.value) continue;
       if (!`${category} ${phrases.join(" ")}`.toLocaleLowerCase().includes(query)) continue;
       if (!groups.has(category)) groups.set(category, []);
       groups.get(category).push({ phrases, unavailable: command.unavailable });
     }
     results.replaceChildren();
-    if (!query && featured.length) {
-      const section = document.createElement("section");
-      const title = document.createElement("h3");
+    if (!query && !categorySelect.value && featured.length) {
+      const section = document.createElement("details");
+      const title = document.createElement("summary");
       title.textContent = "Main commands";
       const list = document.createElement("ul");
       for (const phrase of new Set(featured.map(command => command.phrases[0]))) {
@@ -145,8 +156,9 @@ export function createCommandBook(getCommands, { scope = "camera" } = {}) {
       results.append(section);
     }
     for (const [category, entries] of [...groups].sort(([a], [b]) => a.localeCompare(b))) {
-      const section = document.createElement("section");
-      const title = document.createElement("h3");
+      const section = document.createElement("details");
+      section.open = Boolean(query || categorySelect.value);
+      const title = document.createElement("summary");
       title.textContent = category.replace(/[-_]/g, " ");
       const list = document.createElement("ul");
       for (const { phrases, unavailable } of entries) {
@@ -162,11 +174,13 @@ export function createCommandBook(getCommands, { scope = "camera" } = {}) {
 
   button.addEventListener("click", () => {
     words.refresh();
+    refreshCategories();
     render();
     if (!dialog.open) dialog.showModal();
     search.focus();
   });
   close.addEventListener("click", () => dialog.close());
   search.addEventListener("input", render);
+  categorySelect.addEventListener("change", render);
   return { open: () => button.click(), close: () => dialog.close() };
 }

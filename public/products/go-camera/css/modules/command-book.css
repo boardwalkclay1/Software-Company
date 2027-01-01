@@ -36,6 +36,28 @@
   color: white;
   font: inherit;
 }
+.command-book > select {
+  width: 100%;
+  margin: 10px 0;
+  padding: 11px;
+  border: 1px solid #587089;
+  border-radius: 10px;
+  background: #080f1c;
+  color: white;
+  font: inherit;
+}
+.command-book-results details {
+  margin: 8px 0;
+  padding: 12px;
+  border: 1px solid #29445d;
+  border-radius: 12px;
+  background: #0c1727;
+}
+.command-book-results summary {
+  color: #ffba25;
+  cursor: pointer;
+  text-transform: capitalize;
+}
 .command-book li { margin: 0 0 10px; line-height: 1.5; }
 .command-book-words { margin: 0 0 14px; }
 .command-book-words summary { cursor: pointer; color: #ffba25; }

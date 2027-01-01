@@ -193,6 +193,15 @@
         </button>
       </div>
 
+      <div class="creative-modes" role="group" aria-label="Creative camera modes">
+        <button id="standardModeBtn" class="secondary-button" type="button">Standard</button>
+        <button id="cinemaModeBtn" class="secondary-button" type="button">Cinema</button>
+        <button id="portraitModeBtn" class="secondary-button" type="button">Portrait</button>
+        <button id="slowMotionModeBtn" class="secondary-button" type="button">Slow motion</button>
+        <button id="panoramaBtn" class="secondary-button" type="button">Panorama</button>
+        <button id="photoshootSetupBtn" class="secondary-button" type="button">Photoshoot</button>
+      </div>
+
       <div class="zoom-row">
         <label for="zoomSlider">Zoom</label>
 
@@ -201,7 +210,7 @@
           type="range"
           min="1"
           max="1"
-          step="0.1"
+          step="0.01"
           value="1"
           disabled
         >
@@ -240,14 +249,6 @@
       <p id="captureHint" aria-live="polite">
         Ready to capture
       </p>
-      <button id="photoshootSetupBtn" class="secondary-button" type="button">Photoshoot setup</button>
-      <button id="fullscreenBtn" class="secondary-button" type="button">Fullscreen</button>
-      <button id="panoramaBtn" class="secondary-button" type="button">Panorama</button>
-      <button id="cinemaModeBtn" class="secondary-button" type="button">Cinema</button>
-      <button id="portraitModeBtn" class="secondary-button" type="button">Portrait</button>
-      <button id="slowMotionModeBtn" class="secondary-button" type="button">Slow motion</button>
-      <button id="standardModeBtn" class="secondary-button" type="button">Standard</button>
-
       <p
         id="voiceTranscript"
         class="voice-transcript"
@@ -255,6 +256,8 @@
       ></p>
 
       <div class="setting-actions">
+        <button id="commandBookBtn" class="text-button" type="button">📖 Commands</button>
+        <button id="fullscreenBtn" class="text-button" type="button">Fullscreen</button>
         <button
           id="settingsBtn"
           class="text-button"
@@ -312,6 +315,15 @@
       <label class="setting-line">
         <span>Record location</span>
         <input id="locationSetting" type="checkbox">
+      </label>
+
+      <label class="setting-line">
+        <span>Gallery sort order</span>
+        <select id="gallerySortSetting">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="name">Name</option>
+        </select>
       </label>
 
       <label class="setting-line">

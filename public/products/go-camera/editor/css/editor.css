@@ -47,9 +47,24 @@ button:disabled {
 }
 
 button:focus-visible,
-a:focus-visible {
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
   outline: 2px solid var(--yellow);
   outline-offset: 3px;
+}
+
+.studio-properties,
+.studio-toolbar {
+  background: linear-gradient(160deg, #111b2b, #0b1321);
+}
+
+.studio-properties .field {
+  padding: 8px;
+  border: 1px solid rgba(0, 174, 255, 0.12);
+  border-radius: 12px;
+  background: rgba(8, 15, 28, 0.55);
 }
 
 [hidden] {

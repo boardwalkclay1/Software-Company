@@ -5,6 +5,7 @@
   "actions": [
     { "id": "cropPhoto", "handler": "cropPhoto", "description": "Start cropping the photo or video." },
     { "id": "cropShape", "handler": "cropShape", "description": "Choose a crop shape." },
+    { "id": "adjustCropPercent", "handler": "adjustCropPercent", "description": "Adjust crop size by a percentage." },
     { "id": "applyCrop", "handler": "applyCrop", "description": "Apply the crop selection." },
     { "id": "cancelCrop", "handler": "cancelCrop", "description": "Discard the crop selection." },
     { "id": "resetCrop", "handler": "resetCrop", "description": "Remove the crop." },

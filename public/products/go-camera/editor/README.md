@@ -19,14 +19,28 @@ Limitations:
 
 | Area | Example phrases |
 | --- | --- |
-| Gallery | open gallery, show videos, view 3, close gallery |
+| Gallery | open gallery, show videos, view 3, show photo 1, show video 2, close gallery |
 | Video | play video, pause, split, split at 2 seconds, delete clip 2, trim start here, reset clips |
-| Crop | crop square, crop wide, apply crop, cancel crop, remove crop |
+| Crop | crop square, crop wide, crop 58 percent, crop negative 20 percent, apply crop |
 | Text | add text hello, bigger text, change font to bebas, text color red, move text to top |
 | Filters | black and white, apply noir filter, next filter, set brightness to 120 |
 | General | switch to filters, undo, redo, export photo, export video |
 
 Use the book button to browse and search the available commands. The camera's
+book button is inside its camera controls menu. In Studio, connect up to four
+commands with “and”, “then”, or “and then”; they execute in order and stop if
+one fails. For example, say “crop square and then apply crop”. Crop percentages
+resize the current selection around its center: positive shrinks, negative
+expands, and the selection must remain inside the image. Apply the crop to keep
+the change. “Zoom 58 percent” sets hardware zoom within its supported range;
+“zoom negative 20 percent” decreases it by 20% of that range. Hardware zoom
+and front/rear cameras depend on the device.
+
+The gallery sort menu remembers newest, oldest, or name order on this device;
+the same preference is available in camera settings. Displayed card numbers
+follow the current order and filter.
+
+The camera's
 Photoshoot setup configures five photo or video steps, a pause between steps,
 and video duration; the default is five photos with five-second pauses.
 Say “photoshoot” to start or “cancel photoshoot” to stop. For example, say

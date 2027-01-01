@@ -6,6 +6,8 @@
  * No additional imports.
  */
 
+import { GoMediaManager } from "../media-manager.js";
+
 export function createCameraActions(context) {
   const {
     camera,
@@ -137,7 +139,7 @@ export function createCameraActions(context) {
     }
 
     if (label) {
-      label.textContent = `${Number(value).toFixed(1)}×`;
+      label.textContent = `${Number(value).toFixed(2)}×`;
     }
   }
 
@@ -175,32 +177,38 @@ export function createCameraActions(context) {
   async function setZoomPercentValue(percent) {
     const track = await requireCamera();
     const range = zoomRange(track);
-    const numeric = Number(percent);
+    const numeric = parsePercent(percent);
 
-    if (!Number.isFinite(numeric)) {
-      throw new Error("Invalid zoom percentage.");
+    if (numeric < 0) {
+      return adjustZoomPercentValue("out", -numeric);
     }
-
-    const percentage = clamp(numeric, 0, 100);
-
     const target =
-      range.min + (range.max - range.min) * percentage / 100;
+      range.min + (range.max - range.min) * numeric / 100;
 
     return setZoomValue(target);
+  }
+
+  function parsePercent(value) {
+    const text = String(value).trim().toLowerCase();
+    const sign = /^(negative|minus)\s+/.test(text) ? -1 : 1;
+    const unsigned = text.replace(/^(negative|minus)\s+/, "");
+    const numeric = /^-?\d+(?:\.\d+)?$/.test(unsigned)
+      ? Number(unsigned)
+      : unsigned === "zero" ? 0 : GoMediaManager.prototype.parseNumber(unsigned);
+    if (numeric === null || !Number.isFinite(numeric) || Math.abs(numeric) > 100) {
+      throw new Error("Zoom percentage must be between -100 and 100.");
+    }
+    return numeric * sign;
   }
 
   async function adjustZoomPercentValue(direction, percent) {
     const track = await requireCamera();
     const range = zoomRange(track);
-    const numeric = Number(percent);
-
-    if (!Number.isFinite(numeric)) {
-      throw new Error("Invalid zoom percentage.");
-    }
+    const numeric = parsePercent(percent);
 
     const current = currentZoom(track);
     const amount =
-      (range.max - range.min) * clamp(numeric, 0, 100) / 100;
+      (range.max - range.min) * numeric / 100;
 
     return setZoomValue(
       current + (direction === "out" ? -amount : amount)

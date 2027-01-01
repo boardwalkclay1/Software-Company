@@ -134,7 +134,7 @@ export class GoCamera {
 
   /* CAMERA START */
 
-  async start() {
+  async start({ exactFacing = false } = {}) {
     if (!navigator.mediaDevices?.getUserMedia) {
       throw new Error(
         "Camera access requires HTTPS or localhost and a supported browser."
@@ -145,7 +145,7 @@ export class GoCamera {
 
     this.stream = await navigator.mediaDevices.getUserMedia({
       video: {
-        facingMode: { ideal: this.facingMode },
+        facingMode: { [exactFacing ? "exact" : "ideal"]: this.facingMode },
         width: { ideal: 1920 },
         height: { ideal: 1080 }
       },
@@ -210,6 +210,23 @@ export class GoCamera {
   }
 
   /* SWITCH CAMERA */
+
+  async setFacing(facing) {
+    if (!["user", "environment"].includes(facing)) throw new Error("Unknown camera facing.");
+    if (this.recording) throw new Error("Stop recording before switching cameras.");
+    if (this.stream && this.facingMode === facing &&
+        this.getVideoTrack()?.getSettings?.().facingMode === facing) {
+      return this.getCapabilities();
+    }
+    const previous = this.facingMode;
+    this.facingMode = facing;
+    try {
+      return await this.start({ exactFacing: true });
+    } catch (error) {
+      this.facingMode = previous;
+      throw error;
+    }
+  }
 
   async switchCamera() {
     if (this.recording) {

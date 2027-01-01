@@ -33,6 +33,11 @@ export function createPhotoActions({ editor, tools } = {}) {
       return true;
     },
 
+    adjustCropPercent: command => {
+      tools?.selectTool("crop");
+      return editor.adjustCropPercent(command.value);
+    },
+
     applyCrop: () => editor.applyCrop(),
     cancelCrop: () => editor.cancelCrop(),
     resetCrop: () => editor.resetCrop(),

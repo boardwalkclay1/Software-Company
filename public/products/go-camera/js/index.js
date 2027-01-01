@@ -75,6 +75,16 @@ const camera = new GoCamera(
 
 const gallery = new GoGallery($("galleryGrid"));
 const ghost = new GoGhostIcon($("menuToggleBtn"));
+const gallerySortSetting = $("gallerySortSetting");
+gallerySortSetting.value = gallery.sortBy;
+gallerySortSetting.addEventListener("change", () => {
+  try {
+    gallery.setSortBy(gallerySortSetting.value);
+  } catch (error) {
+    gallerySortSetting.value = gallery.sortBy;
+    report(error);
+  }
+});
 
 /* STATE */
 
@@ -501,8 +511,14 @@ const commandBook = createCommandBook(() => [...localizedCommands(getSettings().
     ...command,
     unavailable: command.action === "setCameraMode" && command.mode &&
       !["standard", "live-cinema", "portrait", "slow-motion"].includes(command.mode)
-  })), { scope: "camera" });
+  })), { scope: "camera", trigger: $("commandBookBtn") });
 registerActions({ openCommandBook: () => commandBook.open() }, "command-book");
+registerActions({
+  takeSelfie: async () => {
+    await dispatchAction({ action: "setFacing", facing: "user" }, context);
+    return dispatchAction({ action: "takePhoto" }, context);
+  }
+}, "selfie");
 $("photoshootSetupBtn").addEventListener("click", () => photoshoot.open());
 $("fullscreenBtn").addEventListener("click", () => toggleFullscreen().catch(report));
 $("panoramaBtn").addEventListener("click", () => {
