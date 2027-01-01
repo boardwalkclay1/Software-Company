@@ -7,19 +7,19 @@
 ========================================== */
 
 :root {
-  --bg: #09111c;
-  --panel: #152235;
-  --panel2: #1d3045;
-  --panel-hover: #243b51;
-  --accent: #c1fa50;
-  --accent-hover: #d6ff85;
+  --bg: #0b0b0d;
+  --panel: #1b1b1f;
+  --panel2: #27272c;
+  --panel-hover: #34343a;
+  --accent: #ff858b;
+  --accent-hover: #ffa4a8;
   --text: #f5f8ff;
   --muted: #aab9c9;
-  --border: #35475a;
+  --border: #55565a;
 
-  --header-bg: #101d2b;
-  --sidebar-bg: #101b2a;
-  --input-bg: #0b1725;
+  --header-bg: #161618;
+  --sidebar-bg: #151517;
+  --input-bg: #111113;
 
   --radius: 15px;
   --radius-sm: 8px;

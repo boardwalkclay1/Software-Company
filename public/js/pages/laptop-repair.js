@@ -28,28 +28,16 @@ const laptopPrices = {
 };
 
 // IMAGES
-const imgPath = "public/assets/img/laptop/";
+const imgPath = "/assets/img/laptop/";
 
 const images = {
   screen: {
-    symptom: imgPath + "broken-screen.jpg",
-    result: imgPath + "fixed-screen.jpg"
+    symptom: imgPath + "broke-top.jpg",
+    result: imgPath + "fix-top.jpg"
   },
   battery: {
-    symptom: imgPath + "dead-battery.jpg",
-    result: imgPath + "full-battery.jpg"
-  },
-  keyboard: {
-    symptom: imgPath + "broken-keyboard.jpg",
-    result: imgPath + "fixed-keyboard.jpg"
-  },
-  water: {
-    symptom: imgPath + "water-damage.jpg",
-    result: imgPath + "water-fixed.jpg"
-  },
-  diagnostic: {
-    symptom: imgPath + "slow-laptop.jpg",
-    result: imgPath + "optimized-laptop.jpg"
+    symptom: imgPath + "dead-top.jpg",
+    result: imgPath + "full-top.jpg"
   }
 };
 
@@ -136,14 +124,17 @@ const results = document.getElementById("results");
 
 const totalPrice = document.getElementById("totalPrice");
 const depositPrice = document.getElementById("depositPrice");
-const formLink = document.getElementById("formLink");
 
 // MAIN LOGIC
 function updatePage() {
   const brand = laptopBrand.value;
   const type = repairType.value;
 
-  if (!brand || !type) return;
+  if (!brand || !type) {
+    explainBox.classList.add("hidden");
+    priceBox.classList.add("hidden");
+    return;
+  }
 
   explainBox.classList.remove("hidden");
 
@@ -151,8 +142,11 @@ function updatePage() {
     type.charAt(0).toUpperCase() + type.slice(1) + " Repair";
 
   // Images
-  symptomImg.src = images[type].symptom;
-  resultImg.src = images[type].result;
+  symptomImg.parentElement.hidden = !images[type];
+  if (images[type]) {
+    symptomImg.src = images[type].symptom;
+    resultImg.src = images[type].result;
+  }
 
   // Symptoms
   symptoms.innerHTML = "";
@@ -171,9 +165,6 @@ function updatePage() {
 
   totalPrice.textContent = `$${price}`;
   depositPrice.textContent = `$${price / 2}`;
-
-  // Link to form
-  formLink.href = `/laptop-repair-form.html?brand=${brand}&type=${type}&price=${price}`;
 
   priceBox.classList.remove("hidden");
 }

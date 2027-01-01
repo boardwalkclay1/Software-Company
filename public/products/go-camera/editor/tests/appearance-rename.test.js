@@ -15,10 +15,11 @@ test("custom colors and device fonts apply safely with fallbacks", () => {
     textColor: "#000000", accentColor: "bad", fontFamily: "Georgia"
   }, root);
   assert.equal(properties["--go-bg"], "#123456");
-  assert.equal(properties["--go-accent"], "#ffba25");
+  assert.equal(properties["--go-accent"], "#ff858b");
   assert.equal(properties["--go-font"], "Georgia");
   applyAppearance({ theme: "dark", fontFamily: "Arial; color:red" }, root);
   assert.equal(properties["--go-font"], "system-ui");
+  assert.equal(properties["--go-accent"], "#ff858b");
   assert.equal(root.dataset.goTheme, "dark");
 });
 

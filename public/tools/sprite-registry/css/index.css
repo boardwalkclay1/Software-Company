@@ -4,15 +4,15 @@
 ===================================================== */
 
 :root {
-  --bg: #0b111b;
-  --panel: #172235;
-  --panel-dark: #111b2a;
-  --panel-hover: #22334a;
-  --border: #35465c;
+  --bg: #0a0a0c;
+  --panel: #1b1b1f;
+  --panel-dark: #121214;
+  --panel-hover: #34343a;
+  --border: #55565a;
   --text: #f4f7fb;
   --muted: #aab9cb;
-  --yellow: #ffd447;
-  --orange: #ff9d27;
+  --yellow: #ff858b;
+  --orange: #d65b64;
   --green: #34d399;
   --red: #ff7272;
   --radius: 14px;

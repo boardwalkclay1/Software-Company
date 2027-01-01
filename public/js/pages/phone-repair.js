@@ -78,14 +78,17 @@ const results = document.getElementById("results");
 
 const totalPrice = document.getElementById("totalPrice");
 const depositPrice = document.getElementById("depositPrice");
-const formLink = document.getElementById("formLink");
 
 // MAIN LOGIC
 function updatePage() {
   const model = phoneModel.value;
   const type = repairType.value;
 
-  if (!model || !type) return;
+  if (!model || !type) {
+    explainBox.classList.add("hidden");
+    priceBox.classList.add("hidden");
+    return;
+  }
 
   // Show explanation
   explainBox.classList.remove("hidden");
@@ -114,9 +117,6 @@ function updatePage() {
 
   totalPrice.textContent = `$${price}`;
   depositPrice.textContent = `$${price / 2}`;
-
-  // Link to form
-  formLink.href = `/repair-form.html?model=${model}&type=${type}&price=${price}`;
 
   priceBox.classList.remove("hidden");
 }

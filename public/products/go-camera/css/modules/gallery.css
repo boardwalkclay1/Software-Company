@@ -45,7 +45,7 @@
   color: var(--gallery-text);
 
   scrollbar-width: thin;
-  scrollbar-color: #555 transparent;
+  scrollbar-color: var(--gt-scroll-thumb) var(--gt-scroll-track);
 }
 
 #galleryPanel.gallery-panel.hidden {
@@ -137,7 +137,7 @@
   font-weight: 800;
 }
 .go-gallery-tab.active {
-  box-shadow: 0 0 0 2px #63bfff, 0 0 18px #42a5ff80;
+  box-shadow: 0 0 0 2px var(--gallery-accent), 0 0 18px #d65b6480;
 }
 @media (prefers-reduced-motion: reduce) {
   #galleryPanel .gallery-item, #galleryPanel .go-gallery-tab {
@@ -337,12 +337,12 @@
 }
 
 .gallery-item.selected {
-  border-color: #63bfff;
-  background: #10253b;
+  border-color: var(--gallery-accent);
+  background: #302326;
 
   box-shadow:
-    0 0 0 2px #63bfff,
-    0 0 22px rgba(66, 165, 255, 0.5);
+    0 0 0 2px var(--gallery-accent),
+    0 0 22px rgba(214, 91, 100, 0.5);
 }
 
 .gallery-item.selected .gallery-preview,

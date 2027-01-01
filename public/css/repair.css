@@ -1,0 +1,44 @@
+body {
+  margin: 0;
+  background: #0a0a0c;
+  color: #f2f2f2;
+  font: 16px/1.6 system-ui, sans-serif;
+}
+
+.repair-wrapper {
+  width: min(900px, calc(100% - 32px));
+  margin: 32px auto;
+}
+
+.block, #explainBox, #priceBox {
+  margin: 16px 0;
+  padding: 20px;
+  border: 1px solid #55565a;
+  border-radius: 14px;
+  background: #1b1b1f;
+}
+
+label { display: block; margin-bottom: 8px; }
+select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px;
+  color: #f2f2f2;
+  background: #101012;
+  border: 1px solid #aaa;
+  border-radius: 8px;
+  font: inherit;
+}
+.btn {
+  display: inline-block;
+  padding: 12px 18px;
+  border-radius: 8px;
+  background: #ff858b;
+  color: #111;
+  font-weight: 700;
+  text-decoration: none;
+}
+:focus-visible { outline: 3px solid #ff858b; outline-offset: 3px; }
+.img-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.img-row img { max-width: min(100%, 300px); height: auto; }
+.hidden, [hidden] { display: none; }

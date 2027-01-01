@@ -1,0 +1,30 @@
+:root {
+  --gt-scroll-thumb: var(--go-accent, #df626a);
+  --gt-scroll-track: var(--go-surface, #171717);
+}
+
+* {
+  scrollbar-color: var(--gt-scroll-thumb) var(--gt-scroll-track);
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--gt-scroll-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--gt-scroll-thumb);
+  border: 2px solid var(--gt-scroll-track);
+  border-radius: 999px;
+}
+
+@media (forced-colors: active) {
+  * {
+    scrollbar-color: auto;
+  }
+}
