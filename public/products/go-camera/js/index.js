@@ -22,6 +22,7 @@ import { GoRecorder } from "./modules/recorder.js";
 import { GoBurst } from "./modules/burst.js";
 import { GoVoice } from "./modules/voice.js";
 import { createCommandBook } from "./modules/command-book.js";
+import { initializeAppearance } from "./modules/appearance.js";
 import { createPhotoshoot } from "./modules/photoshoot.js";
 import { createQuickEditor } from "./modules/quick-edit.js";
 import { createPanorama } from "./modules/panorama.js";
@@ -65,6 +66,7 @@ import {
 /* DOM */
 
 const $ = id => document.getElementById(id);
+initializeAppearance();
 
 const app = $("goCameraApp");
 
@@ -936,17 +938,60 @@ $("addCategoryBtn")?.addEventListener(
 
 /* COMMAND SETTINGS */
 
+function renderCommandSettings() {
+  const editor = $("commandEditor");
+  editor.replaceChildren();
+  const groups = new Map();
+  for (const command of commands) {
+    const category = command.module || "other";
+    if (!groups.has(category)) {
+      const group = document.createElement("details");
+      const title = document.createElement("summary");
+      title.textContent = category.replace(/[-_]/g, " ");
+      group.append(title);
+      groups.set(category, group);
+      editor.append(group);
+    }
+    const label = document.createElement("label");
+    label.className = "command-setting";
+    const title = document.createElement("span");
+    title.textContent = command.id.replace(/[-_]/g, " ");
+    const enabled = document.createElement("input");
+    enabled.type = "checkbox";
+    enabled.checked = command.enabled !== false;
+    enabled.setAttribute("aria-label", `Enable ${command.id}`);
+    enabled.addEventListener("change", () => { command.enabled = enabled.checked; });
+    const phrases = document.createElement("input");
+    phrases.type = "text";
+    phrases.value = command.phrases.join("; ");
+    phrases.setAttribute("aria-label", `Phrases for ${command.id}`);
+    phrases.addEventListener("input", () => {
+      command.phrases = phrases.value.split(";").map(value => value.trim()).filter(Boolean);
+    });
+    label.append(title, enabled, phrases);
+    groups.get(category).append(label);
+  }
+}
+
+renderCommandSettings();
+
 $("saveCommandsBtn")?.addEventListener(
   "click",
   () => {
     try {
+      if (commands.some(command => command.enabled !== false && !command.phrases.length)) {
+        throw new Error("Every enabled command needs at least one phrase.");
+      }
       commands = saveCommands(commands);
 
       voice.setCommands(commands);
+      renderCommandSettings();
+      $("commandSettingsStatus").textContent = "Commands saved.";
 
       message("Commands saved");
 
     } catch (error) {
+      $("commandSettingsStatus").textContent = error.message;
       report(error);
     }
   }
@@ -959,10 +1004,13 @@ $("resetCommandsBtn")?.addEventListener(
       commands = resetCommands();
 
       voice.setCommands(commands);
+      renderCommandSettings();
+      $("commandSettingsStatus").textContent = "Default commands restored.";
 
       message("Commands reset");
 
     } catch (error) {
+      $("commandSettingsStatus").textContent = error.message;
       report(error);
     }
   }

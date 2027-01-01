@@ -28,6 +28,7 @@
   <!-- SPLASH SCREEN CSS -->
   <link rel="stylesheet" href="./css/modules/splash.css">
   <link rel="stylesheet" href="./css/modules/command-book.css">
+  <link rel="stylesheet" href="./css/modules/appearance.css">
 </head>
 
 <body>
@@ -326,6 +327,30 @@
         </select>
       </label>
 
+      <h3>Appearance</h3>
+      <label class="setting-line">
+        <span>Theme</span>
+        <select id="appearanceTheme">
+          <option value="dark">Go Time black &amp; silver</option>
+          <option value="light">Light silver</option>
+          <option value="custom">Custom colors</option>
+        </select>
+      </label>
+      <label class="setting-line"><span>Background</span><input id="appearanceBackground" type="color"></label>
+      <label class="setting-line"><span>Surface</span><input id="appearanceSurface" type="color"></label>
+      <label class="setting-line"><span>Text</span><input id="appearanceText" type="color"></label>
+      <label class="setting-line"><span>Accent</span><input id="appearanceAccent" type="color"></label>
+      <label class="setting-line">
+        <span>Font family</span>
+        <input id="appearanceFont" type="text" list="appearanceFonts" maxlength="100" placeholder="Installed font name">
+      </label>
+      <datalist id="appearanceFonts">
+        <option value="system-ui"><option value="Arial"><option value="Georgia">
+        <option value="Verdana"><option value="Tahoma"><option value="Trebuchet MS">
+      </datalist>
+      <p class="settings-note">Custom colors apply when you select Custom colors. Font availability depends on your device.</p>
+      <p id="appearanceStatus" role="status" aria-live="polite"></p>
+
       <label class="setting-line">
         <span>Category</span>
         <select id="categorySetting"></select>
@@ -357,13 +382,17 @@
 
       <p class="settings-note">
         Edit spoken phrases, enable or disable commands,
-        and save your own defaults.
+        and save your changes. Separate alternatives with a semicolon.
       </p>
 
+      <details>
+      <summary>Customize commands</summary>
       <div
         id="commandEditor"
         class="command-editor"
       ></div>
+      </details>
+      <p id="commandSettingsStatus" role="status" aria-live="polite"></p>
 
       <div class="setting-actions">
         <button

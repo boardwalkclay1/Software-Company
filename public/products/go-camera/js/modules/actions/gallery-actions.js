@@ -371,6 +371,22 @@ export function createGalleryActions(context = {}) {
       return openItem(viewTarget(commandNumber(command), "photo"));
     },
 
+    async renamePhoto(command = {}) {
+      await ensureItems();
+      let item;
+      if (command.index != null) {
+        item = viewTarget(command.index, "photo");
+      } else if (gallery.viewerItemId != null) {
+        item = gallery.items.find(entry => entry.id === gallery.viewerItemId);
+      } else {
+        const items = gallery.getSelectedItems();
+        if (items.length !== 1) throw new Error("Open or select exactly one photo to rename.");
+        [item] = items;
+      }
+      if (!item || item.type !== "photo") throw new Error("Open or select a photo to rename.");
+      return gallery.renamePhoto(item.id, command.name);
+    },
+
     async viewVideo(command = {}) {
       await ensureItems();
       return openItem(viewTarget(commandNumber(command), "video"));

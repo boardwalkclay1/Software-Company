@@ -1180,6 +1180,78 @@ export class GoGallery {
     );
   }
 
+  async renamePhoto(id, name) {
+    const value = String(name ?? "").trim();
+    if (!value || value.length > 200 || /[\/\\\x00-\x1f]/.test(value)) {
+      throw new Error("Enter a photo name of 1–200 characters without slashes or control characters.");
+    }
+    const item = await goStorage.get(id);
+    if (!item || item.type !== "photo") throw new Error("Photo not found.");
+    const extension = /\.[a-z0-9]{1,10}$/i.exec(item.name || "")?.[0] || "";
+    const filename = /\.[a-z0-9]{1,10}$/i.test(value) ? value : value + extension;
+    if (filename.length > 200) throw new Error("Photo name is too long.");
+    const updated = await goStorage.update(id, { name: filename });
+    await this.load();
+    if (this.viewerItemId === id) {
+      const title = this.viewer?.querySelector(".go-media-name");
+      const image = this.viewer?.querySelector("img.go-media-full");
+      if (title) title.textContent = updated.name;
+      if (image) image.alt = updated.name;
+    }
+    this.setStatus(`Renamed photo: ${updated.name}`);
+    return updated;
+  }
+
+  showRenamePhoto(item) {
+    const dialog = document.createElement("dialog");
+    dialog.className = "command-book rename-photo";
+    const form = document.createElement("form");
+    const title = document.createElement("h2");
+    title.textContent = "Rename photo";
+    const label = document.createElement("label");
+    label.textContent = "Photo name";
+    const input = document.createElement("input");
+    input.type = "text";
+    input.required = true;
+    input.maxLength = 200;
+    input.value = item.name || "";
+    label.append(input);
+    const status = document.createElement("p");
+    status.setAttribute("role", "status");
+    const buttons = document.createElement("div");
+    buttons.className = "photoshoot-buttons";
+    const save = document.createElement("button");
+    save.type = "submit";
+    save.textContent = "Save name";
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.textContent = "Cancel";
+    cancel.addEventListener("click", () => dialog.close());
+    buttons.append(save, cancel);
+    form.append(title, label, status, buttons);
+    dialog.append(form);
+    document.body.append(dialog);
+    dialog.addEventListener("close", () => dialog.remove(), { once: true });
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      save.disabled = true;
+      cancel.disabled = true;
+      try {
+        const updated = await this.renamePhoto(item.id, input.value);
+        item.name = updated.name;
+        dialog.close();
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        save.disabled = false;
+        cancel.disabled = false;
+      }
+    });
+    dialog.showModal();
+    input.focus();
+    input.select();
+  }
+
   /* FULL-SCREEN VIEWER */
 
   async openItem(id) {
@@ -1210,6 +1282,10 @@ export class GoGallery {
 
     media.src = this.viewerURL;
     media.className = "go-media-full";
+    if (item.type === "photo") media.alt = item.name || "Photo";
+    const name = document.createElement("p");
+    name.className = "go-media-name";
+    name.textContent = item.name || "Untitled";
 
     if (
       item.type === "video" ||
@@ -1251,7 +1327,12 @@ export class GoGallery {
     const download = this.createButton(
       "Download",
       "go-gallery-action",
-      () => this.downloadItem(item)
+      () => goStorage.get(item.id)
+        .then(current => {
+          if (!current) throw new Error("Media not found.");
+          return this.downloadItem(current);
+        })
+        .catch(error => this.report(error))
     );
 
     const remove = this.createButton(
@@ -1263,6 +1344,11 @@ export class GoGallery {
     actions.append(favorite, download);
 
     if (item.type === "photo") {
+      actions.append(this.createButton(
+        "Rename",
+        "go-gallery-action",
+        () => this.showRenamePhoto(item)
+      ));
       actions.append(this.createButton(
         "Quick Edit",
         "go-gallery-action",
@@ -1286,7 +1372,7 @@ export class GoGallery {
 
     actions.append(remove);
 
-    viewer.append(close, media, actions);
+    viewer.append(close, name, media, actions);
     document.body.append(viewer);
 
     this.viewer = viewer;

@@ -23,6 +23,7 @@ import {
   syncSettingsControls,
   renderSettingsHelp
 } from "./settings.js";
+import { getCategories } from "./categories.js";
 
 /* DOM HELPERS */
 
@@ -285,6 +286,15 @@ export function createMenu({
     });
   }
 
+  function refreshCategories() {
+    const select = elements.categorySetting;
+    if (!select) return;
+    const categories = getCategories();
+    select.replaceChildren(...categories.map(category => new Option(category, category)));
+    const saved = getSettings().metadata.category;
+    select.value = categories.includes(saved) ? saved : "Uncategorized";
+  }
+
   /* TOUCH EVENT WIRING */
 
   listen(
@@ -351,6 +361,7 @@ export function createMenu({
 
   /* INITIALIZATION */
 
+  refreshCategories();
   syncSettingsControls();
 
   if (elements.settingsPanel) {
@@ -376,6 +387,7 @@ export function createMenu({
     refresh() {
       if (destroyed) return;
 
+      refreshCategories();
       syncSettingsControls();
       configureZoomSlider();
     },

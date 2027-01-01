@@ -11,6 +11,8 @@
     { "id": "quick-undo", "action": "quickUndo", "phrases": ["quick undo"] },
     { "id": "quick-save", "action": "quickSave", "phrases": ["save quick edit", "save edited copy"] },
     { "id": "quick-close", "action": "quickClose", "phrases": ["close quick edit"] },
+    { "id": "rename-photo", "action": "renamePhoto", "phrases": ["rename photo to {name}", "rename picture to {name}", "rename this photo to {name}"] },
+    { "id": "rename-numbered-photo", "action": "renamePhoto", "phrases": ["rename photo {index} to {name}", "rename picture {index} to {name}"] },
     {
       "id": "view-number",
       "action": "openMediaByNumber",

@@ -1,0 +1,185 @@
+:root {
+  color-scheme: dark;
+  --go-bg: #08090b;
+  --go-surface: #202226;
+  --go-text: #f2f2f2;
+  --go-accent: #ffba25;
+  --go-font: system-ui;
+  --bg: var(--go-bg);
+  --panel: var(--go-surface);
+  --panel-light: var(--go-surface);
+  --text: var(--go-text);
+  --accent: var(--go-accent);
+  --glass: var(--go-surface);
+  --glass-border: #8d9299;
+  --font-family: var(--go-font), sans-serif;
+}
+
+:root[data-go-theme="light"] { color-scheme: light; }
+
+body, button, input, select, textarea {
+  font-family: var(--go-font), sans-serif;
+}
+
+.settings-panel {
+  --settings-bg: var(--go-bg);
+  --settings-surface: var(--go-surface);
+  --settings-surface-hover: var(--go-surface);
+  --settings-border: #8d9299;
+  --settings-blue: var(--go-accent);
+  --settings-yellow: var(--go-accent);
+  --settings-text: var(--go-text);
+  --settings-muted: var(--go-text);
+  background: var(--go-bg);
+  color: var(--go-text);
+}
+
+#galleryPanel.gallery-panel {
+  --gallery-bg: var(--go-bg);
+  --gallery-panel: var(--go-surface);
+  --gallery-panel-hover: var(--go-surface);
+  --gallery-border: #8d9299;
+  --gallery-accent: var(--go-accent);
+  --gallery-text: var(--go-text);
+  --gallery-muted: var(--go-text);
+}
+
+.studio-app {
+  --background: var(--go-bg);
+  --surface: var(--go-surface);
+  --surface-deep: var(--go-bg);
+  --text: var(--go-text);
+  --muted: var(--go-text);
+  --blue: var(--go-accent);
+  --yellow: var(--go-accent);
+  --border: #8d9299;
+  background: var(--go-bg);
+  color: var(--go-text);
+}
+
+.studio-toolbar, .studio-properties {
+  background: var(--go-surface);
+  color: var(--go-text);
+}
+.studio-properties .field {
+  border-color: #8d9299;
+  background: var(--go-surface);
+  color: var(--go-text);
+}
+.studio-app .editor-viewport .empty-state,
+.studio-app .editor-viewport .empty-state h1,
+.studio-app .editor-viewport .empty-state p {
+  color: #f2f2f2;
+}
+.go-media-viewer, .go-media-actions {
+  background: var(--go-bg);
+  color: var(--go-text);
+}
+
+.app :is(select, input:not([type="checkbox"]):not([type="range"]):not([type="color"]), textarea),
+.studio-app :is(select, input:not([type="range"]):not([type="color"]), textarea),
+dialog :is(select, input:not([type="range"]):not([type="color"]), textarea),
+.go-media-viewer :is(input, select, textarea) {
+  min-width: 0;
+  border: 1px solid #969ba1;
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: var(--go-surface);
+  color: var(--go-text);
+}
+
+:is(select, input, textarea)::placeholder { color: var(--go-text); opacity: 0.7; }
+select option { background: var(--go-surface); color: var(--go-text); }
+input[type="color"] {
+  width: 52px;
+  height: 40px;
+  padding: 3px;
+  border: 1px solid #969ba1;
+  border-radius: 10px;
+  background: var(--go-surface);
+}
+
+.settings-panel .text-button,
+.go-gallery-action,
+.go-gallery-tab,
+.quick-editor-controls button,
+.command-book button,
+.studio-app button:not(.capture-button) {
+  border: 1px solid #8d9299;
+  border-radius: 999px;
+  background: var(--go-surface);
+  color: var(--go-text);
+}
+
+:is(.settings-panel, .gallery-panel, .studio-app, dialog) :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--go-accent);
+  outline-offset: 3px;
+}
+
+.go-gallery-tab.active,
+.studio-app button[aria-pressed="true"] {
+  border-color: var(--go-accent);
+  box-shadow: 0 0 0 2px var(--go-accent);
+  background: var(--go-surface);
+  color: var(--go-text);
+}
+
+dialog.command-book, dialog.quick-editor {
+  border: 1px solid #aeb3ba;
+  background: var(--go-bg);
+  color: var(--go-text);
+}
+dialog.command-book .command-book-words select,
+dialog.command-book .command-book-words button,
+dialog.command-book input,
+dialog.command-book > select,
+dialog.photoshoot-setup select {
+  border-color: #969ba1;
+  background: var(--go-surface);
+  color: var(--go-text);
+}
+.settings-panel .command-editor {
+  background: var(--go-surface);
+  color: var(--go-text);
+}
+dialog.command-book :is(h3, summary) { color: var(--go-accent); }
+dialog.command-book .command-book-results details {
+  border-color: #8d9299;
+  background: var(--go-surface);
+}
+
+dialog.panorama-setup {
+  width: min(700px, calc(100vw - 24px));
+  max-height: 90dvh;
+  padding: clamp(16px, 4vw, 26px);
+  border: 1px solid #b5bbc2;
+  border-top: 4px solid var(--go-accent);
+  border-radius: 20px;
+  box-shadow: 0 20px 70px #000a;
+}
+.panorama-setup h2 { letter-spacing: 0.08em; text-transform: uppercase; }
+.panorama-setup video {
+  border: 1px solid #8d9299;
+  border-radius: 14px;
+  aspect-ratio: 16 / 9;
+}
+.panorama-setup [role="status"] {
+  padding: 12px;
+  border-left: 3px solid #dc3545;
+  border-radius: 8px;
+  background: var(--go-surface);
+}
+.panorama-setup .photoshoot-buttons button { flex: 1 1 140px; min-height: 44px; }
+.rename-photo label { display: grid; gap: 8px; }
+.rename-photo .photoshoot-buttons { margin-top: 16px; }
+.go-media-name { margin: 0; color: var(--go-text); overflow-wrap: anywhere; }
+.settings-panel summary { cursor: pointer; color: var(--go-accent); padding: 10px 0; }
+.command-setting {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) auto minmax(130px, 2fr);
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  text-transform: capitalize;
+}
+.settings-panel .command-setting input[type="text"] { max-width: none; width: 100%; }
