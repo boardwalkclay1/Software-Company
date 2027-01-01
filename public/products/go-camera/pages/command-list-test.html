@@ -1,10 +1,8 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>Go Camera | Command Directory</title>
 
@@ -28,11 +26,7 @@
     header {
       padding: 30px 20px;
       text-align: center;
-      background: linear-gradient(
-        135deg,
-        #101b34,
-        #080b12
-      );
+      background: linear-gradient(135deg, #101b34, #080b12);
       border-bottom: 1px solid #26324c;
     }
 
@@ -54,8 +48,7 @@
 
     .command-summary {
       display: grid;
-      grid-template-columns:
-        repeat(auto-fit, minmax(130px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
       gap: 12px;
       margin-bottom: 24px;
     }
@@ -162,8 +155,7 @@
 
     .command-grid {
       display: grid;
-      grid-template-columns:
-        repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 12px;
     }
 
@@ -225,6 +217,12 @@
       padding: 12px 0;
     }
 
+    .loading-message {
+      text-align: center;
+      color: #aab7cf;
+      padding: 40px 20px;
+    }
+
     footer {
       text-align: center;
       padding: 25px;
@@ -252,14 +250,14 @@
 
   <header>
     <h1>🎙️ Go Camera Command Directory</h1>
-    <p>
-      Browse every voice command by category
-    </p>
+    <p>Browse every voice command by category</p>
   </header>
 
   <main>
     <div id="command-list">
-      Loading command JSON files...
+      <p class="loading-message">
+        Loading command JSON files...
+      </p>
     </div>
   </main>
 
@@ -270,37 +268,57 @@
   <script type="module">
     import {
       createCommandList
-    } from "./js/modules/commands/command-list.js";
+    } from "./js/modules/command-list.js";
 
-    const container = document.getElementById(
-      "command-list"
-    );
+    const container = document.getElementById("command-list");
 
-    try {
-      const directory = await createCommandList({
-        container,
-        basePath: "/products/go-camera/js/modules/command-list.js"
-      });
+    async function initializeCommandDirectory() {
+      try {
+        const directory = await createCommandList({
+          container: container,
+          basePath: "/products/go-camera/data/commands/",
+          files: [
+            "camera.json",
+            "categories.json",
+            "gallery.json",
+            "ghost-icon.json",
+            "manifest.json",
+            "navigation.json",
+            "photos.json",
+            "recording.json",
+            "settings.json",
+            "videos.json",
+            "voice-notes.json"
+          ]
+        });
 
-      window.goCommandList = directory;
+        window.goCommandList = directory;
 
-      console.log(
-        "[Go Camera] Command directory loaded",
-        directory.getStats()
-      );
+        console.log(
+          "[Go Camera] Command directory loaded:",
+          directory.getStats()
+        );
 
-      directory.printToConsole();
+        directory.printToConsole();
 
-    } catch (error) {
-      console.error(
-        "[Go Camera] Command directory failed:",
-        error
-      );
+      } catch (error) {
+        console.error(
+          "[Go Camera] Command directory failed:",
+          error
+        );
 
-      container.textContent =
-        "Unable to load command directory: " +
-        error.message;
+        container.replaceChildren();
+
+        const message = document.createElement("p");
+        message.className = "command-error";
+        message.textContent =
+          "Unable to load command directory: " + error.message;
+
+        container.appendChild(message);
+      }
     }
+
+    initializeCommandDirectory();
   </script>
 
 </body>
