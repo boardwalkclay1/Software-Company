@@ -42,3 +42,16 @@
 .photoshoot-setup input { width: 85px; }
 .photoshoot-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 .photoshoot-buttons button { float: none; padding: 10px; }
+.quick-editor {
+  width: min(760px, calc(100vw - 24px));
+  max-height: 95dvh;
+  border: 1px solid #ffba25;
+  border-radius: 12px;
+  background: #101c30;
+  color: #fff;
+}
+.quick-editor::backdrop { background: #000c; }
+.quick-editor canvas { display: block; max-width: 100%; max-height: 55dvh; margin: auto; }
+.quick-editor-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.quick-editor-controls button, .quick-editor-controls select { padding: 9px; }
+.panorama-setup video { display: block; width: 100%; max-height: 35dvh; object-fit: contain; background: #000; }

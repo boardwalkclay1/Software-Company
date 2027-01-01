@@ -15,6 +15,7 @@
 import { matchCommand } from "./commands.js";
 import { parseVoiceCommand } from "./voiceparcer.js";
 import { updateSettings } from "./settings.js";
+import { matchLocalizedCommand } from "./languages.js";
 
 export class GoVoice {
   constructor(options = {}) {
@@ -273,7 +274,7 @@ export class GoVoice {
        * Fall back to the existing voice parser.
        */
 
-      command = matchCommand(
+      command = matchLocalizedCommand(transcript, this.language, "camera") || matchCommand(
         transcript,
         this.commands
       );
@@ -474,6 +475,9 @@ export class GoVoice {
 
     if (this.recognition) {
       this.recognition.lang = this.language;
+      if (this.enabled) {
+        this.recognition.abort();
+      }
     }
   }
 

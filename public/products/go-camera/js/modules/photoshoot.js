@@ -10,7 +10,7 @@ export function createPhotoshoot({ ensureCamera, camera, recorder, saveCapture, 
     const raw = localStorage.getItem(KEY);
     const saved = raw ? JSON.parse(raw) : null;
     if (saved && Array.isArray(saved.steps) && saved.steps.length === 5 &&
-        saved.steps.every(step => step === "photo" || step === "video") &&
+        saved.steps.every(step => ["photo", "video", "slow-video"].includes(step)) &&
         Number.isFinite(saved.interval) && saved.interval >= 0 && saved.interval <= 60 &&
         Number.isFinite(saved.duration) && saved.duration >= 1 && saved.duration <= 60) plan = saved;
   } catch (error) {
@@ -33,7 +33,7 @@ export function createPhotoshoot({ ensureCamera, camera, recorder, saveCapture, 
     label.textContent = `Step ${i + 1} `;
     const select = document.createElement("select");
     select.name = `step${i + 1}`;
-    select.innerHTML = '<option value="photo">Photo</option><option value="video">Video</option>';
+    select.innerHTML = '<option value="photo">Photo</option><option value="video">Video</option><option value="slow-video">Slow-motion video</option>';
     label.append(select);
     steps.append(label);
   }
@@ -82,10 +82,24 @@ export function createPhotoshoot({ ensureCamera, camera, recorder, saveCapture, 
         if (current.steps[i] === "photo") {
           await saveCapture(await camera.takePhoto(), "photo");
         } else {
-          await recorder.start();
-          if (!cancelled) await wait(current.duration * 1000);
-          if (recorder.isRecording()) await recorder.stop();
-          else if (!cancelled) throw new Error("Photoshoot recording was stopped early.");
+          const previousMode = camera.creativeMode || "standard";
+          const slow = current.steps[i] === "slow-video";
+          const desiredMode = slow ? "slow-motion" : previousMode === "slow-motion" ? "standard" : previousMode;
+          try {
+            if (desiredMode !== previousMode) {
+              if (previousMode === "portrait") await camera.setCreativeMode("standard");
+              await camera.setCreativeMode(desiredMode);
+            }
+            await recorder.start();
+            if (!cancelled) await wait(current.duration * 1000);
+            if (recorder.isRecording()) await recorder.stop();
+            else if (!cancelled) throw new Error("Photoshoot recording was stopped early.");
+          } finally {
+            if (desiredMode !== previousMode && camera.creativeMode !== previousMode) {
+              if (previousMode === "portrait") await camera.setCreativeMode("standard");
+              await camera.setCreativeMode(previousMode);
+            }
+          }
         }
         if (i < 4 && !cancelled) await wait(current.interval * 1000);
       }
@@ -121,13 +135,14 @@ export function createPhotoshoot({ ensureCamera, camera, recorder, saveCapture, 
       wake?.();
     },
     setStep(number, type) {
-      if (!Number.isInteger(number) || number < 1 || number > 5 || !["photo", "video"].includes(type)) {
-        throw new Error("Choose a photoshoot step from 1 to 5 and photo or video.");
+      const stepType = ["slow motion", "slow motion video", "slow video"].includes(type) ? "slow-video" : type;
+      if (!Number.isInteger(number) || number < 1 || number > 5 || !["photo", "video", "slow-video"].includes(stepType)) {
+        throw new Error("Choose a photoshoot step from 1 to 5 and photo, video or slow motion video.");
       }
       const steps = [...plan.steps];
-      steps[number - 1] = type;
+      steps[number - 1] = stepType;
       persist({ ...plan, steps });
-      message(`Photoshoot step ${number}: ${type}`);
+      message(`Photoshoot step ${number}: ${stepType}`);
     },
     setTiming(field, number) {
       const minimum = field === "duration" ? 1 : 0;

@@ -37,7 +37,7 @@ function normalize(text) {
   return String(text || "")
     .toLowerCase()
     .replace(/[-–—]/g, " ")
-    .replace(/[^\w\s{},]/g, " ")
+    .replace(/[^\p{L}\p{N}_\s{},]/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -403,11 +403,7 @@ function buildPhrasePattern(phrase) {
     const name = match[1].toLowerCase();
     tokens.push(name);
 
-    if (name === "numbers") {
-      pattern += "(.+?)";
-    } else {
-      pattern += "([a-z0-9]+)";
-    }
+    pattern += "(.+?)";
 
     lastIndex = match.index + match[0].length;
   }

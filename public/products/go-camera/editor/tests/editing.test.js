@@ -38,6 +38,7 @@ test("camera voice views numbered media and plays video", async () => {
   assert.equal(matchCommand("set photoshoot step two to video").type, "video");
   assert.equal(matchCommand("set photoshoot interval to twenty one seconds").number, 21);
   assert.equal(matchCommand("set photoshoot video duration to five seconds").number, 5);
+  assert.equal(matchCommand("quick filter black and white").filter, "black and white");
 });
 
 test("splitting, deleting and trimming clips keeps source ranges", () => {
@@ -54,6 +55,6 @@ test("splitting, deleting and trimming clips keeps source ranges", () => {
 test("unsupported camera modes do not pretend to apply an effect", async () => {
   const actions = createCameraActions({ camera: { recording: false } });
   assert.equal(await actions.setCameraMode({ mode: "standard" }), "standard");
-  await assert.rejects(actions.setCameraMode({ mode: "portrait" }), /not implemented/i);
-  await assert.rejects(actions.setCameraMode({ mode: "slow-motion" }), /not implemented/i);
+  await assert.rejects(actions.setCameraMode({ mode: "portrait" }), /unavailable/i);
+  await assert.rejects(actions.setCameraMode({ mode: "slow-motion" }), /unavailable/i);
 });

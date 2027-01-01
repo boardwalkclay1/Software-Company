@@ -25,6 +25,111 @@ export class GoCamera {
     this.recordingStarted = 0;
     this.recordingTimerId = null;
     this.onTimer = null;
+    this.creativeMode = "standard";
+    this.processedTrack = null;
+    this.processFrame = null;
+    this.beforeSlowConstraints = null;
+    this.processInterrupted = false;
+  }
+
+  async setCreativeMode(mode) {
+    if (this.recording) throw new Error("Stop recording before changing camera modes.");
+    if (!["standard", "live-cinema", "portrait", "slow-motion"].includes(mode)) throw new Error(`${mode} mode is not implemented yet.`);
+    if ((mode === "slow-motion" && this.creativeMode === "portrait") ||
+        (mode === "portrait" && this.creativeMode === "slow-motion")) {
+      throw new Error("Switch to standard mode before changing between portrait and slow motion.");
+    }
+    if (mode === "live-cinema") {
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
+      if (!context || !("filter" in context) || !canvas.captureStream) {
+        throw new Error("Cinematic capture is not supported by this browser.");
+      }
+    }
+    if (mode === "portrait") {
+      const track = this.getVideoTrack();
+      const supported = track?.getCapabilities?.().backgroundBlur;
+      if (!track?.applyConstraints || !(supported === true || (Array.isArray(supported) && supported.includes(true)))) {
+        throw new Error("Portrait background blur is not supported by this camera and browser.");
+      }
+      await track.applyConstraints({ advanced: [{ backgroundBlur: true }] });
+      if (track.getSettings?.().backgroundBlur !== true) {
+        await track.applyConstraints({ advanced: [{ backgroundBlur: false }] });
+        throw new Error("This camera could not enable portrait background blur.");
+      }
+    } else if (this.creativeMode === "portrait") {
+      const track = this.getVideoTrack();
+      if (track) {
+        await track.applyConstraints({ advanced: [{ backgroundBlur: false }] });
+        if (track.getSettings?.().backgroundBlur === true) {
+          throw new Error("This camera could not disable portrait background blur.");
+        }
+      }
+    }
+    if (mode === "slow-motion") {
+      const probe = document.createElement("video");
+      const canvas = document.createElement("canvas");
+      if (!(probe.captureStream || probe.mozCaptureStream) || !canvas.captureStream ||
+          typeof MediaRecorder === "undefined" ||
+          !["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm", "video/mp4"].some(type =>
+            MediaRecorder.isTypeSupported(type))) {
+        throw new Error("This browser cannot export slow-motion video with audio.");
+      }
+      const track = this.getVideoTrack();
+      const rate = track?.getCapabilities?.().frameRate;
+      if (!track?.applyConstraints || !rate || rate.max < 50) {
+        throw new Error("Slow motion requires a camera and browser that support at least 50 frames per second.");
+      }
+      const previous = track.getConstraints?.() || {};
+      await track.applyConstraints({ ...previous, frameRate: { min: 50, ideal: 60 } });
+      if (!(track.getSettings?.().frameRate >= 50)) {
+        await track.applyConstraints(previous);
+        throw new Error("The camera could not enable high-frame-rate capture.");
+      }
+      this.beforeSlowConstraints ??= previous;
+    } else if (this.creativeMode === "slow-motion") {
+      const track = this.getVideoTrack();
+      if (track) await track.applyConstraints(this.beforeSlowConstraints || {});
+      this.beforeSlowConstraints = null;
+    }
+    this.creativeMode = mode;
+    this.video.style.filter = mode === "live-cinema" ? "contrast(125%) saturate(85%)" : "";
+  }
+
+  stopProcessedCapture() {
+    if (this.processFrame !== null) cancelAnimationFrame(this.processFrame);
+    this.processFrame = null;
+    this.processedTrack?.stop();
+    this.processedTrack = null;
+  }
+
+  createRecordingStream() {
+    if (this.creativeMode !== "live-cinema") return this.stream;
+    if (!this.video.videoWidth || !this.video.videoHeight) throw new Error("Camera preview is not ready.");
+    const canvas = document.createElement("canvas");
+    canvas.width = this.video.videoWidth;
+    canvas.height = this.video.videoHeight;
+    const context = canvas.getContext("2d");
+    if (!context || !("filter" in context) || !canvas.captureStream) {
+      throw new Error("Cinematic capture is not supported by this browser.");
+    }
+    context.filter = "contrast(125%) saturate(85%)";
+    const draw = () => {
+      context.drawImage(this.video, 0, 0, canvas.width, canvas.height);
+      this.processFrame = requestAnimationFrame(draw);
+    };
+    draw();
+    this.processInterrupted = false;
+    try {
+      const stream = canvas.captureStream(30);
+      this.processedTrack = stream.getVideoTracks()[0];
+      if (!this.processedTrack) throw new Error("Unable to create cinematic video.");
+      for (const track of this.stream.getAudioTracks()) stream.addTrack(track);
+      return stream;
+    } catch (error) {
+      this.stopProcessedCapture();
+      throw error;
+    }
   }
 
   /* CAMERA START */
@@ -47,6 +152,16 @@ export class GoCamera {
       audio: this.audioEnabled
     });
 
+    if (["portrait", "slow-motion"].includes(this.creativeMode)) {
+      try {
+        this.beforeSlowConstraints = null;
+        await this.setCreativeMode(this.creativeMode);
+      } catch (error) {
+        this.stream.getTracks().forEach(track => track.stop());
+        this.stream = null;
+        throw error;
+      }
+    }
     this.video.srcObject = this.stream;
 
     // Never play microphone audio through the live preview.
@@ -172,6 +287,7 @@ export class GoCamera {
       throw new Error("Photo canvas is unavailable.");
     }
 
+    context.filter = this.creativeMode === "live-cinema" ? "contrast(125%) saturate(85%)" : "none";
     context.drawImage(
       this.video,
       0,
@@ -235,6 +351,9 @@ export class GoCamera {
         "Video recording is not supported in this browser."
       );
     }
+    if (this.creativeMode === "live-cinema" && document.hidden) {
+      throw new Error("Keep the tab visible while recording in cinema mode.");
+    }
 
     const videoTrack = this.getVideoTrack();
 
@@ -278,10 +397,12 @@ export class GoCamera {
 
     this.chunks = [];
 
-    this.recorder = new MediaRecorder(
-      this.stream,
-      options
-    );
+    try {
+      this.recorder = new MediaRecorder(this.createRecordingStream(), options);
+    } catch (error) {
+      this.stopProcessedCapture();
+      throw error;
+    }
 
     this.recorder.ondataavailable = event => {
       if (event.data && event.data.size > 0) {
@@ -289,7 +410,22 @@ export class GoCamera {
       }
     };
 
-    this.recorder.start(1000);
+    if (this.creativeMode === "live-cinema") {
+      this.visibilityHandler = () => {
+        if (document.hidden && this.recording) this.processInterrupted = true;
+      };
+      document.addEventListener("visibilitychange", this.visibilityHandler);
+    }
+
+    try {
+      this.recorder.start(1000);
+    } catch (error) {
+      this.stopProcessedCapture();
+      if (this.visibilityHandler) document.removeEventListener("visibilitychange", this.visibilityHandler);
+      this.visibilityHandler = null;
+      this.recorder = null;
+      throw error;
+    }
 
     this.recording = true;
     this.recordingStarted = Date.now();
@@ -322,6 +458,9 @@ export class GoCamera {
 
         this.recording = false;
         this.recorder = null;
+        this.stopProcessedCapture();
+        if (this.visibilityHandler) document.removeEventListener("visibilitychange", this.visibilityHandler);
+        this.visibilityHandler = null;
 
         const type = recorder.mimeType || "video/webm";
 
@@ -342,6 +481,9 @@ export class GoCamera {
 
         this.recording = false;
         this.recorder = null;
+        this.stopProcessedCapture();
+        if (this.visibilityHandler) document.removeEventListener("visibilitychange", this.visibilityHandler);
+        this.visibilityHandler = null;
 
         reject(
           event.error || new Error("Recording failed.")

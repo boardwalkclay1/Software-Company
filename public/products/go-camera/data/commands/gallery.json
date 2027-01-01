@@ -3,6 +3,14 @@
   "version": 2,
   "description": "Go Camera gallery browsing, filtering, full-screen viewing, selection, favorites, downloads, sharing, and voice-confirmed deletion.",
   "commands": [
+    { "id": "quick-edit", "action": "openQuickEdit", "phrases": ["quick edit", "open quick edit"] },
+    { "id": "quick-rotate-left", "action": "quickRotateLeft", "phrases": ["quick rotate left"] },
+    { "id": "quick-rotate-right", "action": "quickRotateRight", "phrases": ["quick rotate right"] },
+    { "id": "quick-square", "action": "quickCropSquare", "phrases": ["quick crop square"] },
+    { "id": "quick-filter", "action": "quickApplyFilter", "phrases": ["quick filter {filter}"] },
+    { "id": "quick-undo", "action": "quickUndo", "phrases": ["quick undo"] },
+    { "id": "quick-save", "action": "quickSave", "phrases": ["save quick edit", "save edited copy"] },
+    { "id": "quick-close", "action": "quickClose", "phrases": ["close quick edit"] },
     {
       "id": "view-number",
       "action": "openMediaByNumber",

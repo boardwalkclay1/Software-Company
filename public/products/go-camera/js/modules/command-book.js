@@ -30,7 +30,7 @@ export function createCommandBook(getCommands) {
     const groups = new Map();
     const commands = getCommands();
     const mainActions = new Set([
-      "takePhoto", "startRecording", "stopRecording", "openGallery",
+      "takePhoto", "startRecording", "stopRecording", "openGallery", "openStudioGallery",
       "openMediaByNumber", "viewMedia", "playVideo", "playSelectedVideo",
       "startPhotoshoot", "undo", "exportPhoto", "exportVideo"
     ]);

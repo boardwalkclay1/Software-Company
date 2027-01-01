@@ -12,6 +12,7 @@ import {
   loadStudioCommands,
   matchStudioCommand
 } from "./commands.js";
+import { matchLocalizedCommand } from "../../js/modules/languages.js";
 
 export function createStudioVoice({
   onCommand,
@@ -80,7 +81,7 @@ export function createStudioVoice({
           onTranscript(transcript);
         }
 
-        const command = matchStudioCommand(
+        const command = matchLocalizedCommand(transcript, language, "studio") || matchStudioCommand(
           transcript,
           commands
         );
@@ -166,6 +167,13 @@ export function createStudioVoice({
     stop,
     isSupported,
     isEnabled: () => enabled,
-    getCommands: () => [...commands]
+    getCommands: () => [...commands],
+    setLanguage(value) {
+      language = value;
+      if (recognition) {
+        recognition.lang = value;
+        if (enabled) recognition.abort();
+      }
+    }
   };
 }

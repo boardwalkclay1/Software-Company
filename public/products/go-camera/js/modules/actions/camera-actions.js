@@ -566,12 +566,23 @@ export function createCameraActions(context) {
 
       requireStopped();
 
-      if (next !== "standard") {
+      if (!["standard", "live-cinema", "portrait", "slow-motion"].includes(next)) {
         throw new Error(`${next} mode is not implemented yet.`);
       }
 
+      if (typeof camera.setCreativeMode === "function") {
+        if (next !== "standard") await ensureCamera();
+        await camera.setCreativeMode(next);
+      } else if (next !== "standard") {
+        throw new Error("Cinematic capture is unavailable.");
+      }
+      if (next === "live-cinema" || next === "slow-motion") context.setMode?.("video");
       state.mode = next;
-      notify(`${next} mode selected`);
+      notify(next === "live-cinema"
+        ? "Cinema mode: color-graded video. Keep this tab visible while recording."
+        : next === "portrait" ? "Portrait mode: camera background blur enabled."
+          : next === "slow-motion" ? "Slow motion: video and audio export at half speed. Keep this tab visible."
+          : "Standard mode selected.");
 
       return next;
     },

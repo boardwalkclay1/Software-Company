@@ -425,6 +425,26 @@
       "phrases": ["photoshoot setup", "configure photoshoot", "set up photoshoot"]
     },
     {
+      "id": "panorama-open",
+      "action": "openPanorama",
+      "phrases": ["panorama", "panorama mode", "open panorama"]
+    },
+    {
+      "id": "panorama-capture",
+      "action": "capturePanoramaFrame",
+      "phrases": ["capture panorama frame", "take panorama frame"]
+    },
+    {
+      "id": "panorama-finish",
+      "action": "finishPanorama",
+      "phrases": ["finish panorama", "stitch panorama", "save panorama"]
+    },
+    {
+      "id": "panorama-cancel",
+      "action": "cancelPanorama",
+      "phrases": ["cancel panorama", "close panorama"]
+    },
+    {
       "id": "photoshoot-start",
       "action": "startPhotoshoot",
       "phrases": ["photoshoot", "start photoshoot", "start photo shoot"]

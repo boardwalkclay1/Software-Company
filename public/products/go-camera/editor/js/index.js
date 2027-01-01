@@ -15,6 +15,8 @@ import { loadStudioActionRegistry } from "./actions/registry.js";
 import { createStudioVoice } from "./voice.js";
 import { createCommandBook } from "../../js/modules/command-book.js";
 import { toggleFullscreen } from "../../js/modules/fullscreen.js";
+import { localizedCommands, populateLanguageSelect } from "../../js/modules/languages.js";
+import { getSettings, updateSettings } from "../../js/modules/settings.js";
 import { shouldResumeVoice, setVoicePreference } from "./voice-preferences.js";
 import { createVoiceActionBridge } from "./actions/voice-actions.js";
 import { createAudioEngine } from "./audio.js";
@@ -436,6 +438,7 @@ async function initializeVoice() {
   });
 
   voice = createStudioVoice({
+    language: getSettings().voice.language,
     onCommand: command => voiceBridge.execute(command),
     onStatus: setStatus,
     onStateChange: listening => {
@@ -448,8 +451,20 @@ async function initializeVoice() {
   });
 
   await voice.initialize();
+  const languageSelect = $("voiceLanguage");
+  populateLanguageSelect(languageSelect, getSettings().voice.language);
+  languageSelect.addEventListener("change", () => {
+    try {
+      updateSettings("voice", { language: languageSelect.value });
+      voice.setLanguage(languageSelect.value);
+      setStatus("Speech language changed. Basic translated phrases appear in the command book.");
+    } catch (error) { report(error); }
+  });
   createCommandBook(() => {
     const groups = new Map();
+    for (const command of localizedCommands(getSettings().voice.language, "studio")) {
+      groups.set(command.id, command);
+    }
     for (const command of voice.getCommands()) {
       const definition = registry.getAction(command.action);
       if (!definition || !dispatcher.hasAction(definition.handler)) continue;
