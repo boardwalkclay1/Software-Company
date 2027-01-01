@@ -1,10 +1,10 @@
 :root {
-  --store-bg: #090d15;
-  --store-panel: #151c2b;
-  --store-accent: #b9ff38;
+  --store-bg: #0a0a0c;
+  --store-panel: #1d1d20;
+  --store-accent: #ff858b;
   --store-text: #f6f8fb;
   --store-muted: #aeb8c7;
-  --store-border: #30394a;
+  --store-border: #55565a;
 }
 
 * { box-sizing: border-box; }
@@ -54,8 +54,8 @@ a { color: inherit; }
   padding: 85px 7%;
   background: radial-gradient(
     ellipse at top,
-    #263d35 0%,
-    #111b24 45%,
+    #4b1f24 0%,
+    #1f181a 45%,
     var(--store-bg) 85%
   );
 }
@@ -100,7 +100,7 @@ a { color: inherit; }
 
 .store-button:hover {
   transform: translateY(-3px);
-  background: #d4ff8b;
+  background: #ffa4a8;
 }
 
 .store-button[hidden] { display: none; }

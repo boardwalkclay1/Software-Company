@@ -1,7 +1,7 @@
 import { getSettings, updateSettings } from "./settings.js";
 
 const palettes = {
-  dark: { backgroundColor: "#08090b", surfaceColor: "#202226", textColor: "#f2f2f2", accentColor: "#ffba25" },
+  dark: { backgroundColor: "#08090b", surfaceColor: "#202226", textColor: "#f2f2f2", accentColor: "#ff858b" },
   light: { backgroundColor: "#e5e5e5", surfaceColor: "#ffffff", textColor: "#171717", accentColor: "#9b260f" }
 };
 const defaults = palettes.dark;
@@ -34,7 +34,9 @@ export function initializeAppearance() {
   if (!controls.theme) return;
   const sync = appearance => {
     for (const [key, element] of Object.entries(controls)) {
-      element.value = appearance[key] || defaults[key] || "system-ui";
+      const palette = palettes[appearance.theme];
+      element.value = (key.endsWith("Color") && palette ? palette[key] : appearance[key]) ||
+        defaults[key] || "system-ui";
     }
   };
   sync(getSettings().appearance);

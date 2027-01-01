@@ -156,6 +156,15 @@
       transform: translateY(-2px);
     }
 
+    .btn[aria-disabled="true"] {
+      background: #29292d;
+      border-color: #777;
+      box-shadow: none;
+      color: #d0d0d0;
+      cursor: not-allowed;
+      transform: none;
+    }
+
     /* ============================================================
        DROPDOWNS
     ============================================================ */
@@ -219,6 +228,7 @@
     }
 
   </style>
+  <link rel="stylesheet" href="/css/scrollbars.css">
 </head>
 
 <body>
@@ -246,8 +256,8 @@
         <div class="price-tag">$600</div>
 
         <div class="btn-row">
-          <a class="btn" href="/live/comic">View Live Demo</a>
-          <a class="btn" href="/checkout/comic">Buy Template</a>
+          <span class="btn" aria-disabled="true">Demo unavailable</span>
+          <span class="btn" aria-disabled="true">Purchase unavailable</span>
           <a class="btn" href="/pages/contact.html">Message Me</a>
         </div>
 
@@ -273,8 +283,8 @@
         <div class="price-tag">$600</div>
 
         <div class="btn-row">
-          <a class="btn" href="/live/the-code">View Live Demo</a>
-          <a class="btn" href="/checkout/the-code">Buy Template</a>
+          <span class="btn" aria-disabled="true">Demo unavailable</span>
+          <span class="btn" aria-disabled="true">Purchase unavailable</span>
           <a class="btn" href="/pages/contact.html">Message Me</a>
         </div>
 
@@ -300,8 +310,8 @@
         <div class="price-tag">$900</div>
 
         <div class="btn-row">
-          <a class="btn" href="/live/rollnconnect">View Live Demo</a>
-          <a class="btn" href="/checkout/rollnconnect">Buy Template</a>
+          <span class="btn" aria-disabled="true">Demo unavailable</span>
+          <span class="btn" aria-disabled="true">Purchase unavailable</span>
           <a class="btn" href="/pages/contact.html">Message Me</a>
         </div>
 
@@ -327,8 +337,8 @@
         <div class="price-tag">$600</div>
 
         <div class="btn-row">
-          <a class="btn" href="/live/boardwalk-publishing">View Live Demo</a>
-          <a class="btn" href="/checkout/boardwalk-publishing">Buy Template</a>
+          <span class="btn" aria-disabled="true">Demo unavailable</span>
+          <span class="btn" aria-disabled="true">Purchase unavailable</span>
           <a class="btn" href="/pages/contact.html">Message Me</a>
         </div>
 
@@ -354,8 +364,8 @@
         <div class="price-tag">$600</div>
 
         <div class="btn-row">
-          <a class="btn" href="/live/kev-cm7">View Live Demo</a>
-          <a class="btn" href="/checkout/kev-cm7">Buy Template</a>
+          <span class="btn" aria-disabled="true">Demo unavailable</span>
+          <span class="btn" aria-disabled="true">Purchase unavailable</span>
           <a class="btn" href="/pages/contact.html">Message Me</a>
         </div>
 
@@ -381,8 +391,8 @@
         <div class="price-tag">$700</div>
 
         <div class="btn-row">
-          <a class="btn" href="/live/levy-media">View Live Demo</a>
-          <a class="btn" href="/checkout/levy-media">Buy Template</a>
+          <span class="btn" aria-disabled="true">Demo unavailable</span>
+          <span class="btn" aria-disabled="true">Purchase unavailable</span>
           <a class="btn" href="/pages/contact.html">Message Me</a>
         </div>
 

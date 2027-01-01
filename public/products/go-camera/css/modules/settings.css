@@ -43,7 +43,7 @@
 
   color: var(--settings-text);
   scrollbar-width: thin;
-  scrollbar-color: #244463 transparent;
+  scrollbar-color: var(--gt-scroll-thumb) var(--gt-scroll-track);
 }
 
 /* HEADER */

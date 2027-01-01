@@ -9,7 +9,7 @@ SHARED LOGO NAVIGATION
 
 const navigation = [
   { label: "Home", href: "/" },
-  { label: "Tools", href: "/tools/" },
+  { label: "Tools", href: "/pages/tools.html" },
   { label: "Products", href: "/products/" },
   { label: "Demos", href: "/#demos" },
   { label: "About", href: "/#about" },

@@ -13,7 +13,7 @@ const STORAGE_KEY = "go-camera-settings";
 const PAGES_PATH = "/products/go-camera/pages/";
 
 export const SETTINGS_PAGES = {
-  howToGuide: `${PAGES_PATH}how-to-guide.html`,
+  howToGuide: `${PAGES_PATH}how%20-to-guide.html`,
   privacyPolicy: `${PAGES_PATH}privacy.html`,
   termsOfService: `${PAGES_PATH}terms.html`
 };
@@ -59,7 +59,7 @@ export const DEFAULT_SETTINGS = {
 
   appearance: {
     theme: "dark",
-    accentColor: "#ffba25",
+    accentColor: "#ff858b",
     backgroundColor: "#08090b",
     surfaceColor: "#202226",
     textColor: "#f2f2f2",
